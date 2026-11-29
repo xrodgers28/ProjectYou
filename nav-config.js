@@ -133,7 +133,7 @@ window.NAV_CONFIG = {
       /* Nov 27 2026, Scott: the Brain page (what Claude has learned about sorting and tagging tasks) lives under Editors. */
       { "label": "Brain", "href": "brain.html" },
       /* Nov 29 2026, Scott: what used to be called templates are now called components. ONE Editors item: the Components page (thumbnails and info for each, Photo Selector included). Another chat had added "Templates" (templates.html) the same day; merged here so there is a single entry. */
-      { "label": "Components", "href": "components.html" }
+      { "label": "Templates & Components", "href": "components.html" }
     ] }
   ],
   "Operating System": [
@@ -367,7 +367,7 @@ window.PAGE_VERSIONS = {
   "modes-of-transport.html": "v1.12",
   "drink-log.html": "v1.3",
   "editors.html": "v1.1",
-  "components.html": "v1.0",
+  "components.html": "v1.1",
   "reconciliation.html": "v1.0",
   "recreational.html": "v1.3",
   "session-tracker-2026-08-18-compass-sources-shipped.html": "v1.0",
