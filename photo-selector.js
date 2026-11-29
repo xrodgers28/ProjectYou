@@ -1,4 +1,6 @@
-/* Photo Selector, reusable template v1.0 (Nov 29, 2026).
+/* Photo Selector, reusable template v1.1 (Nov 29, 2026).
+   v1.1: the search button (Open Google Images) now works when the page sits inside a tab or frame:
+   it opens the search itself, and if the browser blocks that, it asks the outer page to open it ({t:"open",url,label}).
    One tap on any picture opens a pop-up: pick a photo already on the page, or copy one from the web and paste it,
    or choose a saved file; then zoom and drag it into the frame. Pictures are shrunk and saved on this device.
    This file holds ALL the look and function. It holds no place names, activity names or storage-key names:
@@ -192,6 +194,14 @@
 
       ov.addEventListener("click", function (e) {
         var t = e.target;
+        var go = t.closest ? t.closest("a.ps-go") : null;
+        if (go) {
+          if (e.defaultPrevented || e.button > 0 || !/^https?:/i.test(go.href || "")) return;
+          e.preventDefault();
+          var w = null; try { w = window.open(go.href, "_blank"); if (w) w.opener = null; } catch (x) { }
+          if (!w && window.parent !== window) { try { window.parent.postMessage({ t: "open", url: go.href, label: (go.textContent || "").trim() }, "*"); } catch (x) { } }
+          return;
+        }
         if (t === ov) { if (Date.now() - noClose < 500) return; close(); return; }
         var b = t.closest ? t.closest("button") : null;
         if (!b) return;

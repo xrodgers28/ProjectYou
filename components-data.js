@@ -1,4 +1,4 @@
-/* components-data.js v1.8, Nov 29, 2026
+/* components-data.js v1.9, Nov 29, 2026
    THE one list behind the Components page (components.html). Add a component = add one entry here.
    Rule (Scott, Nov 24 + Nov 29, 2026): every component is ONE shared file plus a small settings file per place.
    Never a baked-in copy. Nov 29, 2026 (Scott): TWO kinds. type:'template' = a whole page stamped out per place (a mini microsite, e.g. a new TreadWell destination). type:'component' = a small piece that plugs into a page. type:'tool' = a reusable tool or page layout that fits neither (shown as 'Tools and looks').
@@ -82,8 +82,8 @@ window.COMPONENTS=[
 
  {id:'photosel',type:'component',group:'Family Planning',name:'Photo Selector',kick:'Swap any picture',
   what:'Tap any picture to swap it: paste, choose a file, drop one in, or pick from photos already on the page. Zoom and drag to frame it, and each picture can go back to the original.',
-  status:'live',ver:'v1.0',date:'Nov 29, 2026',img:'shot',svg:svg.photosel,link:'',
-  used:[['Antigua Family Activity List: Activities and Itinerary pages','live']],
+  status:'live',ver:'v1.1',date:'Nov 29, 2026',img:'shot',svg:svg.photosel,link:ANT,
+  used:[['Antigua Family Activity List: Activities and Itinerary pages','live, v1.1'],['Antigua Restaurants tab','own copy, not on component yet']],
   files:'photo-selector.js + photo-selector-settings-*.js (one per page)',
   newplace:'Copy a settings file, change the prefix and frame shape, add the two script tags, call PS.open(...) when a picture is tapped. Pictures save on this device only for now.'},
  {id:'calpane',type:'component',group:'Family Planning',name:'Calendar edit pane',kick:'Color, icon and name',
