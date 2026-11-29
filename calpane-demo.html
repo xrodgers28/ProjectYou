@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendar Edit Pane · Demo</title>
+<style>
+:root{--ink:#1f2a44;--muted:#5b6472;--faint:#9aa6b4;--accent:#3f6f8f;--line:#e3e7ee;--bg:#eef1f6;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;background:var(--bg);color:var(--ink);font-size:14px}
+.wrap{max-width:1100px;margin:0 auto;padding:22px 20px 60px}
+.top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+h1{font-size:22px;margin:0}
+.ver{font-size:11px;color:var(--faint)}
+.sub{color:var(--muted);margin:0 0 18px;max-width:70ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h2{font-size:14px;margin:0 0 4px}
+.card .hint{font-size:12px;color:var(--muted);margin:0 0 12px}
+.cal{position:relative;height:300px;border-left:1px solid var(--line);margin-left:40px}
+.hr{position:absolute;left:-40px;right:0;border-top:1px solid #edf0f4;font-size:10px;color:var(--faint)}
+.hr span{position:absolute;left:0;top:-7px;width:34px;text-align:right}
+.blk{position:absolute;left:8px;right:8px;border-radius:8px;padding:6px 9px;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;gap:6px;align-items:flex-start;border:1px solid rgba(31,42,68,.08)}
+.blk .ti svg{width:13px;height:13px}.blk .ti{flex:none;display:flex}
+.secs{display:grid;gap:8px}
+.sec{display:flex;align-items:center;gap:8px;border-radius:9px;padding:8px 10px;font-weight:700;border:1px solid var(--line);background:#f7f9fc}
+.sec .ti{display:flex}.sec .ti svg{width:14px;height:14px}
+.dot{margin-left:auto;width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(31,42,68,.3);cursor:pointer;padding:0;background:conic-gradient(#c05f7a,#e0975a,#c6a63f,#4fa08a,#5b8fce,#7d81c2,#c05f7a)}
+.dot:focus-visible,.blk:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.note{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.5}
+.note b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>Calendar Edit Pane</h1><span class="ver" id="ver">Demo v1.0 · Nov 29, 2026</span></div>
+  <p class="sub">The shared color and icon pop-up, working on two kinds of thing. Tap a calendar block, or the paint dot on a section header.</p>
+  <div class="grid">
+    <div class="card">
+      <h2>On a calendar</h2>
+      <p class="hint">Tap any block. The Booked tick is an extra button this page adds through its settings.</p>
+      <div class="cal" id="cal"></div>
+    </div>
+    <div class="card">
+      <h2>On a section header</h2>
+      <p class="hint">Tap the paint dot. Headers also get a name box, so you can rename them.</p>
+      <div class="secs" id="secs"></div>
+    </div>
+  </div>
+  <p class="note"><b>What saves where:</b> Your colors are real. They are one shared list for Project YOU and TreadWell, so a color you add here shows up on every page that uses the pane. The blocks and headers on this demo page are only examples and go back to normal when you reload.</p>
+</div>
+<script src="calendar-edit-pane.js"></script>
+<script src="calpane-settings-projectyou.js"></script>
+<script>
+{
+  const BLOCKS=[
+    {id:'a',title:'Morning walk',start:0,len:45,color:'#4fa08a',icon:'hike'},
+    {id:'b',title:'Project YOU build',start:60,len:90,color:null,icon:null},
+    {id:'c',title:'Lunch with Asa',start:165,len:45,color:'#e0975a',icon:'meal'},
+    {id:'d',title:'Read and reflect',start:225,len:50,color:'#7d81c2',icon:'e:📚'}
+  ];
+  const SECS=[
+    {id:'s1',name:'Amazon Work',color:null,icon:null,orig:'Amazon Work'},
+    {id:'s2',name:'Family',color:'#c05f7a',icon:'heart',orig:'Family'},
+    {id:'s3',name:'TreadWell',color:'#4fa08a',icon:'tree',orig:'TreadWell'}
+  ];
+  const PX=300/300, cal=document.getElementById('cal'), secs=document.getElementById('secs');
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const dot='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="3"/></svg>';
+  function drawCal(){
+    let h='';
+    for(let i=0;i<=5;i++) h+='<div class="hr" style="top:'+(i*60*PX)+'px"><span>'+(8+i)+':00</span></div>';
+    h+=BLOCKS.map(b=>{const bg=b.color||'#dce7f5';return '<div class="blk" tabindex="0" data-id="'+b.id+'" style="top:'+(b.start*PX)+'px;height:'+(b.len*PX-3)+'px;background:'+bg+';color:'+CalPane.inkFor(bg)+'"><span class="ti">'+CalPane.iconHtml(b.icon,dot)+'</span><span>'+esc(b.title)+(b.booked?' ✓':'')+'</span></div>';}).join('');
+    cal.innerHTML=h;
+  }
+  function drawSecs(){
+    secs.innerHTML=SECS.map(s=>{const bg=s.color||'#f7f9fc';return '<div class="sec" style="background:'+bg+';color:'+CalPane.inkFor(bg)+'"><span class="ti">'+CalPane.iconHtml(s.icon,'')+'</span><span>'+esc(s.name)+'</span><button class="dot" type="button" aria-label="Customize '+esc(s.name)+'" data-id="'+s.id+'"></button></div>';}).join('');
+  }
+  cal.addEventListener('click',e=>{
+    const el=e.target.closest('.blk'); if(!el) return; e.stopPropagation();
+    const b=BLOCKS.find(x=>x.id===el.dataset.id);
+    CalPane.open(el,{color:b.color,icon:b.icon,
+      onColor:c=>{b.color=c;drawCal();},
+      onIcon:v=>{b.icon=v;drawCal();},
+      extras:[{html:'&#10003;',tip:b.booked?'Remove the tick':'Booked / confirmed',onClick:()=>{b.booked=!b.booked;drawCal();}}]});
+  });
+  cal.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.closest('.blk')) e.target.click(); });
+  secs.addEventListener('click',e=>{
+    const el=e.target.closest('.dot'); if(!el) return; e.stopPropagation();
+    const s=SECS.find(x=>x.id===el.dataset.id);
+    CalPane.open(el,{color:s.color,icon:s.icon,name:s.name,
+      onRename:v=>{s.name=v||s.orig;drawSecs();},
+      onColor:c=>{s.color=c;drawSecs();},
+      onIcon:v=>{s.icon=v;drawSecs();},
+      onReset:()=>{s.color=null;s.icon=null;s.name=s.orig;drawSecs();}});
+  });
+  drawCal(); drawSecs(); CalPane.preload();
+}
+</script>
+<script src="nav-config.js"></script><script src="navpatch.js"></script></body>
+</html>

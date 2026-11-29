@@ -86,11 +86,12 @@ window.COMPONENTS=[
   used:[['Antigua Family Activity List: Activities and Itinerary pages','live']],
   files:'photo-selector.js + photo-selector-settings-*.js (one per page)',
   newplace:'Copy a settings file, change the prefix and frame shape, add the two script tags, call PS.open(...) when a picture is tapped. Pictures save on this device only for now.'},
- {id:'calpane',type:'component',group:'Family Planning',name:'Calendar edit pane',kick:'Next to build',
-  what:'The side pane on the Antigua trip calendar for editing an event: colors with a custom picker, undo, saved colors. You asked on Nov 25 to make it a component for Project YOU and TreadWell.',
-  status:'tobuild',ver:'not yet',date:'',img:'shot',svg:svg.calpane,link:ANT,
-  used:[['Antigua trip calendar','as page code only']],
-  files:'Antigua Dec 2026 artifact, calendar.html',newplace:''},
+ {id:'calpane',type:'component',group:'Family Planning',name:'Calendar edit pane',kick:'Color, icon and name pop-up',
+  what:'The small pop-up for coloring anything: style-guide swatches, one shared Your colors list, any color, a true eyedropper in Chrome, an icon or emoji in front, reset, and a name box for headers. Each page adds its own extra buttons, like the Booked tick on Antigua.',
+  status:'live',ver:'v1.0',date:'Nov 29, 2026',img:'shot',svg:svg.calpane,link:'calpane-demo.html',
+  used:[['Demo page','live'],['Antigua trip calendar','live'],['TreadWell calendar','not built yet'],['Todays Tasks headers','not built yet']],
+  files:'Calendar-Edit-Pane-Component-v1.0 (calendar-edit-pane.js) + a settings file per place: calpane-settings-projectyou.js, calpane-settings-antigua.js',
+  newplace:'Add the two script tags (the pane, then your settings file) and call CalPane.open when something is tapped. Antigua carries an exact copy of the pane; the nightly check flags it if the copy drifts. Never edit a copy, edit the master.'},
  {id:'shade',type:'component',group:'Family Planning',name:'Restaurant research shade',kick:'Window shade',
   what:'The Research from TripAdvisor and OpenTable shade that opens under a shortlisted restaurant: scores, praised and criticized, what to order, before you go, recent reviews, photos.',
   status:'live',ver:'live',date:'',img:'shot',svg:svg.shade,link:ANT,
@@ -102,5 +103,5 @@ window.COMPONENTS=[
   used:[['Antigua research and email page','live']],
   files:'Antigua Dec 2026 artifact, research.html',newplace:''}
 ];
-window.COMPONENTS_META={version:'v1.1',updated:'Nov 29, 2026'};
+window.COMPONENTS_META={version:'v1.2',updated:'Nov 29, 2026'};
 })();
