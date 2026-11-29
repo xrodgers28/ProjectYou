@@ -1,4 +1,4 @@
-/* components-data.js v1.4, Nov 29, 2026
+/* components-data.js v1.5, Nov 29, 2026
    THE one list behind the Components page (components.html). Add a component = add one entry here.
    Rule (Scott, Nov 24 + Nov 29, 2026): every component is ONE shared file plus a small settings file per place.
    Never a baked-in copy. Nov 29, 2026 (Scott): TWO kinds. type:'template' = a whole page stamped out per place (a mini microsite, e.g. a new TreadWell destination). type:'component' = a small piece that plugs into a page. type:'tool' = a reusable tool or page layout that fits neither (shown as 'Tools and looks').
@@ -37,7 +37,7 @@ window.COMPONENTS=[
   newplace:'Add one settings file with the place name, dates and rows.'},
  {id:'outreach',type:'template',group:'TreadWell',name:'Vendor Outreach',kick:'Correspondence',
   what:'Emails to the organizations at any destination in three steps: update all emails, save as Gmail drafts, approve and send. Notes under each vendor show when you emailed and when they replied.',
-  status:'live',ver:'v2.3',date:'Nov 24, 2026',svg:svg.outreach,link:TW,
+  status:'live',ver:'v2.3',date:'Nov 24, 2026',img:'shot',svg:svg.outreach,link:TW,
   used:[["Martha's Vineyard",'done'],['Antigua','not on component yet'],['Boston','needs you']],
   files:'TreadWell-Vendor-Outreach-Template-v2.3 + settings per place',
   newplace:'Copy the settings file, change the organizations, dates, asks and map. Needs Gmail connected.'},
@@ -49,7 +49,7 @@ window.COMPONENTS=[
   newplace:'Add one small settings file listing the activities and photo search words.'},
  {id:'backroom',type:'component',group:'TreadWell',name:'Back Room frame',kick:'Header and tabs',
   what:'The header, tab bar and tab order of every Back Room. Change a title or move a tab once, here, and it applies to every place.',
-  status:'live',ver:'v1.1',date:'Nov 24, 2026',svg:svg.frame,link:TW,
+  status:'live',ver:'v1.1',date:'Nov 24, 2026',img:'shot',svg:svg.frame,link:TW,
   used:[["Martha's Vineyard",'done'],['Boston','not built yet'],['Antigua','left alone']],
   files:'TreadWell-BackRoom-Frame-Template-v1.1 + settings per place',
   newplace:'Copy the settings file; edit tabs on the page is a preview, Copy order hands it to Claude to make official.'},
@@ -66,7 +66,7 @@ window.COMPONENTS=[
   files:'mindset-card-maker.html + mindset-tile.js (shared drawing code)',newplace:''},
  {id:'annual',type:'template',group:'Project YOU',name:'Annual Calendar',kick:'Year grid, one layer per thing',
   what:'A year grid you switch any tracked thing onto: 12 month rows, 31 days across. One shared grid plus a layers list, so adding a layer is adding one entry.',
-  status:'design',ver:'v0.1 prototype',date:'Nov 29, 2026',svg:svg.annual,link:'https://claude.ai/artifact/VVKrhnC3d4asMRcbmjCbQE',
+  status:'design',ver:'v0.1 prototype',date:'Nov 29, 2026',img:'shot',svg:svg.annual,link:'https://claude.ai/artifact/VVKrhnC3d4asMRcbmjCbQE',
   used:[['Social (first layer)','planned'],['Cue Cards, Meditation, Exercise, Sober Curious','planned']],
   files:'claude/annual-calendar-template-plan.md (project doc)',newplace:'Add one entry to the layers list.'},
  {id:'review',type:'tool',group:'Project YOU',name:'Decision Review page',kick:'Answer by tapping',
@@ -82,18 +82,18 @@ window.COMPONENTS=[
 
  {id:'photosel',type:'component',group:'Family Planning',name:'Photo Selector',kick:'Swap any picture',
   what:'Tap any picture to swap it: paste, choose a file, drop one in, or pick from photos already on the page. Zoom and drag to frame it, and each picture can go back to the original.',
-  status:'live',ver:'v1.0',date:'Nov 29, 2026',svg:svg.photosel,link:'',
+  status:'live',ver:'v1.0',date:'Nov 29, 2026',img:'shot',svg:svg.photosel,link:'',
   used:[['Antigua Family Activity List: Activities and Itinerary pages','live']],
   files:'photo-selector.js + photo-selector-settings-*.js (one per page)',
   newplace:'Copy a settings file, change the prefix and frame shape, add the two script tags, call PS.open(...) when a picture is tapped. Pictures save on this device only for now.'},
  {id:'calpane',type:'component',group:'Family Planning',name:'Calendar edit pane',kick:'Next to build',
   what:'The side pane on the Antigua trip calendar for editing an event: colors with a custom picker, undo, saved colors. You asked on Nov 25 to make it a component for Project YOU and TreadWell.',
-  status:'tobuild',ver:'not yet',date:'',svg:svg.calpane,link:ANT,
+  status:'tobuild',ver:'not yet',date:'',img:'shot',svg:svg.calpane,link:ANT,
   used:[['Antigua trip calendar','as page code only']],
   files:'Antigua Dec 2026 artifact, calendar.html',newplace:''},
  {id:'shade',type:'component',group:'Family Planning',name:'Restaurant research shade',kick:'Window shade',
   what:'The Research from TripAdvisor and OpenTable shade that opens under a shortlisted restaurant: scores, praised and criticized, what to order, before you go, recent reviews, photos.',
-  status:'live',ver:'live',date:'',svg:svg.shade,link:ANT,
+  status:'live',ver:'live',date:'',img:'shot',svg:svg.shade,link:ANT,
   used:[['Restaurant Shortlist','live']],
   files:'Antigua Dec 2026 artifact, shortlist.html and research.html',newplace:'Built by hand for each shortlisted restaurant today.'},
  {id:'resmail',type:'component',group:'Family Planning',name:'Reservation email',kick:'Ask for a table',
