@@ -1,9 +1,9 @@
-/* components-data.js v1.0, Nov 29, 2026
+/* components-data.js v1.1, Nov 29, 2026
    THE one list behind the Components page (components.html). Add a component = add one entry here.
    Rule (Scott, Nov 24 + Nov 29, 2026): every component is ONE shared file plus a small settings file per place.
    Never a baked-in copy. They were called "templates" before Nov 29, 2026; the word now is "components".
    status: live | design | tobuild | file
-   img: a screenshot in thumbs-components/ (retaken nightly); svg: a drawn picture used when there is no screenshot. */
+   img:'shot' = a screenshot kept in components-thumbs.json under the same id (retaken nightly); svg: a drawn picture used when there is no screenshot. */
 (function(){
 var TW='https://claude.ai/artifact/EhPkzn9RfYKRnNE4fzaCFx';           // TreadWell component library (live artifact)
 var ANT='https://claude.ai/artifact/VvLHvzV5q7brFDDhVdEtTc';          // Antigua Dec 2026 family trip site (live artifact)
@@ -24,13 +24,13 @@ var svg={
 window.COMPONENTS=[
  {id:'explore',group:'TreadWell',name:'Explore Activities',kick:'New destination page',
   what:'The member-facing page for a new place: activity cards with photo, length, cost, themes, the three-part write-up, impact rating, give-back slider and a map. Built from Antigua, the most complete one.',
-  status:'live',ver:'v1.0',date:'Nov 24, 2026',img:'thumbs-components/explore.jpg',link:TW,
+  status:'live',ver:'v1.0',date:'Nov 24, 2026',img:'shot',link:TW,
   used:[['Antigua','live'],["Martha's Vineyard",'live'],['Boston','not built yet']],
   files:'TreadWell-Explore-Activities-Template-v1.0 + a settings file per place',
   newplace:'Copy the settings file, change only its contents, give it its own storage prefix. Never copy the main file.'},
  {id:'table',group:'TreadWell',name:'Activities Table',kick:'Sorted best first',
   what:'One table of every activity for a place, best first, with the impact dots, who it helps and a final column for whether it can happen on this trip.',
-  status:'live',ver:'v1.0',date:'Nov 25, 2026',img:'thumbs-components/table.jpg',link:TW,
+  status:'live',ver:'v1.0',date:'Nov 25, 2026',img:'shot',link:TW,
   used:[['Antigua','live'],["Martha's Vineyard",'live']],
   files:'TreadWell-Table-Template-v1.0 + Settings-Antigua, Settings-MarthasVineyard',
   newplace:'Add one settings file with the place name, dates and rows.'},
@@ -42,7 +42,7 @@ window.COMPONENTS=[
   newplace:'Copy the settings file, change the organizations, dates, asks and map. Needs Gmail connected.'},
  {id:'photos',group:'TreadWell',name:'Photo Picker',kick:'Pick the pictures',
   what:'Photo review for any set of listings: one hero plus extras, pan and zoom, remove, add your own, credits. The crop frame always equals the member card photo shape.',
-  status:'live',ver:'v2.0',date:'Nov 24, 2026',img:'thumbs-components/photopicker.jpg',link:TW,
+  status:'live',ver:'v2.0',date:'Nov 24, 2026',img:'shot',link:TW,
   used:[["Martha's Vineyard",'done'],['Antigua','not on component yet'],['Boston','not built yet']],
   files:'TreadWell-Photo-Picker-Template-v2.0 (script and look file) + settings per place',
   newplace:'Add one small settings file listing the activities and photo search words.'},
@@ -60,7 +60,7 @@ window.COMPONENTS=[
   files:'daily-template.html',newplace:''},
  {id:'cardmaker',group:'Project YOU',name:'Mindset Card Maker',kick:'Build a card',
   what:'Type the words, add a picture to each tile and watch the real card draw. Saved cards go straight into the Mindset Training deck.',
-  status:'live',ver:'live',date:'',img:'thumbs-components/cardmaker.jpg',link:'mindset-card-maker.html',
+  status:'live',ver:'live',date:'',img:'shot',link:'mindset-card-maker.html',
   used:[['Mindset Training deck','live']],
   files:'mindset-card-maker.html + mindset-tile.js (shared drawing code)',newplace:''},
  {id:'annual',group:'Project YOU',name:'Annual Calendar',kick:'Year grid, one layer per thing',
