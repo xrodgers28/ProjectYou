@@ -82,10 +82,10 @@ window.COMPONENTS=[
 
  {id:'photosel',type:'component',group:'Family Planning',name:'Photo Selector',kick:'Swap any picture',
   what:'Tap any picture to swap it: paste, choose a file, drop one in, or pick from photos already on the page. Zoom and drag to frame it, and each picture can go back to the original.',
-  status:'live',ver:'v1.1',date:'Nov 29, 2026',img:'shot',svg:svg.photosel,link:ANT,
-  used:[['Antigua Family Activity List: Activities and Itinerary pages','live, v1.1'],['Antigua Restaurants tab','own copy, not on component yet']],
+  status:'live',ver:'v1.2',date:'Nov 29, 2026',img:'shot',svg:svg.photosel,link:ANT,
+  used:[['Antigua Family Activity List: Activities, Itinerary and Restaurants pages','live, v1.2']],
   files:'photo-selector.js + photo-selector-settings-*.js (one per page)',
-  newplace:'Copy a settings file, change the prefix and frame shape, add the two script tags, call PS.open(...) when a picture is tapped. Pictures save on this device only for now.'},
+  newplace:'Copy a settings file, change the prefix and frame shape, add the two script tags, call PS.open(...) when a picture is tapped. Pictures save on this device; add a share setting (as the Restaurants settings file does) to save them for everyone.'},
  {id:'calpane',type:'component',group:'Family Planning',name:'Calendar edit pane',kick:'Color, icon and name',
   what:'One pane that recolors, re-icons and renames anything on a page: a calendar block, a to-do header, a card, a pill. Colors, your own saved colors, eyedropper, icon, rename and back to original. Each page only adds a small settings file.',
   status:'live',ver:'v1.0',date:'Nov 29, 2026',img:'shot',svg:svg.calpane,link:ANT,

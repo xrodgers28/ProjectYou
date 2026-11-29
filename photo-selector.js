@@ -1,4 +1,5 @@
-/* Photo Selector, reusable template v1.1 (Nov 29, 2026).
+/* Photo Selector, reusable template v1.2 (Nov 29, 2026).
+   v1.2: optional "share" setting so a page can also save swapped pictures for everyone (see below), and PS.setShared(id,url) to show a picture that arrived from someone else.
    v1.1: the search button (Open Google Images) now works when the page sits inside a tab or frame:
    it opens the search itself, and if the browser blocks that, it asks the outer page to open it ({t:"open",url,label}).
    One tap on any picture opens a pop-up: pick a photo already on the page, or copy one from the web and paste it,
@@ -20,6 +21,8 @@
      searchUrl      web address for the search button, with {q} where the search words go
      library        list of {f, l, c} (file, label, credit) or a function returning one; shown as a strip of choices
      texts          any of the wordings below, to change what the pop-up says
+     share          optional {save(id,url) -> Promise, remove(id)}: also save each swapped picture for everyone.
+                    If a save fails, the picture is shrunk and tried twice more before saying it stayed on this device.
 */
 (function (g) {
   "use strict";
@@ -56,6 +59,9 @@
       saved: "Done. The picture is swapped in and saved on this device.",
       notSaved: "Swapped in, but this browser would not save it, so it will go back when you reload.",
       reverted: "Back to the original.",
+      sharing: "Saving for everyone...",
+      shared: "Done. The picture is swapped in and saved for everyone on this trip.",
+      shareFail: "Swapped in on this device, but it could not be saved for everyone. Try a smaller picture.",
       pasteText: "That was text, not a picture. On Google Images, press and hold the picture, choose Copy image, then paste again."
     }
   };
@@ -293,14 +299,33 @@
     }
     self.close = close;
     function changed(id) { if (typeof self.onChange === "function") { try { self.onChange(id); } catch (e) { } } }
+    function say(id, t) { if (cur === id) msg(t); }
     function commit(id, url) {
       imgs[id] = url; delete crops[id]; saveCrop(id);
       var kept = saveImg(id);
-      changed(id); if (cur === id) { preview(); msg(kept ? T.saved : T.notSaved); }
+      changed(id); if (cur === id) preview();
+      if (!c.share || typeof c.share.save !== "function") { say(id, kept ? T.saved : T.notSaved); return; }
+      say(id, T.sharing);
+      function tryShare(u, n) {
+        Promise.resolve().then(function () { return c.share.save(id, u); }).then(function () {
+          if (u !== url) { imgs[id] = u; saveImg(id); changed(id); if (cur === id) preview(); }
+          say(id, T.shared);
+        }).catch(function () {
+          if (n < 2) { var sc = n === 0 ? [560, 0.7] : [360, 0.6], m0 = c.maxPixels, q0 = c.quality; c.maxPixels = sc[0]; c.quality = sc[1];
+            shrink(url, function (s2) { c.maxPixels = m0; c.quality = q0; tryShare(s2, n + 1); }, function () { c.maxPixels = m0; c.quality = q0; say(id, T.shareFail); }); return; }
+          say(id, T.shareFail);
+        });
+      }
+      tryShare(url, 0);
     }
+    self.setShared = function (id, url) {
+      id = String(id); if (!url || url.indexOf("data:image/") !== 0 || imgs[id] === url) return false;
+      imgs[id] = url; saveImg(id); changed(id); if (cur === id) preview(); return true;
+    };
     function revert() {
       var id = cur; if (!id) return;
       delete imgs[id]; delete crops[id]; saveCrop(id); saveImg(id);
+      if (c.share && typeof c.share.remove === "function") { try { c.share.remove(id); } catch (e) { } }
       changed(id); preview(); msg(T.reverted);
     }
     function shrink(src, done, fail) {
@@ -352,5 +377,5 @@
     return self;
   }
 
-  g.PhotoSelector = { version: "1.0", create: create };
+  g.PhotoSelector = { version: "1.2", create: create };
 })(window);
