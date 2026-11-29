@@ -1,4 +1,4 @@
-/* components-data.js v1.10, Nov 29, 2026
+/* components-data.js v1.11, Nov 29, 2026
    THE one list behind the Components page (components.html). Add a component = add one entry here.
    Rule (Scott, Nov 24 + Nov 29, 2026): every component is ONE shared file plus a small settings file per place.
    Never a baked-in copy. Nov 29, 2026 (Scott): TWO kinds. type:'template' = a whole page stamped out per place (a mini microsite, e.g. a new TreadWell destination). type:'component' = a small piece that plugs into a page. type:'tool' = a reusable tool or page layout that fits neither (shown as 'Tools and looks').
@@ -82,14 +82,14 @@ window.COMPONENTS=[
 
  {id:'photosel',type:'component',group:'Family Planning',name:'Photo Selector',kick:'Swap any picture',
   what:'Tap any picture to swap it: paste, choose a file, drop one in, or pick from photos already on the page. Zoom and drag to frame it, and each picture can go back to the original.',
-  status:'live',ver:'v1.1',date:'Nov 29, 2026',img:'shot',svg:svg.photosel,link:ANT,
-  used:[['Antigua Family Activity List: Activities and Itinerary pages','live, v1.1'],['Antigua Restaurants tab','own copy, not on component yet']],
+  status:'live',ver:'v1.2',date:'Nov 29, 2026',img:'shot',svg:svg.photosel,link:ANT,
+  used:[['Antigua Family Activity List: Activities, Itinerary and Restaurants pages','live, v1.2']],
   files:'photo-selector.js + photo-selector-settings-*.js (one per page)',
-  newplace:'Copy a settings file, change the prefix and frame shape, add the two script tags, call PS.open(...) when a picture is tapped. Pictures save on this device only for now.'},
+  newplace:'Copy a settings file, change the prefix and frame shape, add the two script tags, call PS.open(...) when a picture is tapped. Pictures save on this device; add a share setting (as the Restaurants settings file does) to save them for everyone.'},
  {id:'calpane',type:'component',group:'Family Planning',name:'Calendar edit pane',kick:'Color, icon and name',
   what:'One pane that recolors, re-icons and renames anything on a page: a calendar block, a to-do header, a card, a pill. Colors, your own saved colors, eyedropper, icon, rename and back to original. Each page only adds a small settings file.',
   status:'live',ver:'v1.0',date:'Nov 29, 2026',img:'shot',svg:svg.calpane,link:ANT,
-  used:[['Test page','built, works'],['Antigua calendar','live'],['TreadWell calendars','not on it yet'],['Todays Tasks headers','next']],
+  used:[['Test page','built, works'],['Antigua calendar','live'],['TreadWell calendars','not on it yet'],['Todays Tasks headers','live']],
   files:'CoWork / _Global Assets / Templates: ColorPane-Template, Shared-Palette, Settings-CalendarBlock, Settings-Header, Demo (all v1.0, Nov 29, 2026)',newplace:'Load the template and shared colors, add one settings file, call open when something is tapped. Antigua carries an exact copy of the template plus its own settings file; the nightly check flags it if the copy drifts. Picked over the Calendar edit pane test (calendar-edit-pane.js, retired, kept) on Nov 29, 2026.'},
  {id:'shade',type:'component',group:'Family Planning',name:'Restaurant research shade',kick:'Window shade',
   what:'The Research from TripAdvisor and OpenTable shade that opens under a shortlisted restaurant: scores, praised and criticized, what to order, before you go, recent reviews, photos.',
@@ -102,5 +102,5 @@ window.COMPONENTS=[
   used:[['Antigua research and email page','live']],
   files:'Antigua Dec 2026 artifact, research.html',newplace:''}
 ];
-window.COMPONENTS_META={version:'v1.2',updated:'Nov 29, 2026'};
+window.COMPONENTS_META={version:'v1.3',updated:'Nov 29, 2026'};
 })();
