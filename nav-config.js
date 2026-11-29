@@ -131,7 +131,9 @@ window.NAV_CONFIG = {
          and into the database, so it needs a page he can edit it on. */
       { "label": "Recon Platforms", "href": "recon-editor.html" },
       /* Nov 27 2026, Scott: the Brain page (what Claude has learned about sorting and tagging tasks) lives under Editors. */
-      { "label": "Brain", "href": "brain.html" }
+      { "label": "Brain", "href": "brain.html" },
+      /* Nov 29 2026, Scott: Templates page (Photo Selector first) lives under Editors. */
+      { "label": "Templates", "href": "templates.html" }
     ] }
   ],
   "Operating System": [
