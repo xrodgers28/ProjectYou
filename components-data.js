@@ -1,8 +1,9 @@
-/* components-data.js v1.11, Nov 29, 2026
+/* components-data.js v1.12, Nov 29, 2026
+   v1.12: NESTING. An entry with parent:'<id>' is a page that lives INSIDE that template. It shows as a list on the parent's card, not as its own card. status 'baked' = the page works but still has Antigua words and data inside it, so it is not yet a shell (shared file + small settings file per place).
    THE one list behind the Components page (components.html). Add a component = add one entry here.
    Rule (Scott, Nov 24 + Nov 29, 2026): every component is ONE shared file plus a small settings file per place.
    Never a baked-in copy. Nov 29, 2026 (Scott): TWO kinds. type:'template' = a whole page stamped out per place (a mini microsite, e.g. a new TreadWell destination). type:'component' = a small piece that plugs into a page. type:'tool' = a reusable tool or page layout that fits neither (shown as 'Tools and looks').
-   status: live | design | tobuild | file
+   status: live | design | tobuild | file | baked
    img:'shot' = a screenshot kept in components-thumbs.json under the same id (retaken nightly); svg: a drawn picture used when there is no screenshot. */
 (function(){
 var TW='https://claude.ai/artifact/EhPkzn9RfYKRnNE4fzaCFx';           // TreadWell component library (live artifact)
@@ -11,6 +12,7 @@ var C='#2f8f7a',B='#3f6f8f',P='#a04a6a';
 function S(bg,fg,inner){return '<svg viewBox="0 0 560 350" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="560" height="350" fill="'+bg+'"/>'+inner+'</svg>';}
 function rows(fg,n,x,y,w,gap,h){var s='';for(var i=0;i<n;i++){s+='<rect x="'+x+'" y="'+(y+i*gap)+'" width="'+(w-(i%3)*38)+'" height="'+h+'" rx="'+(h/2)+'" fill="'+fg+'" opacity="'+(0.35+i*0.1)+'"/>';}return s;}
 var svg={
+ planner:S('#f4eef1',P,'<rect x="50" y="40" width="460" height="40" rx="12" fill="'+P+'" opacity=".85"/>'+[0,1,2,3,4,5].map(function(i){return '<rect x="'+(62+i*72)+'" y="50" width="58" height="20" rx="10" fill="#fff" opacity="'+(i==0?.95:.5)+'"/>';}).join('')+[0,1,2].map(function(i){return '<rect x="'+(50+i*158)+'" y="104" width="144" height="196" rx="14" fill="#fff" stroke="'+P+'" stroke-width="2"/><rect x="'+(62+i*158)+'" y="118" width="120" height="70" rx="8" fill="'+P+'" opacity=".4"/>'+rows(P,4,62+i*158,204,110,20,10);}).join('')),
  photosel:S('#f4eef1',P,'<rect x="110" y="50" width="340" height="230" rx="16" fill="#fff" stroke="'+P+'" stroke-width="4"/><circle cx="220" cy="130" r="30" fill="'+P+'" opacity=".45"/><path d="M110 250 L210 170 L290 230 L350 180 L450 262 L450 264 Q450 280 434 280 L126 280 Q110 280 110 264 Z" fill="'+P+'" opacity=".6"/><circle cx="410" cy="82" r="22" fill="'+P+'"/><path d="M402 82 h16 M410 74 v16" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="150" y="304" width="260" height="14" rx="7" fill="'+P+'" opacity=".35"/>'),
  outreach:S('#e6f2ef',C,'<rect x="70" y="50" width="420" height="250" rx="16" fill="#fff" stroke="'+C+'" stroke-width="3" opacity=".95"/>'+[0,1,2,3].map(function(i){return '<rect x="96" y="'+(80+i*54)+'" width="38" height="28" rx="5" fill="none" stroke="'+C+'" stroke-width="3"/><path d="M98 84 L115 98 L132 84" fill="none" stroke="'+C+'" stroke-width="3"/><rect x="152" y="'+(86+i*54)+'" width="'+(230-i*20)+'" height="14" rx="7" fill="'+C+'" opacity=".5"/><circle cx="450" cy="'+(94+i*54)+'" r="13" fill="'+C+'" opacity="'+(i<2?1:.3)+'"/>';}).join('')),
  frame:S('#eef3e6','#4E6E2E','<rect x="50" y="40" width="460" height="46" rx="12" fill="#4E6E2E" opacity=".85"/>'+[0,1,2,3,4].map(function(i){return '<rect x="'+(64+i*88)+'" y="100" width="76" height="28" rx="14" fill="'+(i==1?'#4E6E2E':'#fff')+'" stroke="#4E6E2E" stroke-width="2"/>';}).join('')+'<rect x="50" y="150" width="460" height="150" rx="14" fill="#fff" stroke="#4E6E2E" stroke-width="2" stroke-dasharray="8 6"/><text x="280" y="232" font-family="Arial" font-size="22" font-weight="700" fill="#4E6E2E" text-anchor="middle" opacity=".7">each place fills this</text>'),
@@ -80,6 +82,39 @@ window.COMPONENTS=[
   used:[['Every project','live']],
   files:'_Global Assets/Session-Summary-Page-Template.html',newplace:''},
 
+
+ {id:'planner',type:'template',group:'Family Planning',name:'Itinerary Planner',kick:'The whole trip site',
+  what:'The whole multi-page trip planner, built first for Antigua Dec 2026: itinerary, calendar, stay, activities, restaurants, map, inspo, sources and settings. Meant to be copied for any new trip. The pages listed inside are each one shell of it.',
+  status:'design',ver:'v0.1 registered',date:'Nov 29, 2026',img:'',svg:svg.planner,link:ANT,
+  used:[['Antigua Dec 2026','live']],
+  files:'Antigua Dec 2026 artifact. Shared today: photo-selector.js, color-pane-template.js. Per-place settings today: photo-selector-settings-*.js, calpane-settings-antigua.js, color-pane-settings-antigua.js.',
+  newplace:'Not one-step yet. Each page inside still has Antigua words and data baked in. The plan is to convert them one page at a time, each checked against the live Antigua site.'},
+ {id:'pl-itin',parent:'planner',type:'template',group:'Family Planning',name:'Itinerary',kick:'Trip timeline',
+  what:'Flights, stay and car as dashboard cards and a vertical timeline with a picture on every event.',status:'baked',files:'itinerary.html',plug:'Photo Selector',link:ANT},
+ {id:'pl-cal',parent:'planner',type:'template',group:'Family Planning',name:'Trip Calendar',kick:'Day-by-day calendar',
+  what:'Drag activities and bookings onto the days, with layers and undo.',status:'baked',files:'built into index.html',plug:'Calendar edit pane',link:ANT},
+ {id:'pl-stay',parent:'planner',type:'template',group:'Family Planning',name:'Accommodation',kick:'Where you stay',
+  what:'The stay, rooms, photos and details.',status:'baked',files:'accommodation.html',plug:'',link:ANT},
+ {id:'pl-act',parent:'planner',type:'template',group:'Family Planning',name:'Activities',kick:'Things to do',
+  what:'The activity list with photos, cost and details.',status:'baked',files:'built into index.html',plug:'Photo Selector',link:ANT},
+ {id:'pl-hike',parent:'planner',type:'template',group:'Family Planning',name:'Hike Research',kick:'Trails',
+  what:'Trail cards with AllTrails ratings and photos.',status:'baked',files:'hikes.html',plug:'',link:ANT},
+ {id:'pl-photos',parent:'planner',type:'template',group:'Family Planning',name:'Photos',kick:'Picture library',
+  what:'All trip pictures in one place.',status:'baked',files:'photos.html',plug:'',link:ANT},
+ {id:'pl-short',parent:'planner',type:'template',group:'Family Planning',name:'Restaurant Shortlist',kick:'Where to eat',
+  what:'Shortlisted restaurants with notes and photos.',status:'baked',files:'shortlist.html',plug:'Photo Selector',link:ANT},
+ {id:'pl-res',parent:'planner',type:'template',group:'Family Planning',name:'Restaurant Research and Email',kick:'Ask for a table',
+  what:'Research shade per restaurant plus the reservation email.',status:'baked',files:'research.html',plug:'Restaurant research shade, Reservation email',link:ANT},
+ {id:'pl-inspo',parent:'planner',type:'template',group:'Family Planning',name:'Destination Inspo',kick:'Little notes and unique places',
+  what:'Culture, food, birds, music and the year-round events calendar.',status:'baked',files:'scrapbook.html',plug:'',link:ANT},
+ {id:'pl-map',parent:'planner',type:'template',group:'Family Planning',name:'Map',kick:'Trip map',
+  what:'Toggleable layers for restaurants, activities, forts and trails on free map tiles.',status:'baked',files:'map.html',plug:'',link:ANT},
+ {id:'pl-src',parent:'planner',type:'template',group:'Family Planning',name:'Sources',kick:'Where facts came from',
+  what:'The trust ladder and the list of websites behind each card.',status:'baked',files:'sources.html + sources-registry.js (the website list is Antigua specific)',plug:'',link:ANT},
+ {id:'pl-set',parent:'planner',type:'template',group:'Family Planning',name:'Settings',kick:'Trip settings',
+  what:'Calendar start and stop times. Nothing Antigua specific inside.',status:'live',files:'built into index.html',plug:'',link:ANT},
+ {id:'pl-tw',parent:'planner',type:'template',group:'Family Planning',name:'TreadWell: Antigua',kick:'Purposeful travel pages',
+  what:'Explore Activities, Activities Table and Vendor Outreach for Antigua. Already registered under TreadWell.',status:'live',files:'tw/ pages in the Antigua artifact',plug:'',link:ANT},
  {id:'photosel',type:'component',group:'Family Planning',name:'Photo Selector',kick:'Swap any picture',
   what:'Tap any picture to swap it: paste, choose a file, drop one in, or pick from photos already on the page. Zoom and drag to frame it, and each picture can go back to the original.',
   status:'live',ver:'v1.2',date:'Nov 29, 2026',img:'shot',svg:svg.photosel,link:ANT,
@@ -102,5 +137,5 @@ window.COMPONENTS=[
   used:[['Antigua research and email page','live']],
   files:'Antigua Dec 2026 artifact, research.html',newplace:''}
 ];
-window.COMPONENTS_META={version:'v1.3',updated:'Nov 29, 2026'};
+window.COMPONENTS_META={version:'v1.4',updated:'Nov 29, 2026'};
 })();
