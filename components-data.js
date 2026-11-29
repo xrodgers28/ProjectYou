@@ -1,4 +1,4 @@
-/* components-data.js v1.2, Nov 29, 2026
+/* components-data.js v1.3, Nov 29, 2026
    THE one list behind the Components page (components.html). Add a component = add one entry here.
    Rule (Scott, Nov 24 + Nov 29, 2026): every component is ONE shared file plus a small settings file per place.
    Never a baked-in copy. They were called "templates" before Nov 29, 2026; the word now is "components".
@@ -82,7 +82,7 @@ window.COMPONENTS=[
 
  {id:'photosel',group:'Family Planning',name:'Photo Selector',kick:'Swap any picture',
   what:'Tap any picture to swap it: paste, choose a file, drop one in, or pick from photos already on the page. Zoom and drag to frame it, and each picture can go back to the original.',
-  status:'live',ver:'v1.0',date:'Nov 29, 2026',svg:svg.photosel,link:'templates.html',
+  status:'live',ver:'v1.0',date:'Nov 29, 2026',svg:svg.photosel,link:'',
   used:[['Antigua Family Activity List: Activities and Itinerary pages','live']],
   files:'photo-selector.js + photo-selector-settings-*.js (one per page)',
   newplace:'Copy a settings file, change the prefix and frame shape, add the two script tags, call PS.open(...) when a picture is tapped. Pictures save on this device only for now.'},
