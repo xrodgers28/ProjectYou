@@ -1,4 +1,4 @@
-/* components-data.js v1.12, Nov 29, 2026
+/* components-data.js v1.13, Nov 29, 2026
    v1.12: NESTING. An entry with parent:'<id>' is a page that lives INSIDE that template. It shows as a list on the parent's card, not as its own card. status 'baked' = the page works but still has Antigua words and data inside it, so it is not yet a shell (shared file + small settings file per place).
    THE one list behind the Components page (components.html). Add a component = add one entry here.
    Rule (Scott, Nov 24 + Nov 29, 2026): every component is ONE shared file plus a small settings file per place.
@@ -87,10 +87,10 @@ window.COMPONENTS=[
   what:'The whole multi-page trip planner, built first for Antigua Dec 2026: itinerary, calendar, stay, activities, restaurants, map, inspo, sources and settings. Meant to be copied for any new trip. The pages listed inside are each one shell of it.',
   status:'design',ver:'v0.1 registered',date:'Nov 29, 2026',img:'',svg:svg.planner,link:ANT,
   used:[['Antigua Dec 2026','live']],
-  files:'Antigua Dec 2026 artifact. Shared today: photo-selector.js, color-pane-template.js. Per-place settings today: photo-selector-settings-*.js, calpane-settings-antigua.js, color-pane-settings-antigua.js.',
+  files:'Antigua Dec 2026 artifact. Shared today: itinerary.html, photo-selector.js, color-pane-template.js. Per-place settings today: itinerary-settings-antigua.js, photo-selector-settings-*.js, calpane-settings-antigua.js, color-pane-settings-antigua.js.',
   newplace:'Not one-step yet. Each page inside still has Antigua words and data baked in. The plan is to convert them one page at a time, each checked against the live Antigua site.'},
  {id:'pl-itin',parent:'planner',type:'template',group:'Family Planning',name:'Itinerary',kick:'Trip timeline',
-  what:'Flights, stay and car as dashboard cards and a vertical timeline with a picture on every event.',status:'baked',files:'itinerary.html',plug:'Photo Selector',link:ANT},
+  what:'Flights, stay and car as dashboard cards and a vertical timeline with a picture on every event. A new trip copies the settings file and changes only its contents.',status:'live',files:'itinerary.html (shared) + itinerary-settings-antigua.js (one per trip)',plug:'Photo Selector',link:ANT},
  {id:'pl-cal',parent:'planner',type:'template',group:'Family Planning',name:'Trip Calendar',kick:'Day-by-day calendar',
   what:'Drag activities and bookings onto the days, with layers and undo.',status:'baked',files:'built into index.html',plug:'Calendar edit pane',link:ANT},
  {id:'pl-stay',parent:'planner',type:'template',group:'Family Planning',name:'Accommodation',kick:'Where you stay',
@@ -137,5 +137,5 @@ window.COMPONENTS=[
   used:[['Antigua research and email page','live']],
   files:'Antigua Dec 2026 artifact, research.html',newplace:''}
 ];
-window.COMPONENTS_META={version:'v1.4',updated:'Nov 29, 2026'};
+window.COMPONENTS_META={version:'v1.5',updated:'Nov 29, 2026'};
 })();
