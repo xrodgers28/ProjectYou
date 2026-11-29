@@ -28,8 +28,21 @@ jobs:
           SB_ANON: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM
         run: |
           set -e
-          curl -s "$SB_URL/rest/v1/pages?select=path,gzb64" \
-            -H "apikey: $SB_ANON" -H "Authorization: Bearer $SB_ANON" > pages.json
+          # Only download pages changed since the last publish (saves most of the data allowance).
+          # First run, or no marker yet: fetch everything once.
+          SINCE=""
+          if [ -f .last-publish ]; then SINCE=$(cat .last-publish); fi
+          NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          if [ -n "$SINCE" ]; then
+            curl -s -G "$SB_URL/rest/v1/pages" --data-urlencode "select=path,gzb64" --data-urlencode "updated_at=gte.$SINCE" \
+              -H "apikey: $SB_ANON" -H "Authorization: Bearer $SB_ANON" > pages.json
+          else
+            curl -s "$SB_URL/rest/v1/pages?select=path,gzb64" \
+              -H "apikey: $SB_ANON" -H "Authorization: Bearer $SB_ANON" > pages.json
+          fi
+          node -e 'const r=JSON.parse(require("fs").readFileSync("pages.json","utf8")); if(!Array.isArray(r)){console.log("Bad response, stopping:",JSON.stringify(r).slice(0,200)); process.exit(1);}'
+          # Marker goes back 10 minutes so a page saved mid-run is never missed.
+          date -u -d "$NOW - 10 minutes" +%Y-%m-%dT%H:%M:%SZ > .last-publish
           node -e '
             const fs=require("fs"), zlib=require("zlib");
             const rows=JSON.parse(fs.readFileSync("pages.json","utf8"));
