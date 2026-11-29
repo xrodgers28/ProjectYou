@@ -216,6 +216,8 @@
   /* A subsection's pill. One notch smaller than a section's, because it is one level
      down and should not shout over its parent. */
   .sub-badge{padding:0 7px;border-radius:4px;display:inline-block;font-weight:700}
+  .sub-ico{display:inline-flex;vertical-align:-3px;margin-right:5px}
+  .sub-ico svg{width:16px;height:16px}
   li.subnode > .row .subbtns{display:inline-flex;align-items:center;gap:6px;margin-left:7px;
     opacity:0;transition:opacity .12s}
   li.subnode > .row:hover .subbtns,li.subnode > .row:focus-within .subbtns{opacity:1}
@@ -1825,7 +1827,7 @@
 <!-- v6.170 (Nov 25, 2026): the date at the top of Todays Tasks is now smaller, not bold, and set in Georgia (serif). -->
 <div id="app">
   <div class="pynav"><a href="mission.html" class="pn-logo"><img src="project-you-logo.png" alt="Project YOU"></a><span class="pn-group first"><span class="pn-label">To Do List</span><span class="pn-links"><a href="index.html" class="pn-link on">Todays<br>Tasks</a><a href="all-todos.html" class="pn-link">All<br>ToDos</a><a href="index.html#wheel" class="pn-link">Time Bandit<br>Wheel</a></span></span><span class="pn-group"><span class="pn-label">Habit Modules</span><span class="pn-links"><a href="habit-modules.html" class="pn-link">Cue Cards</a><a href="habit-worksheets.html" class="pn-link">Habit<br>Worksheets</a></span></span><span class="pn-group"><span class="pn-label">Quantified Self</span><span class="pn-links"><a href="qs-log.html" class="pn-link">Habits<br>Tracker</a><a href="qs-wheel.html" class="pn-link">Clarity<br>Compass</a><a href="life-snapshot.html" class="pn-link">Life<br>Snapshot</a></span></span><span class="pn-group"><span class="pn-label">Editors</span><span class="pn-links"><a href="daily-template.html" class="pn-link">Daily<br>Habits</a><a href="style-guide.html" class="pn-link">Style<br>Guide</a></span></span><span class="pn-group"><span class="pn-label">Operating System</span><span class="pn-links"><a href="build.html" class="pn-link">Components</a><a href="automated-tracking.html" class="pn-link">Automated<br>Tracking</a><a href="dfd.html" class="pn-link">Data Flow<br>Diagram</a><a href="blueprint.html" class="pn-link">Knowledge<br>Graph</a><a href="mission.html" class="pn-link">Mission<br>Control</a></span></span><span class="pn-group"><span class="pn-label">Parking Lot</span><span class="pn-links"><a href="future-travel.html" class="pn-link">Future<br>Travel</a><a href="connections.html" class="pn-link">Social</a><a href="movies.html" class="pn-link">Movies</a><a href="cheat-sheet.html" class="pn-link">Cheat<br>Sheet</a><a href="ai-tools.html" class="pn-link">AI<br>Tools</a></span></span><span class="pn-ver">v6.59</span><span style="display:flex;align-items:center;gap:10px;margin-left:8px;font-size:11.5px;color:#5b6270"><span class="synced">● live</span><a id="mastertoggle" class="vtoggle" style="cursor:pointer" title="Switch between the old board and the Master list">★ Master</a><a id="viewtoggle" class="vtoggle" style="cursor:pointer">🕐 Wheel</a><a id="s2btoggle" class="vtoggle" style="cursor:pointer" title="Show/hide the Send to All ToDos control on each task">⤳ Send-to: off</a><a id="undo" style="display:none;cursor:pointer">↶ undo</a><a id="signout" style="cursor:pointer">sign out</a></span><div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div><span id="whoami" style="display:none"></span><span id="who" style="display:none"></span></div>
-  <div class="wrap" style="max-width:1680px;margin:0 auto;padding:10px 16px 0"><div class="secbar"><h1>Todays Tasks</h1><span class="ver">v6.187</span><span class="date"></span><a class="waiting" id="waitchip" href="inbox.html" title="Captures from Drafts, waiting for you to approve them"></a></div></div>
+  <div class="wrap" style="max-width:1680px;margin:0 auto;padding:10px 16px 0"><div class="secbar"><h1>Todays Tasks</h1><span class="ver">v6.188</span><span class="date"></span><a class="waiting" id="waitchip" href="inbox.html" title="Captures from Drafts, waiting for you to approve them"></a></div></div>
   <div class="maincols">
     <aside class="calcol" id="calcol">
       <div class="cxwk" id="cxwk"></div>
@@ -2049,6 +2051,8 @@ let SECTION_COLORS = {};
    without sharing a colour. Scott, Aug 25: "can sub tasks (like monday in this
    screenshot) get the highlight color functionality too?" */
 let SUB_COLORS = {};
+let SUB_ICONS = {};   /* v6.188: icon in front of a group name, keyed like SUB_COLORS */
+let SUB_ORIG = {};    /* v6.188: the name a group started with, so the pane can put it back */
 const subKey = (sec, sub) => String(sec) + '\u203a' + String(sub);
 
 const DISPLAY = { '📥 Inbox · uncategorized captures': '📥 Tasks to sort' };
@@ -2324,6 +2328,7 @@ async function load() {
   SECTION_COLORS = (scRes.data && scRes.data.value) ? JSON.parse(scRes.data.value) : {};
   Object.keys(SECTION_COLORS).forEach(n => { COLOR[n] = SECTION_COLORS[n]; });
   SUB_COLORS = (ucRes && ucRes.data && ucRes.data.value) ? JSON.parse(ucRes.data.value) : {};
+  try { await loadSubExtras(); } catch (e) { console.error('group icons did not load', e); }
   render();
   loadWaitingCount();
   await maybeClearHabits(); checkHabitConfetti();
@@ -3572,11 +3577,15 @@ function subHeader(name, count, sec) {
   row.appendChild(caret);
   const bullet = el('span', 'bullet'); bullet.appendChild(el('span', 'dot')); row.appendChild(bullet);
   const text = el('span', 'text');
+  const subIcon = SUB_ICONS[subKey(sec, name)] || '';
+  if (subIcon && window.PYColorPane) {
+    const ic = el('span', 'sub-ico'); ic.innerHTML = PYColorPane.iconSvg(subIcon, 'header'); text.appendChild(ic);
+  }
   /* Coloured or not, the name is still bold: the pill is a highlight, not a promotion. */
   let label;
   if (colour) {
     label = el('span', 'sub-badge', name);
-    label.style.background = colour; label.style.color = '#2b2b2b';
+    label.style.background = colour; label.style.color = (window.PYColorPane ? PYColorPane.ink(colour) : '#2b2b2b');
   } else {
     label = el('strong', '', name);
   }
@@ -3596,7 +3605,7 @@ function subHeader(name, count, sec) {
   const btns = el('span', 'subbtns');
   const dot = el('span', 'sec-swatch');
   dot.style.background = colour || '#d9dce1';
-  dot.title = 'Change this group\u2019s colour';
+  dot.title = 'Colour, icon and name for this group';
   dot.onclick = (e) => { e.stopPropagation(); openSubPalette(li, sec, name); };
   btns.appendChild(dot);
   row.appendChild(btns);
@@ -3605,26 +3614,52 @@ function subHeader(name, count, sec) {
   return li;
 }
 
-/* The same eleven house colours a section offers, plus a way back to plain, because a
-   colour you cannot undo is a trap. */
+/* v6.188: the old row of eleven swatches is gone. The dot now opens the shared colour pane
+   (color-pane-template.js): colours, your own colours, eyedropper, an icon in front, the name,
+   and a way back to how it started. The pane only reports what changed; this page saves it. */
 function openSubPalette(li, sec, name) {
-  const old = li.querySelector('.secpal'); if (old) { old.remove(); return; }
-  const cur = SUB_COLORS[subKey(sec, name)] || '';
-  const box = el('div', 'secpal');
-  box.appendChild(el('span', 'sp-lab', 'Colour'));
-  SECTION_PALETTE.forEach(c => {
-    const b = el('span', 'sp-sw'); b.style.background = c;
-    b.style.border = '2px solid ' + (cur === c ? '#2b2b2b' : 'transparent');
-    b.onclick = (e) => { e.stopPropagation(); setSubColor(sec, name, c); };
-    box.appendChild(b);
+  if (!window.PYColorPane) return;
+  let cur = name;
+  const dotEl = li.querySelector('.sec-swatch');
+  PYColorPane.open({
+    preset: 'header',
+    anchor: dotEl || li,
+    values: { color: SUB_COLORS[subKey(sec, name)] || null, icon: SUB_ICONS[subKey(sec, name)] || null, name: name },
+    onChange: (patch) => {
+      if ('color' in patch) setSubColor(sec, cur, patch.color || null);
+      if ('icon' in patch) setSubIcon(sec, cur, patch.icon || null);
+      if ('name' in patch) {
+        let nn = patch.name;
+        if (!nn) nn = SUB_ORIG[subKey(sec, cur)] || cur;   /* reset: back to the first name */
+        if (nn !== cur && !isHabitBandit({ subsection: cur })) { const from = cur; cur = nn; renameSub(sec, from, nn); }
+      }
+    }
   });
-  const none = el('span', 'sp-sw');
-  none.style.background = '#fff';
-  none.style.border = '2px solid ' + (cur ? '#d9dce1' : '#2b2b2b');
-  none.title = 'No colour';
-  none.onclick = (e) => { e.stopPropagation(); setSubColor(sec, name, null); };
-  box.appendChild(none);
-  li.insertBefore(box, li.children[1] || null);
+}
+
+async function loadSubExtras() {
+  const r = await sb.from('app_meta').select('key,value').in('key', ['sub_icons', 'sub_orig']);
+  (r.data || []).forEach(row => {
+    try { const v = JSON.parse(row.value); if (row.key === 'sub_icons') SUB_ICONS = v || {}; else SUB_ORIG = v || {}; } catch (e) { }
+  });
+  try { if (window.PYCP_SHARED) await PYCP_SHARED.hydrate(); } catch (e) { }
+}
+
+async function saveSubExtras() {
+  const now = new Date().toISOString();
+  try {
+    await sb.from('app_meta').upsert([
+      { key: 'sub_icons', value: JSON.stringify(SUB_ICONS), updated_at: now },
+      { key: 'sub_orig', value: JSON.stringify(SUB_ORIG), updated_at: now }
+    ]);
+  } catch (e) { console.error('could not save the group icon', e); }
+}
+
+async function setSubIcon(sec, name, icon) {
+  const k = subKey(sec, name);
+  if (icon) SUB_ICONS[k] = icon; else delete SUB_ICONS[k];
+  render();
+  await saveSubExtras();
 }
 
 async function setSubColor(sec, name, colour) {
@@ -3704,6 +3739,8 @@ async function renameSub(sec, oldName, newName) {
   });
   const ok = subKey(sec, oldName), nk = subKey(sec, newName);
   if (SUB_COLORS[ok] !== undefined) { SUB_COLORS[nk] = SUB_COLORS[ok]; delete SUB_COLORS[ok]; }
+  if (SUB_ICONS[ok] !== undefined) { SUB_ICONS[nk] = SUB_ICONS[ok]; delete SUB_ICONS[ok]; }
+  { const first = SUB_ORIG[ok] || oldName; delete SUB_ORIG[ok]; if (first !== newName) SUB_ORIG[nk] = first; }
   if (collapsed['sub:' + oldName] !== undefined) collapsed['sub:' + newName] = collapsed['sub:' + oldName];
   render();
   const now = new Date().toISOString();
@@ -3715,6 +3752,7 @@ async function renameSub(sec, oldName, newName) {
     await sb.from('todos').update({ origin_subsection: newName, updated_at: now })
       .eq('origin_section', sec).eq('origin_subsection', oldName);
     await sb.from('app_meta').upsert({ key: 'sub_colors', value: JSON.stringify(SUB_COLORS), updated_at: now });
+    await saveSubExtras();
   } catch (e) {
     console.error('could not finish renaming the group', e);
     toast('Renamed on screen, but it did not save — reload before doing anything else');
@@ -3758,6 +3796,11 @@ async function renameSection(oldName, newName) {
       SUB_COLORS[subKey(newName, k.slice(pref.length))] = SUB_COLORS[k];
       delete SUB_COLORS[k];
     }
+  });
+  [SUB_ICONS, SUB_ORIG].forEach(M => {
+    Object.keys(M).forEach(k => {
+      if (k.indexOf(pref) === 0) { M[subKey(newName, k.slice(pref.length))] = M[k]; delete M[k]; }
+    });
   });
   if (collapsed['sec:' + oldName] !== undefined) collapsed['sec:' + newName] = collapsed['sec:' + oldName];
   render();
@@ -10345,7 +10388,7 @@ function mDragEndOn(node){
 function mXDraggable(node){
   mHostDnd();
   node.draggable = true;
-  /* v6.187, Scott Nov 29: "when I go to type in the todo area sometimes it converts the entire
+  /* v6.188, Scott Nov 29: "when I go to type in the todo area sometimes it converts the entire
      task text to a drag and drop". The old guard asked the DRAG where it began, and a drag always
      answers "the row", so it never saw that the press was on the words. Now the row remembers
      where the mouse actually went down, and a press on the task words, a field, a button or the
@@ -11570,7 +11613,7 @@ render = function(){
      the drift day-boundary-rule exists to stop. py-day.js loads in the HEAD so PY is
      defined by the time this runs. The wheel overwrites this when a past day is on. -->
 <script>(function(){var e=document.querySelector('.secbar .date');if(!e)return;var t;try{var p=PY.today().split('-');t=new Date(Date.UTC(+p[0],+p[1]-1,+p[2],12,0,0)).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'});}catch(x){t=new Date().toLocaleDateString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric'});}e.textContent=t;})();</script>
-<script src="gap-nudge.js"></script><script src="task-moves.js"></script><script>try{ window.PYMoves && PYMoves.loadPlaces().catch(function(){}); }catch(e){}</script><script src="nav-config.js"></script><script src="navpatch.js"></script><script src="cue-visits.js"></script>
+<script src="color-pane-template.js"></script><script src="color-pane-shared-palette.js"></script><script src="color-pane-settings-header.js"></script><script src="gap-nudge.js"></script><script src="task-moves.js"></script><script>try{ window.PYMoves && PYMoves.loadPlaces().catch(function(){}); }catch(e){}</script><script src="nav-config.js"></script><script src="navpatch.js"></script><script src="cue-visits.js"></script>
 <script>
 (function(){var K='py_pillmark',m='none';try{m=localStorage.getItem(K)||'none'}catch(e){}
 function ap(){document.body.setAttribute('data-pmark',m);document.querySelectorAll('#cxpm button').forEach(function(b){b.classList.toggle('on',b.dataset.m===m)})}
