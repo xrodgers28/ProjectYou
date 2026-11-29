@@ -1,4 +1,4 @@
-/* components-data.js v1.1, Nov 29, 2026
+/* components-data.js v1.2, Nov 29, 2026
    THE one list behind the Components page (components.html). Add a component = add one entry here.
    Rule (Scott, Nov 24 + Nov 29, 2026): every component is ONE shared file plus a small settings file per place.
    Never a baked-in copy. They were called "templates" before Nov 29, 2026; the word now is "components".
@@ -11,6 +11,7 @@ var C='#2f8f7a',B='#3f6f8f',P='#a04a6a';
 function S(bg,fg,inner){return '<svg viewBox="0 0 560 350" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="560" height="350" fill="'+bg+'"/>'+inner+'</svg>';}
 function rows(fg,n,x,y,w,gap,h){var s='';for(var i=0;i<n;i++){s+='<rect x="'+x+'" y="'+(y+i*gap)+'" width="'+(w-(i%3)*38)+'" height="'+h+'" rx="'+(h/2)+'" fill="'+fg+'" opacity="'+(0.35+i*0.1)+'"/>';}return s;}
 var svg={
+ photosel:S('#f4eef1',P,'<rect x="110" y="50" width="340" height="230" rx="16" fill="#fff" stroke="'+P+'" stroke-width="4"/><circle cx="220" cy="130" r="30" fill="'+P+'" opacity=".45"/><path d="M110 250 L210 170 L290 230 L350 180 L450 262 L450 264 Q450 280 434 280 L126 280 Q110 280 110 264 Z" fill="'+P+'" opacity=".6"/><circle cx="410" cy="82" r="22" fill="'+P+'"/><path d="M402 82 h16 M410 74 v16" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="150" y="304" width="260" height="14" rx="7" fill="'+P+'" opacity=".35"/>'),
  outreach:S('#e6f2ef',C,'<rect x="70" y="50" width="420" height="250" rx="16" fill="#fff" stroke="'+C+'" stroke-width="3" opacity=".95"/>'+[0,1,2,3].map(function(i){return '<rect x="96" y="'+(80+i*54)+'" width="38" height="28" rx="5" fill="none" stroke="'+C+'" stroke-width="3"/><path d="M98 84 L115 98 L132 84" fill="none" stroke="'+C+'" stroke-width="3"/><rect x="152" y="'+(86+i*54)+'" width="'+(230-i*20)+'" height="14" rx="7" fill="'+C+'" opacity=".5"/><circle cx="450" cy="'+(94+i*54)+'" r="13" fill="'+C+'" opacity="'+(i<2?1:.3)+'"/>';}).join('')),
  frame:S('#eef3e6','#4E6E2E','<rect x="50" y="40" width="460" height="46" rx="12" fill="#4E6E2E" opacity=".85"/>'+[0,1,2,3,4].map(function(i){return '<rect x="'+(64+i*88)+'" y="100" width="76" height="28" rx="14" fill="'+(i==1?'#4E6E2E':'#fff')+'" stroke="#4E6E2E" stroke-width="2"/>';}).join('')+'<rect x="50" y="150" width="460" height="150" rx="14" fill="#fff" stroke="#4E6E2E" stroke-width="2" stroke-dasharray="8 6"/><text x="280" y="232" font-family="Arial" font-size="22" font-weight="700" fill="#4E6E2E" text-anchor="middle" opacity=".7">each place fills this</text>'),
  daily:S('#e6f2ef',C,'<circle cx="190" cy="175" r="95" fill="none" stroke="'+C+'" stroke-width="34" opacity=".3"/><path d="M190 80 A95 95 0 1 1 100 205" fill="none" stroke="'+C+'" stroke-width="34" stroke-linecap="round"/><circle cx="190" cy="175" r="24" fill="'+C+'"/>'+rows(C,5,330,100,170,38,20)),
@@ -79,6 +80,12 @@ window.COMPONENTS=[
   used:[['Every project','live']],
   files:'_Global Assets/Session-Summary-Page-Template.html',newplace:''},
 
+ {id:'photosel',group:'Family Planning',name:'Photo Selector',kick:'Swap any picture',
+  what:'Tap any picture to swap it: paste, choose a file, drop one in, or pick from photos already on the page. Zoom and drag to frame it, and each picture can go back to the original.',
+  status:'live',ver:'v1.0',date:'Nov 29, 2026',svg:svg.photosel,link:'templates.html',
+  used:[['Antigua Family Activity List: Activities and Itinerary pages','live']],
+  files:'photo-selector.js + photo-selector-settings-*.js (one per page)',
+  newplace:'Copy a settings file, change the prefix and frame shape, add the two script tags, call PS.open(...) when a picture is tapped. Pictures save on this device only for now.'},
  {id:'calpane',group:'Family Planning',name:'Calendar edit pane',kick:'Next to build',
   what:'The side pane on the Antigua trip calendar for editing an event: colors with a custom picker, undo, saved colors. You asked on Nov 25 to make it a component for Project YOU and TreadWell.',
   status:'tobuild',ver:'not yet',date:'',svg:svg.calpane,link:ANT,

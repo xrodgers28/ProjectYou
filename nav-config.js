@@ -26,7 +26,7 @@ window.NAV_CONFIG = {
     /* Nov 25 2026, Scott: the Projects drop-down is his full project list, in his order. */
     { "label": "All Projects", "href": "projects.html", "children": [
       { "label": "TreadWell", "href": "treadwell.html" },
-      { "label": "TreadWell Templates", "href": "https://claude.ai/artifact/EhPkzn9RfYKRnNE4fzaCFx" },
+      /* Nov 29 2026, Scott: the TreadWell Templates link moved into Editors > Components. */
       { "label": "TreadWell: Antigua Back Room", "href": "https://claude.ai/artifact/L9MU3CbtSgBkFRPmCRgqrS" },
       { "label": "TreadWell: Boston Back Room", "href": "https://claude.ai/artifact/SFHX4Pedqa6u1jnX1CSA1L" },
       { "label": "TreadWell: MV Back Room", "href": "https://claude.ai/artifact/A23yRyxMFDofStBkVMRr1N" },
@@ -132,8 +132,8 @@ window.NAV_CONFIG = {
       { "label": "Recon Platforms", "href": "recon-editor.html" },
       /* Nov 27 2026, Scott: the Brain page (what Claude has learned about sorting and tagging tasks) lives under Editors. */
       { "label": "Brain", "href": "brain.html" },
-      /* Nov 29 2026, Scott: Templates page (Photo Selector first) lives under Editors. */
-      { "label": "Templates", "href": "templates.html" }
+      /* Nov 29 2026, Scott: what used to be called templates are now called components. ONE Editors item: the Components page (thumbnails and info for each, Photo Selector included). Another chat had added "Templates" (templates.html) the same day; merged here so there is a single entry. */
+      { "label": "Components", "href": "components.html" }
     ] }
   ],
   "Operating System": [
@@ -366,7 +366,8 @@ window.PAGE_VERSIONS = {
   "badges.html": "v1.0",
   "modes-of-transport.html": "v1.12",
   "drink-log.html": "v1.3",
-  "editors.html": "v1.0",
+  "editors.html": "v1.1",
+  "components.html": "v1.0",
   "reconciliation.html": "v1.0",
   "recreational.html": "v1.3",
   "session-tracker-2026-08-18-compass-sources-shipped.html": "v1.0",
