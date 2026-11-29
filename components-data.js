@@ -98,7 +98,7 @@ window.COMPONENTS=[
   files:'Antigua Dec 2026 artifact, shortlist.html and research.html',newplace:'Built by hand for each shortlisted restaurant today.'},
  {id:'resmail',type:'component',group:'Family Planning',name:'Reservation email',kick:'Ask for a table',
   what:'The restaurant reservation email, with a no-set-time option and a single backup night. Sent list drag-reorders.',
-  status:'live',ver:'live',date:'',svg:svg.email,link:ANT,
+  status:'live',ver:'live',date:'',img:'shot',svg:svg.email,link:ANT,
   used:[['Antigua research and email page','live']],
   files:'Antigua Dec 2026 artifact, research.html',newplace:''}
 ];
