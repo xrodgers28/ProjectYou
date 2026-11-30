@@ -1,4 +1,4 @@
-/* components-data.js v1.19, Nov 29, 2026
+/* components-data.js v1.20, Nov 29, 2026
    v1.18: Pet pickup component added (calendar dog pickup and drop-off).
    v1.12: NESTING. An entry with parent:'<id>' is a page that lives INSIDE that template. It shows as a list on the parent's card, not as its own card. status 'baked' = the page works but still has Antigua words and data inside it, so it is not yet a shell (shared file + small settings file per place).
    THE one list behind the Components page (components.html). Add a component = add one entry here.
@@ -129,7 +129,7 @@ window.COMPONENTS=[
   used:[['Test page','built, works'],['Antigua calendar','live'],['Todays Tasks headers','live']],
   files:'CoWork / _Global Assets / Templates: ColorPane-Template, Shared-Palette, Settings-CalendarBlock, Settings-Header, Demo (all v1.0, Nov 29, 2026)',newplace:'Load the template and shared colors, add one settings file, call open when something is tapped. Antigua carries an exact copy of the template plus its own settings file; the nightly check flags it if the copy drifts. Picked over the Calendar edit pane test (calendar-edit-pane.js, retired, kept) on Nov 29, 2026.'},
  {id:'petpickup',type:'component',group:'Family Planning',name:'Pet pickup',kick:'Dog pickup and drop-off',
-  what:'A little dog emoji and a one-line note for when a pet is picked up and dropped off. Two small dog blocks land on the calendar grid at the pickup time and the drop-off time (each with its own date), and a Pet pickup card in the side panel holds the name, emoji, dates and times. Any calendar can switch it on or off.',
+  what:'Drag the Zingo pickup or drop-off chip from the side panel onto a day and it lands at the time you drop it. A little dog emoji and a one-line note for when a pet is picked up and dropped off. Two small dog blocks land on the calendar grid at the pickup time and the drop-off time (each with its own date), and a Pet pickup card in the side panel holds the name, emoji, dates and times. Any calendar can switch it on or off.',
   status:'live',ver:'v1.0',date:'Nov 29, 2026',img:'shot',svg:svg.petpickup,link:ANT,
   used:[['Antigua calendar (Zingo)','live'],['Todays Tasks calendar','not yet'],['TreadWell calendar','not yet']],
   files:'pet-pickup-template.js (master on the Project YOU site) + pet-pickup-settings-<place>.js. Antigua carries an exact copy of the template plus pet-pickup-settings-antigua.js.',
