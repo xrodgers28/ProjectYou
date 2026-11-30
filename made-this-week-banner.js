@@ -1,10 +1,12 @@
-/* What I made this week, habits dashboard banner. v2.4 (Nov 29, 2026).
+/* What I made this week, habits dashboard banner. v2.5 (Nov 29, 2026).
    Scott's weekly highlight reel. The window shade suggests what he made that week, he taps the
    ones worth showing off (or types his own and tags it with a label), presses "Take screenshots
    and build banner", and the closed strip becomes a contact sheet of real screenshots of those
    pages. Once built, only a tiny grey Edit at the bottom right opens it again.
    Picks live in made_items, labels in made_labels, pictures in made_shots. A picked page with no
    picture yet asks for one (a made_shots row with no image) and the overnight job takes it.
+   v2.5, Scott: the week arrows moved up to sit on the right of the "Tap the ones worth showing off" line,
+   in the empty space there, instead of at the very bottom.
    v2.4, Scott: small week arrows at the bottom of the drop-down step back and forward a week at a
    time, so he can tidy past weeks without leaving it. It all feeds his Year In Review, so it is worth
    getting right. The dashboard's own week picker still moves the banner too.
@@ -76,7 +78,7 @@ var CSS=".wrap{font-family:Roboto,Arial,sans-serif;color:#1f2a44;position:relati
 +".edit{position:absolute;right:0;bottom:-2px;font:inherit;font-size:11px;color:#a9afb8;background:none;border:0;padding:2px 3px;cursor:pointer}"
 +".edit:hover{color:#5b6472}"+".edit.up{top:4px;bottom:auto}"
 +".shade{border-top:1px solid #e3e7ee;padding:12px 0 4px}"
-+".lead{margin:0 0 9px;font-size:12px;color:#5b6472}"
++".ltop{display:flex;align-items:center;gap:10px;margin:0 0 9px}.ltop .lead{margin:0;flex:1}.ltop .wk{margin:0 0 0 auto;flex:none}"+".lead{margin:0 0 9px;font-size:12px;color:#5b6472}"
 +".grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:7px}"
 +".opt{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;font:inherit;font-size:12.5px;color:#1f2a44;background:#fff;border:1px solid #e3e7ee;border-radius:8px;padding:7px 9px;cursor:pointer}"
 +".opt:hover{border-color:#c6d0dc}"
@@ -136,7 +138,7 @@ function mount(host){
   return h+'</div>'}
 
  function shadeHTML(){
-  var h='<div class="shade"><p class="lead">Tap the ones worth showing off, up to '+MAX+'. Tap the x to take one off the list.</p>';
+  var h='<div class="shade"><div class="ltop"><p class="lead">Tap the ones worth showing off, up to '+MAX+'. Tap the x to take one off the list.</p>'+wkHTML()+'</div>';
   if(gone)h+='<div class="undo"><span>Took &ldquo;'+esc(gone.title)+'&rdquo; off the list.</span><button type="button" data-a="undo">Undo</button></div>';
   h+='<div class="grid">'+items.map(function(it,i){
    var has=it.path&&shots[it.path];
@@ -153,8 +155,9 @@ function mount(host){
   h+='</div><input id="pf" type="file" accept="image/*" style="position:absolute;left:-9999px;width:1px;height:1px" aria-label="Choose a picture"><p class="err">'+esc(err)+'</p>';
   h+='<div class="foot">'+askHTML()+'<span class="st">'+esc(stat)+'</span>'
    +'<button class="go" type="button" data-a="build"'+(busy?' disabled':'')+'>'+(busy?'Taking screenshots...':'Take screenshots and build banner')+'</button></div>'
-   +'<div class="wk"><button type="button" data-a="wkprev" aria-label="Week before" title="Week before">&lsaquo;</button><span>'+esc(pretty(week))+' to '+esc(pretty(wkEnd))+'</span><button type="button" data-a="wknext" aria-label="Week after" title="Week after"'+(isNow()?' disabled':'')+'>&rsaquo;</button></div></div>';
+   +'</div>';
   return h}
+ function wkHTML(){return '<div class="wk"><button type="button" data-a="wkprev" aria-label="Week before" title="Week before">&lsaquo;</button><span>'+esc(pretty(week))+' to '+esc(pretty(wkEnd))+'</span><button type="button" data-a="wknext" aria-label="Week after" title="Week after"'+(isNow()?' disabled':'')+'>&rsaquo;</button></div>'}
 
  function clock(ts){try{return new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'}).format(new Date(ts)).replace(' ','').toLowerCase()}catch(e){return ''}}
  function askHTML(){
