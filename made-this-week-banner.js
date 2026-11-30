@@ -1,10 +1,12 @@
-/* What I made this week, habits dashboard banner. v2.5 (Nov 29, 2026).
+/* What I made this week, habits dashboard banner. v2.6 (Nov 30, 2026).
    Scott's weekly highlight reel. The window shade suggests what he made that week, he taps the
    ones worth showing off (or types his own and tags it with a label), presses "Take screenshots
    and build banner", and the closed strip becomes a contact sheet of real screenshots of those
    pages. Once built, only a tiny grey Edit at the bottom right opens it again.
    Picks live in made_items, labels in made_labels, pictures in made_shots. A picked page with no
    picture yet asks for one (a made_shots row with no image) and the overnight job takes it.
+   v2.6, Scott: suggestions Claude added from its notes (Aug to mid Sep, chats it cannot search) carry a
+   small amber "From Claude's notes, check this" line so he can confirm or x them.
    v2.5, Scott: the week arrows moved up to sit on the right of the "Tap the ones worth showing off" line,
    in the empty space there, instead of at the very bottom.
    v2.4, Scott: small week arrows at the bottom of the drop-down step back and forward a week at a
@@ -146,7 +148,7 @@ function mount(host){
     :(it.path&&it.path.indexOf(':')<0?'<span class="cam">picture to come</span>'
     :'<button class="camb" type="button" data-a="picfor" data-i="'+i+'">add a picture</button>');
    var main=editing===i?'<input class="ed" id="ed" type="text" maxlength="80" value="'+esc(it.title)+'" aria-label="Change the wording">'
-    :'<button class="pickbtn" type="button" data-a="pick" data-i="'+i+'" aria-label="Show this off"><span class="box">'+(it.picked?'&#10003;':'')+'</span><span class="t">'+esc(it.title)+'</span></button>';
+    :'<button class="pickbtn" type="button" data-a="pick" data-i="'+i+'" aria-label="Show this off"><span class="box">'+(it.picked?'&#10003;':'')+'</span><span class="t">'+esc(it.title)+(it.source==='claude-notes'?'<em style="color:#b8801f">From Claude\'s notes, check this</em>':'')+'</span></button>';
    return '<div class="opt" aria-pressed="'+(it.picked?'true':'false')+'">'+main+(editing===i?'':note)+'<i class="dot" style="background:'+colorOf(it.label)+'"></i>'+(editing===i?'<button class="pen" type="button" data-a="edsave" aria-label="Save the wording" title="Save">&#10003;</button>':'<button class="pen" type="button" data-a="ed" data-i="'+i+'" aria-label="Change the wording" title="Change the wording">&#9998;</button>')+'<button class="x" type="button" data-a="x" data-i="'+i+'" aria-label="Take this off the list" title="Take this off the list">&times;</button></div>'}).join('')+'</div>';
   h+='<div class="own"><h4>Add your own</h4><div class="r"><input id="own" type="text" value="'+esc(draft)+'" placeholder="Rewrote the TreadWell story" aria-label="Your own highlight"><button class="b'+(pend?' on':'')+'" type="button" data-a="pic">'+(pend?'Picture ready':'Add a picture')+'</button><button class="b" type="button" data-a="add">Add mine</button></div>';
   h+='<div class="chips">'+labels.map(function(l,i){return '<button class="chip" type="button" data-a="lab" data-i="'+i+'" aria-pressed="'+(i===cur?'true':'false')+'"><i class="dot" style="background:'+l.color+'"></i>'+esc(l.name)+'</button>'}).join('')
