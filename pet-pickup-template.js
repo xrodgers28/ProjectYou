@@ -1,4 +1,5 @@
-/* Pet pickup: MASTER component, v1.4 (Nov 29, 2026): untick a page and nothing from this setting shows there (not even the chips).
+/* Pet pickup: MASTER component, v1.5 (Nov 29, 2026): dog emoji flipped to face right.
+   v1.4: untick a page and nothing from this setting shows there (not even the chips).
    v1.3: tick where it shows: Itinerary, Calendar or both.
    pp.itineraryEvents() gives timeline entries for an Itinerary page. Settings tab card has the two tick boxes.
    v1.2: also mounts in a Settings tab (mount(el,{full:true}))
@@ -21,6 +22,8 @@
   function dlab(v) { if (!v) return ''; var p = v.split('-'); return MON[+p[1] - 1] + ' ' + (+p[2]) + ', ' + p[0]; }
   function toMin(v) { var p = v.split(':'); return (+p[0]) * 60 + (+p[1]); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  /* dog emojis face left; flip them so they face right */
+  function face(e) { return e === '\ud83d\udc36' ? e : '<span style="display:inline-block;transform:scaleX(-1)">' + e + '</span>'; }
   var cssDone = false;
   function css() {
     if (cssDone) return; cssDone = true;
@@ -84,7 +87,7 @@
       c.innerHTML = r.full
         ? '<div class="pypp-head"><span style="font-size:.9rem;font-weight:600">Show ' + esc(st.name) + "'s pickup on" + '</span></div>' + where + '<div class="pypp-sent"></div><div class="pypp-fields">' + fields + '</div>'
         : '<div class="pypp-head"><h2 style="margin:0">Pet pickup</h2>' + sw + '</div>' +
-          '<div class="pypp-chips"><div class="pypp-chip" draggable="true" data-drag="pickup">' + st.emoji + ' ' + esc(st.name) + ' pickup<small>drag onto a day</small></div><div class="pypp-chip" draggable="true" data-drag="dropoff">' + st.emoji + ' ' + esc(st.name) + ' drop-off<small>drag onto a day</small></div></div>' +
+          '<div class="pypp-chips"><div class="pypp-chip" draggable="true" data-drag="pickup">' + face(st.emoji) + ' ' + esc(st.name) + ' pickup<small>drag onto a day</small></div><div class="pypp-chip" draggable="true" data-drag="dropoff">' + face(st.emoji) + ' ' + esc(st.name) + ' drop-off<small>drag onto a day</small></div></div>' +
           '<div class="pypp-sent"></div><details class="pypp-det"><summary>Edit name, emoji, dates and times</summary>' + fields + '</details>';
       r.sentEl = c.querySelector('.pypp-sent'); paintSentence();
       c.addEventListener('dragstart', function (e) {
@@ -110,7 +113,7 @@
       var m = toMin(time), top = o.minToY(Math.max(m, o.startMin));
       var b = document.createElement('div'); b.className = 'pypp-block';
       b.style.top = top + 'px';
-      b.innerHTML = st.emoji + ' <b>' + esc(label) + '</b> ' + t12(time);
+      b.innerHTML = face(st.emoji) + ' <b>' + esc(label) + '</b> ' + t12(time);
       b.title = st.name + ' ' + label.toLowerCase() + ' ' + t12(time);
       return b;
     }
@@ -135,5 +138,5 @@
     return { state: st, itineraryEvents: itineraryEvents, mount: mount, dropAt: dropAt, blocksForDay: blocksForDay, sentence: sentence,
       setState: function (n) { for (var k in n) st[k] = n[k]; roots.forEach(render); if (cfg.onChange) cfg.onChange(st); } };
   }
-  window.PYPetPickup = { create: create, version: '1.4' };
+  window.PYPetPickup = { create: create, version: '1.5' };
 })();
