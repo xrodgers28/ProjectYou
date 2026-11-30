@@ -1,0 +1,90 @@
+/* Pet pickup: MASTER component, v1.0 (Nov 29, 2026)
+   A little dog emoji plus a pickup block and a drop-off block on a calendar's time grid,
+   and a "Pet pickup" setting card (name, emoji, pickup date and time, drop-off date and time).
+   Any calendar can switch it on. Each page keeps its own settings file.
+   Usage:
+     var pp = PYPetPickup.create({ prefix:'pypp-antigua-', name:'Zingo', emoji:'🐕',
+        storage:{ load:function(){return obj||null}, save:function(obj){} }, onChange:function(){ redrawGrid(); } });
+     pp.mount(document.getElementById('petbox'));            // the settings card
+     pp.blocksForDay('2026-12-22', { minToY:function(min){...}, startMin:360 })  // array of elements for that day's column
+*/
+(function () {
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function t12(v) { if (!v) return ''; var p = v.split(':'), h = +p[0], s = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return h + ':' + p[1] + s; }
+  function dlab(v) { if (!v) return ''; var p = v.split('-'); return MON[+p[1] - 1] + ' ' + (+p[2]) + ', ' + p[0]; }
+  function toMin(v) { var p = v.split(':'); return (+p[0]) * 60 + (+p[1]); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var cssDone = false;
+  function css() {
+    if (cssDone) return; cssDone = true;
+    var s = document.createElement('style');
+    s.textContent =
+      '.pypp-card{margin-top:12px;padding-top:10px;border-top:1px solid #e4e0d8;font-family:inherit}' +
+      '.pypp-card h2{font-size:12px;margin:0 0 6px;color:#6b6b66;text-transform:uppercase;letter-spacing:.06em}' +
+      '.pypp-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}' +
+      '.pypp-switch{font-size:11px;font-weight:700;border:1px solid #e4e0d8;border-radius:999px;padding:2px 9px;background:#fff;cursor:pointer;font-family:inherit}' +
+      '.pypp-switch.on{background:#fff4d6;border-color:#c9a227}' +
+      '.pypp-card label{display:block;font-size:10px;color:#6b6b66;margin:6px 0 2px}' +
+      '.pypp-card input{width:100%;box-sizing:border-box;padding:5px 6px;border:1px solid #e4e0d8;border-radius:6px;font:12px inherit;font-family:inherit;background:#fff;color:inherit}' +
+      '.pypp-two{display:grid;grid-template-columns:1fr;gap:4px}' +
+      '.pypp-emo{display:flex;gap:4px;margin-top:2px}.pypp-emo button{font-size:16px;padding:1px 6px;border:1px solid #e4e0d8;border-radius:6px;background:#fff;cursor:pointer}' +
+      '.pypp-emo button.on{border-color:#1f6f5c;background:#eaf4f0}' +
+      '.pypp-sent{margin-top:8px;padding:6px 8px;background:#fff4d6;border-radius:6px;font-size:11px;line-height:1.35}' +
+      '.pypp-block{position:absolute;right:3px;width:calc(52% - 3px);min-height:20px;background:#fff4d6;border:1px dashed #c9a227;border-radius:6px;padding:2px 5px;font-size:11px;line-height:1.3;color:#4a3a08;overflow:hidden;pointer-events:none;z-index:4;box-shadow:0 1px 2px rgba(0,0,0,.08)}';
+    document.head.appendChild(s);
+  }
+  function create(cfg) {
+    css();
+    cfg = cfg || {};
+    var st = { on: true, name: cfg.name || 'Pet', emoji: cfg.emoji || '🐕', pickDate: '', pickTime: '', dropDate: '', dropTime: '' };
+    try { var saved = cfg.storage && cfg.storage.load && cfg.storage.load(); if (saved) for (var k in saved) st[k] = saved[k]; } catch (e) { }
+    var root = null, sentEl = null;
+    function save() { try { cfg.storage && cfg.storage.save && cfg.storage.save(st); } catch (e) { } }
+    function changed() { save(); paintSentence(); try { cfg.onChange && cfg.onChange(st); } catch (e) { } }
+    function sentence() {
+      var a = st.pickDate && st.pickTime ? 'picked up ' + dlab(st.pickDate) + ' at ' + t12(st.pickTime) : '';
+      var b = st.dropDate && st.dropTime ? 'dropped off ' + dlab(st.dropDate) + ' at ' + t12(st.dropTime) : '';
+      if (!a && !b) return 'Add a date and time below and ' + st.name + "'s pickup shows up on the calendar.";
+      return st.name + ' is ' + (a && b ? a + ' and ' + b : a || b) + '.';
+    }
+    function paintSentence() { if (sentEl) sentEl.textContent = st.emoji + ' ' + sentence(); }
+    function mount(el) {
+      root = el; el.innerHTML = '';
+      var c = document.createElement('div'); c.className = 'pypp-card';
+      var emos = ['🐕', '🐶', '🐩', '🦮'];
+      c.innerHTML =
+        '<div class="pypp-head"><h2 style="margin:0">Pet pickup</h2><button type="button" class="pypp-switch' + (st.on ? ' on' : '') + '" data-k="on">' + (st.on ? 'On' : 'Off') + '</button></div>' +
+        '<label>Pet name</label><input data-k="name" value="' + esc(st.name) + '">' +
+        '<label>Emoji</label><div class="pypp-emo">' + emos.map(function (e) { return '<button type="button" data-e="' + e + '"' + (e === st.emoji ? ' class="on"' : '') + '>' + e + '</button>'; }).join('') + '</div>' +
+        '<label>Pickup</label><div class="pypp-two"><input type="date" data-k="pickDate" value="' + esc(st.pickDate) + '"><input type="time" data-k="pickTime" value="' + esc(st.pickTime) + '"></div>' +
+        '<label>Drop-off</label><div class="pypp-two"><input type="date" data-k="dropDate" value="' + esc(st.dropDate) + '"><input type="time" data-k="dropTime" value="' + esc(st.dropTime) + '"></div>' +
+        '<div class="pypp-sent"></div>';
+      sentEl = c.querySelector('.pypp-sent'); paintSentence();
+      c.addEventListener('input', function (e) { var k = e.target.getAttribute('data-k'); if (!k || k === 'on') return; st[k] = e.target.value; changed(); });
+      c.addEventListener('click', function (e) {
+        var t = e.target;
+        if (t.getAttribute('data-k') === 'on') { st.on = !st.on; t.textContent = st.on ? 'On' : 'Off'; t.classList.toggle('on', st.on); changed(); }
+        var em = t.getAttribute('data-e');
+        if (em) { st.emoji = em; [].forEach.call(c.querySelectorAll('.pypp-emo button'), function (b) { b.classList.toggle('on', b.getAttribute('data-e') === em); }); changed(); }
+      });
+      el.appendChild(c);
+    }
+    function block(label, time, o) {
+      var m = toMin(time), top = o.minToY(Math.max(m, o.startMin));
+      var b = document.createElement('div'); b.className = 'pypp-block';
+      b.style.top = top + 'px';
+      b.innerHTML = st.emoji + ' <b>' + esc(label) + '</b> ' + t12(time);
+      b.title = st.name + ' ' + label.toLowerCase() + ' ' + t12(time);
+      return b;
+    }
+    function blocksForDay(d, o) {
+      var out = []; if (!st.on) return out;
+      if (st.pickDate === d && st.pickTime) out.push(block(st.name + ' pickup', st.pickTime, o));
+      if (st.dropDate === d && st.dropTime) out.push(block(st.name + ' drop-off', st.dropTime, o));
+      return out;
+    }
+    return { state: st, mount: mount, blocksForDay: blocksForDay, sentence: sentence,
+      setState: function (n) { for (var k in n) st[k] = n[k]; if (root) mount(root); if (cfg.onChange) cfg.onChange(st); } };
+  }
+  window.PYPetPickup = { create: create, version: '1.0' };
+})();
