@@ -1,10 +1,12 @@
-/* What I made this week, habits dashboard banner. v1.8 (Nov 24, 2026).
+/* What I made this week, habits dashboard banner. v1.9 (Nov 29, 2026).
    Scott's weekly highlight reel. The window shade suggests what he made that week, he taps the
    ones worth showing off (or types his own and tags it with a label), presses "Take screenshots
    and build banner", and the closed strip becomes a contact sheet of real screenshots of those
    pages. Once built, only a tiny grey Edit at the bottom right opens it again.
    Picks live in made_items, labels in made_labels, pictures in made_shots. A picked page with no
    picture yet asks for one (a made_shots row with no image) and the overnight job takes it.
+   v1.9, Scott: every suggestion has a small x to take it off the list. It is hidden, not lost: the
+   overnight job and Claude's chat search will not suggest it again, and an Undo shows for a moment.
    v1.8, Scott: the banner is always the same height, the one it had with four across. Everything
    stays on one row and the pictures get narrower as more are added, rather than wrapping onto a
    second row and making the banner taller. At six or more the titles are short, so the full title
@@ -71,7 +73,7 @@ var CSS=".wrap{font-family:Roboto,Arial,sans-serif;color:#1f2a44;position:relati
 +".opt[aria-pressed=true] .box{background:#3f6f8f;border-color:#3f6f8f}"
 +".pickbtn{flex:1;min-width:0;display:flex;align-items:flex-start;gap:8px;background:none;border:0;padding:0;font:inherit;font-size:12.5px;color:inherit;text-align:left;cursor:pointer}"+".opt .t{flex:1;min-width:0;line-height:1.3}"+".cam{font-size:9.5px;color:#b3bcc7;letter-spacing:.2px;white-space:nowrap;padding-top:2px}"+".camb{font:inherit;font-size:9.5px;color:#8d96a3;letter-spacing:.2px;white-space:nowrap;background:none;border:0;border-bottom:1px dotted #c6d0dc;padding:0 0 1px;margin-top:2px;cursor:pointer}"+".camb:hover{color:#3f6f8f;border-bottom-color:#3f6f8f}"+".b.on{border-color:#3f6f8f;color:#3f6f8f}"+".opt .t em{display:block;font-style:normal;font-size:9.5px;color:#b3bcc7;letter-spacing:.2px;margin-top:2px}"+".box{margin-top:1px}"
 
-+".dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}"
++".x{flex:none;width:18px;height:18px;margin:-1px -3px 0 0;border:0;border-radius:50%;background:none;color:#b3bcc7;font:inherit;font-size:14px;line-height:18px;text-align:center;cursor:pointer;padding:0}"+".x:hover{background:#f1f3f6;color:#c0453b}"+".undo{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:12px;color:#5b6472}"+".undo button{font:inherit;font-size:12px;color:#3f6f8f;background:none;border:0;border-bottom:1px dotted #3f6f8f;padding:0;cursor:pointer}"+".dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}"
 +".own{margin-top:10px;border:1px solid #e3e7ee;border-radius:8px;padding:9px 10px;background:#fbfcfd}"
 +".own h4{margin:0 0 7px;font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;color:#9aa6b4;font-weight:700}"
 +".r{display:flex;gap:7px}"
@@ -95,7 +97,7 @@ function mount(host){
  if(!host||host.getAttribute('data-mounted'))return;host.setAttribute('data-mounted','1');
  var root=host.attachShadow({mode:'open'});
  var week=monday(today()),wkEnd=plus(week,6);
- var labels=[],items=[],shots={},open=false,cur=0,newlab=false,draft='',err='',stat='',busy=false,ready=false,pend=null,picFor=null;
+ var labels=[],items=[],gone=null,goneT=null,shots={},open=false,cur=0,newlab=false,draft='',err='',stat='',busy=false,ready=false,pend=null,picFor=null;
  var $=function(q){return root.querySelector(q)};
  function sbc(){return (window.sb&&window.sb.from)?window.sb:null}
  function colorOf(n){for(var i=0;i<labels.length;i++)if(labels[i].name===n)return labels[i].color;return '#9aa6b4'}
@@ -118,13 +120,14 @@ function mount(host){
   return h+'</div>'}
 
  function shadeHTML(){
-  var h='<div class="shade"><p class="lead">Made '+esc(pretty(week))+' to '+esc(pretty(wkEnd))+'. Tap the ones worth showing off, up to '+MAX+'.</p>';
+  var h='<div class="shade"><p class="lead">Made '+esc(pretty(week))+' to '+esc(pretty(wkEnd))+'. Tap the ones worth showing off, up to '+MAX+'. Tap the x to take one off the list.</p>';
+  if(gone)h+='<div class="undo"><span>Took &ldquo;'+esc(gone.title)+'&rdquo; off the list.</span><button type="button" data-a="undo">Undo</button></div>';
   h+='<div class="grid">'+items.map(function(it,i){
    var has=it.path&&shots[it.path];
    var note=has?'<span class="cam">picture ready</span>'
     :(it.path&&it.path.indexOf(':')<0?'<span class="cam">picture to come</span>'
     :'<button class="camb" type="button" data-a="picfor" data-i="'+i+'">add a picture</button>');
-   return '<div class="opt" aria-pressed="'+(it.picked?'true':'false')+'"><button class="pickbtn" type="button" data-a="pick" data-i="'+i+'" aria-label="Show this off"><span class="box">'+(it.picked?'&#10003;':'')+'</span><span class="t">'+esc(it.title)+'</span></button>'+note+'<i class="dot" style="background:'+colorOf(it.label)+'"></i></div>'}).join('')+'</div>';
+   return '<div class="opt" aria-pressed="'+(it.picked?'true':'false')+'"><button class="pickbtn" type="button" data-a="pick" data-i="'+i+'" aria-label="Show this off"><span class="box">'+(it.picked?'&#10003;':'')+'</span><span class="t">'+esc(it.title)+'</span></button>'+note+'<i class="dot" style="background:'+colorOf(it.label)+'"></i><button class="x" type="button" data-a="x" data-i="'+i+'" aria-label="Take this off the list" title="Take this off the list">&times;</button></div>'}).join('')+'</div>';
   h+='<div class="own"><h4>Add your own</h4><div class="r"><input id="own" type="text" value="'+esc(draft)+'" placeholder="Rewrote the TreadWell story" aria-label="Your own highlight"><button class="b'+(pend?' on':'')+'" type="button" data-a="pic">'+(pend?'Picture ready':'Add a picture')+'</button><button class="b" type="button" data-a="add">Add mine</button></div>';
   h+='<div class="chips">'+labels.map(function(l,i){return '<button class="chip" type="button" data-a="lab" data-i="'+i+'" aria-pressed="'+(i===cur?'true':'false')+'"><i class="dot" style="background:'+l.color+'"></i>'+esc(l.name)+'</button>'}).join('')
    +'<button class="chip" type="button" data-a="newlab">+ New label</button></div>';
@@ -173,6 +176,8 @@ function mount(host){
   if(a!=='open'||!el.classList.contains('tile'))e.preventDefault();
   if(a==='open'){open=!open;err='';render();if(open)loadShots(items).then(render,function(){})}
   else if(a==='pick'){toggle(+el.getAttribute('data-i'))}
+  else if(a==='x'){dismiss(+el.getAttribute('data-i'))}
+  else if(a==='undo'){undo()}
   else if(a==='lab'){cur=+el.getAttribute('data-i');render()}
   else if(a==='newlab'){newlab=true;render();var n=$('#nl');if(n)n.focus()}
   else if(a==='savelab'){saveLabel(($('#nl')||{}).value)}
@@ -181,6 +186,15 @@ function mount(host){
   else if(a==='add'){addOwn()}
   else if(a==='build'){build()}});
 
+ function dismiss(i){var it=items[i];if(!it)return;err='';
+  items.splice(i,1);gone={it:it,at:i,title:it.title};
+  clearTimeout(goneT);goneT=setTimeout(function(){gone=null;if(open)render()},8000);render();
+  var sb=sbc();if(!sb||!it.id){err='Taken off this screen only. It did not save.';render();return}
+  sb.from('made_items').update({dismissed:true,picked:false,updated_at:new Date().toISOString()}).eq('id',it.id).then(function(r){
+   if(r&&r.error){err='Taken off this screen but it did not save.';render()}},function(){err='Taken off this screen but it did not save.';render()})}
+ function undo(){if(!gone)return;var g=gone;gone=null;clearTimeout(goneT);
+  items.splice(Math.min(g.at,items.length),0,g.it);render();
+  var sb=sbc();if(sb&&g.it.id)sb.from('made_items').update({dismissed:false,picked:!!g.it.picked,updated_at:new Date().toISOString()}).eq('id',g.it.id).then(function(){},function(){})}
  function toggle(i){var it=items[i];if(!it)return;err='';
   if(it.picked){it.picked=false}
   else{if(picks().length>=MAX){err='The strip is full. Untap one first.';render();return}
@@ -238,7 +252,7 @@ function mount(host){
   if(!sb){setTimeout(load,700);return}
   Promise.all([
    sb.from('made_labels').select('name,color,pos').order('pos'),
-   sb.from('made_items').select('id,title,label,path,picked,pos,source').eq('week',week).order('pos')
+   sb.from('made_items').select('id,title,label,path,picked,pos,source').eq('week',week).eq('dismissed',false).order('pos')
   ]).then(function(r){
    labels=(r[0]&&r[0].data)||[];if(!labels.length)labels=[{name:'Project YOU',color:'#e8a0b8',pos:1},{name:'TreadWell',color:'#2e8b9a',pos:2}];
    items=(r[1]&&r[1].data)||[];ready=true;render();
