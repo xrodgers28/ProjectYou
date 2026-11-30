@@ -1,10 +1,13 @@
-/* What I made this week, habits dashboard banner. v1.9 (Nov 29, 2026).
+/* What I made this week, habits dashboard banner. v2.0 (Nov 29, 2026).
    Scott's weekly highlight reel. The window shade suggests what he made that week, he taps the
    ones worth showing off (or types his own and tags it with a label), presses "Take screenshots
    and build banner", and the closed strip becomes a contact sheet of real screenshots of those
    pages. Once built, only a tiny grey Edit at the bottom right opens it again.
    Picks live in made_items, labels in made_labels, pictures in made_shots. A picked page with no
    picture yet asks for one (a made_shots row with no image) and the overnight job takes it.
+   v2.0, Scott: a "Find my big builds" button in the shade asks Claude to search this week's chats.
+   It goes to Claude's hourly to-do pickup (6am to 10pm), so new suggestions arrive within the hour;
+   the button then reads "Asked Claude at 10:40pm". Big builds only, at most 6, never one he x'd.
    v1.9, Scott: every suggestion has a small x to take it off the list. It is hidden, not lost: the
    overnight job and Claude's chat search will not suggest it again, and an Undo shows for a moment.
    v1.8, Scott: the banner is always the same height, the one it had with four across. Everything
@@ -89,7 +92,7 @@ var CSS=".wrap{font-family:Roboto,Arial,sans-serif;color:#1f2a44;position:relati
 +".legend{display:flex;gap:13px;flex-wrap:wrap;align-items:center;font-size:11px;color:#5b6472}"
 +".legend span{display:inline-flex;align-items:center;gap:6px}"
 +".st{font-size:11.5px;color:#9aa6b4}"
-+".go{margin-left:auto;font:inherit;font-size:12.5px;padding:8px 14px;border-radius:7px;border:1px solid #3f6f8f;background:#3f6f8f;color:#fff;cursor:pointer}"
++".ask{font:inherit;font-size:12px;padding:7px 12px;border:1px solid #d8dfe8;border-radius:7px;background:#fff;color:#1f2a44;cursor:pointer}"+".ask:hover{border-color:#3f6f8f;color:#3f6f8f}"+".ask[disabled]{color:#8d96a3;background:#f7f9fb;cursor:default;border-color:#e3e7ee}"+".go{margin-left:auto;font:inherit;font-size:12.5px;padding:8px 14px;border-radius:7px;border:1px solid #3f6f8f;background:#3f6f8f;color:#fff;cursor:pointer}"
 +".go:hover{background:#35607c}.go[disabled]{opacity:.6;cursor:default}"
 +"@media(max-width:760px){.strip{flex-direction:column;align-items:stretch;gap:9px}.ttl{width:auto}.reel{grid-template-columns:repeat(2,minmax(0,1fr))!important}.tile{height:86px}.go{margin-left:0;width:100%}}";
 
@@ -97,7 +100,7 @@ function mount(host){
  if(!host||host.getAttribute('data-mounted'))return;host.setAttribute('data-mounted','1');
  var root=host.attachShadow({mode:'open'});
  var week=monday(today()),wkEnd=plus(week,6);
- var labels=[],items=[],gone=null,goneT=null,shots={},open=false,cur=0,newlab=false,draft='',err='',stat='',busy=false,ready=false,pend=null,picFor=null;
+ var scan=null,labels=[],items=[],gone=null,goneT=null,shots={},open=false,cur=0,newlab=false,draft='',err='',stat='',busy=false,ready=false,pend=null,picFor=null;
  var $=function(q){return root.querySelector(q)};
  function sbc(){return (window.sb&&window.sb.from)?window.sb:null}
  function colorOf(n){for(var i=0;i<labels.length;i++)if(labels[i].name===n)return labels[i].color;return '#9aa6b4'}
@@ -133,10 +136,42 @@ function mount(host){
    +'<button class="chip" type="button" data-a="newlab">+ New label</button></div>';
   if(newlab)h+='<div class="r" style="margin-top:8px"><input id="nl" type="text" placeholder="Family Planning" aria-label="New label name"><button class="b" type="button" data-a="savelab">Save label</button></div>';
   h+='</div><input id="pf" type="file" accept="image/*" style="position:absolute;left:-9999px;width:1px;height:1px" aria-label="Choose a picture"><p class="err">'+esc(err)+'</p>';
-  h+='<div class="foot"><span class="st">'+esc(stat)+'</span>'
+  h+='<div class="foot">'+askHTML()+'<span class="st">'+esc(stat)+'</span>'
    +'<button class="go" type="button" data-a="build"'+(busy?' disabled':'')+'>'+(busy?'Taking screenshots...':'Take screenshots and build banner')+'</button></div></div>';
   return h}
 
+ function clock(ts){try{return new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'}).format(new Date(ts)).replace(' ','').toLowerCase()}catch(e){return ''}}
+ function askHTML(){
+  if(scan&&(scan.status==='queued'||scan.status==='working'||scan.status==='sending'))
+   return '<button class="ask" type="button" disabled title="Claude picks this up within the hour, 6am to 10pm">'+(scan.status==='sending'?'Asking Claude...':'Asked Claude at '+esc(clock(scan.at)))+'</button>';
+  var lbl=scan&&scan.status==='review'?'Searched at '+esc(clock(scan.done||scan.at))+'. Search again':'Find my big builds in chats';
+  return '<button class="ask" type="button" data-a="ask" title="Claude searches this week\'s chats and adds up to 6 big builds here, within the hour">'+lbl+'</button>'}
+ var ASK_NOTE="Search Scott's chats for big builds this week and add them as suggestions to the What I made this week banner. "
+  +"WEEK: Monday WEEKSTART to today (New York, the day ends at 2am). "
+  +"HOW: use the past-chat tools (recent_chats with after = the Monday, paging back with before; conversation_search if helpful). Also look at the site publish history (publish_hook_log, pages_archive) and files changed since Monday in the Project YOU and CoWork/TreadWell folders. "
+  +"WHAT COUNTS (Scott, Nov 29, 2026): new pages, banners, cards, components and tools only. No fixes, tweaks or bug hunts. At most 6 new per search. "
+  +"NEVER add anything already in made_items for that week, INCLUDING rows with dismissed = true (Scott took those off with the x); compare by meaning, not exact words. "
+  +"ADD each as a made_items row: week = the Monday, a short plain title a person would recognise, label 'Project YOU' or 'TreadWell', path = the site page it can be photographed on (like 'components.html', add #word if two share a page) or null if none, picked false, pos after the highest, source 'claude-chats'. For each with a path, insert a made_shots row with that path and no image (the nightly job takes the picture). "
+  +"FINISH: claude_result = https://xrodgers28.github.io/ProjectYou/weekly-review.html , claude_note = 'Added N: title, title' or 'Nothing new to add'.";
+ function ask(){
+  var sb=sbc();if(!sb){err='Not connected yet. Try again in a moment.';render();return}
+  var at=new Date().toISOString();scan={status:'sending',at:at};err='';render();
+  var row={task:'Find my big builds in this week\'s chats (What I made this week banner)',section:'Projects',subsection:'Habits Dashboard',origin_section:'Project YOU',
+   bucket:'library',owner:'claude',claude_status:'queued',claude_model:'sonnet',claude_updated:at,est_minutes:10,staging_note:ASK_NOTE.replace('WEEKSTART',week)};
+  sb.from('todos').insert(row).select('id').single().then(function(r){
+   if(r&&r.error)throw r.error;scan={status:'queued',at:at,id:r.data.id};render();
+   sb.from('made_week').upsert({week:week,scan_todo:r.data.id,scan_asked_at:at,updated_at:at},{onConflict:'week'}).then(function(){},function(){})},
+   function(){scan=null;err='Could not reach Claude just now. Try again in a moment.';render()})}
+ function mergeNew(){var sb=sbc();if(!sb)return;
+  sb.from('made_items').select('id,title,label,path,picked,pos,source').eq('week',week).eq('dismissed',false).order('pos').then(function(r){
+   var have={};items.forEach(function(i){if(i.id)have[i.id]=1});var add=((r&&r.data)||[]).filter(function(i){return !have[i.id]&&!(gone&&gone.it.id===i.id)});
+   if(add.length){items=items.concat(add);loadShots(add).then(function(){if(open)render()});if(open)render()}},function(){})}
+ function loadScan(){
+  var sb=sbc();if(!sb)return Promise.resolve();
+  return sb.from('made_week').select('scan_todo,scan_asked_at').eq('week',week).maybeSingle().then(function(r){
+   var w=r&&r.data;if(!w||!w.scan_todo)return;
+   return sb.from('todos').select('claude_status,claude_updated').eq('id',w.scan_todo).maybeSingle().then(function(t){
+    var d=t&&t.data;scan={id:w.scan_todo,at:w.scan_asked_at,status:d?(d.claude_status||'review'):'review',done:d&&d.claude_updated}})},function(){})}
  function render(){
   root.innerHTML='<style>'+CSS+'</style><div class="wrap">'+stripHTML()+(open?shadeHTML():'')+((picks().length||open)?'<button class="edit'+(open?' up':'')+'" type="button" data-a="open">'+(open?'Close':'Edit')+'</button>':'')+'</div>';
   if(open){var o=$('#own');if(o&&draft)o.setSelectionRange(draft.length,draft.length)}}
@@ -174,10 +209,11 @@ function mount(host){
   var el=e.target.closest?e.target.closest('[data-a]'):null;if(!el)return;
   var a=el.getAttribute('data-a');
   if(a!=='open'||!el.classList.contains('tile'))e.preventDefault();
-  if(a==='open'){open=!open;err='';render();if(open)loadShots(items).then(render,function(){})}
+  if(a==='open'){open=!open;err='';render();if(open){loadShots(items).then(render,function(){});loadScan().then(function(){if(open)render()});mergeNew()}}
   else if(a==='pick'){toggle(+el.getAttribute('data-i'))}
   else if(a==='x'){dismiss(+el.getAttribute('data-i'))}
   else if(a==='undo'){undo()}
+  else if(a==='ask'){ask()}
   else if(a==='lab'){cur=+el.getAttribute('data-i');render()}
   else if(a==='newlab'){newlab=true;render();var n=$('#nl');if(n)n.focus()}
   else if(a==='savelab'){saveLabel(($('#nl')||{}).value)}
