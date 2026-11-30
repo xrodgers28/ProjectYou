@@ -1,4 +1,5 @@
-/* Pet pickup: MASTER component, v1.5 (Nov 29, 2026): dog emoji flipped to face right.
+/* Pet pickup: MASTER component, v1.6 (Nov 29, 2026): Booked tick adds a green tick on Itinerary entries.
+   v1.5: dog emoji flipped to face right.
    v1.4: untick a page and nothing from this setting shows there (not even the chips).
    v1.3: tick where it shows: Itinerary, Calendar or both.
    pp.itineraryEvents() gives timeline entries for an Itinerary page. Settings tab card has the two tick boxes.
@@ -48,7 +49,7 @@
   function create(cfg) {
     css();
     cfg = cfg || {};
-    var st = { showCal: true, showItin: true, name: cfg.name || 'Pet', emoji: cfg.emoji || '🐕', pickDate: '', pickTime: '', dropDate: '', dropTime: '' };
+    var st = { showCal: true, showItin: true, booked: false, name: cfg.name || 'Pet', emoji: cfg.emoji || '🐕', pickDate: '', pickTime: '', dropDate: '', dropTime: '' };
     try { var saved = cfg.storage && cfg.storage.load && cfg.storage.load(); if (saved) { for (var k in saved) st[k] = saved[k]; if (saved.on === false && saved.showCal === undefined) { st.showCal = false; st.showItin = false; } } } catch (e) { }
     var roots = [];
     function save() { try { cfg.storage && cfg.storage.save && cfg.storage.save(st); } catch (e) { } }
@@ -83,7 +84,8 @@
         '<label>Pickup</label><div class="pypp-two"><input type="date" data-k="pickDate" value="' + esc(st.pickDate) + '"><input type="time" data-k="pickTime" value="' + esc(st.pickTime) + '"></div>' +
         '<label>Drop-off</label><div class="pypp-two"><input type="date" data-k="dropDate" value="' + esc(st.dropDate) + '"><input type="time" data-k="dropTime" value="' + esc(st.dropTime) + '"></div>';
       var sw = '<button type="button" class="pypp-switch' + (st.showCal ? ' on' : '') + '" data-sw="1" title="Show on the calendar">' + (st.showCal ? 'On' : 'Off') + '</button>';
-      var where = '<div class="pypp-where"><label class="pypp-tick"><input type="checkbox" data-k="showItin"' + (st.showItin ? ' checked' : '') + '> Itinerary</label><label class="pypp-tick"><input type="checkbox" data-k="showCal"' + (st.showCal ? ' checked' : '') + '> Calendar</label></div>';
+      var where = '<div class="pypp-where"><label class="pypp-tick"><input type="checkbox" data-k="showItin"' + (st.showItin ? ' checked' : '') + '> Itinerary</label><label class="pypp-tick"><input type="checkbox" data-k="showCal"' + (st.showCal ? ' checked' : '') + '> Calendar</label></div>' +
+        '<div class="pypp-where"><label class="pypp-tick"><input type="checkbox" data-k="booked"' + (st.booked ? ' checked' : '') + '> Booked (adds a green tick on the Itinerary)</label></div>';
       c.innerHTML = r.full
         ? '<div class="pypp-head"><span style="font-size:.9rem;font-weight:600">Show ' + esc(st.name) + "'s pickup on" + '</span></div>' + where + '<div class="pypp-sent"></div><div class="pypp-fields">' + fields + '</div>'
         : '<div class="pypp-head"><h2 style="margin:0">Pet pickup</h2>' + sw + '</div>' +
@@ -131,12 +133,12 @@
     /* timeline entries for an Itinerary page; times are read as clock times in cfg.tz (home time zone) */
     function itineraryEvents() {
       var out = [], tz = cfg.tz || 'America/New_York'; if (!st.showItin) return out;
-      if (st.pickDate && st.pickTime) out.push({ id: 'pet-pickup', kind: 'pet', emoji: st.emoji, tz: tz, dir: 'Pickup', title: st.name + ' picked up', start: wallIso(st.pickDate, st.pickTime, tz), end: null, loc: '' });
-      if (st.dropDate && st.dropTime) out.push({ id: 'pet-dropoff', kind: 'pet', emoji: st.emoji, tz: tz, dir: 'Drop-off', title: st.name + ' dropped off', start: wallIso(st.dropDate, st.dropTime, tz), end: null, loc: '' });
+      if (st.pickDate && st.pickTime) out.push({ id: 'pet-pickup', kind: 'pet', emoji: st.emoji, tz: tz, dir: 'Pickup', title: st.name + ' picked up', start: wallIso(st.pickDate, st.pickTime, tz), end: null, loc: '', booked: !!st.booked });
+      if (st.dropDate && st.dropTime) out.push({ id: 'pet-dropoff', kind: 'pet', emoji: st.emoji, tz: tz, dir: 'Drop-off', title: st.name + ' dropped off', start: wallIso(st.dropDate, st.dropTime, tz), end: null, loc: '', booked: !!st.booked });
       return out;
     }
     return { state: st, itineraryEvents: itineraryEvents, mount: mount, dropAt: dropAt, blocksForDay: blocksForDay, sentence: sentence,
       setState: function (n) { for (var k in n) st[k] = n[k]; roots.forEach(render); if (cfg.onChange) cfg.onChange(st); } };
   }
-  window.PYPetPickup = { create: create, version: '1.5' };
+  window.PYPetPickup = { create: create, version: '1.6' };
 })();
