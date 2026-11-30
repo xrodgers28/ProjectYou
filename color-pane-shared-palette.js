@@ -21,23 +21,14 @@
 
   window.PYCP_SHARED = {
     rows: [
-      { label: 'Style guide', colors: [
-        ['#c05f7a', 'Physical Health'], ['#4fa08a', 'Environmental Health'], ['#5b8fce', 'Social Well-Being'],
-        ['#e0975a', 'Recreational Health'], ['#cf9088', 'Sense of Purpose'], ['#c6a63f', 'Mental Fitness'],
-        ['#7d81c2', 'Emotional Health'], ['#8a93a1', 'Outlier'],
-        ['#3f6f8f', 'Accent'], ['#1e8e5a', 'Good'], ['#c0453b', 'Hot'], ['#a9741a', 'Amber']
+      /* v1.2, Nov 30, 2026 (Scott): simplified to the Clarity Compass colors, each deep and light. The House colors and Calendar pills rows (v1.1) are retired, kept in the v1.1 master file. */
+      { label: 'Deep', colors: [
+        ['#c05f7a', 'Physical'], ['#4fa08a', 'Environmental'], ['#5b8fce', 'Social'], ['#e0975a', 'Recreational'],
+        ['#cf9088', 'Purpose'], ['#c6a63f', 'Mental'], ['#7d81c2', 'Emotional'], ['#8a93a1', 'Neutral']
       ] },
-      { label: 'House colors', colors: [
-        ['#e8a0b8', 'Rose'], ['#f0b58f', 'Apricot'], ['#ead98f', 'Butter'], ['#8ec5a0', 'Sage'],
-        ['#8fd0c4', 'Aqua'], ['#a9c8e8', 'Sky'], ['#9db4e0', 'Periwinkle'], ['#cbb0e0', 'Lilac'],
-        ['#e0a9c0', 'Blush'], ['#f0c674', 'Honey'], ['#b7bcc4', 'Stone']
-      ] },
-      /* v1.1, Nov 29, 2026 (Scott): the exact dot colors of the calendar pills, so a header can match its pill. */
-      { label: 'Calendar pills', colors: [
-        ['#b6728a', 'Project You'], ['#c27923', 'Amazon'], ['#1e8e5a', 'Habits'], ['#688dbc', 'Asa'],
-        ['#7490b5', 'Carson'], ['#7291ba', 'Max'], ['#7d81c2', 'Personal'], ['#838c9b', 'Commute'],
-        ['#848c9a', 'Train'], ['#89919e', 'Groceries'], ['#b8798f', 'Eating'], ['#8488b6', 'Irvine'],
-        ['#5a8dcb', 'Social'], ['#a28a3d', 'Learning'], ['#b77f52', 'Recreation'], ['#76954c', 'TreadWell']
+      { label: 'Light', colors: [
+        ['#f1dce2', 'Physical light'], ['#d8eae5', 'Environmental light'], ['#dbe6f4', 'Social light'], ['#f8e8db', 'Recreational light'],
+        ['#f4e7e5', 'Purpose light'], ['#f2ebd5', 'Mental light'], ['#e2e3f2', 'Emotional light'], ['#e5e7ea', 'Neutral light']
       ] }
     ],
     customColors: {
