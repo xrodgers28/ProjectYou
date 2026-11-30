@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morning Report</title>
+<style>
+  :root{
+    --bg:#f4f3ef; --surface:#ffffff; --ink:#23241f; --ink-soft:#5c5c55;
+    --hairline:#e3e1d8; --chip:#edeae1; --shadow:0 1px 2px rgba(0,0,0,.05);
+    --dot-red:#c0392b; --dot-amber:#c07f10; --dot-green:#2f8f5b; --dot-info:#6f7b8a;
+    --b-do:#3f6f8f; --b-more:#c07f10; --b-did:#2f8f5b; --b-read:#6f7b8a; --b-kill:#a8724a;
+    --btn-ink:#fcfcfb;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#1a1c1d; --surface:#24272a; --ink:#ecebe4; --ink-soft:#a2a39c;
+      --hairline:#343a3d; --chip:#2e3235; --shadow:0 1px 2px rgba(0,0,0,.3);
+      --dot-red:#e06b5c; --dot-amber:#e0a23a; --dot-green:#5bb37e; --dot-info:#93a0ac;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#1a1c1d; --surface:#24272a; --ink:#ecebe4; --ink-soft:#a2a39c;
+    --hairline:#343a3d; --chip:#2e3235; --shadow:0 1px 2px rgba(0,0,0,.3);
+    --dot-red:#e06b5c; --dot-amber:#e0a23a; --dot-green:#5bb37e; --dot-info:#93a0ac;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Arial, Helvetica, sans-serif;line-height:1.5;
+    -webkit-text-size-adjust:100%;}
+  .wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px;}
+  .titlebar{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:2px;}
+  h1{font-size:23px;margin:0;font-weight:700;letter-spacing:-.01em;}
+  .vchip{font-size:11px;font-weight:700;color:var(--ink-soft);
+    border:1px solid var(--hairline);border-radius:6px;padding:2px 7px;}
+  .daydate{font-size:12.5px;color:var(--ink-soft);margin:0 0 14px;}
+
+  .today{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;
+    padding:13px 15px;margin-bottom:16px;box-shadow:var(--shadow);}
+  .today .shape{font-size:15px;font-weight:700;margin:0 0 7px;}
+  .today .sched{font-size:13px;color:var(--ink-soft);margin:0;}
+  .today .sched b{color:var(--ink);font-weight:700;}
+
+  .pin{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 12px;
+    border-bottom:1px solid var(--hairline);margin-bottom:16px;}
+  .pin label{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);
+    margin-bottom:5px;}
+  #out{width:100%;min-height:62px;resize:vertical;font-family:Arial,Helvetica,sans-serif;
+    font-size:13px;color:var(--ink);background:var(--surface);
+    border:1px solid var(--hairline);border-radius:8px;padding:9px 10px;}
+  .pinrow{display:flex;gap:8px;align-items:center;margin-top:7px;flex-wrap:wrap;}
+  .copybtn{font-size:12px;font-weight:600;color:var(--btn-ink);background:var(--b-do);
+    border:1px solid var(--b-do);border-radius:7px;padding:6px 12px;cursor:pointer;}
+  .copyhint{font-size:11.5px;color:var(--ink-soft);}
+
+  .key{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;
+    padding:11px 14px;margin-bottom:18px;box-shadow:var(--shadow);}
+  .key h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;
+    color:var(--ink-soft);margin:0 0 8px;}
+  .key ul{margin:0;padding:0;list-style:none;font-size:12.5px;}
+  .key li{margin:4px 0;color:var(--ink-soft);}
+  .key b{color:var(--ink);}
+  .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;
+    vertical-align:middle;}
+
+  .row{background:var(--surface);border:1px solid var(--hairline);border-left:5px solid var(--hairline);
+    border-radius:10px;padding:14px 15px;margin-bottom:13px;box-shadow:var(--shadow);
+    transition:border-left-color .15s;}
+  .rhead{display:flex;align-items:flex-start;gap:9px;}
+  .dot{flex:0 0 auto;width:12px;height:12px;border-radius:50%;margin-top:5px;}
+  .d-red{background:var(--dot-red)} .d-amber{background:var(--dot-amber)}
+  .d-green{background:var(--dot-green)} .d-info{background:var(--dot-info)}
+  .rtitle{font-size:16px;font-weight:700;margin:0;}
+  .rbody{font-size:13.5px;color:var(--ink-soft);margin:9px 0 0;}
+  .rnext{font-size:13px;margin:10px 0 0;}
+  .rnext b{color:var(--ink);}
+  .btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;}
+  .btn{font-size:12.5px;font-weight:600;color:var(--btn-ink);border:none;border-radius:7px;
+    padding:7px 12px;cursor:pointer;opacity:.92;}
+  .btn:hover{opacity:1;}
+  .btn.sel{outline:2px solid var(--ink);outline-offset:1px;}
+  .b-do{background:var(--b-do)} .b-more{background:var(--b-more)}
+  .b-did{background:var(--b-did)} .b-read{background:var(--b-read)}
+  .b-kill{background:var(--b-kill)}
+  .cmt{width:100%;margin-top:10px;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;
+    color:var(--ink);background:var(--bg);border:1px solid var(--hairline);
+    border-radius:7px;padding:7px 9px;}
+  .state{font-size:11.5px;font-weight:700;margin-top:8px;min-height:14px;}
+  .state.open{color:var(--dot-amber)} .state.settled{color:var(--ink-soft)}
+
+  .foot{margin-top:22px;padding:13px 15px;background:var(--chip);border-radius:10px;
+    font-size:13px;color:var(--ink-soft);}
+  .foot b{color:var(--ink);}
+  .tech{margin-top:16px;font-size:11px;color:var(--ink-soft);
+    border-top:1px solid var(--hairline);padding-top:10px;}
+  @media (max-width:640px){ h1{font-size:20px} .rtitle{font-size:15px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="titlebar">
+    <h1>Morning Report</h1>
+    <span class="vchip">v1.0</span>
+  </div>
+  <p class="daydate">Monday &middot; November 30, 2026</p>
+
+  <div class="today">
+    <p class="shape">A normal Monday, Scott. The commute in, an open middle, two short things late.</p>
+    <p class="sched"><b>6:55am</b> morning walk &nbsp;&middot;&nbsp; <b>8am</b> ride and train into the city &nbsp;&middot;&nbsp; office through the day &nbsp;&middot;&nbsp; <b>3pm</b> reminder to call Dr. Shajan &nbsp;&middot;&nbsp; <b>4:30pm</b> Big Green: Carson on Zoom, you have not marked whether you are going</p>
+  </div>
+
+  <div class="pin">
+    <label for="out">Your answers (select all, then copy this back into the chat)</label>
+    <textarea id="out" readonly>Morning report, Nov 30, 2026
+(Tap a button on any item below and your answers build up here.)</textarea>
+    <div class="pinrow">
+      <button class="copybtn" id="copy">Copy</button>
+      <span class="copyhint">If Copy does nothing, select the text above by hand and copy it. Nothing here is saved.</span>
+    </div>
+  </div>
+
+  <div class="key">
+    <h2>What the five buttons mean</h2>
+    <ul>
+      <li><span class="sw" style="background:var(--b-do)"></span><b>Do this</b>: go and build it, run it, ship it. An instruction, not an answer. The item stays open until the work is finished.</li>
+      <li><span class="sw" style="background:var(--b-more)"></span><b>Tell me more</b>: you want to say yes but need the cost, risk or reasoning first. The item stays open and the next move is mine.</li>
+      <li><span class="sw" style="background:var(--b-did)"></span><b>I did it</b>: you handled it yourself. The item is settled.</li>
+      <li><span class="sw" style="background:var(--b-read)"></span><b>I read this</b>: just noting you saw it. Nothing is owed. The item is settled.</li>
+      <li><span class="sw" style="background:var(--b-kill)"></span><b>Kill this task</b>: dead, and it does not come back. The item is settled.</li>
+    </ul>
+  </div>
+
+  <div id="rows"></div>
+
+  <div class="foot">
+    <b>One habit note.</b> James Clear's rule is never miss twice. Missing once is an accident, missing twice is how a good routine quietly dies. Your overnight helper missed once last night. The thing to protect is that it does not miss again tonight.
+  </div>
+
+  <div class="tech">
+    <b>Proof line (ignore unless curious):</b> overnight queue runner logged nothing since Nov 27. The two items you queued last night (the publish safety guard, the Time Tracker total) are still flagged for the overnight lane and untouched. AI feed wrote real rows at 2:00am and 4:18am ET today. Page morning-report-2026-11-30.html, v1.0.
+  </div>
+
+</div>
+
+<script>
+(function(){
+  var rows = [
+    { dot:"red",
+      title:"Last night's automatic overnight run never started.",
+      body:"The job that works through the list you line up each night did not run at all. The last time it recorded doing anything was Thursday, Nov 27. The two fixes you set up at last night's wrap are still sitting exactly where you left them: the one that stops the site publisher from pushing a blank page, and the Time Tracker total-hours fix. Nothing was changed and nothing was lost. They just did not get done.",
+      next:"Tell me to pick up both fixes now, or leave them for a normal chat later today." },
+    { dot:"amber",
+      title:"Max's flight is sitting on your own calendar again.",
+      body:"The Los Angeles flight that landed around 2am this morning shows on your calendar, not only his, so anything reading your schedule can count it as you flying. You caught the same mix-up on Sunday and fixed it for that one day. The overnight check meant to hunt down other family flights hiding on your calendar was one of the jobs that did not run, so it is still open.",
+      next:"Say the word and I will run that sweep today and show you every family flight that got counted as yours." },
+    { dot:"amber",
+      title:"A volunteer coordinator asked about two days and never heard back.",
+      body:"An email from the island volunteer group asked whether you were free on Nov 27 or 28. Those days have now passed, so the question itself no longer matters, but you never replied and the thread is still open on their end. A one-line note closes it politely.",
+      next:"I can draft a short reply for you to send, or you can let this one go." },
+    { dot:"green",
+      title:"The reading feeds that were supposed to run overnight did run, and they are fine.",
+      body:"Your AI scan woke on schedule and added fresh finds at 2am and again at 4:18am, the newest being a couple of Zapier how-tos and a trending voice tool. The community picture scan also ran and sorted its new sources on its own, so none are waiting on you. Those feeds are healthy. It was only the list-of-fixes job that missed.",
+      next:"Nothing, unless you feel like flipping through the new AI cards." },
+    { dot:"amber",
+      title:"Your daily rules refresh and the site sweeps are a night behind.",
+      body:"Because the overnight run missed, the once-a-day tidy of your working rules did not happen, and the link and version checks you have queued are still waiting their turn. Nothing looks broken from here, but these are the quiet checks that catch a problem before you bump into it yourself.",
+      next:"I can run the rules refresh and a full site sweep today whenever you want." },
+    { dot:"info",
+      title:"Your Claude usage for the week: I cannot read it from here.",
+      body:"This morning run has no window into your weekly usage meter, so the honest answer is that I do not have the number. I would rather say that plainly than hand you a guess. You can see exactly where you stand on the usage indicator inside the Claude app.",
+      next:"Check it in the app if you want the figure. Nothing is owed here." }
+  ];
+
+  var BTNS = [
+    {k:"Do this", cls:"b-do", open:true},
+    {k:"Tell me more", cls:"b-more", open:true},
+    {k:"I did it", cls:"b-did", open:false},
+    {k:"I read this", cls:"b-read", open:false},
+    {k:"Kill this task", cls:"b-kill", open:false}
+  ];
+  var DOTCLS = {red:"d-red",amber:"d-amber",green:"d-green",info:"d-info"};
+  var BORDER = {"Do this":"var(--b-do)","Tell me more":"var(--b-more)","I did it":"var(--b-did)","I read this":"var(--b-read)","Kill this task":"var(--b-kill)"};
+
+  var picks = {};
+  var notes = {};
+
+  function compile(){
+    var lines = ["Morning report, Nov 30, 2026",""];
+    var any = false;
+    rows.forEach(function(r,i){
+      var p = picks[i], n = (notes[i]||"").trim();
+      if(!p && !n) return;
+      any = true;
+      lines.push((i+1)+". "+r.title+(p?("  ->  "+p):""));
+      if(n) lines.push("   note: "+n);
+    });
+    if(!any) return "Morning report, Nov 30, 2026\n(Tap a button on any item below and your answers build up here.)";
+    return lines.join("\n");
+  }
+  function refresh(){ document.getElementById("out").value = compile(); }
+
+  var host = document.getElementById("rows");
+  rows.forEach(function(r,i){
+    var row = document.createElement("div");
+    row.className = "row";
+    var head = document.createElement("div"); head.className="rhead";
+    var dot = document.createElement("span"); dot.className="dot "+DOTCLS[r.dot]; head.appendChild(dot);
+    var tt = document.createElement("p"); tt.className="rtitle"; tt.textContent=(i+1)+". "+r.title; head.appendChild(tt);
+    row.appendChild(head);
+    var bd = document.createElement("p"); bd.className="rbody"; bd.textContent=r.body; row.appendChild(bd);
+    var nx = document.createElement("p"); nx.className="rnext"; nx.innerHTML="<b>Next:</b> "; nx.appendChild(document.createTextNode(r.next)); row.appendChild(nx);
+
+    var bwrap = document.createElement("div"); bwrap.className="btns";
+    var st = document.createElement("div"); st.className="state";
+    BTNS.forEach(function(b){
+      var btn = document.createElement("button");
+      btn.className="btn "+b.cls; btn.textContent=b.k;
+      btn.onclick=function(){
+        picks[i]=b.k;
+        Array.prototype.forEach.call(bwrap.children,function(c){c.classList.remove("sel");});
+        btn.classList.add("sel");
+        row.style.borderLeftColor = BORDER[b.k];
+        st.textContent = b.open ? "Stays open, work is owed." : "Settled.";
+        st.className = "state "+(b.open?"open":"settled");
+        refresh();
+      };
+      bwrap.appendChild(btn);
+    });
+    row.appendChild(bwrap);
+    row.appendChild(st);
+
+    var c = document.createElement("textarea");
+    c.className="cmt"; c.rows=1; c.placeholder="Add a comment on this item (optional)";
+    c.oninput=function(){ notes[i]=c.value; refresh(); };
+    row.appendChild(c);
+
+    host.appendChild(row);
+  });
+
+  document.getElementById("copy").onclick=function(){
+    var t=document.getElementById("out");
+    t.removeAttribute("readonly"); t.focus(); t.select();
+    try{ document.execCommand("copy"); }catch(e){}
+    t.setAttribute("readonly","readonly");
+  };
+
+  refresh();
+})();
+</script>
+<script src="nav-config.js"></script><script src="navpatch.js"></script></body>
+</html>
