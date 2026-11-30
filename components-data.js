@@ -1,4 +1,5 @@
-/* components-data.js v1.20, Nov 29, 2026
+/* components-data.js v1.21, Nov 29, 2026
+   v1.21: Trip Calendar, Accommodation, Hike Research, Photos, Restaurant Research and Email, Destination Inspo, Map and Sources are now true templates (shared page + one settings file per trip).
    v1.18: Pet pickup component added (calendar dog pickup and drop-off).
    v1.12: NESTING. An entry with parent:'<id>' is a page that lives INSIDE that template. It shows as a list on the parent's card, not as its own card. status 'baked' = the page works but still has Antigua words and data inside it, so it is not yet a shell (shared file + small settings file per place).
    THE one list behind the Components page (components.html). Add a component = add one entry here.
@@ -94,25 +95,25 @@ window.COMPONENTS=[
  {id:'pl-itin',parent:'planner',type:'template',group:'Family Planning',name:'Itinerary',kick:'Trip timeline',
   what:'Flights, stay and car as dashboard cards and a vertical timeline with a picture on every event. A new trip copies the settings file and changes only its contents.',status:'live',files:'itinerary.html (shared) + itinerary-settings-antigua.js (one per trip)',plug:'Photo Selector',link:ANT},
  {id:'pl-cal',parent:'planner',type:'template',group:'Family Planning',name:'Trip Calendar',kick:'Day-by-day calendar',
-  what:'Drag activities and bookings onto the days, with layers and undo.',status:'baked',files:'built into index.html',plug:'Calendar edit pane',link:ANT},
+  what:'Drag activities and bookings onto the days, with layers and undo.',status:'live',files:'calendar.html + calendar-settings-antigua.js (one per trip)',plug:'Calendar edit pane',link:ANT},
  {id:'pl-stay',parent:'planner',type:'template',group:'Family Planning',name:'Accommodation',kick:'Where you stay',
-  what:'The stay, rooms, photos and details.',status:'baked',files:'accommodation.html',plug:'',link:ANT},
+  what:'The stay, rooms, photos and details. A true template: the shared page holds layout and code, one settings file per trip holds the stay, photos, sleeping plans, nearby places and map.',status:'live',files:'accommodation.html + accommodation-settings-antigua.js (one per trip)',plug:'',link:ANT},
  {id:'pl-act',parent:'planner',type:'template',group:'Family Planning',name:'Activities',kick:'Things to do',
-  what:'The activity list with photos, cost and details.',status:'baked',files:'built into index.html',plug:'Photo Selector',link:ANT},
+  what:'The activity list with photos, cost and details. The host page index.html is the outer frame; the activity list inside it is the Shortlist template above. Still to do: the frame itself.',status:'baked',files:'built into index.html',plug:'Photo Selector',link:ANT},
  {id:'pl-hike',parent:'planner',type:'template',group:'Family Planning',name:'Hike Research',kick:'Trails',
-  what:'Trail cards with AllTrails ratings and photos.',status:'baked',files:'hikes.html',plug:'',link:ANT},
+  what:'Trail cards with AllTrails ratings and photos. Trails, wording and storage names live in one settings file per trip.',status:'live',files:'hikes.html + hikes-settings-antigua.js (one per trip)',plug:'',link:ANT},
  {id:'pl-photos',parent:'planner',type:'template',group:'Family Planning',name:'Photos',kick:'Picture library',
-  what:'All trip pictures in one place.',status:'baked',files:'photos.html',plug:'',link:ANT},
+  what:'All trip pictures in one place. Photo list, credits and the activities that need a photo live in settings files per trip.',status:'live',files:'photos.html + photos-settings-antigua.js + photolib.js (shared) + photolib-settings-antigua.js (one per trip)',plug:'',link:ANT},
  {id:'pl-short',parent:'planner',type:'template',group:'Family Planning',name:'Restaurant Shortlist',kick:'Where to eat',
   what:'Shortlisted restaurants with notes and photos. A true template: the shared page holds the layout and code, and one settings file per trip holds the restaurants, ratings, reservations, review panels, island map and trip wording. Still to tidy: a few Antigua words inside old unused code and the Antigua storage key.',status:'live',files:'shortlist.html + shortlist-settings-antigua.js (one per trip)',plug:'Photo Selector',link:ANT},
  {id:'pl-res',parent:'planner',type:'template',group:'Family Planning',name:'Restaurant Research and Email',kick:'Ask for a table',
-  what:'Research shade per restaurant plus the reservation email.',status:'baked',files:'research.html',plug:'Restaurant research shade, Reservation email',link:ANT},
+  what:'Research shade per restaurant plus the reservation email. The shared page holds the code; one settings file per trip holds the page content, restaurant data, email addresses and greetings, and storage names. Still to tidy: some Antigua wording and picture names inside the shared code, and the restaurant/trip words inside long email text.',status:'live',files:'research.html + research-settings-antigua.js (one per trip)',plug:'Restaurant research shade, Reservation email',link:ANT},
  {id:'pl-inspo',parent:'planner',type:'template',group:'Family Planning',name:'Destination Inspo',kick:'Little notes and unique places',
-  what:'Culture, food, birds, music and the year-round events calendar.',status:'baked',files:'scrapbook.html',plug:'',link:ANT},
+  what:'Culture, food, birds, music and the year-round events calendar. Page content and photo storage name live in one settings file per trip.',status:'live',files:'scrapbook.html + scrapbook-settings-antigua.js (one per trip)',plug:'',link:ANT},
  {id:'pl-map',parent:'planner',type:'template',group:'Family Planning',name:'Map',kick:'Trip map',
-  what:'Toggleable layers for restaurants, activities, forts and trails on free map tiles.',status:'baked',files:'map.html',plug:'',link:ANT},
+  what:'Toggleable layers for restaurants, activities, forts and trails on free map tiles. Places, towns, photos, credits, drive times and map pictures live in one settings file per trip.',status:'live',files:'map.html + map-settings-antigua.js (one per trip)',plug:'',link:ANT},
  {id:'pl-src',parent:'planner',type:'template',group:'Family Planning',name:'Sources',kick:'Where facts came from',
-  what:'The trust ladder and the list of websites behind each card.',status:'baked',files:'sources.html + sources-registry.js (the website list is Antigua specific)',plug:'',link:ANT},
+  what:'The trust ladder and the list of websites behind each card.',status:'live',files:'sources.html + sources-settings-antigua.js (one per trip). sources-registry.js (the shared website list) is still Antigua specific',plug:'',link:ANT},
  {id:'pl-set',parent:'planner',type:'template',group:'Family Planning',name:'Settings',kick:'Trip settings',
   what:'Calendar start and stop times. Nothing Antigua specific inside.',status:'live',files:'built into index.html',plug:'',link:ANT},
  {id:'pl-tw',parent:'planner',type:'template',group:'Family Planning',name:'TreadWell: Antigua',kick:'Purposeful travel pages',
@@ -145,5 +146,5 @@ window.COMPONENTS=[
   used:[['Antigua research and email page','live']],
   files:'Antigua Dec 2026 artifact, research.html',newplace:''}
 ];
-window.COMPONENTS_META={version:'v1.9',updated:'Nov 29, 2026'};
+window.COMPONENTS_META={version:'v1.10',updated:'Nov 29, 2026'};
 })();
