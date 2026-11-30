@@ -1,4 +1,4 @@
-/* components-data.js v1.13, Nov 29, 2026
+/* components-data.js v1.14, Nov 29, 2026
    v1.12: NESTING. An entry with parent:'<id>' is a page that lives INSIDE that template. It shows as a list on the parent's card, not as its own card. status 'baked' = the page works but still has Antigua words and data inside it, so it is not yet a shell (shared file + small settings file per place).
    THE one list behind the Components page (components.html). Add a component = add one entry here.
    Rule (Scott, Nov 24 + Nov 29, 2026): every component is ONE shared file plus a small settings file per place.
@@ -124,7 +124,7 @@ window.COMPONENTS=[
  {id:'calpane',type:'component',group:'Family Planning',name:'Calendar edit pane',kick:'Color, icon and name',
   what:'One pane that recolors, re-icons and renames anything on a page: a calendar block, a to-do header, a card, a pill. Colors, your own saved colors, eyedropper, icon, rename and back to original. Each page only adds a small settings file.',
   status:'live',ver:'v1.0',date:'Nov 29, 2026',img:'shot',svg:svg.calpane,link:ANT,
-  used:[['Test page','built, works'],['Antigua calendar','live'],['TreadWell calendars','not on it yet'],['Todays Tasks headers','live']],
+  used:[['Test page','built, works'],['Antigua calendar','live'],['Todays Tasks headers','live']],
   files:'CoWork / _Global Assets / Templates: ColorPane-Template, Shared-Palette, Settings-CalendarBlock, Settings-Header, Demo (all v1.0, Nov 29, 2026)',newplace:'Load the template and shared colors, add one settings file, call open when something is tapped. Antigua carries an exact copy of the template plus its own settings file; the nightly check flags it if the copy drifts. Picked over the Calendar edit pane test (calendar-edit-pane.js, retired, kept) on Nov 29, 2026.'},
  {id:'shade',type:'component',group:'Family Planning',name:'Restaurant research shade',kick:'Window shade',
   what:'The Research from TripAdvisor and OpenTable shade that opens under a shortlisted restaurant: scores, praised and criticized, what to order, before you go, recent reviews, photos.',
