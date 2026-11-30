@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Year In Review · ProjectYou</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
-<!-- year-in-review.html v1.2 (Nov 30, 2026), Scott: every build has a kind (page, banner, card, component, tool).
+<!-- year-in-review.html v1.3 (Nov 30, 2026), Scott: second module, What I watched, as The Shelf (every title a spine:
+     height = critics' score, wide = TV show, leaning = his rating disagrees, gaps = a month or more with nothing),
+     plus an Edit view to rate titles and take them off the year. Data: the Movies log (movies table).
+     v1.2 (Nov 30, 2026), Scott: every build has a kind (page, banner, card, component, tool).
      Claude tagged them; the Edit view has a kind menu on each row to change it. A By kind strip and a month-by-kind finding use it.
      v1.1 (Nov 30, 2026): the Undo pop-up stays hidden until something is taken off.
      v1.0 (Nov 30, 2026), Scott: the page starts with its first live module, What I made in 2026.
@@ -58,7 +61,7 @@
     <span class="pn-group"><span class="pn-label">Habit Modules</span><span class="pn-links"><a href="habit-modules.html" class="pn-link">Cue Cards</a></span></span>
     <span class="pn-group"><span class="pn-label">Quantified Self</span><span class="pn-links"><a href="qs-dashboard.html" class="pn-link">QS Dashboard</a></span></span>
     <span class="pn-group"><span class="pn-label">Operating System</span><span class="pn-links"><a href="build.html" class="pn-link">Components</a><a href="automated-tracking.html" class="pn-link">Automated<br>Tracking</a><span class="pn-drop"><span class="pn-link pn-dropbtn" tabindex="0">Maps &#9662;</span><span class="pn-menu"><a href="maps.html" class="pn-link">Overview</a><a href="dfd.html" class="pn-link">Data Flow Diagram</a><a href="blueprint.html" class="pn-link">Knowledge Graph</a><a href="knowledge-graph.html" class="pn-link">Interactive Knowledge Graph</a><a href="architecture-map.html" class="pn-link">Architecture Map</a></span></span><a href="mission.html" class="pn-link">Mission<br>Control</a><a href="library.html" class="pn-link">Docs<br>Library</a></span></span>
-    <span class="pn-ver">v1.2</span>
+    <span class="pn-ver">v1.3</span>
     <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
   </div>
 <style>
@@ -187,7 +190,7 @@ function edit(){var M=months();if(!M.length)return '<div class="empty">Nothing t
    var main=editing===i.id?'<input id="edin" maxlength="80" value="'+esc(i.title)+'" aria-label="Change the wording">':'<span class="tx">'+esc(i.title)+(i.source==='claude-notes'?'<span class="src">from Claude\'s notes</span>':'')+'</span><select data-kind="'+i.id+'" aria-label="Kind">'+KINDS.map(function(k){return '<option value="'+k+'"'+((i.kind||'component')===k?' selected':'')+'>'+KN[k].slice(0,-1)+'</option>'}).join('')+'</select>';
    return '<div class="row"><span class="dt'+(isTW(i)?' tw':'')+'"></span>'+main+(editing===i.id?'<button class="ib" type="button" data-a="save" aria-label="Save">&#10003;</button>':'<button class="ib" type="button" data-a="pen" data-id="'+i.id+'" aria-label="Change the wording" title="Change the wording">&#9998;</button>')+'<button class="ib x" type="button" data-a="x" data-id="'+i.id+'" aria-label="Take off the year" title="Take off the year">&times;</button></div>'}).join('')}).join('')+'</div>'}).join('')+'</div>'}
 function render(){summary();$('view').innerHTML=view==='sheet'?sheet():view==='time'?timeline():edit();
- document.querySelectorAll('.seg button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-v')===view)});
+ document.querySelectorAll('.seg button[data-v]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-v')===view)});
  var ein=$('edin');if(ein){ein.focus();ein.setSelectionRange(ein.value.length,ein.value.length)}}
 function find(id){for(var i=0;i<items.length;i++)if(String(items[i].id)===String(id))return items[i];return null}
 function fail(t){$('msg').textContent=t}
@@ -199,7 +202,7 @@ function drop(id){var it=find(id);if(!it)return;if(editing)editing=null;it.gone=
  sb.from('made_items').update({dismissed:true,picked:false,updated_at:new Date().toISOString()}).eq('id',it.id).then(function(r){if(r&&r.error)fail('Taken off this screen but it did not save.')},function(){fail('Taken off this screen but it did not save.')})}
 function undo(){if(!last)return;var it=last;last=null;it.gone=false;$('toast').hidden=true;render();
  sb.from('made_items').update({dismissed:false,picked:true,updated_at:new Date().toISOString()}).eq('id',it.id).then(function(){},function(){})}
-document.addEventListener('click',function(e){var b=e.target.closest('.seg button');if(b){if(editing)saveEdit();view=b.getAttribute('data-v');try{localStorage.setItem('yir-made-view',view)}catch(x){}render();return}
+document.addEventListener('click',function(e){var b=e.target.closest('.seg button[data-v]');if(b){if(editing)saveEdit();view=b.getAttribute('data-v');try{localStorage.setItem('yir-made-view',view)}catch(x){}render();return}
  var a=e.target.closest('[data-a]');if(!a)return;var k=a.getAttribute('data-a');
  if(k==='pen'){if(editing)saveEdit();editing=+a.getAttribute('data-id');render()}
  else if(k==='save')saveEdit();
@@ -217,6 +220,104 @@ function load(){if(!sb){$('view').innerHTML='<div class="empty">Cannot reach you
   return sb.from('made_shots').select('path,img').in('path',paths).then(function(s){(s.data||[]).forEach(function(x){if(x.img)shots[x.path]=x.img});render()})
  }).catch(function(){$('view').innerHTML='<div class="empty">Could not load what you made. Try again in a moment.</div>'})}
 load();
+})();
+</script>
+
+<style>
+  /* ---------- Module: What I watched (The Shelf), v1.3 Nov 30, 2026 ---------- */
+  #watched{margin-top:22px}
+  .shelfwrap{overflow-x:auto;padding:6px 2px 0}
+  .shelf{display:flex;align-items:flex-end;gap:3px;min-height:270px;padding:0 6px;border-bottom:10px solid #8a6a4a;border-radius:0 0 3px 3px;width:max-content;min-width:100%}
+  .sp{position:relative;flex:none;border-radius:3px 3px 1px 1px;overflow:hidden;transform-origin:50% 100%;background:#3f6f8f;box-shadow:inset -3px 0 0 rgba(0,0,0,.18),inset 2px 0 0 rgba(255,255,255,.18);transition:transform .25s ease}
+  .sp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.85)}
+  .sp .sh{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.05) 40%,rgba(0,0,0,.3))}
+  .sp .tt{position:absolute;left:50%;bottom:8px;transform:translateX(-50%) rotate(180deg);writing-mode:vertical-rl;color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.3px;white-space:nowrap;max-height:calc(100% - 30px);overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+  .sp .sc{position:absolute;top:5px;left:0;right:0;text-align:center;color:#fff;font-size:10px;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+  .sp.tv{border-top:4px solid #e8a0b8}
+  .sp:hover{transform:translateY(-6px)}
+  .gap{flex:none;align-self:flex-end;height:60px;border-left:1px dashed #c6d0dc;border-right:1px dashed #c6d0dc;display:flex;align-items:center;justify-content:center;color:#9aa6b4;font-size:10.5px;text-align:center;line-height:1.2;padding:0 4px}
+  .shx{display:flex;gap:3px;padding:6px 6px 0;width:max-content;min-width:100%}
+  .shx span{flex:none;font-size:10.5px;color:#9aa6b4;text-align:center;overflow:hidden;white-space:nowrap}
+  .key{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 0 0}
+  .stars{display:inline-flex;gap:1px;flex:none}
+  .stars button{border:0;background:none;font-size:18px;line-height:1;color:#d4dbe4;cursor:pointer;padding:4px 2px;min-width:24px;min-height:34px}
+  .stars button.on{color:#e0a93a}
+  .wdate{font-size:12px;color:var(--muted);flex:none;width:76px}
+  .wtoast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1f2a44;color:#fff;border-radius:10px;padding:10px 14px;font-size:13.5px;display:flex;gap:14px;align-items:center;box-shadow:0 8px 24px rgba(31,42,68,.3);z-index:50}
+  .wtoast[hidden]{display:none}.wtoast button{font:inherit;color:#9fd3ff;background:none;border:0;cursor:pointer;font-weight:700}
+  @media(prefers-reduced-motion:reduce){.sp{transition:none}.sp:hover{transform:none}}
+</style>
+<div class="yr" style="padding-top:0">
+  <section class="mod" id="watched">
+    <div class="modh">
+      <div><div class="mn">MODULE</div><h2>What I watched</h2><div class="rng" id="w-rng">Loading...</div></div>
+      <div class="seg" role="group" aria-label="View">
+        <button type="button" data-wv="shelf" aria-pressed="true">The Shelf</button>
+        <button type="button" data-wv="edit" aria-pressed="false">Edit</button>
+      </div>
+    </div>
+    <div class="stats" id="w-stats"></div>
+    <p class="find" id="w-find"></p>
+    <div id="w-view"><div class="empty">Loading what you watched...</div></div>
+    <div class="msg" id="w-msg"></div>
+  </section>
+</div>
+<div class="wtoast" id="w-toast" hidden><span id="w-toastT"></span><button type="button" id="w-toastU">Undo</button></div>
+<script>
+(function(){
+var SB_URL='https://arnjntspmrhigodlssbn.supabase.co';
+var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM';
+var sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
+var MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var YEAR='2026',rows=[],view='shelf',last=null,undoT=null;
+try{var v0=localStorage.getItem('yir-watched-view');if(v0==='shelf'||v0==='edit')view=v0}catch(e){}
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function d2(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function pretty(s){var d=d2(s);return MO[d.getMonth()]+' '+d.getDate()}
+function days(a,b){return Math.round((d2(b)-d2(a))/864e5)}
+function isTV(r){return /tv/i.test(r.kind||'')}
+function name(r){var t=String(r.title||'');return t.charAt(0).toUpperCase()+t.slice(1)}
+function live(){return rows.filter(function(r){return !r.yir_hidden})}
+function safeImg(u){return /^https:\/\//.test(u||'')?u:''}
+function gaps(L){var g=[];for(var i=1;i<L.length;i++){var n=days(L[i-1].watched_on,L[i].watched_on);if(n>=30)g.push({after:i-1,n:n,from:L[i-1].watched_on,to:L[i].watched_on})}return g}
+function summary(){var L=live();
+ if(!L.length){$('w-rng').textContent='Nothing logged yet';$('w-stats').innerHTML='';$('w-find').textContent='';return}
+ var tv=L.filter(isTV).length,G=gaps(L),long=G.reduce(function(a,b){return !a||b.n>a.n?b:a},null);
+ var dis=L.filter(function(r){return r.rating&&r.rt_score!=null}).map(function(r){return{r:r,d:r.rating*20-r.rt_score}}).sort(function(a,b){return Math.abs(b.d)-Math.abs(a.d)})[0];
+ $('w-rng').textContent=pretty(L[0].watched_on)+' to '+pretty(L[L.length-1].watched_on)+', '+YEAR+' · from my Movies log';
+ $('w-stats').innerHTML='<div><b>'+L.length+'</b><span>titles watched</span></div><div><b>'+(L.length-tv)+' / '+tv+'</b><span>films / shows</span></div><div><b>'+(long?long.n+' days':'none')+'</b><span>longest stretch with nothing'+(long?', '+pretty(long.from)+' to '+pretty(long.to):'')+'</span></div><div><b>'+(dis?esc(name(dis.r.title?dis.r:dis.r)):'–')+'</b><span>'+(dis?'where I disagreed most: me '+dis.r.rating+'/5, critics '+dis.r.rt_score+'%':'rate titles to see where you disagree')+'</span></div>';
+ var rated=L.filter(function(r){return r.rating}).length;
+ var s='<b>'+(G.length?'I watched in bursts: '+G.length+' quiet stretch'+(G.length>1?'es':'')+' of a month or more.':'A steady habit, never a month without something.')+'</b> ';
+ s+='Tall spines are the critics’ favourites; '+(dis?'the leaning one is '+esc(name(dis.r))+', where my view and theirs split. ':'');
+ s+='Only '+rated+' of '+L.length+' have my own rating. Goal to act on: rate each title the night I watch it, so next year shows my taste, not just the critics’.';
+ $('w-find').innerHTML=s}
+function shelf(){var L=live();if(!L.length)return '<div class="empty">Nothing in the Movies log for '+YEAR+' yet.</div>';
+ var G=gaps(L),gi={};G.forEach(function(g){gi[g.after]=g});
+ var top=[],bot=[];
+ L.forEach(function(r,i){var h=r.rt_score!=null?Math.round(120+(r.rt_score-20)*1.5):170;var w=isTV(r)?54:34;
+  var lean=0;if(r.rating&&r.rt_score!=null){lean=Math.max(-14,Math.min(14,(r.rating*20-r.rt_score)/4))}
+  var img=safeImg(r.poster_url);
+  top.push('<div class="sp'+(isTV(r)?' tv':'')+'" style="width:'+w+'px;height:'+h+'px;'+(lean?'transform:rotate('+lean.toFixed(1)+'deg)':'')+'" title="'+esc(name(r))+' · '+esc(pretty(r.watched_on))+(r.rt_score!=null?' · critics '+r.rt_score+'%':'')+(r.rating?' · me '+r.rating+'/5':'')+'">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+'<span class="sh"></span>'+(r.rt_score!=null?'<span class="sc">'+r.rt_score+'</span>':'')+'<span class="tt">'+esc(name(r))+'</span></div>');
+  bot.push('<span style="width:'+w+'px">'+esc(MO[d2(r.watched_on).getMonth()])+'</span>');
+  if(gi[i]){var gw=Math.min(140,30+gi[i].n);top.push('<div class="gap" style="width:'+gw+'px">'+gi[i].n+' days,<br>nothing</div>');bot.push('<span style="width:'+gw+'px"></span>')}});
+ return '<div class="shelfwrap"><div class="shelf">'+top.join('')+'</div><div class="shx">'+bot.join('')+'</div></div>'
+  +'<div class="key"><span>Height: critics’ score</span><span>Wide spine with a pink top: a TV show</span><span>Leaning: my rating disagrees with the critics</span><span>Gaps: a month or more with nothing watched</span></div>'}
+function edit(){if(!rows.length)return '<div class="empty">Nothing logged yet.</div>';
+ return '<p class="find" style="color:var(--muted)">Tap the stars to rate a title (it saves to your Movies log). The x takes it off the year only; it stays in your Movies log.</p>'+live().map(function(r){
+  return '<div class="row"><span class="wdate">'+esc(pretty(r.watched_on))+'</span><span class="tx">'+esc(name(r))+'<span class="src" style="color:var(--muted)">'+(isTV(r)?'show':'film')+'</span></span><span class="stars">'+[1,2,3,4,5].map(function(n){return '<button type="button" data-wr="'+r.id+'" data-n="'+n+'" class="'+(r.rating>=n?'on':'')+'" aria-label="Rate '+n+' of 5">★</button>'}).join('')+'</span><button class="ib x" type="button" data-wx="'+r.id+'" aria-label="Take off the year" title="Take off the year">&times;</button></div>'}).join('')}
+function render(){summary();$('w-view').innerHTML=view==='shelf'?shelf():edit();document.querySelectorAll('[data-wv]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-wv')===view)})}
+function find(id){for(var i=0;i<rows.length;i++)if(rows[i].id===id)return rows[i];return null}
+function fail(t){$('w-msg').textContent=t}
+function save(id,patch,msg){sb.from('movies').update(patch).eq('id',id).then(function(r){if(r&&r.error)fail(msg)},function(){fail(msg)})}
+document.addEventListener('click',function(e){
+ var v=e.target.closest('[data-wv]');if(v){view=v.getAttribute('data-wv');try{localStorage.setItem('yir-watched-view',view)}catch(x){}render();return}
+ var st=e.target.closest('[data-wr]');if(st){var r=find(st.getAttribute('data-wr'));if(!r)return;var n=+st.getAttribute('data-n');r.rating=(r.rating===n?null:n);render();save(r.id,{rating:r.rating},'That rating is on this screen but did not save.');return}
+ var x=e.target.closest('[data-wx]');if(x){var r2=find(x.getAttribute('data-wx'));if(!r2)return;r2.yir_hidden=true;last=r2;render();$('w-toastT').textContent='Took “'+name(r2)+'” off the year.';$('w-toast').hidden=false;clearTimeout(undoT);undoT=setTimeout(function(){$('w-toast').hidden=true;last=null},8000);save(r2.id,{yir_hidden:true},'Taken off this screen but it did not save.')}});
+$('w-toastU').addEventListener('click',function(){if(!last)return;var r=last;last=null;r.yir_hidden=false;$('w-toast').hidden=true;render();save(r.id,{yir_hidden:false},'Could not undo just now.')});
+if(!sb){$('w-view').innerHTML='<div class="empty">Cannot reach your data right now.</div>';return}
+sb.from('movies').select('id,title,kind,watched_on,rating,rt_score,poster_url,yir_hidden').eq('status','watched').gte('watched_on',YEAR+'-01-01').lt('watched_on',(+YEAR+1)+'-01-01').order('watched_on').then(function(r){
+ if(r.error)throw r.error;rows=r.data||[];render()}).catch(function(){$('w-view').innerHTML='<div class="empty">Could not load what you watched. Try again in a moment.</div>'});
 })();
 </script>
 
