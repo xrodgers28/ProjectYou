@@ -1,4 +1,5 @@
-/* Pet pickup: MASTER component, v1.0 (Nov 29, 2026)
+/* Pet pickup: MASTER component, v1.1 (Nov 29, 2026): drag chips + compact card
+   v1.0: first version.
    A little dog emoji plus a pickup block and a drop-off block on a calendar's time grid,
    and a "Pet pickup" setting card (name, emoji, pickup date and time, drop-off date and time).
    Any calendar can switch it on. Each page keeps its own settings file.
@@ -6,6 +7,7 @@
      var pp = PYPetPickup.create({ prefix:'pypp-antigua-', name:'Zingo', emoji:'🐕',
         storage:{ load:function(){return obj||null}, save:function(obj){} }, onChange:function(){ redrawGrid(); } });
      pp.mount(document.getElementById('petbox'));            // the settings card
+     // drag chips: payload {pypetpickup:'pickup'|'dropoff'}; on drop call pp.dropAt(kind, 'YYYY-MM-DD', 'HH:MM')
      pp.blocksForDay('2026-12-22', { minToY:function(min){...}, startMin:360 })  // array of elements for that day's column
 */
 (function () {
@@ -19,7 +21,7 @@
     if (cssDone) return; cssDone = true;
     var s = document.createElement('style');
     s.textContent =
-      '.pypp-card{margin-top:12px;padding-top:10px;border-top:1px solid #e4e0d8;font-family:inherit}' +
+      '.pypp-card{margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid #e4e0d8;font-family:inherit}' +
       '.pypp-card h2{font-size:12px;margin:0 0 6px;color:#6b6b66;text-transform:uppercase;letter-spacing:.06em}' +
       '.pypp-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}' +
       '.pypp-switch{font-size:11px;font-weight:700;border:1px solid #e4e0d8;border-radius:999px;padding:2px 9px;background:#fff;cursor:pointer;font-family:inherit}' +
@@ -30,6 +32,7 @@
       '.pypp-emo{display:flex;gap:4px;margin-top:2px}.pypp-emo button{font-size:16px;padding:1px 6px;border:1px solid #e4e0d8;border-radius:6px;background:#fff;cursor:pointer}' +
       '.pypp-emo button.on{border-color:#1f6f5c;background:#eaf4f0}' +
       '.pypp-sent{margin-top:8px;padding:6px 8px;background:#fff4d6;border-radius:6px;font-size:11px;line-height:1.35}' +
+      '.pypp-chips{display:flex;flex-direction:column;gap:5px;margin:2px 0 6px}.pypp-chip{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#fff4d6;border:1px dashed #c9a227;border-radius:8px;font-size:12px;font-weight:600;color:#4a3a08;cursor:grab;user-select:none}.pypp-chip small{font-weight:400;color:#6b5a1a;margin-left:auto;font-size:10px}.pypp-det summary{font-size:11px;font-weight:700;color:#1f6f5c;cursor:pointer;margin-top:4px}' +
       '.pypp-block{position:absolute;right:3px;width:calc(52% - 3px);min-height:20px;background:#fff4d6;border:1px dashed #c9a227;border-radius:6px;padding:2px 5px;font-size:11px;line-height:1.3;color:#4a3a08;overflow:hidden;pointer-events:none;z-index:4;box-shadow:0 1px 2px rgba(0,0,0,.08)}';
     document.head.appendChild(s);
   }
@@ -54,12 +57,20 @@
       var emos = ['🐕', '🐶', '🐩', '🦮'];
       c.innerHTML =
         '<div class="pypp-head"><h2 style="margin:0">Pet pickup</h2><button type="button" class="pypp-switch' + (st.on ? ' on' : '') + '" data-k="on">' + (st.on ? 'On' : 'Off') + '</button></div>' +
+        '<div class="pypp-chips"><div class="pypp-chip" draggable="true" data-drag="pickup">' + st.emoji + ' ' + esc(st.name) + ' pickup<small>drag onto a day</small></div><div class="pypp-chip" draggable="true" data-drag="dropoff">' + st.emoji + ' ' + esc(st.name) + ' drop-off<small>drag onto a day</small></div></div>' +
+        '<div class="pypp-sent"></div>' +
+        '<details class="pypp-det"><summary>Edit name, emoji, dates and times</summary>' +
         '<label>Pet name</label><input data-k="name" value="' + esc(st.name) + '">' +
         '<label>Emoji</label><div class="pypp-emo">' + emos.map(function (e) { return '<button type="button" data-e="' + e + '"' + (e === st.emoji ? ' class="on"' : '') + '>' + e + '</button>'; }).join('') + '</div>' +
         '<label>Pickup</label><div class="pypp-two"><input type="date" data-k="pickDate" value="' + esc(st.pickDate) + '"><input type="time" data-k="pickTime" value="' + esc(st.pickTime) + '"></div>' +
         '<label>Drop-off</label><div class="pypp-two"><input type="date" data-k="dropDate" value="' + esc(st.dropDate) + '"><input type="time" data-k="dropTime" value="' + esc(st.dropTime) + '"></div>' +
-        '<div class="pypp-sent"></div>';
+        '</details>';
       sentEl = c.querySelector('.pypp-sent'); paintSentence();
+      c.addEventListener('dragstart', function (e) {
+        var d = e.target.closest && e.target.closest('[data-drag]'); if (!d) return;
+        e.dataTransfer.effectAllowed = 'copy';
+        e.dataTransfer.setData('text/plain', JSON.stringify({ pypetpickup: d.getAttribute('data-drag') }));
+      });
       c.addEventListener('input', function (e) { var k = e.target.getAttribute('data-k'); if (!k || k === 'on') return; st[k] = e.target.value; changed(); });
       c.addEventListener('click', function (e) {
         var t = e.target;
@@ -68,6 +79,12 @@
         if (em) { st.emoji = em; [].forEach.call(c.querySelectorAll('.pypp-emo button'), function (b) { b.classList.toggle('on', b.getAttribute('data-e') === em); }); changed(); }
       });
       el.appendChild(c);
+    }
+    function dropAt(kind, date, time) {
+      if (kind === 'pickup') { st.pickDate = date; st.pickTime = time; } else { st.dropDate = date; st.dropTime = time; }
+      st.on = true;
+      if (root) mount(root);
+      changed();
     }
     function block(label, time, o) {
       var m = toMin(time), top = o.minToY(Math.max(m, o.startMin));
@@ -83,8 +100,8 @@
       if (st.dropDate === d && st.dropTime) out.push(block(st.name + ' drop-off', st.dropTime, o));
       return out;
     }
-    return { state: st, mount: mount, blocksForDay: blocksForDay, sentence: sentence,
+    return { state: st, mount: mount, dropAt: dropAt, blocksForDay: blocksForDay, sentence: sentence,
       setState: function (n) { for (var k in n) st[k] = n[k]; if (root) mount(root); if (cfg.onChange) cfg.onChange(st); } };
   }
-  window.PYPetPickup = { create: create, version: '1.0' };
+  window.PYPetPickup = { create: create, version: '1.1' };
 })();
