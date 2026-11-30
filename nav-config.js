@@ -85,12 +85,14 @@ window.NAV_CONFIG = {
     /* Nov 14 2026, Scott: All Lists is now LIFE LOGGING (things that actually happened). Same page address
        (all-lists.html) so no link breaks. Asa Activities moved under Travel, Coffee Days came over from YouMatics,
        and Bucket List sits LAST (Decision Review answer). Booze Log keeps the name set by another chat today. */
+    /* Nov 30 2026, Scott: Year In Review (year-in-review.html) joins Life Logging, just above Bucket List, which stays last. */
     { "label": "Life Logging", "href": "all-lists.html", "children": [
       { "label": "Connections", "href": "connections.html" },
       { "label": "Movies", "href": "movies.html" },
       { "label": "Coffee Days", "href": "coffee-days.html" },
       { "label": "Food Log", "href": "food-log.html" },
       { "label": "Booze Log", "href": "drink-log.html" },
+      { "label": "Year In Review", "href": "year-in-review.html" },
       { "label": "Bucket List", "href": "my-bucket-list.html" }
     ] }
   ],
