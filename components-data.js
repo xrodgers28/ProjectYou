@@ -1,4 +1,4 @@
-/* components-data.js v1.18, Nov 29, 2026
+/* components-data.js v1.19, Nov 29, 2026
    v1.18: Pet pickup component added (calendar dog pickup and drop-off).
    v1.12: NESTING. An entry with parent:'<id>' is a page that lives INSIDE that template. It shows as a list on the parent's card, not as its own card. status 'baked' = the page works but still has Antigua words and data inside it, so it is not yet a shell (shared file + small settings file per place).
    THE one list behind the Components page (components.html). Add a component = add one entry here.
@@ -104,7 +104,7 @@ window.COMPONENTS=[
  {id:'pl-photos',parent:'planner',type:'template',group:'Family Planning',name:'Photos',kick:'Picture library',
   what:'All trip pictures in one place.',status:'baked',files:'photos.html',plug:'',link:ANT},
  {id:'pl-short',parent:'planner',type:'template',group:'Family Planning',name:'Restaurant Shortlist',kick:'Where to eat',
-  what:'Shortlisted restaurants with notes and photos. Stage 2 of 3 done: the restaurant list, ratings, reservations, email threads and all the review panels now live in a settings file. Still inside the page: the island map and some Antigua wording.',status:'baked',files:'shortlist.html + shortlist-settings-antigua.js (stage 2 of 3)',plug:'Photo Selector',link:ANT},
+  what:'Shortlisted restaurants with notes and photos. A true template: the shared page holds the layout and code, and one settings file per trip holds the restaurants, ratings, reservations, review panels, island map and trip wording. Still to tidy: a few Antigua words inside old unused code and the Antigua storage key.',status:'live',files:'shortlist.html + shortlist-settings-antigua.js (one per trip)',plug:'Photo Selector',link:ANT},
  {id:'pl-res',parent:'planner',type:'template',group:'Family Planning',name:'Restaurant Research and Email',kick:'Ask for a table',
   what:'Research shade per restaurant plus the reservation email.',status:'baked',files:'research.html',plug:'Restaurant research shade, Reservation email',link:ANT},
  {id:'pl-inspo',parent:'planner',type:'template',group:'Family Planning',name:'Destination Inspo',kick:'Little notes and unique places',
@@ -145,5 +145,5 @@ window.COMPONENTS=[
   used:[['Antigua research and email page','live']],
   files:'Antigua Dec 2026 artifact, research.html',newplace:''}
 ];
-window.COMPONENTS_META={version:'v1.8',updated:'Nov 29, 2026'};
+window.COMPONENTS_META={version:'v1.9',updated:'Nov 29, 2026'};
 })();
