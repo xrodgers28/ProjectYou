@@ -1,4 +1,5 @@
-/* components-data.js v1.23, Nov 29, 2026
+/* components-data.js v1.24, Nov 29, 2026
+   v1.24: added Start a trip (the new-trip wizard).
    v1.23: the outer frame (index.html) is now a shell: one shared file plus index-settings-antigua.js per trip, with a blank index-settings-newtrip.js. Activities and Trip Calendar move to live. Blank New Trip settings exist for every page.
    v1.22: Trip Calendar corrected to baked (the live tab runs the copy inside the frame); blank New Trip settings files now exist for every page.
    v1.21: Trip Calendar, Accommodation, Hike Research, Photos, Restaurant Research and Email, Destination Inspo, Map and Sources are now true templates (shared page + one settings file per trip).
@@ -94,6 +95,8 @@ window.COMPONENTS=[
   used:[['Antigua Dec 2026','live']],
   files:'Antigua Dec 2026 artifact. Shared today: itinerary.html, photo-selector.js, color-pane-template.js. Per-place settings today: itinerary-settings-antigua.js, photo-selector-settings-*.js, calpane-settings-antigua.js, color-pane-settings-antigua.js.',
   newplace:'Not one-step yet. Each page inside still has Antigua words and data baked in. The plan is to convert them one page at a time, each checked against the live Antigua site.'},
+ {id:'pl-wizard',parent:'planner',type:'template',group:'Family Planning',name:'Start a trip',kick:'New trip wizard',
+  what:'Five short screens (where and when, stay, flights and car, interests, done) that save a new trip to the trips table. A trip page is then built from the saved answers: the shared pages plus one filled settings file per trip. Round A: typed boxes and a built page; suggestions and paste-in bookings come in Round B.',status:'live',files:'new-trip.html (Start a trip artifact) + trips table (planner, wizard_answers columns) + build.js',plug:'',link:'https://claude.ai/artifact/Tr49tU3Xyunmcvsq4Yi2wP'},
  {id:'pl-itin',parent:'planner',type:'template',group:'Family Planning',name:'Itinerary',kick:'Trip timeline',
   what:'Flights, stay and car as dashboard cards and a vertical timeline with a picture on every event. A new trip copies the settings file and changes only its contents.',status:'live',files:'itinerary.html (shared) + itinerary-settings-antigua.js (one per trip)',plug:'Photo Selector',link:ANT},
  {id:'pl-cal',parent:'planner',type:'template',group:'Family Planning',name:'Trip Calendar',kick:'Day-by-day calendar',
@@ -148,5 +151,5 @@ window.COMPONENTS=[
   used:[['Antigua research and email page','live']],
   files:'Antigua Dec 2026 artifact, research.html',newplace:''}
 ];
-window.COMPONENTS_META={version:'v1.12',updated:'Nov 29, 2026'};
+window.COMPONENTS_META={version:'v1.13',updated:'Nov 29, 2026'};
 })();
