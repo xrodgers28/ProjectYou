@@ -1,10 +1,13 @@
-/* What I made this week, habits dashboard banner. v2.3 (Nov 29, 2026).
+/* What I made this week, habits dashboard banner. v2.4 (Nov 29, 2026).
    Scott's weekly highlight reel. The window shade suggests what he made that week, he taps the
    ones worth showing off (or types his own and tags it with a label), presses "Take screenshots
    and build banner", and the closed strip becomes a contact sheet of real screenshots of those
    pages. Once built, only a tiny grey Edit at the bottom right opens it again.
    Picks live in made_items, labels in made_labels, pictures in made_shots. A picked page with no
    picture yet asks for one (a made_shots row with no image) and the overnight job takes it.
+   v2.4, Scott: small week arrows at the bottom of the drop-down step back and forward a week at a
+   time, so he can tidy past weeks without leaving it. It all feeds his Year In Review, so it is worth
+   getting right. The dashboard's own week picker still moves the banner too.
    v2.3, Scott: every tick saves the moment he taps it, so nothing he picks is lost on a reload or
    when the page is updated. Before, ticks only saved when he pressed the build button.
    v2.2, Scott: every suggestion's wording can be changed. Tap the small pencil, type, press Enter (Esc
@@ -98,7 +101,7 @@ var CSS=".wrap{font-family:Roboto,Arial,sans-serif;color:#1f2a44;position:relati
 +".legend{display:flex;gap:13px;flex-wrap:wrap;align-items:center;font-size:11px;color:#5b6472}"
 +".legend span{display:inline-flex;align-items:center;gap:6px}"
 +".st{font-size:11.5px;color:#9aa6b4}"
-+".ask{font:inherit;font-size:12px;padding:7px 12px;border:1px solid #d8dfe8;border-radius:7px;background:#fff;color:#1f2a44;cursor:pointer}"+".ask:hover{border-color:#3f6f8f;color:#3f6f8f}"+".ask[disabled]{color:#8d96a3;background:#f7f9fb;cursor:default;border-color:#e3e7ee}"+".go{margin-left:auto;font:inherit;font-size:12.5px;padding:8px 14px;border-radius:7px;border:1px solid #3f6f8f;background:#3f6f8f;color:#fff;cursor:pointer}"
++".ask{font:inherit;font-size:12px;padding:7px 12px;border:1px solid #d8dfe8;border-radius:7px;background:#fff;color:#1f2a44;cursor:pointer}"+".ask:hover{border-color:#3f6f8f;color:#3f6f8f}"+".ask[disabled]{color:#8d96a3;background:#f7f9fb;cursor:default;border-color:#e3e7ee}"+".wk{display:flex;align-items:center;gap:4px;margin-top:10px;font-size:11.5px;color:#8d96a3}"+".wk button{font:inherit;font-size:13px;line-height:1;width:24px;height:24px;border:1px solid #e3e7ee;border-radius:6px;background:#fff;color:#5b6472;cursor:pointer;padding:0}"+".wk button:hover{border-color:#3f6f8f;color:#3f6f8f}"+".wk button[disabled]{opacity:.35;cursor:default}"+".wk span{min-width:112px;text-align:center}"+".go{margin-left:auto;font:inherit;font-size:12.5px;padding:8px 14px;border-radius:7px;border:1px solid #3f6f8f;background:#3f6f8f;color:#fff;cursor:pointer}"
 +".go:hover{background:#35607c}.go[disabled]{opacity:.6;cursor:default}"
 +"@media(max-width:760px){.strip{flex-direction:column;align-items:stretch;gap:9px}.ttl{width:auto}.reel{grid-template-columns:repeat(2,minmax(0,1fr))!important}.tile{height:86px}.go{margin-left:0;width:100%}}";
 
@@ -149,7 +152,8 @@ function mount(host){
   if(newlab)h+='<div class="r" style="margin-top:8px"><input id="nl" type="text" placeholder="Family Planning" aria-label="New label name"><button class="b" type="button" data-a="savelab">Save label</button></div>';
   h+='</div><input id="pf" type="file" accept="image/*" style="position:absolute;left:-9999px;width:1px;height:1px" aria-label="Choose a picture"><p class="err">'+esc(err)+'</p>';
   h+='<div class="foot">'+askHTML()+'<span class="st">'+esc(stat)+'</span>'
-   +'<button class="go" type="button" data-a="build"'+(busy?' disabled':'')+'>'+(busy?'Taking screenshots...':'Take screenshots and build banner')+'</button></div></div>';
+   +'<button class="go" type="button" data-a="build"'+(busy?' disabled':'')+'>'+(busy?'Taking screenshots...':'Take screenshots and build banner')+'</button></div>'
+   +'<div class="wk"><button type="button" data-a="wkprev" aria-label="Week before" title="Week before">&lsaquo;</button><span>'+esc(pretty(week))+' to '+esc(pretty(wkEnd))+'</span><button type="button" data-a="wknext" aria-label="Week after" title="Week after"'+(isNow()?' disabled':'')+'>&rsaquo;</button></div></div>';
   return h}
 
  function clock(ts){try{return new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'}).format(new Date(ts)).replace(' ','').toLowerCase()}catch(e){return ''}}
@@ -229,6 +233,8 @@ function mount(host){
   else if(a==='x'){dismiss(+el.getAttribute('data-i'))}
   else if(a==='undo'){undo()}
   else if(a==='ask'){ask()}
+  else if(a==='wkprev'){goWeek(plus(week,-7),true)}
+  else if(a==='wknext'){if(!isNow())goWeek(plus(week,7),true)}
   else if(a==='ed'){if(editing>=0)saveEdit();editing=+el.getAttribute('data-i');err='';render()}
   else if(a==='edsave'){saveEdit()}
   else if(a==='lab'){cur=+el.getAttribute('data-i');render()}
@@ -311,21 +317,27 @@ function mount(host){
   return sb.from('made_shots').select('path,img').in('path',paths).then(function(r){
    if(r&&r.data)r.data.forEach(function(s){if(s.img)shots[s.path]=s.img})},function(){})}
 
+ var ldTok=0;
+ function goWeek(w,keep){var now=monday(today());if(w>now)w=now;if(w===week)return;
+  week=w;wkEnd=plus(w,6);items=[];shots=shots||{};scan=null;gone=null;editing=-1;open=!!keep;ready=false;err='';stat='';pend=null;render();load()}
  function load(){
   var sb=sbc();
   if(!sb){setTimeout(load,700);return}
+  var tok=++ldTok;
   Promise.all([
    sb.from('made_labels').select('name,color,pos').order('pos'),
    sb.from('made_items').select('id,title,label,path,picked,pos,source').eq('week',week).eq('dismissed',false).order('pos')
   ]).then(function(r){
    labels=(r[0]&&r[0].data)||[];if(!labels.length)labels=[{name:'Project YOU',color:'#e8a0b8',pos:1},{name:'TreadWell',color:'#2e8b9a',pos:2}];
+   if(tok!==ldTok)return;
    items=(r[1]&&r[1].data)||[];ready=true;render();
-   return loadShots(items.filter(function(i){return i.picked}))}).then(function(){render()},
+   if(open)loadScan().then(function(){if(tok===ldTok)render()});
+   return loadShots(open?items:items.filter(function(i){return i.picked}))}).then(function(){if(tok===ldTok)render()},
    function(){ready=true;err='Could not reach your list just now.';render()})}
 
  render();load();
- setInterval(function(){var w=pickedWeek();if(w===week)return;
-  week=w;wkEnd=plus(w,6);items=[];scan=null;gone=null;open=false;ready=false;err='';stat='';pend=null;render();load()},800)}
+ var lastPicked=week;
+ setInterval(function(){var w=pickedWeek();if(w===lastPicked)return;lastPicked=w;goWeek(w,false)},800)}
 
 function start(){[].forEach.call(document.querySelectorAll('#madeWeekHost,[data-made-this-week]'),mount)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
