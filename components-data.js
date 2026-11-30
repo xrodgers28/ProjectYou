@@ -1,4 +1,5 @@
-/* components-data.js v1.21, Nov 29, 2026
+/* components-data.js v1.22, Nov 29, 2026
+   v1.22: Trip Calendar corrected to baked (the live tab runs the copy inside the frame); blank New Trip settings files now exist for every page.
    v1.21: Trip Calendar, Accommodation, Hike Research, Photos, Restaurant Research and Email, Destination Inspo, Map and Sources are now true templates (shared page + one settings file per trip).
    v1.18: Pet pickup component added (calendar dog pickup and drop-off).
    v1.12: NESTING. An entry with parent:'<id>' is a page that lives INSIDE that template. It shows as a list on the parent's card, not as its own card. status 'baked' = the page works but still has Antigua words and data inside it, so it is not yet a shell (shared file + small settings file per place).
@@ -95,11 +96,11 @@ window.COMPONENTS=[
  {id:'pl-itin',parent:'planner',type:'template',group:'Family Planning',name:'Itinerary',kick:'Trip timeline',
   what:'Flights, stay and car as dashboard cards and a vertical timeline with a picture on every event. A new trip copies the settings file and changes only its contents.',status:'live',files:'itinerary.html (shared) + itinerary-settings-antigua.js (one per trip)',plug:'Photo Selector',link:ANT},
  {id:'pl-cal',parent:'planner',type:'template',group:'Family Planning',name:'Trip Calendar',kick:'Day-by-day calendar',
-  what:'Drag activities and bookings onto the days, with layers and undo.',status:'live',files:'calendar.html + calendar-settings-antigua.js (one per trip)',plug:'Calendar edit pane',link:ANT},
+  what:'Drag activities and bookings onto the days, with layers and undo. A shell file exists (calendar.html + settings) but the live tab still runs its own copy built into the frame, so it moves to live with the frame.',status:'baked',files:'built into index.html; shell copy: calendar.html + calendar-settings-antigua.js',plug:'Calendar edit pane',link:ANT},
  {id:'pl-stay',parent:'planner',type:'template',group:'Family Planning',name:'Accommodation',kick:'Where you stay',
   what:'The stay, rooms, photos and details. A true template: the shared page holds layout and code, one settings file per trip holds the stay, photos, sleeping plans, nearby places and map.',status:'live',files:'accommodation.html + accommodation-settings-antigua.js (one per trip)',plug:'',link:ANT},
  {id:'pl-act',parent:'planner',type:'template',group:'Family Planning',name:'Activities',kick:'Things to do',
-  what:'The activity list with photos, cost and details. The host page index.html is the outer frame; the activity list inside it is the Shortlist template above. Still to do: the frame itself.',status:'baked',files:'built into index.html',plug:'Photo Selector',link:ANT},
+  what:'The activity list with photos, cost and details. The host page index.html is the outer frame and also holds the Trip Calendar and the activity list data. Still to do: the frame itself.',status:'baked',files:'built into index.html',plug:'Photo Selector',link:ANT},
  {id:'pl-hike',parent:'planner',type:'template',group:'Family Planning',name:'Hike Research',kick:'Trails',
   what:'Trail cards with AllTrails ratings and photos. Trails, wording and storage names live in one settings file per trip.',status:'live',files:'hikes.html + hikes-settings-antigua.js (one per trip)',plug:'',link:ANT},
  {id:'pl-photos',parent:'planner',type:'template',group:'Family Planning',name:'Photos',kick:'Picture library',
@@ -146,5 +147,5 @@ window.COMPONENTS=[
   used:[['Antigua research and email page','live']],
   files:'Antigua Dec 2026 artifact, research.html',newplace:''}
 ];
-window.COMPONENTS_META={version:'v1.10',updated:'Nov 29, 2026'};
+window.COMPONENTS_META={version:'v1.11',updated:'Nov 29, 2026'};
 })();
