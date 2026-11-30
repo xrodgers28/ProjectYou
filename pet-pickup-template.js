@@ -1,4 +1,5 @@
-/* Pet pickup: MASTER component, v1.3 (Nov 29, 2026): tick where it shows: Itinerary, Calendar or both.
+/* Pet pickup: MASTER component, v1.4 (Nov 29, 2026): untick a page and nothing from this setting shows there (not even the chips).
+   v1.3: tick where it shows: Itinerary, Calendar or both.
    pp.itineraryEvents() gives timeline entries for an Itinerary page. Settings tab card has the two tick boxes.
    v1.2: also mounts in a Settings tab (mount(el,{full:true}))
    v1.1: drag chips + compact card
@@ -70,6 +71,7 @@
     }
     function render(r) {
       var el = r.el; el.innerHTML = '';
+      if (!r.full && !st.showCal) { r.sentEl = null; return; } /* Calendar unticked: nothing at all on the calendar */
       var c = document.createElement('div'); c.className = 'pypp-card' + (r.full ? ' pypp-full' : '');
       var emos = ['🐕', '🐶', '🐩', '🦮'];
       var fields =
@@ -133,5 +135,5 @@
     return { state: st, itineraryEvents: itineraryEvents, mount: mount, dropAt: dropAt, blocksForDay: blocksForDay, sentence: sentence,
       setState: function (n) { for (var k in n) st[k] = n[k]; roots.forEach(render); if (cfg.onChange) cfg.onChange(st); } };
   }
-  window.PYPetPickup = { create: create, version: '1.3' };
+  window.PYPetPickup = { create: create, version: '1.4' };
 })();
