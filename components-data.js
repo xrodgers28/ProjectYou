@@ -1,4 +1,4 @@
-/* components-data.js v1.14, Nov 29, 2026
+/* components-data.js v1.15, Nov 29, 2026
    v1.12: NESTING. An entry with parent:'<id>' is a page that lives INSIDE that template. It shows as a list on the parent's card, not as its own card. status 'baked' = the page works but still has Antigua words and data inside it, so it is not yet a shell (shared file + small settings file per place).
    THE one list behind the Components page (components.html). Add a component = add one entry here.
    Rule (Scott, Nov 24 + Nov 29, 2026): every component is ONE shared file plus a small settings file per place.
@@ -44,9 +44,9 @@ window.COMPONENTS=[
   files:'TreadWell-Vendor-Outreach-Template-v2.3 + settings per place',
   newplace:'Copy the settings file, change the organizations, dates, asks and map. Needs Gmail connected.'},
  {id:'photos',type:'component',group:'TreadWell',name:'Photo Picker',kick:'Pick the pictures',
-  what:'Photo review for any set of listings: one hero plus extras, pan and zoom, remove, add your own, credits. The crop frame always equals the member card photo shape.',
+  what:'Use this to review a WHOLE SET of listings (to swap a single picture on a page, use Photo Selector). One hero plus extras, pan and zoom, remove, add your own, credits. The crop frame always equals the member card photo shape.',
   status:'live',ver:'v2.0',date:'Nov 24, 2026',img:'shot',link:TW,
-  used:[["Martha's Vineyard",'done'],['Antigua','not on component yet'],['Boston','live, 0 real photos yet']],
+  used:[["Martha's Vineyard",'done'],['Antigua','uses Photo Selector instead (different job)'],['Boston','live, 0 real photos yet']],
   files:'TreadWell-Photo-Picker-Template-v2.0 (script and look file) + settings per place',
   newplace:'Add one small settings file listing the activities and photo search words.'},
  {id:'backroom',type:'component',group:'TreadWell',name:'Back Room frame',kick:'Header and tabs',
@@ -116,7 +116,7 @@ window.COMPONENTS=[
  {id:'pl-tw',parent:'planner',type:'template',group:'Family Planning',name:'TreadWell: Antigua',kick:'Purposeful travel pages',
   what:'Explore Activities, Activities Table and Vendor Outreach for Antigua. Already registered under TreadWell.',status:'live',files:'tw/ pages in the Antigua artifact',plug:'',link:ANT},
  {id:'photosel',type:'component',group:'Family Planning',name:'Photo Selector',kick:'Swap any picture',
-  what:'Tap any picture to swap it: paste, choose a file, drop one in, or pick from photos already on the page. Zoom and drag to frame it, and each picture can go back to the original.',
+  what:'Use this to swap ONE picture on a page (to review a whole set of listings, use TreadWell Photo Picker). Tap any picture to swap it: paste, choose a file, drop one in, or pick from photos already on the page. Zoom and drag to frame it, and each picture can go back to the original.',
   status:'live',ver:'v1.2',date:'Nov 29, 2026',img:'shot',svg:svg.photosel,link:ANT,
   used:[['Antigua Family Activity List: Activities, Itinerary and Restaurants pages','live, v1.2']],
   files:'photo-selector.js + photo-selector-settings-*.js (one per page)',
