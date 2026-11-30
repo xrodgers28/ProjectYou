@@ -1833,7 +1833,7 @@
 <!-- v6.170 (Nov 25, 2026): the date at the top of Todays Tasks is now smaller, not bold, and set in Georgia (serif). -->
 <div id="app">
   <div class="pynav"><a href="mission.html" class="pn-logo"><img src="project-you-logo.png" alt="Project YOU"></a><span class="pn-group first"><span class="pn-label">To Do List</span><span class="pn-links"><a href="index.html" class="pn-link on">Todays<br>Tasks</a><a href="all-todos.html" class="pn-link">All<br>ToDos</a><a href="index.html#wheel" class="pn-link">Time Bandit<br>Wheel</a></span></span><span class="pn-group"><span class="pn-label">Habit Modules</span><span class="pn-links"><a href="habit-modules.html" class="pn-link">Cue Cards</a><a href="habit-worksheets.html" class="pn-link">Habit<br>Worksheets</a></span></span><span class="pn-group"><span class="pn-label">Quantified Self</span><span class="pn-links"><a href="qs-log.html" class="pn-link">Habits<br>Tracker</a><a href="qs-wheel.html" class="pn-link">Clarity<br>Compass</a><a href="life-snapshot.html" class="pn-link">Life<br>Snapshot</a></span></span><span class="pn-group"><span class="pn-label">Editors</span><span class="pn-links"><a href="daily-template.html" class="pn-link">Daily<br>Habits</a><a href="style-guide.html" class="pn-link">Style<br>Guide</a></span></span><span class="pn-group"><span class="pn-label">Operating System</span><span class="pn-links"><a href="build.html" class="pn-link">Components</a><a href="automated-tracking.html" class="pn-link">Automated<br>Tracking</a><a href="dfd.html" class="pn-link">Data Flow<br>Diagram</a><a href="blueprint.html" class="pn-link">Knowledge<br>Graph</a><a href="mission.html" class="pn-link">Mission<br>Control</a></span></span><span class="pn-group"><span class="pn-label">Parking Lot</span><span class="pn-links"><a href="future-travel.html" class="pn-link">Future<br>Travel</a><a href="connections.html" class="pn-link">Social</a><a href="movies.html" class="pn-link">Movies</a><a href="cheat-sheet.html" class="pn-link">Cheat<br>Sheet</a><a href="ai-tools.html" class="pn-link">AI<br>Tools</a></span></span><span class="pn-ver">v6.59</span><span style="display:flex;align-items:center;gap:10px;margin-left:8px;font-size:11.5px;color:#5b6270"><span class="synced">● live</span><a id="mastertoggle" class="vtoggle" style="cursor:pointer" title="Switch between the old board and the Master list">★ Master</a><a id="viewtoggle" class="vtoggle" style="cursor:pointer">🕐 Wheel</a><a id="s2btoggle" class="vtoggle" style="cursor:pointer" title="Show/hide the Send to All ToDos control on each task">⤳ Send-to: off</a><a id="undo" style="display:none;cursor:pointer">↶ undo</a><a id="signout" style="cursor:pointer">sign out</a></span><div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div><span id="whoami" style="display:none"></span><span id="who" style="display:none"></span></div>
-  <div class="wrap" style="max-width:1680px;margin:0 auto;padding:10px 16px 0"><div class="secbar"><h1>Todays Tasks</h1><span class="ver">v6.192</span><span class="date"></span><a class="waiting" id="waitchip" href="inbox.html" title="Captures from Drafts, waiting for you to approve them"></a><button type="button" id="wfSwitch" class="wfsw" title="Turns the Workflowy two-way sync on or off" disabled>Workflowy: ...</button></div></div>
+  <div class="wrap" style="max-width:1680px;margin:0 auto;padding:10px 16px 0"><div class="secbar"><h1>Todays Tasks</h1><span class="ver">v6.193</span><span class="date"></span><a class="waiting" id="waitchip" href="inbox.html" title="Captures from Drafts, waiting for you to approve them"></a><button type="button" id="wfSwitch" class="wfsw" title="Turns the Workflowy two-way sync on or off" disabled>Workflowy: ...</button></div></div>
   <div class="wrap" style="max-width:1680px;margin:0 auto;padding:0 16px"><div id="sbRemind" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 2px;padding:8px 12px;border-radius:10px;background:#fdf4dd;border:1px solid #eeddab;color:#6b5516;font-size:13px;font-weight:600"><span>Reminder: check your Supabase usage once a week, so the site never goes blank again.</span><a href="https://supabase.com/dashboard/org/vrnmcakjaiyqcqxcjpvb/usage" target="_blank" rel="noopener" style="color:#6b5516;text-decoration:underline">Open usage page</a><button type="button" id="sbRemindDone" style="margin-left:auto;font:inherit;font-size:12px;font-weight:700;padding:3px 12px;border-radius:999px;border:1px solid #e3ce93;background:#fff;color:#6b5516;cursor:pointer">Checked it</button></div></div>
   <div class="maincols">
     <aside class="calcol" id="calcol">
@@ -7861,6 +7861,19 @@ async function cxApOffAdd(day) {
       { onConflict: 'key' });
   } catch (e) { console.error('could not save the airport-off days', e); }
 }
+/* v6.193, Nov 29 2026 (Scott): "airport time should also be deleteable! this was my sons flight not mine!"
+   Taking a flight off the day, deleting it, or taking it out of the count now removes the airport
+   block in front of it too, and the day is remembered so it is not seeded back. */
+async function cxApDropFor(m) {
+  if (!m || !cxIsFlightTitle(m.t)) return;
+  const gone = cxBlocks.filter(b => cxApIsBlock(b) && Math.abs((b.start_min + b.mins) - m.s) <= 30);
+  if (!gone.length) { await cxApOffAdd(cxDay); return; }
+  const ids = gone.map(b => b.id);
+  cxBlocks = cxBlocks.filter(b => ids.indexOf(b.id) < 0);
+  if (!cxBlocks.some(cxApIsBlock)) await cxApOffAdd(cxDay);
+  cxDraw();
+  await sb.from('day_blocks').delete().in('id', ids);
+}
 function cxApIsBlock(b) { return !!b && b.pill === 'airport'; }
 async function cxApSeed(day, list) {
   if (cxApSeeding.has(day)) return;
@@ -7900,11 +7913,11 @@ async function cxFlyUpdate() {
   if (!pill) return;
   const day = cxDay || localDate(), today = localDate();
   const { data, error } = await sb.from('calendar_events')
-    .select('date,title,start_time,end_time,source_calendar,cal_override,hidden,dismissed')
+    .select('date,title,start_time,end_time,source_calendar,cal_override,hidden,dismissed,skipped')
     .or('title.ilike.flight%,title.ilike.___ to ___%').gte('date', today.slice(0, 4) + '-01-01').lte('date', today)
     .order('date').limit(1000);
   if (error) { pill.innerHTML = '<i class="cxbi cxbi-fly"></i> Flying: not available'; return; }
-  const rows = (data || []).filter(r => cxIsFlightTitle(r.title) && !r.hidden && !r.dismissed && r.start_time && r.end_time &&
+  const rows = (data || []).filter(r => cxIsFlightTitle(r.title) && !r.hidden && !r.dismissed && !r.skipped && r.start_time && r.end_time &&
                                         FLY_OWN.has(r.cal_override || r.source_calendar || ''));
   /* v6.192: his airport blocks for the year, so an edited one is what counts */
   const apByDay = {};
@@ -9169,6 +9182,7 @@ async function cxAddEvent(p, title) {
    only taken off today, and the line under the pills puts it back. */
 async function cxDropOne(i) {
   const m = cxMeet[i]; if (!m) return;
+  await cxApDropFor(m);   /* v6.193 */
   if (!m.mine) { cxDropMeeting(i, false); return; }
   const { error } = await sb.from('calendar_events').delete().in('id', m.ids);
   if (error) { toast('Could not delete that one'); return; }
@@ -9507,7 +9521,8 @@ function cxWire() {
       } else if (act.dataset.cxact === 'skip') {
         const m = cxMeet[i]; if (!m) return;
         m.skipped = !m.skipped; cxDraw();
-        sb.from('calendar_events').update({ skipped: m.skipped }).in('id', m.ids);
+        if (m.skipped) cxApDropFor(m);   /* v6.193: not his flight, so not his airport time */
+        sb.from('calendar_events').update({ skipped: m.skipped }).in('id', m.ids).then(() => cxFlyUpdate());
       } else if (act.dataset.cxact === 'ren') {
         const mm = cxMeet[i];
         if (mm) cxAskRename({ kind: 'event', ids: mm.ids, title: mm.t });
