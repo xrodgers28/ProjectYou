@@ -12,3 +12,12 @@ PYColorPane.register('header', {
   rows: PYCP_SHARED.rows,
   customColors: PYCP_SHARED.customColors
 });
+
+/* Section headings (Core To-Dos, Waiting On...): colours only. The name and the icon are not offered here. */
+PYColorPane.register('section-header', {
+  prefix: 'pycp-section-',
+  tools: { colors: true, custom: true, eyedropper: true, icon: false, rename: false, reset: false, noColor: false },
+  closeOnPick: false,
+  rows: PYCP_SHARED.rows,
+  customColors: PYCP_SHARED.customColors
+});
