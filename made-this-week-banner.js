@@ -1,10 +1,12 @@
-/* What I made this week, habits dashboard banner. v2.0 (Nov 29, 2026).
+/* What I made this week, habits dashboard banner. v2.1 (Nov 29, 2026).
    Scott's weekly highlight reel. The window shade suggests what he made that week, he taps the
    ones worth showing off (or types his own and tags it with a label), presses "Take screenshots
    and build banner", and the closed strip becomes a contact sheet of real screenshots of those
    pages. Once built, only a tiny grey Edit at the bottom right opens it again.
    Picks live in made_items, labels in made_labels, pictures in made_shots. A picked page with no
    picture yet asks for one (a made_shots row with no image) and the overnight job takes it.
+   v2.1, Scott: the banner follows the dashboard's week picker. Step back a week and it shows what he
+   made that week (headline "What I made that week"). Weeks that have not happened yet show the current week.
    v2.0, Scott: a "Find my big builds" button in the shade asks Claude to search this week's chats.
    It goes to Claude's hourly to-do pickup (6am to 10pm), so new suggestions arrive within the hour;
    the button then reads "Asked Claude at 10:40pm". Big builds only, at most 6, never one he x'd.
@@ -99,7 +101,11 @@ var CSS=".wrap{font-family:Roboto,Arial,sans-serif;color:#1f2a44;position:relati
 function mount(host){
  if(!host||host.getAttribute('data-mounted'))return;host.setAttribute('data-mounted','1');
  var root=host.attachShadow({mode:'open'});
- var week=monday(today()),wkEnd=plus(week,6);
+ function pickedWeek(){var now=monday(today()),w=now;
+  try{if(typeof weekDays==='function'){var a=weekDays();if(a&&RE.test(a[0]))w=monday(a[0])}}catch(e){}
+  return w>now?now:w}
+ var week=pickedWeek(),wkEnd=plus(week,6);
+ function isNow(){return week===monday(today())}
  var scan=null,labels=[],items=[],gone=null,goneT=null,shots={},open=false,cur=0,newlab=false,draft='',err='',stat='',busy=false,ready=false,pend=null,picFor=null;
  var $=function(q){return root.querySelector(q)};
  function sbc(){return (window.sb&&window.sb.from)?window.sb:null}
@@ -116,7 +122,7 @@ function mount(host){
   return href?'<a class="tile"'+tip+' href="'+esc(href)+'">'+body+'</a>':'<div class="tile"'+tip+'>'+body+'</div>'}
 
  function stripHTML(){
-  var ps=picks(),h='<div class="strip"><div class="ttl"><b>What I made<br>this week</b><span>'+esc(pretty(week))+' to '+esc(pretty(wkEnd))+'</span></div>';
+  var ps=picks(),h='<div class="strip"><div class="ttl"><b>What I made<br>'+(isNow()?'this':'that')+' week</b><span>'+esc(pretty(week))+' to '+esc(pretty(wkEnd))+'</span></div>';
   var n=ps.length;
   h+=n?'<div class="reel'+(n>5?' many':'')+'" style="--cols:'+Math.max(n,1)+'">'+ps.map(tileHTML).join('')+'</div>'
    :'<div class="empty"><span>'+(ready?'Nothing picked yet. Open it and choose what to show off.':'Looking up what you made...')+'</span>'+(ready?'<button class="b" type="button" data-a="open">Open</button>':'')+'</div>';
@@ -147,7 +153,7 @@ function mount(host){
   var lbl=scan&&scan.status==='review'?'Searched at '+esc(clock(scan.done||scan.at))+'. Search again':'Find my big builds in chats';
   return '<button class="ask" type="button" data-a="ask" title="Claude searches this week\'s chats and adds up to 6 big builds here, within the hour">'+lbl+'</button>'}
  var ASK_NOTE="Search Scott's chats for big builds this week and add them as suggestions to the What I made this week banner. "
-  +"WEEK: Monday WEEKSTART to today (New York, the day ends at 2am). "
+  +"WEEK: Monday WEEKSTART to Sunday WEEKEND, or to today if that is sooner (New York, the day ends at 2am). "
   +"HOW: use the past-chat tools (recent_chats with after = the Monday, paging back with before; conversation_search if helpful). Also look at the site publish history (publish_hook_log, pages_archive) and files changed since Monday in the Project YOU and CoWork/TreadWell folders. "
   +"WHAT COUNTS (Scott, Nov 29, 2026): new pages, banners, cards, components and tools only. No fixes, tweaks or bug hunts. At most 6 new per search. "
   +"NEVER add anything already in made_items for that week, INCLUDING rows with dismissed = true (Scott took those off with the x); compare by meaning, not exact words. "
@@ -157,7 +163,7 @@ function mount(host){
   var sb=sbc();if(!sb){err='Not connected yet. Try again in a moment.';render();return}
   var at=new Date().toISOString();scan={status:'sending',at:at};err='';render();
   var row={task:'Find my big builds in this week\'s chats (What I made this week banner)',section:'Projects',subsection:'Habits Dashboard',origin_section:'Project YOU',
-   bucket:'library',owner:'claude',claude_status:'queued',claude_model:'sonnet',claude_updated:at,est_minutes:10,staging_note:ASK_NOTE.replace('WEEKSTART',week)};
+   bucket:'library',owner:'claude',claude_status:'queued',claude_model:'sonnet',claude_updated:at,est_minutes:10,staging_note:ASK_NOTE.replace('WEEKSTART',week).replace('WEEKEND',wkEnd)};
   sb.from('todos').insert(row).select('id').single().then(function(r){
    if(r&&r.error)throw r.error;scan={status:'queued',at:at,id:r.data.id};render();
    sb.from('made_week').upsert({week:week,scan_todo:r.data.id,scan_asked_at:at,updated_at:at},{onConflict:'week'}).then(function(){},function(){})},
@@ -295,7 +301,9 @@ function mount(host){
    return loadShots(items.filter(function(i){return i.picked}))}).then(function(){render()},
    function(){ready=true;err='Could not reach your list just now.';render()})}
 
- render();load()}
+ render();load();
+ setInterval(function(){var w=pickedWeek();if(w===week)return;
+  week=w;wkEnd=plus(w,6);items=[];scan=null;gone=null;open=false;ready=false;err='';stat='';pend=null;render();load()},800)}
 
 function start(){[].forEach.call(document.querySelectorAll('#madeWeekHost,[data-made-this-week]'),mount)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
