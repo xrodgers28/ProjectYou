@@ -1,10 +1,12 @@
-/* What I made this week, habits dashboard banner. v2.1 (Nov 29, 2026).
+/* What I made this week, habits dashboard banner. v2.2 (Nov 29, 2026).
    Scott's weekly highlight reel. The window shade suggests what he made that week, he taps the
    ones worth showing off (or types his own and tags it with a label), presses "Take screenshots
    and build banner", and the closed strip becomes a contact sheet of real screenshots of those
    pages. Once built, only a tiny grey Edit at the bottom right opens it again.
    Picks live in made_items, labels in made_labels, pictures in made_shots. A picked page with no
    picture yet asks for one (a made_shots row with no image) and the overnight job takes it.
+   v2.2, Scott: every suggestion's wording can be changed. Tap the small pencil, type, press Enter (Esc
+   cancels). The strip caption follows. The "Made Nov 23 to Nov 29" line in the shade is gone.
    v2.1, Scott: the banner follows the dashboard's week picker. Step back a week and it shows what he
    made that week (headline "What I made that week"). Weeks that have not happened yet show the current week.
    v2.0, Scott: a "Find my big builds" button in the shade asks Claude to search this week's chats.
@@ -78,7 +80,7 @@ var CSS=".wrap{font-family:Roboto,Arial,sans-serif;color:#1f2a44;position:relati
 +".opt[aria-pressed=true] .box{background:#3f6f8f;border-color:#3f6f8f}"
 +".pickbtn{flex:1;min-width:0;display:flex;align-items:flex-start;gap:8px;background:none;border:0;padding:0;font:inherit;font-size:12.5px;color:inherit;text-align:left;cursor:pointer}"+".opt .t{flex:1;min-width:0;line-height:1.3}"+".cam{font-size:9.5px;color:#b3bcc7;letter-spacing:.2px;white-space:nowrap;padding-top:2px}"+".camb{font:inherit;font-size:9.5px;color:#8d96a3;letter-spacing:.2px;white-space:nowrap;background:none;border:0;border-bottom:1px dotted #c6d0dc;padding:0 0 1px;margin-top:2px;cursor:pointer}"+".camb:hover{color:#3f6f8f;border-bottom-color:#3f6f8f}"+".b.on{border-color:#3f6f8f;color:#3f6f8f}"+".opt .t em{display:block;font-style:normal;font-size:9.5px;color:#b3bcc7;letter-spacing:.2px;margin-top:2px}"+".box{margin-top:1px}"
 
-+".x{flex:none;width:18px;height:18px;margin:-1px -3px 0 0;border:0;border-radius:50%;background:none;color:#b3bcc7;font:inherit;font-size:14px;line-height:18px;text-align:center;cursor:pointer;padding:0}"+".x:hover{background:#f1f3f6;color:#c0453b}"+".undo{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:12px;color:#5b6472}"+".undo button{font:inherit;font-size:12px;color:#3f6f8f;background:none;border:0;border-bottom:1px dotted #3f6f8f;padding:0;cursor:pointer}"+".dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}"
++".x{flex:none;width:18px;height:18px;margin:-1px -3px 0 0;border:0;border-radius:50%;background:none;color:#b3bcc7;font:inherit;font-size:14px;line-height:18px;text-align:center;cursor:pointer;padding:0}"+".x:hover{background:#f1f3f6;color:#c0453b}"+".undo{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:12px;color:#5b6472}"+".undo button{font:inherit;font-size:12px;color:#3f6f8f;background:none;border:0;border-bottom:1px dotted #3f6f8f;padding:0;cursor:pointer}"+".pen{flex:none;width:18px;height:18px;margin:-1px -2px 0 0;border:0;border-radius:50%;background:none;color:#b3bcc7;font:inherit;font-size:12px;line-height:18px;text-align:center;cursor:pointer;padding:0}"+".pen:hover{background:#f1f3f6;color:#3f6f8f}"+".ed{flex:1;min-width:0;font:inherit;font-size:12.5px;padding:3px 6px;border:1px solid #3f6f8f;border-radius:5px;color:#1f2a44;background:#fff}"+".ed:focus{outline:none}"+".dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}"
 +".own{margin-top:10px;border:1px solid #e3e7ee;border-radius:8px;padding:9px 10px;background:#fbfcfd}"
 +".own h4{margin:0 0 7px;font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;color:#9aa6b4;font-weight:700}"
 +".r{display:flex;gap:7px}"
@@ -106,7 +108,7 @@ function mount(host){
   return w>now?now:w}
  var week=pickedWeek(),wkEnd=plus(week,6);
  function isNow(){return week===monday(today())}
- var scan=null,labels=[],items=[],gone=null,goneT=null,shots={},open=false,cur=0,newlab=false,draft='',err='',stat='',busy=false,ready=false,pend=null,picFor=null;
+ var editing=-1,scan=null,labels=[],items=[],gone=null,goneT=null,shots={},open=false,cur=0,newlab=false,draft='',err='',stat='',busy=false,ready=false,pend=null,picFor=null;
  var $=function(q){return root.querySelector(q)};
  function sbc(){return (window.sb&&window.sb.from)?window.sb:null}
  function colorOf(n){for(var i=0;i<labels.length;i++)if(labels[i].name===n)return labels[i].color;return '#9aa6b4'}
@@ -129,14 +131,16 @@ function mount(host){
   return h+'</div>'}
 
  function shadeHTML(){
-  var h='<div class="shade"><p class="lead">Made '+esc(pretty(week))+' to '+esc(pretty(wkEnd))+'. Tap the ones worth showing off, up to '+MAX+'. Tap the x to take one off the list.</p>';
+  var h='<div class="shade"><p class="lead">Tap the ones worth showing off, up to '+MAX+'. Tap the x to take one off the list.</p>';
   if(gone)h+='<div class="undo"><span>Took &ldquo;'+esc(gone.title)+'&rdquo; off the list.</span><button type="button" data-a="undo">Undo</button></div>';
   h+='<div class="grid">'+items.map(function(it,i){
    var has=it.path&&shots[it.path];
    var note=has?'<span class="cam">picture ready</span>'
     :(it.path&&it.path.indexOf(':')<0?'<span class="cam">picture to come</span>'
     :'<button class="camb" type="button" data-a="picfor" data-i="'+i+'">add a picture</button>');
-   return '<div class="opt" aria-pressed="'+(it.picked?'true':'false')+'"><button class="pickbtn" type="button" data-a="pick" data-i="'+i+'" aria-label="Show this off"><span class="box">'+(it.picked?'&#10003;':'')+'</span><span class="t">'+esc(it.title)+'</span></button>'+note+'<i class="dot" style="background:'+colorOf(it.label)+'"></i><button class="x" type="button" data-a="x" data-i="'+i+'" aria-label="Take this off the list" title="Take this off the list">&times;</button></div>'}).join('')+'</div>';
+   var main=editing===i?'<input class="ed" id="ed" type="text" maxlength="80" value="'+esc(it.title)+'" aria-label="Change the wording">'
+    :'<button class="pickbtn" type="button" data-a="pick" data-i="'+i+'" aria-label="Show this off"><span class="box">'+(it.picked?'&#10003;':'')+'</span><span class="t">'+esc(it.title)+'</span></button>';
+   return '<div class="opt" aria-pressed="'+(it.picked?'true':'false')+'">'+main+(editing===i?'':note)+'<i class="dot" style="background:'+colorOf(it.label)+'"></i>'+(editing===i?'<button class="pen" type="button" data-a="edsave" aria-label="Save the wording" title="Save">&#10003;</button>':'<button class="pen" type="button" data-a="ed" data-i="'+i+'" aria-label="Change the wording" title="Change the wording">&#9998;</button>')+'<button class="x" type="button" data-a="x" data-i="'+i+'" aria-label="Take this off the list" title="Take this off the list">&times;</button></div>'}).join('')+'</div>';
   h+='<div class="own"><h4>Add your own</h4><div class="r"><input id="own" type="text" value="'+esc(draft)+'" placeholder="Rewrote the TreadWell story" aria-label="Your own highlight"><button class="b'+(pend?' on':'')+'" type="button" data-a="pic">'+(pend?'Picture ready':'Add a picture')+'</button><button class="b" type="button" data-a="add">Add mine</button></div>';
   h+='<div class="chips">'+labels.map(function(l,i){return '<button class="chip" type="button" data-a="lab" data-i="'+i+'" aria-pressed="'+(i===cur?'true':'false')+'"><i class="dot" style="background:'+l.color+'"></i>'+esc(l.name)+'</button>'}).join('')
    +'<button class="chip" type="button" data-a="newlab">+ New label</button></div>';
@@ -180,7 +184,7 @@ function mount(host){
     var d=t&&t.data;scan={id:w.scan_todo,at:w.scan_asked_at,status:d?(d.claude_status||'review'):'review',done:d&&d.claude_updated}})},function(){})}
  function render(){
   root.innerHTML='<style>'+CSS+'</style><div class="wrap">'+stripHTML()+(open?shadeHTML():'')+((picks().length||open)?'<button class="edit'+(open?' up':'')+'" type="button" data-a="open">'+(open?'Close':'Edit')+'</button>':'')+'</div>';
-  if(open){var o=$('#own');if(o&&draft)o.setSelectionRange(draft.length,draft.length)}}
+  if(open){var ed=$('#ed');if(ed){ed.focus();ed.setSelectionRange(ed.value.length,ed.value.length)}else{var o=$('#own');if(o&&draft)o.setSelectionRange(draft.length,draft.length)}}}
 
  root.addEventListener('input',function(e){if(e.target&&e.target.id==='own')draft=e.target.value});
  root.addEventListener('change',function(e){if(!e.target||e.target.id!=='pf')return;
@@ -208,18 +212,23 @@ function mount(host){
   var jobs=[sb.from('made_shots').upsert({path:key,img:img,w:w,h:hh,captured_at:new Date().toISOString()},{onConflict:'path'})];
   if(setPath&&it.id)jobs.push(sb.from('made_items').update({path:key}).eq('id',it.id));
   Promise.all(jobs).then(function(){},function(){err='The picture is on this screen but did not save.';render()})}
- root.addEventListener('keydown',function(e){if(e.key!=='Enter')return;
+ root.addEventListener('keydown',function(e){if(e.target&&e.target.id==='ed'){
+   if(e.key==='Enter'){e.preventDefault();saveEdit()}else if(e.key==='Escape'){e.preventDefault();editing=-1;render()}return}
+  if(e.key!=='Enter')return;
   if(e.target.id==='own'){e.preventDefault();addOwn()}
   else if(e.target.id==='nl'){e.preventDefault();saveLabel(e.target.value)}});
  root.addEventListener('click',function(e){
   var el=e.target.closest?e.target.closest('[data-a]'):null;if(!el)return;
   var a=el.getAttribute('data-a');
   if(a!=='open'||!el.classList.contains('tile'))e.preventDefault();
-  if(a==='open'){open=!open;err='';render();if(open){loadShots(items).then(render,function(){});loadScan().then(function(){if(open)render()});mergeNew()}}
+  if(editing>=0&&a!=='edsave'&&a!=='ed'&&a!=='open'&&a!=='x')saveEdit();
+  if(a==='open'){if(editing>=0)saveEdit();open=!open;err='';render();if(open){loadShots(items).then(render,function(){});loadScan().then(function(){if(open)render()});mergeNew()}}
   else if(a==='pick'){toggle(+el.getAttribute('data-i'))}
   else if(a==='x'){dismiss(+el.getAttribute('data-i'))}
   else if(a==='undo'){undo()}
   else if(a==='ask'){ask()}
+  else if(a==='ed'){if(editing>=0)saveEdit();editing=+el.getAttribute('data-i');err='';render()}
+  else if(a==='edsave'){saveEdit()}
   else if(a==='lab'){cur=+el.getAttribute('data-i');render()}
   else if(a==='newlab'){newlab=true;render();var n=$('#nl');if(n)n.focus()}
   else if(a==='savelab'){saveLabel(($('#nl')||{}).value)}
@@ -228,7 +237,14 @@ function mount(host){
   else if(a==='add'){addOwn()}
   else if(a==='build'){build()}});
 
- function dismiss(i){var it=items[i];if(!it)return;err='';
+ function saveEdit(){var i=editing,ed=$('#ed');editing=-1;var it=items[i];
+  if(!it||!ed){render();return}var v=(ed.value||'').trim().slice(0,80);
+  if(!v||v===it.title){render();return}
+  it.title=v;err='';render();
+  var sb=sbc();if(!sb||!it.id){err='Changed on this screen only. It did not save.';render();return}
+  sb.from('made_items').update({title:v,updated_at:new Date().toISOString()}).eq('id',it.id).then(function(r){
+   if(r&&r.error){err='Changed on this screen but it did not save.';render()}},function(){err='Changed on this screen but it did not save.';render()})}
+ function dismiss(i){var it=items[i];if(!it)return;err='';editing=-1;
   items.splice(i,1);gone={it:it,at:i,title:it.title};
   clearTimeout(goneT);goneT=setTimeout(function(){gone=null;if(open)render()},8000);render();
   var sb=sbc();if(!sb||!it.id){err='Taken off this screen only. It did not save.';render();return}
