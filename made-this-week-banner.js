@@ -1,10 +1,12 @@
-/* What I made this week, habits dashboard banner. v2.2 (Nov 29, 2026).
+/* What I made this week, habits dashboard banner. v2.3 (Nov 29, 2026).
    Scott's weekly highlight reel. The window shade suggests what he made that week, he taps the
    ones worth showing off (or types his own and tags it with a label), presses "Take screenshots
    and build banner", and the closed strip becomes a contact sheet of real screenshots of those
    pages. Once built, only a tiny grey Edit at the bottom right opens it again.
    Picks live in made_items, labels in made_labels, pictures in made_shots. A picked page with no
    picture yet asks for one (a made_shots row with no image) and the overnight job takes it.
+   v2.3, Scott: every tick saves the moment he taps it, so nothing he picks is lost on a reload or
+   when the page is updated. Before, ticks only saved when he pressed the build button.
    v2.2, Scott: every suggestion's wording can be changed. Tap the small pencil, type, press Enter (Esc
    cancels). The strip caption follows. The "Made Nov 23 to Nov 29" line in the shade is gone.
    v2.1, Scott: the banner follows the dashboard's week picker. Step back a week and it shows what he
@@ -257,7 +259,11 @@ function mount(host){
   if(it.picked){it.picked=false}
   else{if(picks().length>=MAX){err='The strip is full. Untap one first.';render();return}
    var mx=0;items.forEach(function(x){if(x.picked&&(x.pos||0)>mx)mx=x.pos||0});it.pos=mx+1;it.picked=true}
-  render()}
+  render();
+  var sb=sbc();if(!sb||!it.id){err='Ticked on this screen only. It did not save.';render();return}
+  sb.from('made_items').update({picked:!!it.picked,pos:it.pos||0,updated_at:new Date().toISOString()}).eq('id',it.id).then(function(r){
+   if(r&&r.error){err='Ticked on this screen but it did not save. Press the build button to try again.';render()}},
+   function(){err='Ticked on this screen but it did not save. Press the build button to try again.';render()})}
 
  function addOwn(){var v=(draft||'').trim();err='';
   if(!v){err='Type what you made first.';render();return}
