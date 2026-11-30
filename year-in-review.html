@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Year In Review · ProjectYou</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
-<!-- year-in-review.html v1.1 (Nov 30, 2026): the Undo pop-up stays hidden until something is taken off.
+<!-- year-in-review.html v1.2 (Nov 30, 2026), Scott: every build has a kind (page, banner, card, component, tool).
+     Claude tagged them; the Edit view has a kind menu on each row to change it. A By kind strip and a month-by-kind finding use it.
+     v1.1 (Nov 30, 2026): the Undo pop-up stays hidden until something is taken off.
      v1.0 (Nov 30, 2026), Scott: the page starts with its first live module, What I made in 2026.
      Contact sheet by month (his pick), Timeline as the alternate view, and an Edit view to change wording or take builds off.
      Data: made_items (ticked, not taken off) and made_shots, the same list the What I made banner uses. -->
@@ -56,7 +58,7 @@
     <span class="pn-group"><span class="pn-label">Habit Modules</span><span class="pn-links"><a href="habit-modules.html" class="pn-link">Cue Cards</a></span></span>
     <span class="pn-group"><span class="pn-label">Quantified Self</span><span class="pn-links"><a href="qs-dashboard.html" class="pn-link">QS Dashboard</a></span></span>
     <span class="pn-group"><span class="pn-label">Operating System</span><span class="pn-links"><a href="build.html" class="pn-link">Components</a><a href="automated-tracking.html" class="pn-link">Automated<br>Tracking</a><span class="pn-drop"><span class="pn-link pn-dropbtn" tabindex="0">Maps &#9662;</span><span class="pn-menu"><a href="maps.html" class="pn-link">Overview</a><a href="dfd.html" class="pn-link">Data Flow Diagram</a><a href="blueprint.html" class="pn-link">Knowledge Graph</a><a href="knowledge-graph.html" class="pn-link">Interactive Knowledge Graph</a><a href="architecture-map.html" class="pn-link">Architecture Map</a></span></span><a href="mission.html" class="pn-link">Mission<br>Control</a><a href="library.html" class="pn-link">Docs<br>Library</a></span></span>
-    <span class="pn-ver">v1.1</span>
+    <span class="pn-ver">v1.2</span>
     <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
   </div>
 <style>
@@ -106,6 +108,8 @@
   .ib:hover{background:#f1f3f6;color:var(--accent)}.ib.x:hover{color:#c0453b}
   .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1f2a44;color:#fff;border-radius:10px;padding:10px 14px;font-size:13.5px;display:flex;gap:14px;align-items:center;box-shadow:0 8px 24px rgba(31,42,68,.3);z-index:50}
   .toast[hidden]{display:none}.toast button{font:inherit;color:#9fd3ff;background:none;border:0;cursor:pointer;font-weight:700}
+  .kinds{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.kinds span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--muted)}.kinds b{color:var(--ink)}
+  .row select{flex:none;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:5px 6px;background:#fff;color:var(--ink);min-height:34px}
   .msg{font-size:13px;color:#c0453b;min-height:18px;margin-top:8px}
   .empty{padding:30px;text-align:center;color:var(--muted)}
   @media(max-width:640px){.tiles{height:64px}.csr{grid-template-columns:38px minmax(0,1fr) 26px;gap:8px}.tl{height:170px}.wk .t{height:22px}.modh h2{font-size:22px}}
@@ -124,6 +128,7 @@
       </div>
     </div>
     <div class="stats" id="stats"></div>
+    <div class="kinds" id="kinds"></div>
     <p class="find" id="find"></p>
     <div id="view"><div class="empty">Loading what you made...</div></div>
     <div class="msg" id="msg"></div>
@@ -136,6 +141,7 @@
 var SB_URL='https://arnjntspmrhigodlssbn.supabase.co';
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM';
 var sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
+var KINDS=['page','banner','card','component','tool'],KN={page:'Pages',banner:'Banners',card:'Cards',component:'Components',tool:'Tools'};
 var MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var YEAR='2026',items=[],shots={},view='sheet',editing=null,undoT=null,last=null;
 try{var v0=localStorage.getItem('yir-made-view');if(v0==='sheet'||v0==='time'||v0==='edit')view=v0}catch(e){}
@@ -151,7 +157,7 @@ function weeks(){var w={};live().forEach(function(i){(w[i.week]=w[i.week]||[]).p
  var out=[],c=ks[0];while(c<=ks[ks.length-1]){out.push({w:c,items:w[c]||[]});c=plus(c,7)}return out}
 function tile(it,showCap){var img=it.path&&shots[it.path];var href=(it.path&&it.path.indexOf(':')<0)?it.path.split('#')[0]:'';
  var body=(img?'<img src="'+img+'" alt="">'+(showCap?'<span class="cap">'+esc(it.title)+'</span>':''):'<span class="nm">'+esc(it.title)+'</span>')+'<i></i>';
- var cls='t'+(isTW(it)?' tw':'');var tip=' title="'+esc(it.title)+' ('+esc(pretty(it.week))+')"';
+ var cls='t'+(isTW(it)?' tw':'');var tip=' title="'+esc(it.title)+' ('+esc(pretty(it.week))+(it.kind?', '+esc(KN[it.kind].slice(0,-1).toLowerCase()):'')+')"';
  return href?'<a class="'+cls+'" href="'+esc(href)+'"'+tip+'>'+body+'</a>':'<div class="'+cls+'"'+tip+'>'+body+'</div>'}
 function summary(){var L=live(),M=months(),W=weeks();
  if(!L.length){$('stats').innerHTML='';$('find').textContent='';$('rng').textContent='Nothing ticked yet';return}
@@ -163,6 +169,10 @@ function summary(){var L=live(),M=months(),W=weeks();
  var f=M[0],l=M[M.length-1],twW=W.filter(function(w){return w.items.some(isTW)});
  var s='<b>'+(M.length>1&&l.items.length>f.items.length?'The pace kept rising: '+f.items.length+' builds in '+MO[f.m]+', '+l.items.length+' in '+MO[l.m]+'.':'A steady build rhythm across '+M.length+' months.')+'</b> ';
  if(tw)s+='TreadWell has '+tw+' of the '+L.length+', and '+(twW.length?'the busiest TreadWell week was '+pretty(twW.reduce(function(a,b){return b.items.filter(isTW).length>a.items.filter(isTW).length?b:a}).w):'')+'. ';
+ var kc={};L.forEach(function(i){var k=i.kind||'component';kc[k]=(kc[k]||0)+1});
+ $('kinds').innerHTML='<span>By kind</span>'+KINDS.filter(function(k){return kc[k]}).sort(function(a,b){return kc[b]-kc[a]}).map(function(k){return '<span><b>'+kc[k]+'</b> '+KN[k]+'</span>'}).join('');
+ var mk=M.map(function(r){var c={};r.items.forEach(function(i){var k=i.kind||'component';c[k]=(c[k]||0)+1});var top=Object.keys(c).sort(function(a,b){return c[b]-c[a]})[0];return MO[r.m]+' leaned to '+KN[top].toLowerCase()+' ('+c[top]+')'});
+ s+=mk.join(', ')+'. ';
  s+='Goal to act on: keep at least one build every week, and give TreadWell a slot each week before launch.';
  $('find').innerHTML=s}
 function sheet(){var M=months();if(!M.length)return '<div class="empty">Nothing ticked yet. Tick builds in the What I made banner on the Habit Dashboard.</div>';
@@ -174,7 +184,7 @@ function edit(){var M=months();if(!M.length)return '<div class="empty">Nothing t
  return '<p class="find" style="color:var(--muted)">Change the wording with the pencil. The x takes a build off the year (and off the banner). Changes save as you make them.</p><div class="ed">'+M.map(function(r){
   var byW={};r.items.forEach(function(i){(byW[i.week]=byW[i.week]||[]).push(i)});
   return '<div class="edm"><h3>'+MO[r.m]+' &middot; '+r.items.length+'</h3>'+Object.keys(byW).sort().map(function(w){return '<div class="edw">WEEK OF '+esc(pretty(w).toUpperCase())+'</div>'+byW[w].map(function(i){
-   var main=editing===i.id?'<input id="edin" maxlength="80" value="'+esc(i.title)+'" aria-label="Change the wording">':'<span class="tx">'+esc(i.title)+(i.source==='claude-notes'?'<span class="src">from Claude\'s notes</span>':'')+'</span>';
+   var main=editing===i.id?'<input id="edin" maxlength="80" value="'+esc(i.title)+'" aria-label="Change the wording">':'<span class="tx">'+esc(i.title)+(i.source==='claude-notes'?'<span class="src">from Claude\'s notes</span>':'')+'</span><select data-kind="'+i.id+'" aria-label="Kind">'+KINDS.map(function(k){return '<option value="'+k+'"'+((i.kind||'component')===k?' selected':'')+'>'+KN[k].slice(0,-1)+'</option>'}).join('')+'</select>';
    return '<div class="row"><span class="dt'+(isTW(i)?' tw':'')+'"></span>'+main+(editing===i.id?'<button class="ib" type="button" data-a="save" aria-label="Save">&#10003;</button>':'<button class="ib" type="button" data-a="pen" data-id="'+i.id+'" aria-label="Change the wording" title="Change the wording">&#9998;</button>')+'<button class="ib x" type="button" data-a="x" data-id="'+i.id+'" aria-label="Take off the year" title="Take off the year">&times;</button></div>'}).join('')}).join('')+'</div>'}).join('')+'</div>'}
 function render(){summary();$('view').innerHTML=view==='sheet'?sheet():view==='time'?timeline():edit();
  document.querySelectorAll('.seg button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-v')===view)});
@@ -195,9 +205,12 @@ document.addEventListener('click',function(e){var b=e.target.closest('.seg butto
  else if(k==='save')saveEdit();
  else if(k==='x')drop(a.getAttribute('data-id'))});
 $('toastU').addEventListener('click',undo);
+document.addEventListener('change',function(e){var s=e.target.closest&&e.target.closest('select[data-kind]');if(!s)return;var it=find(s.getAttribute('data-kind'));if(!it)return;
+ it.kind=s.value;summary();
+ sb.from('made_items').update({kind:s.value,updated_at:new Date().toISOString()}).eq('id',it.id).then(function(r){if(r&&r.error)fail('That kind is on this screen but did not save.')},function(){fail('That kind is on this screen but did not save.')})});
 document.addEventListener('keydown',function(e){if(e.target&&e.target.id==='edin'){if(e.key==='Enter'){e.preventDefault();saveEdit()}else if(e.key==='Escape'){editing=null;render()}}});
 function load(){if(!sb){$('view').innerHTML='<div class="empty">Cannot reach your data right now.</div>';return}
- sb.from('made_items').select('id,week,title,label,path,pos,source').eq('picked',true).eq('dismissed',false).gte('week',YEAR+'-01-01').lt('week',(+YEAR+1)+'-01-01').order('week').order('pos').then(function(r){
+ sb.from('made_items').select('id,week,title,label,path,pos,source,kind').eq('picked',true).eq('dismissed',false).gte('week',YEAR+'-01-01').lt('week',(+YEAR+1)+'-01-01').order('week').order('pos').then(function(r){
   if(r.error)throw r.error;items=r.data||[];render();
   var paths=items.filter(function(i){return i.path}).map(function(i){return i.path});
   if(!paths.length)return;
