@@ -2,7 +2,7 @@
    Shows this week's exercise time and steps against Scott's weekly goal (7h and 70,000 steps, his pick on Dec 1, 2026;
    the top of the US guideline range, 5h and 10,000 steps a day, shows in grey beside it), one line per kind of activity he did
    (walking always, a ride or a run only when they happened), and a day dot per day.
-   Pull the shade down for the week in bubbles, his 12-month weekly average, the last three weeks,
+   Pull the shade down for the week in bubbles, his 12-month weekly average, the last four weeks as mini lines with a met-both-goals check,
    and a tap-a-day list of that day's walks, rides and runs.
    Reads health_metrics (apple_exercise_time, step_count, walking_running_distance) and
    health_workouts (walking, cycling, running) from Apple Health. Only days that have happened count.
@@ -96,7 +96,7 @@ function build(raw,td){
  var lines=[{k:'walk',name:'Walking',min:kind.walk.min,steps:tot.steps,dist:kind.walk.dist}];
  if(kind.bike.min>0)lines.push({k:'bike',name:'Bike ride',min:kind.bike.min,steps:0,dist:kind.bike.dist});
  if(kind.run.min>0)lines.push({k:'run',name:'Run',min:kind.run.min,steps:0,dist:kind.run.dist});
- var prev=[];for(var p=1;p<=3;p++){var pm=addD(mon,-7*p),pd=[],pt=0;for(var j=0;j<7;j++){var x=day(addD(pm,j));x.counted=true;pd.push(x);pt+=x.min}prev.push({mon:pm,days:pd,min:pt})}
+ var prev=[];for(var p=1;p<=4;p++){var pm=addD(mon,-7*p),pd=[],pt=0,ps=0,kk={};for(var j=0;j<7;j++){var x=day(addD(pm,j));x.counted=true;pd.push(x);pt+=x.min;ps+=x.steps;x.w.forEach(function(w){kk[w.kind]=1})}prev.push({mon:pm,days:pd,min:pt,steps:ps,kinds:kk,gaps:pd.filter(function(d){return !d.has}).length})}
  /* 12-month average: the 52 full weeks before this one */
  var a0=addD(mon,-364),am=0,as=0;Object.keys(raw.m).forEach(function(k){if(k>=a0&&k<mon){am+=raw.m[k].apple_exercise_time||0;as+=raw.m[k].step_count||0}});
  return {mon:mon,td:td,days:days,tot:tot,lines:lines,prev:prev,avg:{min:am/52,steps:as/52},lastData:lastData};
@@ -105,6 +105,7 @@ function build(raw,td){
 /* ---------- drawing ---------- */
 function thin(pct,col,top){if(pct<=0)return '';var gp=G*100,p=Math.min(pct,100);
  return '<div class="thin" style="top:'+top+'px"><i style="width:'+p.toFixed(1)+'%;background:'+col+'"></i>'+(p<gp?'<i style="left:'+p.toFixed(1)+'%;width:'+(gp-p).toFixed(1)+'%;background:'+hatch(col)+'"></i>':'')+'</div>'}
+function thinSm(pct,col,top){if(pct<=0)return '';var gp=G*100,p=Math.min(pct,100);return '<div class="thin" style="top:'+top+'px;height:5px"><i style="width:'+p.toFixed(1)+'%;background:'+col+'"></i>'+(p<gp?'<i style="left:'+p.toFixed(1)+'%;width:'+(gp-p).toFixed(1)+'%;background:'+hatch(col)+'"></i>':'')+'</div>'}
 function lineHTML(L){
  var tp=L.min/GOAL_MIN*G*100, sp=L.steps/GOAL_STEPS*G*100, tip=Math.min(100,Math.max(tp,sp,2));
  var aria=L.name+': '+hmTxt(L.min)+(L.steps?', '+comma(L.steps)+' steps':'')+(L.dist>0.05?', '+mi(L.dist):'');
@@ -139,9 +140,15 @@ function shadeHTML(S,sel){
   var s=bsize(d.min),on=d.iso===sel;
   return '<button class="bt" data-day="'+d.iso+'" aria-pressed="'+on+'" aria-label="'+DN[i]+': '+hmTxt(d.min)+', '+d.w.length+' workouts. Tap for details."><span class="bub" style="width:'+s+'px;height:'+s+'px;background:'+rgba(C_TIME,.22)+';border:2px solid '+C_TIME+(on?';box-shadow:0 0 0 3px '+INK:'')+'">'+(d.min>=20?Math.round(d.min)+'m':'')+'</span></button>'}).join('')+'</div>';
  var avg='<div class="avg"><span style="font-size:11.5px;font-weight:700;color:'+MUTED+'">12-month average</span><span class="num" style="font-size:12.5px;color:'+MUTED+';white-space:nowrap"><b style="color:'+INK+'">'+hm(S.avg.min).replace(/<u>/g,'<span style="font-weight:400">').replace(/<\/u>/g,'</span>')+'</b> a week<span style="margin:0 8px;color:'+SLATE+'">&middot;</span><b style="color:'+INK+'">'+kfmt(S.avg.steps)+'</b> steps a week</span></div>';
- var prev=S.prev.map(function(w){var met=w.min>=GOAL_MIN;
-  return '<div class="wkh" style="color:'+MUTED+'"><span>'+lab(w.mon)+' to '+lab(addD(w.mon,6))+'</span><span class="num" style="display:flex;align-items:center;gap:6px;color:'+INK+'"><i style="width:9px;height:9px;border-radius:50%;background:'+(met?'#1e8e5a':'#c68a2e')+'"></i>'+hmTxt(w.min)+' of '+hmTxtPlain(GOAL_MIN)+'</span></div>'
-   +'<div class="wk7" style="height:64px">'+w.days.map(function(d,i){var s=bsize(d.min);return '<div role="img" aria-label="'+DN[i]+': '+hmTxt(d.min)+'"><span class="bub" style="width:'+s+'px;height:'+s+'px;'+(d.min>0?'background:'+rgba(C_TIME,.22)+';border:2px solid '+C_TIME:'background:'+FAINT)+'">'+(d.min>=20?Math.round(d.min)+'m':'')+'</span></div>'}).join('')+'</div>'}).join('');
+ var tick=function(ok){return '<span title="'+(ok?'Both goals met':'Not both goals met')+'" style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;'+(ok?'background:#1e8e5a':'background:#fff;border:1.5px solid #c68a2e')+'">'+(ok?'<svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.2l2 2 4-4.4"/></svg>':'<span style="width:6px;height:1.5px;background:#c68a2e"></span>')+'</span>'};
+ var metT=0,metS=0;S.prev.forEach(function(w){if(w.min>=GOAL_MIN)metT++;if(w.steps>=GOAL_STEPS)metS++});
+ var prev='<div class="wkh" style="color:'+MUTED+'"><span>Last 4 weeks</span><span class="num" style="font-weight:400">'+metT+' of 4 hit time &middot; '+metS+' of 4 hit steps</span></div>'+S.prev.map(function(w){var ok=w.min>=GOAL_MIN&&w.steps>=GOAL_STEPS;
+  var tp=w.min/GOAL_MIN*G*100,sp=w.steps/GOAL_STEPS*G*100;
+  var ics=iconImg('walk',15)+(w.kinds.cycling?iconImg('bike',15):'')+(w.kinds.running?iconImg('run',15):'');
+  return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid '+LINE+'" role="img" aria-label="'+lab(w.mon)+' to '+lab(addD(w.mon,6))+': '+hmTxt(w.min)+', '+comma(w.steps)+' steps, '+(ok?'both goals met':'not both goals met')+'">'
+   +'<div style="width:96px;flex:none"><div style="font-size:12.5px;font-weight:700">'+lab(w.mon)+' to '+(+addD(w.mon,6).slice(8))+'</div><div style="display:flex;gap:4px;margin-top:3px;align-items:center">'+ics+'</div></div>'
+   +'<div style="flex:1;position:relative;height:20px">'+thinSm(tp,C_TIME,3)+thinSm(sp,C_STEPS,11)+'<span style="position:absolute;left:'+(G*100)+'%;top:-1px;width:2px;height:22px;background:'+INK+';margin-left:-1px"></span></div>'
+   +'<div class="num" style="width:104px;flex:none;font-size:11px;text-align:right;line-height:1.35"><b style="color:'+MUTED+'">'+hm(w.min).replace(/<u>/g,'<span style="font-weight:400">').replace(/<\/u>/g,'</span>')+'</b><br><span style="color:'+SLATE+'">'+kfmt(w.steps)+' steps'+(w.gaps?' &middot; '+w.gaps+' day'+(w.gaps>1?'s':'')+' missing':'')+'</span></div>'+tick(ok)+'</div>'}).join('');
  function gbar(name,val,goal,txt,col){return '<div class="gb"><div class="t"><b>'+name+'</b><span class="num" style="color:'+MUTED+'">'+txt+'</span></div><div class="gbar"><i style="width:'+Math.min(100,val/goal*100).toFixed(1)+'%;background:'+col+'"></i></div></div>'}
  var ml=Math.max(0,GOAL_MIN-S.tot.min), sl=Math.max(0,GOAL_STEPS-S.tot.steps);
  var goals='<div style="display:flex;flex-direction:column;gap:10px"><div style="font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:'+MUTED+'">The week’s goals</div>'
@@ -178,7 +185,7 @@ function mk(host){
   var td=today(),mon=monOf(td),lo=addD(mon,-364),hi=addD(mon,6);
   Promise.all([
    sb.from('health_metrics').select('day,metric,value').in('metric',['apple_exercise_time','step_count','walking_running_distance']).gte('day',lo).lte('day',hi).limit(5000),
-   sb.from('health_workouts').select('day,kind,start_ts,minutes,distance,distance_unit,raw').in('kind',['walking','cycling','running']).gte('day',addD(mon,-21)).lte('day',hi).limit(2000)
+   sb.from('health_workouts').select('day,kind,start_ts,minutes,distance,distance_unit,raw').in('kind',['walking','cycling','running']).gte('day',addD(mon,-28)).lte('day',hi).limit(2000)
   ]).then(function(r){var e0=r[0].error||r[1].error;if(e0)throw e0;
    var raw={m:{},w:{}};
    (r[0].data||[]).forEach(function(x){var d=raw.m[x.day]||(raw.m[x.day]={});var v=+x.value||0;if(!(x.metric in d)||v>d[x.metric])d[x.metric]=v});
