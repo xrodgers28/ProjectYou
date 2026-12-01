@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Year In Review · ProjectYou</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
-<!-- year-in-review.html v2.1 (Dec 1, 2026): month labels under the cue card strips spread out properly; the sober goal sets a next milestone for the current run.
+<!-- year-in-review.html v2.2 (Dec 1, 2026), Scott (batch 4 of 4): Where my time went, a bar per month of waking time split
+     the way the calendar's own day totals split each day (day_tally, the calendar is the source of truth for hours).
+     v2.1 (Dec 1, 2026): month labels under the cue card strips spread out properly; the sober goal sets a next milestone for the current run.
      v2.0 (Dec 1, 2026), Scott (batch 3 of 4): Cue Cards and Mindset (a strip per card, day by day, from the
      Cue Cards board via the read-only view v_cue_card_use) and A year of nights (every night as a bar from falling asleep to
      waking, green at 7h 59m or more, from the Apple Watch). Sober curious now counts Jan to Jul 2026 as dry, as Scott confirmed.
@@ -77,7 +79,7 @@
     <span class="pn-group"><span class="pn-label">Habit Modules</span><span class="pn-links"><a href="habit-modules.html" class="pn-link">Cue Cards</a></span></span>
     <span class="pn-group"><span class="pn-label">Quantified Self</span><span class="pn-links"><a href="qs-dashboard.html" class="pn-link">QS Dashboard</a></span></span>
     <span class="pn-group"><span class="pn-label">Operating System</span><span class="pn-links"><a href="build.html" class="pn-link">Components</a><a href="automated-tracking.html" class="pn-link">Automated<br>Tracking</a><span class="pn-drop"><span class="pn-link pn-dropbtn" tabindex="0">Maps &#9662;</span><span class="pn-menu"><a href="maps.html" class="pn-link">Overview</a><a href="dfd.html" class="pn-link">Data Flow Diagram</a><a href="blueprint.html" class="pn-link">Knowledge Graph</a><a href="knowledge-graph.html" class="pn-link">Interactive Knowledge Graph</a><a href="architecture-map.html" class="pn-link">Architecture Map</a></span></span><a href="mission.html" class="pn-link">Mission<br>Control</a><a href="library.html" class="pn-link">Docs<br>Library</a></span></span>
-    <span class="pn-ver">v2.1</span>
+    <span class="pn-ver">v2.2</span>
     <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
   </div>
 <style>
@@ -494,7 +496,7 @@ sb.from('connections').select('id,person,person_key,circle,happened_on,supersede
 /* ---- module links, roll-up shades, coverage ---- */
 document.addEventListener('DOMContentLoaded',function(){
 var mods=[].slice.call(document.querySelectorAll('.mod[id]'));
-var titles={made:'What I made',watched:'What I watched',people:'Who I spent time with',sober:'Sober curious',safaris:'Safaris',cues:'Cue Cards',sleep:'Sleep'};
+var titles={made:'What I made',watched:'What I watched',people:'Who I spent time with',sober:'Sober curious',safaris:'Safaris',cues:'Cue Cards',sleep:'Sleep',time:'Where my time went'};
 var bar=document.createElement('nav');bar.className='yidx';bar.setAttribute('aria-label','Modules');
 bar.innerHTML='<div class="in">'+mods.map(function(m){var t=m.getAttribute('data-title')||titles[m.id]||(m.querySelector('h2')||{}).textContent||m.id;return '<a href="#'+m.id+'">'+String(t).replace(/[&<>"]/g,'')+'</a>'}).join('')+'</div>';
 var y1=document.querySelector('.yr');if(y1&&y1.parentNode)y1.parentNode.insertBefore(bar,y1);
@@ -808,6 +810,71 @@ function sleep(rows){
   g+='<rect x="'+x.toFixed(2)+'" y="'+y(b).toFixed(1)+'" width="'+Math.max(1,cw-.6).toFixed(2)+'" height="'+Math.max(1,y(e)-y(b)).toFixed(1)+'" fill="'+c+'"><title>'+esc(pretty(k))+': '+hm(n.v)+' asleep, '+clk(clockH(n.ex.sleepStart))+' to '+clk(clockH(n.ex.sleepEnd)%24)+'</title></rect>'});
  $('z-view').innerHTML='<div class="nights"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Every night of the year from falling asleep to waking">'+g+'</svg></div><div class="skey"><span><i style="background:#5f9e7f"></i>7h 59m or more asleep</span><span><i style="background:#e0a93a"></i>6h 30m to 7h 58m</span><span><i style="background:#c2577a"></i>Under 6h 30m</span><span>Each thin bar is one night, top is falling asleep, bottom is waking</span></div>'}
 whenSeen($('sleep'),function(){if(!sb)return;sb.from('health_metrics').select('day,value,source,extras').eq('metric','sleep_asleep').gte('day',YEAR+'-01-01').order('day').limit(2000).then(function(r){if(r.error)throw r.error;sleep(r.data||[])}).catch(function(){$('z-view').innerHTML='<div class="empty">Could not load your sleep. Try again in a moment.</div>'})});
+})();
+</script>
+
+<style>
+  /* ---------- v2.2 Dec 1, 2026: Where my time went ---------- */
+  #time{margin-top:22px}
+  .tm{display:grid;gap:8px}
+  .tmr{display:grid;grid-template-columns:52px minmax(0,1fr) 70px;gap:12px;align-items:center}
+  .tmr .m{font-weight:700;font-size:14px}.tmr .n{text-align:right;font-size:12px;color:var(--muted)}
+  .bar{display:flex;height:34px;border-radius:6px;overflow:hidden;background:#f3f5f8}
+  .bar span{display:block;height:100%;min-width:0;position:relative}
+  .bar span b{position:absolute;left:5px;top:50%;transform:translateY(-50%);font-size:10.5px;font-weight:700;color:#1f2a44;white-space:nowrap;overflow:hidden;max-width:calc(100% - 8px)}
+  .tkey{display:flex;gap:10px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:12px}
+  .tkey i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+  .tkey b{color:var(--ink);font-weight:700;margin-left:3px}
+</style>
+<div class="yr" style="padding-top:0">
+  <section class="mod" id="time" data-title="Where my time went">
+    <div class="modh"><div><div class="mn">MODULE</div><h2>Where my time went</h2><div class="rng" id="t-rng">Loads when you scroll here</div></div></div>
+    <div class="stats" id="t-stats"></div>
+    <p class="find" id="t-find"></p>
+    <div id="t-view"><div class="empty">Loading your calendar...</div></div>
+    <p class="mvlink">These are your calendar's own day totals, the same ones Todays Tasks and the Habit Dashboard use. Fix a day there and this updates.</p>
+  </section>
+</div>
+<script>
+(function(){
+var SB_URL='https://arnjntspmrhigodlssbn.supabase.co';
+var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM';
+var sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
+var MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],YEAR=2026;
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function d2(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function pretty(s){var d=d2(s);return MO[d.getMonth()]+' '+d.getDate()}
+function today(){try{if(window.PY&&PY.today){var t=PY.today();if(/^\d{4}-\d{2}-\d{2}$/.test(t))return t}}catch(e){}return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date())}
+function whenSeen(el,fn){if(!('IntersectionObserver' in window)){fn();return}var io=new IntersectionObserver(function(es){if(es.some(function(x){return x.isIntersecting})){io.disconnect();fn()}},{rootMargin:'400px'});io.observe(el)}
+/* The calendar's day tally splits each waking day into these parts; together they add up to the waking day.
+   Meetings sit inside work, so they are a stat, not a slice. Unlogged keeps its name (Scott, Nov 28, 2026). */
+var CAT=[['amz','Amazon work','#F1BB7E'],['py','Project YOU','#e8a0b8'],['treadwell','TreadWell','#2e8b9a'],['hab','Habits','#5f9e7f'],['ex','Exercise','#9ccc8a'],['commute','Commute','#b9a7d6'],['eating','Eating','#e7d39a'],['todo','To-dos','#9bb8cc'],['other','Everything else','#cfd6df'],['open','Unlogged time','#eef1f5']];
+function h(m){return Math.round(m/60)}
+function draw(rows){
+ var t=today();rows=rows.filter(function(r){return r.day<=t});
+ if(!rows.length){$('t-view').innerHTML='<div class="empty">No calendar totals for '+YEAR+' yet.</div>';return}
+ var first=rows[0].day,span=Math.round((d2(t)-d2(first))/864e5)+1,tot={},mon={},meet=0,all=0;
+ CAT.forEach(function(c){tot[c[0]]=0});
+ rows.forEach(function(r){var m=d2(r.day).getMonth();var mm=mon[m]=mon[m]||{days:0};mm.days++;meet+=r.meetings||0;
+  CAT.forEach(function(c){var v=Math.max(0,r[c[0]]||0);tot[c[0]]+=v;mm[c[0]]=(mm[c[0]]||0)+v;all+=v})});
+ var logged=all-tot.open,weeks=rows.length/7;
+ $('t-rng').innerHTML=esc(pretty(first))+' to '+esc(pretty(t))+', '+YEAR+' · from my calendar<div class="cov">The calendar started keeping day totals on '+esc(pretty(first))+'. '+rows.length+' of the '+span+' days since then have a total; the rest are left out, not guessed.</div>';
+ $('t-stats').innerHTML='<div><b>'+h(tot.amz)+' h</b><span>Amazon work, '+h(meet)+' h of it in meetings</span></div><div><b>'+h(tot.py)+' h</b><span>Project YOU, about '+Math.round(tot.py/60/weeks)+' h a week</span></div><div><b>'+h(tot.treadwell)+' h</b><span>TreadWell</span></div><div><b>'+Math.round(tot.open/all*100)+'%</b><span>of waking time still unlogged</span></div>';
+ var ms=Object.keys(mon).map(Number).sort(function(a,b){return a-b});
+ function share(m,k){var s=0;CAT.forEach(function(c){s+=mon[m][c[0]]||0});return s?(mon[m][k]||0)/s:0}
+ var pyTop=ms.slice().sort(function(a,b){return share(b,'py')-share(a,'py')})[0];
+ var opF=share(ms[0],'open'),opL=share(ms[ms.length-1],'open');
+ var s='<b>Logged time went from '+Math.round((1-opF)*100)+'% of my waking day in '+MO[ms[0]]+' to '+Math.round((1-opL)*100)+'% in '+MO[ms[ms.length-1]]+'.</b> ';
+ s+='Project YOU peaked in '+MO[pyTop]+' at '+Math.round(share(pyTop,'py')*100)+'% of waking time. ';
+ s+=tot.treadwell<tot.py/4?'TreadWell had '+h(tot.treadwell)+' h against '+h(tot.py)+' h for Project YOU. ':'';
+ s+='Goal to act on: a standing TreadWell block each week until launch, and fill one big gap a day when the gap prompt asks.';
+ $('t-find').innerHTML=s;
+ var bars=ms.map(function(m){var sum=0;CAT.forEach(function(c){sum+=mon[m][c[0]]||0});
+  return '<div class="tmr"><span class="m">'+MO[m]+'</span><div class="bar">'+CAT.map(function(c){var v=mon[m][c[0]]||0,p=sum?v/sum*100:0;if(p<.4)return '';
+   return '<span style="width:'+p.toFixed(2)+'%;background:'+c[2]+'" title="'+esc(c[1])+': '+h(v)+' h ('+Math.round(p)+'%)">'+(p>=9?'<b>'+esc(c[1])+'</b>':'')+'</span>'}).join('')+'</div><span class="n">'+mon[m].days+' days</span></div>'}).join('');
+ $('t-view').innerHTML='<div class="tm">'+bars+'</div><div class="tkey">'+CAT.map(function(c){return '<span><i style="background:'+c[2]+'"></i>'+esc(c[1])+'<b>'+h(tot[c[0]])+' h</b></span>'}).join('')+'</div><div class="skey"><span>Each bar is one month of waking time, split the way my calendar tallied each day</span></div>'}
+whenSeen($('time'),function(){if(!sb)return;sb.from('day_tally').select('day,amz,py,treadwell,hab,ex,commute,eating,other,todo,open,meetings').gte('day',YEAR+'-01-01').lte('day',YEAR+'-12-31').order('day').then(function(r){if(r.error)throw r.error;draw(r.data||[])}).catch(function(){$('t-view').innerHTML='<div class="empty">Could not load your calendar totals. Try again in a moment.</div>'})});
 })();
 </script>
 
