@@ -144,10 +144,10 @@ function shadeHTML(S,sel){
  var metT=0,metS=0;S.prev.forEach(function(w){if(w.min>=GOAL_MIN)metT++;if(w.steps>=GOAL_STEPS)metS++});
  var prev='<div class="wkh" style="color:'+MUTED+'"><span>Last 4 weeks</span><span class="num" style="font-weight:400">'+metT+' of 4 hit time &middot; '+metS+' of 4 hit steps</span></div>'+S.prev.map(function(w){var ok=w.min>=GOAL_MIN&&w.steps>=GOAL_STEPS;
   var tp=w.min/GOAL_MIN*G*100,sp=w.steps/GOAL_STEPS*G*100;
-  var ics=iconImg('walk',15)+(w.kinds.cycling?iconImg('bike',15):'')+(w.kinds.running?iconImg('run',15):'');
+  var ics=iconImg('walk',16)+(w.kinds.cycling?iconImg('bike',16):'')+(w.kinds.running?iconImg('run',16):''), tip=Math.min(100,Math.max(tp,sp,2));
   return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid '+LINE+'" role="img" aria-label="'+lab(w.mon)+' to '+lab(addD(w.mon,6))+': '+hmTxt(w.min)+', '+comma(w.steps)+' steps, '+(ok?'both goals met':'not both goals met')+'">'
-   +'<div style="width:96px;flex:none"><div style="font-size:12.5px;font-weight:700">'+lab(w.mon)+' to '+(+addD(w.mon,6).slice(8))+'</div><div style="display:flex;gap:4px;margin-top:3px;align-items:center">'+ics+'</div></div>'
-   +'<div style="flex:1;position:relative;height:20px">'+thinSm(tp,C_TIME,3)+thinSm(sp,C_STEPS,11)+'<span style="position:absolute;left:'+(G*100)+'%;top:-1px;width:2px;height:22px;background:'+INK+';margin-left:-1px"></span></div>'
+   +'<div style="width:80px;flex:none"><div style="font-size:12.5px;font-weight:700">'+lab(w.mon)+' to '+(+addD(w.mon,6).slice(8))+'</div></div>'
+   +'<div style="flex:1;position:relative;height:20px">'+thinSm(tp,C_TIME,3)+thinSm(sp,C_STEPS,11)+'<span style="position:absolute;left:'+(G*100)+'%;top:-1px;width:2px;height:22px;background:'+INK+';margin-left:-1px"></span><span class="ic" style="left:'+tip.toFixed(1)+'%;display:flex;gap:2px;align-items:center;transform:translate(-8px,-50%)">'+ics+'</span></div>'
    +'<div class="num" style="width:104px;flex:none;font-size:11px;text-align:right;line-height:1.35"><b style="color:'+MUTED+'">'+hm(w.min).replace(/<u>/g,'<span style="font-weight:400">').replace(/<\/u>/g,'</span>')+'</b><br><span style="color:'+SLATE+'">'+kfmt(w.steps)+' steps'+(w.gaps?' &middot; '+w.gaps+' day'+(w.gaps>1?'s':'')+' missing':'')+'</span></div>'+tick(ok)+'</div>'}).join('');
  function gbar(name,val,goal,txt,col){return '<div class="gb"><div class="t"><b>'+name+'</b><span class="num" style="color:'+MUTED+'">'+txt+'</span></div><div class="gbar"><i style="width:'+Math.min(100,val/goal*100).toFixed(1)+'%;background:'+col+'"></i></div></div>'}
  var ml=Math.max(0,GOAL_MIN-S.tot.min), sl=Math.max(0,GOAL_STEPS-S.tot.steps);
