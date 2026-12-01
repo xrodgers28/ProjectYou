@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Year In Review · ProjectYou</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
-<!-- year-in-review.html v2.4 (Dec 1, 2026), Scott: The year in six habits (The Drop), right after What I made. Six glass tubes,
+<!-- year-in-review.html v2.5 (Dec 1, 2026): The Drop reads every habit tick (in pages of 1,000); it was cut off at the first 1,000.
+     v2.4 (Dec 1, 2026), Scott: The year in six habits (The Drop), right after What I made. Six glass tubes,
      one marble per day a habit was done (habit_history). Default six = most done, leaving out Medicine; Scott can pick his own
      six in "Pick the six" (saved in yir_settings).
      v2.3 (Dec 1, 2026): Where my time went compares only months with 15 or more days of totals, so a 1-day December no longer skews it.
@@ -83,7 +84,7 @@
     <span class="pn-group"><span class="pn-label">Habit Modules</span><span class="pn-links"><a href="habit-modules.html" class="pn-link">Cue Cards</a></span></span>
     <span class="pn-group"><span class="pn-label">Quantified Self</span><span class="pn-links"><a href="qs-dashboard.html" class="pn-link">QS Dashboard</a></span></span>
     <span class="pn-group"><span class="pn-label">Operating System</span><span class="pn-links"><a href="build.html" class="pn-link">Components</a><a href="automated-tracking.html" class="pn-link">Automated<br>Tracking</a><span class="pn-drop"><span class="pn-link pn-dropbtn" tabindex="0">Maps &#9662;</span><span class="pn-menu"><a href="maps.html" class="pn-link">Overview</a><a href="dfd.html" class="pn-link">Data Flow Diagram</a><a href="blueprint.html" class="pn-link">Knowledge Graph</a><a href="knowledge-graph.html" class="pn-link">Interactive Knowledge Graph</a><a href="architecture-map.html" class="pn-link">Architecture Map</a></span></span><a href="mission.html" class="pn-link">Mission<br>Control</a><a href="library.html" class="pn-link">Docs<br>Library</a></span></span>
-    <span class="pn-ver">v2.4</span>
+    <span class="pn-ver">v2.5</span>
     <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
   </div>
 <style>
@@ -963,8 +964,10 @@ document.addEventListener('change',function(e){var c=e.target.closest&&e.target.
  if(c.checked){if(S.length>=6){c.checked=false;$('h-msg').textContent='Six is the limit. Untick one first.';return}S.push(h)}else S=S.filter(function(x){return x!==h});
  $('h-msg').textContent='';chosen=S;hrender();
  sb.from('yir_settings').upsert({key:'six_habits',value:S,updated_at:new Date().toISOString()},{onConflict:'key'}).then(function(r){if(r&&r.error)$('h-msg').textContent='Your pick is on this screen but did not save.'},function(){$('h-msg').textContent='Your pick is on this screen but did not save.'})});
+/* The database hands back at most 1,000 rows at a time, so read the habit ticks in pages. */
+function allTicks(){var out=[];function page(from){return sb.from('habit_history').select('day,task,tracker,done').eq('done',true).gte('day',YEAR+'-01-01').order('day').order('task').range(from,from+999).then(function(r){if(r.error)throw r.error;out=out.concat(r.data||[]);return (r.data||[]).length===1000?page(from+1000):{data:out}})}return page(0)}
 whenSeen($('habits'),function(){if(!sb)return;Promise.all([
-  sb.from('habit_history').select('day,task,tracker,done').eq('done',true).gte('day',YEAR+'-01-01').order('day').limit(10000),
+  allTicks(),
   sb.from('yir_settings').select('value').eq('key','six_habits').maybeSingle()]).then(function(r){if(r[0].error)throw r[0].error;
   (r[0].data||[]).forEach(function(x){var n=nm(x);if(!n)return;(done[n]=done[n]||{})[x.day]=1;if(!FIRST||x.day<FIRST)FIRST=x.day});
   if(r[1]&&r[1].data&&Array.isArray(r[1].data.value))chosen=r[1].data.value;hrender()}).catch(function(){$('h-view').innerHTML='<div class="empty">Could not load your habits. Try again in a moment.</div>'})});
