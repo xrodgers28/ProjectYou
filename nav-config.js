@@ -115,6 +115,8 @@ window.NAV_CONFIG = {
       { "label": "Future Travel", "href": "future-travel.html" },
       { "label": "Safari Log", "href": "safari-log.html" },
       { "label": "Travel Log", "href": "travel-log.html" },
+      /* Nov 30 2026, Scott: Travel Charges, card charges from Monarch tagged as his, work, Max's, family or not travel. Tags save to the database so he never tags the same charge twice. */
+      { "label": "Travel Charges", "href": "travel-charges.html" },
       /* Nov 14 2026, Scott: Asa Activities (date ideas) lives under Travel. */
       { "label": "Asa Activities", "href": "asa-activities.html" },
       /* Nov 14 2026, Scott: Travel Badges (Travel set, Give-back set, ladders) lives under Travel. */
