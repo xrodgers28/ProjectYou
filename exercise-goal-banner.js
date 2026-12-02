@@ -35,7 +35,7 @@ var CSS=':host{display:block;margin:9px 0;font-family:Arial,Helvetica,sans-serif
 +'.pole:hover .tip,.pole:focus .tip{display:block}'
 +'.dots{display:flex;align-items:center;gap:12px;height:18px;margin-top:10px}'
 +'.dt{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:'+MUTED+'}.dt span{width:15px;height:15px;border-radius:50%;display:block}'
-+'.sum{flex:none;width:176px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-left:auto}'
++'.sum{flex:none;width:176px;display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-left:auto}'
 +'.sr{display:flex;align-items:center;justify-content:flex-end;gap:8px}.sr i{width:9px;height:9px;border-radius:50%;flex:none}'
 +'.sr b{font-family:Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;font-size:34px;font-weight:700;line-height:1;letter-spacing:-.5px}'
 +'.sr span{font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:'+MUTED+';line-height:1.15;width:52px}'
@@ -99,7 +99,12 @@ function build(raw,td){
  var prev=[];for(var p=1;p<=4;p++){var pm=addD(mon,-7*p),pd=[],pt=0,ps=0,pdi=0,kk={};for(var j=0;j<7;j++){var x=day(addD(pm,j));x.counted=true;pd.push(x);pt+=x.min;ps+=x.steps;pdi+=x.dist;x.w.forEach(function(w){kk[w.kind]=1})}prev.push({mon:pm,days:pd,min:pt,steps:ps,dist:pdi,kinds:kk,gaps:pd.filter(function(d){return !d.has}).length})}
  /* 12-month average: the 52 full weeks before this one */
  var a0=addD(mon,-364),am=0,as=0;Object.keys(raw.m).forEach(function(k){if(k>=a0&&k<mon){am+=raw.m[k].apple_exercise_time||0;as+=raw.m[k].step_count||0}});
- return {mon:mon,td:td,days:days,tot:tot,lines:lines,prev:prev,avg:{min:am/52,steps:as/52},lastData:lastData};
+ var wn=0,wm=0,wmi=0,pst=0,pdi=0;prev.forEach(function(w){pst+=w.steps;pdi+=w.dist;w.days.forEach(function(d){d.w.forEach(function(x){if(x.kind==='walking'&&x.minutes>=5){wn++;wm+=x.minutes;wmi+=x.mi}})})});
+ var walkMin=wn?wm/wn:30, spm=pdi>0?pst/pdi:2000, walkSteps=wn?(wmi/wn)*spm:3000;
+ var baseDay=Math.max(0,(pst-wmi*spm)/28), daysLeft=days.filter(function(d){return !d.has}).length; /* steps that come anyway from ordinary moving around */
+ var nMin=Math.max(0,Math.ceil((GOAL_MIN-tot.min)/walkMin)), nSt=Math.max(0,Math.ceil((GOAL_STEPS-tot.steps-baseDay*daysLeft)/walkSteps));
+ var walks={n:Math.max(nMin,nSt),min:Math.round(walkMin),steps:Math.round(walkSteps/100)*100};
+ return {mon:mon,td:td,days:days,tot:tot,lines:lines,prev:prev,walks:walks,avg:{min:am/52,steps:as/52},lastData:lastData};
 }
 
 /* ---------- drawing ---------- */
@@ -121,7 +126,11 @@ function summary(S){
  function row(col,big,cap){return '<div class="sr"><i style="background:'+col+'"></i><b>'+big+'</b><span>'+cap+'</span></div>'}
  return '<div class="sum" role="img" aria-label="'+(ml>0?Math.round(ml)+' minutes left':'minutes goal met')+', '+(sl>0?comma(sl)+' steps left':'steps goal met')+'">'
   +row(C_TIME,ml>0?Math.round(ml):'+'+Math.round(-ml),ml>0?'min left':'min over')
-  +row(C_STEPS,sl>0?kfmt(sl):'+'+kfmt(-sl),sl>0?'steps left':'steps over')+'</div>'}
+  +row(C_STEPS,sl>0?kfmt(sl):'+'+kfmt(-sl),sl>0?'steps left':'steps over')+walksHTML(S.walks)+'</div>'}
+function walksHTML(W){
+ if(!W.n)return '<div style="font-size:10.5px;color:'+MUTED+';margin-top:1px">No more walks needed</div>';
+ var k=Math.min(W.n,8),ic='';for(var i=0;i<k;i++)ic+='<span style="opacity:'+(i<k?1:.4)+'">'+iconImg('walk',11)+'</span>';
+ return '<div title="About '+W.n+' more walks of about '+W.min+' minutes and '+comma(W.steps)+' steps each, based on your walks over the last 4 weeks" style="display:flex;align-items:center;gap:5px;margin-top:1px;font-size:10.5px;color:'+MUTED+';white-space:nowrap"><span style="display:flex;gap:1px;align-items:flex-end">'+ic+'</span>'+(W.n>8?'<span>+'+(W.n-8)+'</span>':'')+'<span>&asymp; '+W.n+' walk'+(W.n>1?'s':'')+' left</span></div>'}
 function bannerHTML(S,open){
  var n=S.lines.length,hl=22*n,ph=hl+19;
  var pole='<div style="position:absolute;left:0;right:0;top:0;height:'+ph+'px;pointer-events:none"><div style="width:85%;position:relative;height:100%">'
