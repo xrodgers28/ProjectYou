@@ -13,18 +13,20 @@ var acLoad=async function(sb,YEAR){const mmdd=d=>d.slice(5,7)+d.slice(8,10);
   window.DRINK={};dr.data.forEach(r=>{if(+r.drinks>0)DRINK[mmdd(r.day)]=+r.drinks;});
   window.SOC=cn.data.filter(r=>!r.planned&&!r.superseded).map(r=>[mmdd(r.happened_on),r.person,(r.social_group||"").replace("no group yet",""),r.channel||""]).sort((a,b)=>a[0]<b[0]?-1:1);
   const seen=new Set();window.BD=bd.data.filter(r=>r.bmonth&&r.bday&&!seen.has(r.bday_person)&&seen.add(r.bday_person)).map(r=>[String(r.bmonth).padStart(2,"0")+String(r.bday).padStart(2,"0"),r.bday_person]).sort((a,b)=>a[0]<b[0]?-1:1);
-  const [cu,tr,sl,ph,en]=await Promise.all([
+  const [cu,tr,sl,ph,en,mv]=await Promise.all([
     sb.from("v_cue_card_use").select("day,card").gte("day",from).lte("day",to).limit(5000),
     sb.from("tripit_trips").select("name,location,start_day,end_day").gte("end_day",from).lte("start_day",to).limit(500),
     sb.from("safari_log").select("kind,place,town,happened_on").gte("happened_on",from).lte("happened_on",to).limit(1000),
     sb.from("photo_shots").select("day,path").eq("series","wiwut").gte("day",from).lte("day",to).limit(1000),
-    sb.from("energy_notes").select("day,text").gte("day",from).lte("day",to).limit(2000)]);
-  for(const r of [cu,tr,sl,ph,en])if(r.error)throw r.error;
+    sb.from("energy_notes").select("day,text").gte("day",from).lte("day",to).limit(2000),
+    sb.from("movies").select("title,kind,watched_on").gte("watched_on",from).lte("watched_on",to).limit(1000)]);
+  for(const r of [cu,tr,sl,ph,en,mv])if(r.error)throw r.error;
   window.X={cue:cu.data.map(r=>[mmdd(r.day),r.card]),
     trips:tr.data.map(r=>({name:r.name||"",loc:r.location||"",from:r.start_day<from?"0101":mmdd(r.start_day),to:r.end_day>to?"1231":mmdd(r.end_day)})),
     safari:sl.data.map(r=>[mmdd(r.happened_on),r.place||r.town||"Safari",r.kind||""]),
     woke:ph.data.map(r=>[mmdd(r.day),r.path]),
-    energy:en.data.map(r=>[mmdd(r.day),r.text||""])};
+    energy:en.data.map(r=>[mmdd(r.day),r.text||""]),
+    movies:mv.data.map(r=>[mmdd(r.watched_on),r.title||"",/tv|show|series/i.test(r.kind||"")?"show":"mov"])};
 };
 /* Annual Calendar settings: one entry per Life Logging Category.
    To add or change a category, edit this file only. The template (annual-calendar.html) holds no category names.
@@ -67,11 +69,9 @@ var CATS=[
   thumb:p=>`#ccc url(https://arnjntspmrhigodlssbn.supabase.co/storage/v1/render/image/public/photobooth/${encodeURI(p)}?width=96&height=96&resize=cover) center/cover`,
   build(c){const away=new Set();CATS.find(x=>x.id==="safari").spans.filter(s=>s.l!=="local").forEach(s=>span(s.from,s.to).slice(1).forEach(k=>away.add(k)));
    const seen=new Set();X.woke.forEach(([k,p])=>{if(seen.has(k)||k>TODAY)return;seen.add(k);add(c,k,away.has(k)?"away":"home",{c:c.thumb(p)});});}},
- {id:"rec",name:"Recreation",section:"Recreational Health",type:"Log",g:"@puzzle",field:"white",start:"0101",source:"Movies list and Social log",unit:"days of play",sample:1,
-  layers:[{id:"mov",name:"Movies and shows",g:"@popcorn",c:"#9a9a9a",kind:"label"},{id:"game",name:"Playing games",g:"@cards",c:"#222",kind:"icon"},{id:"gaming",name:"Gaming",g:"@pad",c:"#9a9a9a",kind:"label"},{id:"live",name:"Live event",g:"@live",c:"#222",kind:"icon"},{id:"trip",name:"Trips",c:"#cdbbe0",kind:"bar"}],
-  build(c){c.spans=[{l:"trip",from:"0624",to:"0626",label:"Palm Springs"}];
-   [["0101","Tennant"],["0218","The Night Agent"],["0220","The Night Agent"],["0223","The Night Agent"],["0224","The Night Agent"],["0225","The Night Agent"],["0308","Sicario"],["0319","Fallout"],["0419","White Lotus"],["0627","Swingers"],["0926","Black Rabbit"],["0927","Black Rabbit"],["1101","Suits"],["1107","Tehran"],["1108","Tehran"],["1121","Pulp Fiction with Carson"],["1127","Knives Out 3"]].forEach(a=>add(c,a[0],"mov",{t:a[1]}));
-   "0105 0112 0113 0116 0119 0123 0424 0502 1127 1128".split(" ").forEach(k=>add(c,k,"game"));"0403 0405 0406 0410 0411".split(" ").forEach(k=>add(c,k,"gaming",{t:"Assassins Creed"}));"0628 0909 1112".split(" ").forEach(k=>add(c,k,"live"));}},
+ {id:"rec",live:1,legend:{bd:"plain",yr:"plain"},name:"Recreation",section:"Recreational Health",type:"Log",g:"@puzzle",field:"white",start:"0101",source:"Movies list",unit:"movies and shows watched",
+  layers:[{id:"mov",name:"Movies",g:"@popcorn",c:"#9a9a9a",kind:"label"},{id:"show",name:"Shows",g:"@popcorn",c:"#5d8fb8",kind:"label"}],
+  build(c){X.movies.filter(m=>m[0]<=TODAY).forEach(([k,t,l])=>add(c,k,l,{t}));}},
  {id:"purpose",live:1,legend:{bd:"plain",yr:"plain"},name:"Sense of Purpose",section:"Sense of Purpose",type:"Log",g:"@bolt",field:"white",start:"1003",source:"What gave me energy notes",unit:"days that gave me energy",
   layers:[{id:"energy",name:"Days that gave me energy",g:"@bolt",c:"#111",kind:"icon"}],
   build(c){const by={};X.energy.forEach(([k,t])=>{if(k<=TODAY)(by[k]=by[k]||[]).push(t);});c.notes=by;Object.keys(by).forEach(k=>add(c,k,"energy"));}}
@@ -145,6 +145,12 @@ var LEG={
    xt:[`<b>${d.filter(k=>hasAny(c,k)).length} days</b> of the year with something on`,bg?`Busiest group: <b>${bg.l.name}</b> (${bg.n})`:"",`Busiest month${tops.length>1?"s":""}: <b>${tops.join(" and ")}</b> (${mm}${tops.length>1?" each":""})`,Object.entries(ch).sort((a,b)=>b[1]-a[1]).map(e=>`${e[0]} <b>${e[1]}</b>`).join(", ").replace(/^./,s=>s.toUpperCase()),pp?`Most seen: <b>${pp[0]}</b> (${pp[1]})`:"",`Most social day: <b>${WD[topOf(wd)[0]]}</b>`].filter(Boolean)};}};
 
 Object.assign(LEG,{
+ rec(c){const d=span(c.start,TODAY),all=[];d.forEach(k=>(c.marks[k]||[]).forEach(m=>all.push([k,m])));const mv=all.filter(x=>x[1].l==="mov").length,sh=all.filter(x=>x[1].l==="show").length,by=Array(12).fill(0);all.forEach(x=>by[+x[0].slice(0,2)-1]++);const [t,tn]=topOf(by);
+  const wd=Array(7).fill(0);all.forEach(x=>wd[wday(x[0])]++);const last=all[all.length-1],dbl=Object.keys(c.marks).filter(k=>c.marks[k].length>1).length,esc=s=>String(s).replace(/[<>&]/g,"");
+  return {big:[all.length,"Watched","movies and shows"],
+   items:[{i:gl("@popcorn","#9a9a9a"),n:mv,l:"Movies",c:"#9a9a9a",cnt:1},{i:gl("@popcorn","#5d8fb8"),n:sh,l:"Shows",c:"#5d8fb8",cnt:1}],
+   yrs:[["2026",all.length]],
+   xt:[`Busiest month: <b>${MF[t]}</b> (${tn})`,`Most common night: <b>${WD[topOf(wd)[0]]}</b>`,`Double bills: <b>${dbl}</b> night${dbl==1?"":"s"} with two`,last?`Latest: <b>${esc(last[1].t)}</b> (${nice(last[0]).replace(", 2026","")})`:"",`One every <b>${Math.round(d.length/(all.length||1))} days</b> on average`,`Games and live events: <b>not logged yet</b>`].filter(Boolean)};},
  cue(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),r=runs(d,k=>hasAny(c,k)),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
   const per=on.map(k=>marks(c,k).length),tot=per.reduce((a,b)=>a+b,0),L=c.layers.map(l=>[l,cn(c,l.id)]),top=L.slice().sort((a,b)=>b[1]-a[1])[0],l7=d.slice(-7).filter(k=>hasAny(c,k)).length;
   return {big:[on.length,"Days on the Cue Cards","since "+nice(c.start).replace(", 2026","")],
