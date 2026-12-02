@@ -28,8 +28,17 @@ header .sub{color:var(--mut);font-size:14px;margin-top:2px}
 .sec.fold>h2 .car{transform:rotate(-90deg)}
 .sec.fold .rows{display:none}
 .sec.must>h2{color:var(--red)}
-.row{display:flex;align-items:flex-start;gap:12px;padding:11px 14px 11px 18px;border-bottom:1px solid var(--line);min-height:48px}
-.row.red{background:var(--pink)}
+.row{display:flex;align-items:flex-start;gap:10px;padding:11px 14px 11px 6px;border-bottom:1px solid var(--line);min-height:48px;background:var(--bg)}
+.grip{flex:none;width:30px;margin:-6px 0;padding:6px 0;color:var(--mut);opacity:.6;font-size:20px;line-height:26px;text-align:center;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
+.row.lift{background:var(--chip);box-shadow:0 6px 20px rgba(0,0,0,.25);border-radius:10px;position:relative;z-index:5}
+.row.kidhide{display:none}
+body.dnd{-webkit-user-select:none;user-select:none;overscroll-behavior:contain}
+.zone-empty{display:none}
+body.dnd .zone-empty{display:block}
+body.dnd .sec.fold .rows{display:block}
+.zone-empty .rows{min-height:46px;margin:4px 14px;border:2px dashed var(--line);border-radius:10px}
+body.dnd .rows{min-height:12px}
+.row.red,.row.lift.red{background:var(--pink)}
 .row.amz{background:linear-gradient(90deg,var(--amz) 0%,transparent 100%);box-shadow:inset 4px 0 0 var(--amzbar)}
 .row .car{flex:none;width:18px;margin-top:2px;color:var(--mut);font-size:14px;line-height:22px;text-align:center}
 .row .cb{flex:none;width:26px;height:26px;margin-top:0;border-radius:50%;border:2px solid var(--mut);background:transparent;padding:0}
@@ -78,7 +87,7 @@ footer a{color:var(--mut)}
 
 <script>
 (function(){
-var VERSION='v2.1', VDATE='Dec 1, 2026';
+var VERSION='v2.2', VDATE='Dec 2, 2026';
 var SB_URL='https://arnjntspmrhigodlssbn.supabase.co';
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM';
 var sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
@@ -86,11 +95,12 @@ var COMPLETED='✓ Completed Tasks';
 /* the six standing boxes, exactly as the big page defines them until Scott changes them there */
 var DEF_BLOCKS=[['⏳ Waiting On','Waiting On',1],['Today Box 2','New box',1],['Today Box 3','New box',1],['Need to Schedule','Need to Schedule',2],['Today Box 5','New box',2],['Today Box 6','New box',2]];
 var COLS='id,section,subsection,task,position,indent,star_color,star_position,starred,done,done_at,is_habit,skipped,archived,staged,bucket,owner,amz_override,origin_section,origin_subsection,status';
+var D=null, CUT=0, LATER=[], ZL={};
 var todos=[], MLINE=5, blocks=DEF_BLOCKS, titles={}, colors={}, folded={}, lastSync=null;
 try{ folded=JSON.parse(localStorage.getItem('ttp2-folded')||'{}'); }catch(e){}
 var $=function(i){return document.getElementById(i);};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function editing(){var a=document.activeElement;return !!(a&&(a.isContentEditable||a.tagName==='INPUT'));}
+function editing(){if(D)return true;var a=document.activeElement;return !!(a&&(a.isContentEditable||a.tagName==='INPUT'));}
 
 /* the day runs 2am to 2am Eastern, same as every page */
 function nyParts(d){var f=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(d),o={};f.forEach(function(p){o[p.type]=p.value;});return o;}
@@ -142,7 +152,7 @@ function rowHTML(t,kids,star){
   var car=kids?'<span class="car" data-fold="ind:'+t.id+'">'+(shut?'▸':'▾')+'</span>':'';
   var cnt=(kids&&shut)?'<span class="cnt">'+kids+'</span>':'';
   var st=star?'<button class="st'+(sc?' on '+sc:'')+'" data-star="'+t.id+'" aria-label="Star">★</button>':'';
-  return '<div class="'+cls+'" style="margin-left:'+ml+'px" data-id="'+t.id+'">'+car+'<button class="cb" data-done="'+t.id+'" aria-label="Done"></button><div class="tx" contenteditable="true" spellcheck="false" data-edit="'+t.id+'">'+esc(t.task)+'</div>'+cnt+st+'</div>';
+  return '<div class="'+cls+'" style="margin-left:'+ml+'px" data-id="'+t.id+'"><span class="grip" aria-label="Drag to move">∷</span>'+car+'<button class="cb" data-done="'+t.id+'" aria-label="Done"></button><div class="tx" contenteditable="true" spellcheck="false" data-edit="'+t.id+'">'+esc(t.task)+'</div>'+cnt+st+'</div>';
 }
 function listHTML(list,star){
   var hid=foldHidden(list),h='';
@@ -156,17 +166,18 @@ function render(){
   var cut=Math.max(0,Math.min(MLINE,rest.length));
   var today=rest.slice(0,cut), later=rest.length-cut;
   var h='',total=must.length+today.length;
-  if(must.length)h+='<div class="sec must"><h2>Todays must dos <span class="n">'+must.length+'</span></h2><div class="rows">'+listHTML(must,true)+'</div></div>';
-  if(today.length)h+='<div class="sec"><h2>Today <span class="n">'+today.length+'</span></h2><div class="rows">'+listHTML(today,true)+'</div></div>';
+  CUT=cut;LATER=rest.slice(cut);ZL={urg:must.map(function(x){return x.id;}),list:today.map(function(x){return x.id;})};
+  h+='<div class="sec must'+(must.length?'':' zone-empty')+'"><h2>Todays must dos <span class="n">'+must.length+'</span></h2><div class="rows" data-key="urg">'+listHTML(must,true)+'</div></div>';
+  h+='<div class="sec'+(today.length?'':' zone-empty')+'"><h2>Today <span class="n">'+today.length+'</span></h2><div class="rows" data-key="list">'+listHTML(today,true)+'</div></div>';
   blocks.forEach(function(b){
     var sec=b[0];
     var rows=todos.filter(function(t){return t.section===sec&&!t.done&&!t.skipped&&!t.archived&&!t.staged&&String(t.task||'').trim();}).sort(byPos);
-    if(!rows.length)return;
-    total+=rows.length;
     var key='box:'+sec,name=titles[sec]||b[1],c=colors[sec];
-    h+='<div class="sec'+(folded[key]?' fold':'')+'"><h2 data-fold="'+esc(key)+'"><span class="dot"'+(c?' style="background:'+esc(c)+'"':'')+'></span>'+esc(name)+' <span class="n">'+rows.length+'</span><span class="car">▾</span></h2><div class="rows">'+listHTML(rows,false)+'</div></div>';
+    ZL[key]=rows.map(function(x){return x.id;});
+    total+=rows.length;
+    h+='<div class="sec'+(folded[key]?' fold':'')+(rows.length?'':' zone-empty')+'"><h2 data-fold="'+esc(key)+'"><span class="dot"'+(c?' style="background:'+esc(c)+'"':'')+'></span>'+esc(name)+' <span class="n">'+rows.length+'</span><span class="car">▾</span></h2><div class="rows" data-key="'+esc(key)+'" data-sec="'+esc(sec)+'">'+listHTML(rows,false)+'</div></div>';
   });
-  if(!h)h='<div class="empty">All clear for today.</div>';
+  if(!total)h='<div class="empty">All clear for today.</div>'+h;
   $('main').innerHTML=h;
   $('dt').textContent=niceDate()+' · '+total+' to do';
   $('foot').innerHTML=(later>0?later+' more below the Today line on the full page<br>':'')+'<a href="index.html">Open full Todays Tasks page</a><br>Todays Tasks (phone) · '+VERSION+' · '+VDATE+(lastSync?'<br>Synced '+esc(timeET(lastSync)):'');
@@ -208,6 +219,120 @@ document.addEventListener('focusout',function(e){
   if(v===String(t.task||'').trim())return;
   t.task=v;sb.from('todos').update({task:v,task_html:null,updated_at:new Date().toISOString()}).eq('id',id).then(function(r){if(r.error){toast('That did not save.');load();}});
 });
+
+
+/* ===== DRAG AND DROP =====
+   Grab the dotted handle on a row. Where it lands decides everything, same as the full page:
+   into Must Dos it is starred, out of Must Dos the star comes off, into a box it is filed under that box,
+   tasks nested under it travel with it, and where it lands sets how far in it sits. */
+function planDrop(all,o){
+  var byId={};all.forEach(function(x){byId[x.id]=x;});
+  var t=byId[o.id];if(!t)return null;
+  var key=o.toKey==='urg'?'star_position':'position';
+  var gp=function(x){return +(x&&x[key])||0;};
+  var drag={};drag[o.id]=1;o.kids.forEach(function(k){drag[k]=1;});
+  var list=(o.lists[o.toKey]||[]);
+  function subEnd(id){var i=list.indexOf(id),m=gp(byId[id]);if(i<0)return m;var base=(byId[id].indent||0);
+    for(var j=i+1;j<list.length;j++){var k=byId[list[j]];if(!k||(k.indent||0)<=base)break;if(drag[list[j]])continue;if(gp(k)>m)m=gp(k);}return m;}
+  var prevPos=o.prevId?subEnd(o.prevId):null;
+  var nextPos=o.nextId?gp(byId[o.nextId]):((o.toKey==='list'&&o.laterPos!=null)?o.laterPos:null);
+  var np;
+  if(prevPos==null&&nextPos==null)np=1;else if(prevPos==null)np=nextPos-1;else if(nextPos==null)np=prevPos+1;else np=(prevPos+nextPos)/2;
+  var step=0.0001;if(nextPos!=null&&o.kids.length)step=Math.min(step,Math.abs(nextPos-np)/(o.kids.length+1));
+  var same=o.fromKey===o.toKey,fromBox=o.fromKey.indexOf('box:')===0;
+  var parentColor=t.star_color||'yellow';
+  function fields(x,pp,lvl){
+    var p={indent:lvl};
+    if(same){p[key]=pp;return p;}
+    var label=fromBox?(x.origin_section||'Core To-Dos'):x.section;
+    if(o.toKey==='urg'){p.star_color=parentColor;p.starred=true;p.star_position=pp;if(fromBox){p.section=label;p.origin_section=null;}}
+    else if(o.toKey==='list'){p.star_color=null;p.starred=false;p.star_position=0;p.position=pp;if(fromBox){p.section=label;p.origin_section=null;}}
+    else{p.section=o.toSec;p.star_color=null;p.starred=false;p.star_position=0;p.position=pp;p.origin_section=fromBox?(x.origin_section||null):x.section;}
+    return p;}
+  var delta=o.dropLvl-(t.indent||0);
+  var patches=[[t.id,fields(t,np,o.dropLvl)]];
+  var s=step;
+  o.kids.forEach(function(kid){var k=byId[kid];if(!k)return;patches.push([kid,fields(k,np+s,Math.max(0,Math.min(6,(k.indent||0)+delta)))]);s+=step;});
+  var m=null;
+  if(!same){var n=1+o.kids.length;if(o.toKey==='list')m=o.cut+n;else if(o.fromKey==='list')m=Math.max(0,o.cut-n);}
+  return {patches:patches,mline:m,kids:o.kids.length};
+}
+function sendUpdate(id,f){return sb.from('todos').update(f).eq('id',id).then(function(r){return !r.error;});}
+function applyPlan(plan,mline,label,kids){
+  var now=new Date().toISOString(),prev=[],oldLine=MLINE;
+  plan.forEach(function(pr){var t=todos.find(function(x){return x.id===pr[0];});if(!t)return;var old={};Object.keys(pr[1]).forEach(function(k){old[k]=(t[k]===undefined?null:t[k]);});prev.push([pr[0],old]);pr[1].updated_at=now;Object.assign(t,pr[1]);});
+  if(mline!=null)MLINE=mline;
+  render();
+  var jobs=plan.map(function(pr){return sendUpdate(pr[0],pr[1]);});
+  if(mline!=null)jobs.push(sb.from('board_meta').upsert({key:'master_line',val:MLINE},{onConflict:'key'}).then(function(r){return !r.error;}));
+  Promise.all(jobs).then(function(res){if(res.indexOf(false)>=0){toast('Some of that did not save. Reloading.');load();}});
+  toast(label+(kids?', with the '+kids+' nested under it':'')+'.',function(){
+    var back=prev.map(function(p){return [p[0],Object.assign({},p[1])];});
+    var n2=new Date().toISOString();
+    back.forEach(function(p){var t=todos.find(function(x){return x.id===p[0];});if(t)Object.assign(t,p[1],{updated_at:n2});});
+    MLINE=oldLine;render();
+    var j2=back.map(function(p){return sendUpdate(p[0],Object.assign({updated_at:n2},p[1]));});
+    if(mline!=null)j2.push(sb.from('board_meta').upsert({key:'master_line',val:oldLine},{onConflict:'key'}).then(function(r){return !r.error;}));
+    Promise.all(j2).then(function(res){if(res.indexOf(false)>=0){toast('Undo did not fully save. Reloading.');load();}});
+  });
+}
+function zoneOf(n){return n&&n.closest?n.closest('.rows[data-key]'):null;}
+function visRows(z){return Array.prototype.filter.call(z.children,function(c){return c.classList.contains('row')&&!c.classList.contains('kidhide');});}
+function place(){
+  if(!D)return;
+  var els=document.elementsFromPoint(D.x,D.y),over=null,zone=null,top=false;
+  for(var i=0;i<els.length;i++){var n=els[i];if(D.row.contains(n))continue;
+    var r=n.closest&&n.closest('.row');
+    if(r&&!r.classList.contains('kidhide')&&!D.row.contains(r)){over=r;zone=zoneOf(r);break;}
+    var s=n.closest&&n.closest('.sec');
+    if(s){zone=s.querySelector('.rows[data-key]');top=!!n.closest('h2');break;}}
+  if(!zone)return;
+  if(over){var rc=over.getBoundingClientRect(),after=(D.y-rc.top)>rc.height/2;
+    if(after?over.nextElementSibling===D.row:over.previousElementSibling===D.row)return;
+    over.parentNode.insertBefore(D.row,after?over.nextElementSibling:over);return;}
+  var rows=visRows(zone).filter(function(r){return r!==D.row;});
+  if(top){if(zone.firstElementChild!==D.row)zone.insertBefore(D.row,zone.firstElementChild);}
+  else if(rows.length){var last=rows[rows.length-1];if(last.nextElementSibling!==D.row)zone.insertBefore(D.row,last.nextElementSibling);}
+  else zone.appendChild(D.row);
+}
+function loop(){if(!D)return;
+  if(D.y<110)window.scrollBy(0,-16);else if(D.y>window.innerHeight-150)window.scrollBy(0,16);
+  place();D.raf=requestAnimationFrame(loop);}
+document.addEventListener('pointerdown',function(e){
+  var g=e.target.closest&&e.target.closest('.grip');if(!g||D)return;
+  var row=g.closest('.row'),z=zoneOf(row);if(!row||!z)return;
+  e.preventDefault();
+  var id=row.dataset.id,key=z.dataset.key,list=ZL[key]||[],i=list.indexOf(id),kids=[];
+  var me=todos.find(function(x){return x.id===id;});
+  if(me&&i>=0){var base=me.indent||0;for(var j=i+1;j<list.length;j++){var k=todos.find(function(x){return x.id===list[j];});if(k&&(k.indent||0)>base)kids.push(list[j]);else break;}}
+  var rs=visRows(z),ix=rs.indexOf(row);
+  D={row:row,id:id,key:key,kids:kids,x:e.clientX,y:e.clientY,raf:0,
+     p0:ix>0?rs[ix-1].dataset.id:null,n0:ix<rs.length-1?rs[ix+1].dataset.id:null,lvl0:(me&&me.indent)||0};
+  document.body.classList.add('dnd');row.classList.add('lift');
+  kids.forEach(function(k){var n=document.querySelector('.row[data-id="'+k+'"]');if(n)n.classList.add('kidhide');});
+  try{g.setPointerCapture(e.pointerId);}catch(x){}
+  try{if(navigator.vibrate)navigator.vibrate(10);}catch(x){}
+  D.raf=requestAnimationFrame(loop);
+},{passive:false});
+document.addEventListener('pointermove',function(e){if(!D)return;e.preventDefault();D.x=e.clientX;D.y=e.clientY;},{passive:false});
+function endDrag(cancel){
+  if(!D)return;var d=D;cancelAnimationFrame(d.raf);
+  var z=zoneOf(d.row);D=null;document.body.classList.remove('dnd');
+  if(cancel||!z){render();return;}
+  var rs=visRows(z),ix=rs.indexOf(d.row);
+  var prev=ix>0?rs[ix-1].dataset.id:null,next=ix<rs.length-1?rs[ix+1].dataset.id:null;
+  var lv=function(id){var x=todos.find(function(y){return y.id===id;});return x?(x.indent||0):0;};
+  var lvl=prev?lv(prev):0;if(next){var nl=lv(next);if(nl>lvl)lvl=Math.min(nl,lvl+1);}
+  var toKey=z.dataset.key;
+  if(toKey===d.key&&prev===d.p0&&next===d.n0&&lvl===d.lvl0){render();return;}
+  var plan=planDrop(todos,{id:d.id,fromKey:d.key,toKey:toKey,toSec:z.dataset.sec||null,dropLvl:lvl,prevId:prev,nextId:next,
+    laterPos:LATER.length?(+LATER[0].position||0):null,kids:d.kids,cut:CUT,lists:ZL});
+  if(!plan){render();return;}
+  var name=toKey==='urg'?'Todays Must Dos':toKey==='list'?'Today':(titles[z.dataset.sec]||((blocks.filter(function(b){return b[0]===z.dataset.sec;})[0]||[0,'the box'])[1]));
+  applyPlan(plan.patches,plan.mline,toKey===d.key?'Order saved':'Moved to '+name,plan.kids);
+}
+document.addEventListener('pointerup',function(){endDrag(false);});
+document.addEventListener('pointercancel',function(){endDrag(true);});
 
 /* adds under the last task above the Today line, and moves the line down by one, like the big page */
 function add(){
