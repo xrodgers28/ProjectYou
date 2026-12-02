@@ -131,7 +131,7 @@ function bannerHTML(S,open){
  return '<div class="bar"><div class="hd">Weekly<br>exercise goal</div><div class="mid"><div style="position:relative">'+S.lines.map(lineHTML).join('')+pole+dots+'</div></div>'
   +summary(S)+'<button class="tg" id="tg" aria-expanded="'+open+'" aria-label="'+(open?'Pull the shade up to close the week':'Pull the shade down to open the week')+'"><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="'+INK+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate('+(open?180:0)+'deg)"><path d="M3 5l4 4 4-4"/></svg></span></button></div>'}
 function bsize(m){return m<=0?6:Math.round(Math.min(62,22+m*0.4))}
-function shadeHTML(S,sel){
+function shadeHTML(S,sel,view){
  var pace=S.tot.min/GOAL_MIN, gone=S.days.filter(function(d){return d.counted}).length/7;
  var st=S.tot.min>=GOAL_MIN?['#1e8e5a','Goal met']:(pace>=gone?['#1e8e5a','On pace']:['#c68a2e','Slightly behind pace']);
  var leftDays=7-S.days.filter(function(d){return d.counted}).length, need=Math.max(0,GOAL_MIN-S.tot.min), per=leftDays?Math.ceil(need/leftDays):0;
@@ -142,13 +142,19 @@ function shadeHTML(S,sel){
  var avg='<div class="avg"><span style="font-size:11.5px;font-weight:700;color:'+MUTED+'">12-month average</span><span class="num" style="font-size:12.5px;color:'+MUTED+';white-space:nowrap"><b style="color:'+INK+'">'+hm(S.avg.min).replace(/<u>/g,'<span style="font-weight:400">').replace(/<\/u>/g,'</span>')+'</b> a week<span style="margin:0 8px;color:'+SLATE+'">&middot;</span><b style="color:'+INK+'">'+kfmt(S.avg.steps)+'</b> steps a week</span></div>';
  var tick=function(ok){return '<span title="'+(ok?'Both goals met':'Not both goals met')+'" style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;'+(ok?'background:#1e8e5a':'background:#fff;border:1.5px solid #c68a2e')+'">'+(ok?'<svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.2l2 2 4-4.4"/></svg>':'<span style="width:6px;height:1.5px;background:#c68a2e"></span>')+'</span>'};
  var metT=0,metS=0;S.prev.forEach(function(w){if(w.min>=GOAL_MIN)metT++;if(w.steps>=GOAL_STEPS)metS++});
- var prev='<div class="wkh" style="color:'+MUTED+'"><span>Last 4 weeks</span><span class="num" style="font-weight:400">'+metT+' of 4 hit time &middot; '+metS+' of 4 hit steps</span></div>'+S.prev.map(function(w){var ok=w.min>=GOAL_MIN&&w.steps>=GOAL_STEPS;
+ var seg=function(v,t){var on=view===v;return '<button data-view="'+v+'" aria-pressed="'+on+'" style="border:0;border-radius:999px;padding:4px 12px;min-height:28px;font-size:11.5px;font-weight:700;cursor:pointer;background:'+(on?'#fff':'transparent')+';color:'+(on?INK:MUTED)+';box-shadow:'+(on?'0 1px 3px rgba(31,42,68,.12)':'none')+'">'+t+'</button>'};
+ var prevHead='<div class="wkh" style="color:'+MUTED+';align-items:center"><span>Last 4 weeks</span><span class="num" style="font-weight:400;margin-left:auto;margin-right:12px">'+metT+' of 4 hit time &middot; '+metS+' of 4 hit steps</span><span role="group" aria-label="Past weeks view" style="display:inline-flex;gap:2px;background:#eef2f8;border-radius:999px;padding:2px">'+seg('lines','Lines')+seg('circles','Circles')+'</span></div>';
+ var prevCircles=S.prev.map(function(w){var met=w.min>=GOAL_MIN&&w.steps>=GOAL_STEPS;
+  return '<div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:10px;font-size:13px;font-weight:700;color:'+MUTED+'"><span>'+lab(w.mon)+' to '+lab(addD(w.mon,6))+'</span><span class="num" style="display:flex;align-items:center;gap:6px;color:'+INK+'"><i style="width:9px;height:9px;border-radius:50%;background:'+(met?'#1e8e5a':'#c68a2e')+'"></i>'+hmTxt(w.min)+' &middot; '+kfmt(w.steps)+' steps</span></div>'
+   +'<div class="wk7" style="height:64px">'+w.days.map(function(d,i){var s=bsize(d.min);return '<div role="img" aria-label="'+DN[i]+': '+hmTxt(d.min)+'"><span class="bub" style="width:'+s+'px;height:'+s+'px;'+(d.min>0?'background:'+rgba(C_TIME,.22)+';border:2px solid '+C_TIME:'background:'+FAINT)+'">'+(d.min>=20?Math.round(d.min)+'m':'')+'</span></div>'}).join('')+'</div>'}).join('');
+ var prevLines=S.prev.map(function(w){var ok=w.min>=GOAL_MIN&&w.steps>=GOAL_STEPS;
   var tp=w.min/GOAL_MIN*G*100,sp=w.steps/GOAL_STEPS*G*100;
   var ics=iconImg('walk',16)+(w.kinds.cycling?iconImg('bike',16):'')+(w.kinds.running?iconImg('run',16):''), tip=Math.min(100,Math.max(tp,sp,2));
   return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid '+LINE+'" role="img" aria-label="'+lab(w.mon)+' to '+lab(addD(w.mon,6))+': '+hmTxt(w.min)+', '+comma(w.steps)+' steps, '+(ok?'both goals met':'not both goals met')+'">'
    +'<div style="width:80px;flex:none"><div style="font-size:12.5px;font-weight:700">'+lab(w.mon)+' to '+(+addD(w.mon,6).slice(8))+'</div></div>'
    +'<div style="flex:1;position:relative;height:20px">'+thinSm(tp,C_TIME,3)+thinSm(sp,C_STEPS,11)+'<span style="position:absolute;left:'+(G*100)+'%;top:-1px;width:2px;height:22px;background:'+INK+';margin-left:-1px"></span><span class="ic" style="left:'+tip.toFixed(1)+'%;display:flex;gap:2px;align-items:center;transform:translate(-8px,-50%)">'+ics+'</span></div>'
    +'<div class="num" style="width:188px;flex:none;font-size:11px;text-align:right;line-height:1.4"><span style="color:'+MUTED+'"><b>'+hm(w.min).replace(/<u>/g,'<span style="font-weight:400">').replace(/<\/u>/g,'</span>')+'</b> &middot; '+kfmt(w.steps)+' steps &middot; '+mi(w.dist)+'</span>'+(function(){var sm=GOAL_MIN-w.min,ss=GOAL_STEPS-w.steps,p=[];if(sm>0)p.push(hmTxt(sm));if(ss>0)p.push(kfmt(ss)+' steps');return (p.length?'<br><span style="color:#c05f7a;font-weight:700">Missed by '+p.join(' and ')+'</span>':'')+(w.gaps?'<br><span style="color:'+SLATE+'">'+w.gaps+' day'+(w.gaps>1?'s':'')+' of data missing</span>':'')})()+'</div>'+tick(ok)+'</div>'}).join('');
+ var prev=prevHead+(view==='circles'?prevCircles:prevLines);
  function gbar(name,val,goal,txt,col){return '<div class="gb"><div class="t"><b>'+name+'</b><span class="num" style="color:'+MUTED+'">'+txt+'</span></div><div class="gbar"><i style="width:'+Math.min(100,val/goal*100).toFixed(1)+'%;background:'+col+'"></i></div></div>'}
  var ml=Math.max(0,GOAL_MIN-S.tot.min), sl=Math.max(0,GOAL_STEPS-S.tot.steps);
  var goals='<div style="display:flex;flex-direction:column;gap:10px"><div style="font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:'+MUTED+'">The week’s goals</div>'
@@ -169,15 +175,16 @@ function shadeHTML(S,sel){
 
 /* ---------- the banner ---------- */
 function mk(host){
- var root=host.attachShadow({mode:'open'}),open=false,S=null,err=null,sel=null;
+ var root=host.attachShadow({mode:'open'}),open=false,S=null,err=null,sel=null;var view='lines';try{view=localStorage.getItem('exg_pastview')==='circles'?'circles':'lines'}catch(e){}
  try{open=localStorage.getItem('exg_open')==='1'}catch(e){}
  function render(){
   var body;
   if(err)body='<div class="msg">The weekly exercise goal could not load. '+esc(err)+'</div>';
   else if(!S)body='<div class="bar"><div class="hd">Weekly<br>exercise goal</div><div class="mid sm">Reading Apple Health…</div></div>';
-  else body=bannerHTML(S,open)+(open?shadeHTML(S,sel):'');
+  else body=bannerHTML(S,open)+(open?shadeHTML(S,sel,view):'');
   root.innerHTML='<style>'+CSS+'</style><div class="card">'+body+'</div>';
   var tg=root.getElementById('tg');if(tg)tg.addEventListener('click',function(){open=!open;try{localStorage.setItem('exg_open',open?'1':'0')}catch(e){}render()});
+  [].forEach.call(root.querySelectorAll('[data-view]'),function(b){b.addEventListener('click',function(){view=b.getAttribute('data-view');try{localStorage.setItem('exg_pastview',view)}catch(e){}render()})});
   [].forEach.call(root.querySelectorAll('[data-day]'),function(b){b.addEventListener('click',function(){sel=b.getAttribute('data-day');render()})});
  }
  function load(){
