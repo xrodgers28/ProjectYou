@@ -64,7 +64,7 @@ var CATS=[
   build(c){X.trips.filter(t=>t.from<=TODAY).forEach(t=>{const s=t.name+" "+t.loc,r=c.rules.find(x=>x[1].test(s));const lab=(t.loc||t.name).split(",")[0];
     c.spans.push({l:r?r[0]:"abroad",from:t.from,to:t.to<TODAY?t.to:TODAY,label:lab});});
    X.safari.filter(s=>s[0]<=TODAY).forEach(([k,place])=>add(c,k,"local",{t:place}));}},
- {id:"woke",live:1,legend:{bd:"tiles",yr:"plain"},name:"Where I Woke Up",section:"Environmental Health",type:"Log",g:"sq",field:"white",start:"0904",source:"What I Woke Up To photos",unit:"mornings photographed",
+ {id:"woke",live:1,legend:{bd:"tiles",yr:"plain"},name:"What I Woke Up To",section:"Environmental Health",type:"Log",g:"sq",field:"white",start:"0904",source:"What I Woke Up To photos",unit:"mornings photographed",
   layers:[{id:"home",name:"Home",g:"sq",c:"#8d8d8d",kind:"photo"},{id:"away",name:"Away",g:"sq",c:"#c98b4b",kind:"photo"}],
   thumb:p=>`#ccc url(https://arnjntspmrhigodlssbn.supabase.co/storage/v1/render/image/public/photobooth/${encodeURI(p)}?width=96&height=96&resize=cover) center/cover`,
   build(c){const away=new Set();CATS.find(x=>x.id==="safari").spans.filter(s=>s.l!=="local").forEach(s=>span(s.from,s.to).slice(1).forEach(k=>away.add(k)));
