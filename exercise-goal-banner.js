@@ -35,9 +35,9 @@ var CSS=':host{display:block;margin:9px 0;font-family:Arial,Helvetica,sans-serif
 +'.pole:hover .tip,.pole:focus .tip{display:block}'
 +'.dots{display:flex;align-items:center;gap:12px;height:18px;margin-top:10px}'
 +'.dt{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:'+MUTED+'}.dt span{width:15px;height:15px;border-radius:50%;display:block}'
-+'.sum{flex:none;width:176px;display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-left:auto}'
++'.sum{flex:none;width:196px;display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-left:auto}'
 +'.sr{display:flex;align-items:center;justify-content:flex-end;gap:8px}.sr i{width:9px;height:9px;border-radius:50%;flex:none}'
-+'.sr b{font-family:Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;font-size:34px;font-weight:700;line-height:1;letter-spacing:-.5px}'
++'.sr b u{text-decoration:none;font-weight:400;font-size:.62em}.sr b{font-family:Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;font-size:28px;font-weight:700;line-height:1;letter-spacing:-.5px}'
 +'.sr span{font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:'+MUTED+';line-height:1.15;width:52px}'
 +'.tg{width:44px;height:44px;background:none;border:0;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}'
 +'.tg span{width:28px;height:28px;border:1px solid '+LINE+';border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center}'
@@ -62,7 +62,7 @@ var CSS=':host{display:block;margin:9px 0;font-family:Arial,Helvetica,sans-serif
 +'.st3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.st3 div div:first-child{font-size:11.5px;color:'+MUTED+'}.st3 div div:last-child{font-family:Roboto,Arial,sans-serif;font-size:16px;font-weight:700}'
 +'.foot{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:12.5px;color:'+MUTED+';border-top:1px solid '+LINE+';padding-top:12px}'
 +'.msg{padding:20px;font-size:13px;color:'+MUTED+'}'
-+'@media (max-width:760px){.hd{width:92px;font-size:17px}.sum{width:120px}.sr b{font-size:24px}.grid{grid-template-columns:1fr}}';
++'@media (max-width:760px){.hd{width:92px;font-size:17px}.sum{width:120px}.sr b{font-size:22px}.grid{grid-template-columns:1fr}}';
 
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function ymd(t){var a=t.split('-');return Date.UTC(+a[0],+a[1]-1,+a[2])}
@@ -104,7 +104,7 @@ function build(raw,td){
  var baseDay=Math.max(0,(pst-wmi*spm)/28), daysLeft=days.filter(function(d){return !d.has}).length; /* steps that come anyway from ordinary moving around */
  var nMin=Math.max(0,Math.ceil((GOAL_MIN-tot.min)/walkMin)), nSt=Math.max(0,Math.ceil((GOAL_STEPS-tot.steps-baseDay*daysLeft)/walkSteps));
  var walks={n:Math.max(nMin,nSt),min:Math.round(walkMin),steps:Math.round(walkSteps/100)*100};
- return {mon:mon,td:td,days:days,tot:tot,lines:lines,prev:prev,walks:walks,avg:{min:am/52,steps:as/52},lastData:lastData};
+ return {mon:mon,td:td,days:days,tot:tot,lines:lines,prev:prev,walks:walks,spm:spm,goalMi:GOAL_STEPS/spm,avg:{min:am/52,steps:as/52},lastData:lastData};
 }
 
 /* ---------- drawing ---------- */
@@ -121,12 +121,13 @@ function pie(d,i,td){
  if(!d.counted)return '<span style="border:1.5px dashed '+FAINT+'"></span>';
  var p=Math.min(100,d.min/DAY_MIN*100),ring=d.iso===td?';outline:1.5px solid '+INK+';outline-offset:1.5px':'';
  return '<span title="'+DN[i]+': '+hmTxt(d.min)+'" style="background:conic-gradient('+C_TIME+' '+p.toFixed(0)+'%,'+LINE+' 0)'+ring+'"></span>'}
+function mins(m){m=Math.round(m);return m<60?m+' mins':hmTxt(m)}
 function summary(S){
- var ml=GOAL_MIN-S.tot.min, sl=GOAL_STEPS-S.tot.steps;
- function row(col,big,cap){return '<div class="sr"><i style="background:'+col+'"></i><b>'+big+'</b><span>'+cap+'</span></div>'}
- return '<div class="sum" role="img" aria-label="'+(ml>0?Math.round(ml)+' minutes left':'minutes goal met')+', '+(sl>0?comma(sl)+' steps left':'steps goal met')+'">'
-  +row(C_TIME,ml>0?Math.round(ml):'+'+Math.round(-ml),ml>0?'min left':'min over')
-  +row(C_STEPS,sl>0?kfmt(sl):'+'+kfmt(-sl),sl>0?'steps left':'steps over')+walksHTML(S.walks)+'</div>'}
+ var ml=GOAL_MIN-S.tot.min, sl=GOAL_STEPS-S.tot.steps, mil=sl/S.spm;
+ function row(col,big,cap,sub){return '<div class="sr"><i style="background:'+col+'"></i><b>'+big+'</b><span>'+cap+'</span></div>'+(sub?'<div class="num" style="font-size:10.5px;color:'+SLATE+';margin:-2px 0 1px">'+sub+'</div>':'')}
+ return '<div class="sum" role="img" aria-label="'+(ml>0?hmTxt(ml)+' left':'time goal met')+', '+(sl>0?mi(mil)+' left, '+comma(sl)+' steps':'steps goal met')+'">'
+  +row(C_TIME,ml>0?hm(ml):'+'+hm(-ml),ml>0?'left':'over')
+  +row(C_STEPS,(Math.round(Math.abs(mil)*10)/10).toFixed(1),sl>0?'miles left':'miles over',(sl>0?comma(sl)+' steps left':'+'+comma(-sl)+' steps'))+walksHTML(S.walks)+'</div>'}
 function walksHTML(W){
  if(!W.n)return '<div style="font-size:10.5px;color:'+MUTED+';margin-top:1px">No more walks needed</div>';
  var k=Math.min(W.n,8),ic='';for(var i=0;i<k;i++)ic+='<span style="opacity:'+(i<k?1:.4)+'">'+iconImg('walk',11)+'</span>';
@@ -135,7 +136,7 @@ function bannerHTML(S,open){
  var n=S.lines.length,hl=22*n,ph=hl+19;
  var pole='<div style="position:absolute;left:0;right:0;top:0;height:'+ph+'px;pointer-events:none"><div style="width:85%;position:relative;height:100%">'
   +'<div class="pole" tabindex="0" style="pointer-events:auto;left:'+(G*100).toFixed(1)+'%;height:'+ph+'px"><span class="l"></span><span class="tip">Black line is the weekly goal, past it is bonus</span>'
-  +'<span class="gl">Weekly goal: '+GOAL_TXT+'<br><span style="color:'+SLATE+'">Guideline top: '+GUIDE_TXT+'</span></span></div></div></div>';
+  +'<span class="gl">Weekly goal: '+hmTxtPlain(GOAL_MIN)+' + '+Math.round(S.goalMi)+' mi + '+(GOAL_STEPS/1000)+'k steps'+'<br><span style="color:'+SLATE+'">Guideline top: '+GUIDE_TXT+'</span></span></div></div></div>';
  var dots='<div class="dots">'+S.days.map(function(d,i){return '<span class="dt">'+DL[i]+pie(d,i,S.td)+'</span>'}).join('')+'</div>';
  return '<div class="bar"><div class="hd">Weekly<br>exercise goal</div><div class="mid"><div style="position:relative">'+S.lines.map(lineHTML).join('')+pole+dots+'</div></div>'
   +summary(S)+'<button class="tg" id="tg" aria-expanded="'+open+'" aria-label="'+(open?'Pull the shade up to close the week':'Pull the shade down to open the week')+'"><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="'+INK+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate('+(open?180:0)+'deg)"><path d="M3 5l4 4 4-4"/></svg></span></button></div>'}
@@ -162,7 +163,7 @@ function shadeHTML(S,sel,view){
   return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid '+LINE+'" role="img" aria-label="'+lab(w.mon)+' to '+lab(addD(w.mon,6))+': '+hmTxt(w.min)+', '+comma(w.steps)+' steps, '+(ok?'both goals met':'not both goals met')+'">'
    +'<div style="width:80px;flex:none"><div style="font-size:12.5px;font-weight:700">'+lab(w.mon)+' to '+(+addD(w.mon,6).slice(8))+'</div></div>'
    +'<div style="flex:1;position:relative;height:20px">'+thinSm(tp,C_TIME,3)+thinSm(sp,C_STEPS,11)+'<span style="position:absolute;left:'+(G*100)+'%;top:-1px;width:2px;height:22px;background:'+INK+';margin-left:-1px"></span><span class="ic" style="left:'+tip.toFixed(1)+'%;display:flex;gap:2px;align-items:center;transform:translate(-8px,-50%)">'+ics+'</span></div>'
-   +'<div class="num" style="width:188px;flex:none;font-size:11px;text-align:right;line-height:1.4"><span style="color:'+MUTED+'"><b>'+hm(w.min).replace(/<u>/g,'<span style="font-weight:400">').replace(/<\/u>/g,'</span>')+'</b> &middot; '+kfmt(w.steps)+' steps &middot; '+mi(w.dist)+'</span>'+(function(){var sm=GOAL_MIN-w.min,ss=GOAL_STEPS-w.steps,p=[];if(sm>0)p.push(hmTxt(sm));if(ss>0)p.push(kfmt(ss)+' steps');return (p.length?'<br><span style="color:#c05f7a;font-weight:700">Missed by '+p.join(' and ')+'</span>':'')+(w.gaps?'<br><span style="color:'+SLATE+'">'+w.gaps+' day'+(w.gaps>1?'s':'')+' of data missing</span>':'')})()+'</div>'+tick(ok)+'</div>'}).join('');
+   +'<div class="num" style="width:210px;flex:none;font-size:11px;text-align:right;line-height:1.4"><span style="color:'+MUTED+'"><b>'+hm(w.min).replace(/<u>/g,'<span style="font-weight:400">').replace(/<\/u>/g,'</span>')+'</b> &middot; '+kfmt(w.steps)+' steps &middot; '+mi(w.dist)+'</span>'+(function(){var sm=GOAL_MIN-w.min,ss=GOAL_STEPS-w.steps,p=[];if(sm>0)p.push(mins(sm));if(ss>0)p.push((Math.round(ss/S.spm*10)/10).toFixed(1)+' miles ('+kfmt(ss)+' steps)');return (p.length?'<br><span style="color:#c05f7a;font-weight:400">Missed by '+p.join(', ')+'</span>':'')+(w.gaps?'<br><span style="color:'+SLATE+'">'+w.gaps+' day'+(w.gaps>1?'s':'')+' of data missing</span>':'')})()+'</div>'+tick(ok)+'</div>'}).join('');
  var prev=prevHead+(view==='circles'?prevCircles:prevLines);
  function gbar(name,val,goal,txt,col){return '<div class="gb"><div class="t"><b>'+name+'</b><span class="num" style="color:'+MUTED+'">'+txt+'</span></div><div class="gbar"><i style="width:'+Math.min(100,val/goal*100).toFixed(1)+'%;background:'+col+'"></i></div></div>'}
  var ml=Math.max(0,GOAL_MIN-S.tot.min), sl=Math.max(0,GOAL_STEPS-S.tot.steps);
@@ -170,7 +171,7 @@ function shadeHTML(S,sel,view){
   +gbar('Time',S.tot.min,GOAL_MIN,hmTxt(S.tot.min)+' of '+hmTxtPlain(GOAL_MIN)+(ml?' · '+hmTxt(ml)+' to go':' · done'),C_TIME)
   +gbar('Steps',S.tot.steps,GOAL_STEPS,comma(S.tot.steps)+' of '+comma(GOAL_STEPS)+(sl?' · '+comma(sl)+' to go':' · done'),C_STEPS)+'</div>';
  var sd=S.days.filter(function(d){return d.iso===sel})[0]||S.days[0], di=S.days.indexOf(sd);
- var rows=sd.w.slice().sort(function(a,b){return a.start<b.start?1:-1}).map(function(w){var K=KIND[w.kind]||{name:w.kind,ic:'walk'};
+ var rows=sd.w.slice().sort(function(a,b){return a.start<b.start?-1:1}).map(function(w){var K=KIND[w.kind]||{name:w.kind,ic:'walk'};
   return '<div class="ar"><span style="width:24px;flex:none;display:flex;justify-content:center;margin-top:2px">'+iconImg(K.ic,22)+'</span><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">'
    +'<div style="display:flex;justify-content:space-between;gap:8px"><div><div style="font-size:15px;font-weight:700">'+esc(w.name||K.name)+'</div><div class="sm">'+clockET(w.start)+'</div></div><span class="chip">Apple Health</span></div>'
    +'<div class="st3"><div><div>Distance</div><div>'+(w.mi>0?mi(w.mi):'–')+'</div></div><div><div>Time</div><div>'+hmTxt(w.minutes)+'</div></div><div><div>Pace</div><div>'+(w.mi>0&&w.minutes>0?(w.mi/(w.minutes/60)).toFixed(1)+' mph':'–')+'</div></div></div></div></div>'}).join('');
