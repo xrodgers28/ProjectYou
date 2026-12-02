@@ -87,6 +87,7 @@ window.NAV_CONFIG = {
        and Bucket List sits LAST (Decision Review answer). Booze Log keeps the name set by another chat today. */
     /* Nov 30 2026, Scott: Year In Review (year-in-review.html) joins Life Logging, just above Bucket List, which stays last. */
     /* Dec 1 2026: Annual Calendar (annual-calendar.html) joins Life Logging under Year In Review. */
+    /* Dec 2 2026, Scott: Year in Pictures (year-in-pictures.html), the museum-grid page he is exploring, sits under Year In Review. */
     { "label": "Life Logging", "href": "all-lists.html", "children": [
       { "label": "Connections", "href": "connections.html" },
       { "label": "Movies", "href": "movies.html" },
@@ -94,6 +95,7 @@ window.NAV_CONFIG = {
       { "label": "Food Log", "href": "food-log.html" },
       { "label": "Booze Log", "href": "drink-log.html" },
       { "label": "Year In Review", "href": "year-in-review.html" },
+      { "label": "Year in Pictures", "href": "year-in-pictures.html" },
       { "label": "Annual Calendar", "href": "annual-calendar.html" },
       { "label": "Bucket List", "href": "my-bucket-list.html" }
     ] }
