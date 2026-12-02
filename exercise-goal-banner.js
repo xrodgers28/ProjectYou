@@ -124,10 +124,10 @@ function pie(d,i,td){
 function mins(m){m=Math.round(m);return m<60?m+' mins':hmTxt(m)}
 function summary(S){
  var ml=GOAL_MIN-S.tot.min, sl=GOAL_STEPS-S.tot.steps, mil=sl/S.spm;
- function row(col,big,cap,sub){return '<div class="sr"><i style="background:'+col+'"></i><b>'+big+'</b><span>'+cap+'</span></div>'+(sub?'<div class="num" style="font-size:10.5px;color:'+SLATE+';margin:-2px 0 1px">'+sub+'</div>':'')}
+ function row(col,big,cap,sub){return '<div class="sr"><i style="background:'+col+'"></i>'+(sub?'<div style="display:flex;flex-direction:column;align-items:center"><b>'+big+'</b><div class="num" style="font-size:10.5px;color:'+SLATE+';margin-top:1px;white-space:nowrap">'+sub+'</div></div>':'<b>'+big+'</b>')+'<span>'+cap+'</span></div>'}
  return '<div class="sum" role="img" aria-label="'+(ml>0?hmTxt(ml)+' left':'time goal met')+', '+(sl>0?mi(mil)+' left, '+comma(sl)+' steps':'steps goal met')+'">'
   +row(C_TIME,ml>0?hm(ml):'+'+hm(-ml),ml>0?'left':'over')
-  +row(C_STEPS,(Math.round(Math.abs(mil)*10)/10).toFixed(1),sl>0?'miles left':'miles over',(sl>0?comma(sl)+' steps left':'+'+comma(-sl)+' steps'))+walksHTML(S.walks)+'</div>'}
+  +row(C_STEPS,(Math.round(Math.abs(mil)*10)/10).toFixed(1),sl>0?'miles left':'miles over',(sl>0?'('+comma(sl)+' steps)':'(+'+comma(-sl)+' steps)'))+walksHTML(S.walks)+'</div>'}
 function walksHTML(W){
  if(!W.n)return '<div style="font-size:10.5px;color:'+MUTED+';margin-top:1px">No more walks needed</div>';
  var k=Math.min(W.n,8),ic='';for(var i=0;i<k;i++)ic+='<span style="opacity:'+(i<k?1:.4)+'">'+iconImg('walk',11)+'</span>';
