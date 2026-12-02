@@ -19,11 +19,11 @@ var acLoad=async function(sb,YEAR){const mmdd=d=>d.slice(5,7)+d.slice(8,10);
    live:1 = wired to real records. No live flag = shown as "Not connected yet". */
 /* ---------- SETTINGS FILE (one entry per Life Logging Category) ---------- */
 var CATS=[
- {id:"cardio",live:1,name:"Cardio",section:"Physical Health",type:"Habit",g:"@heart",field:"grey",start:"0621",source:"Strava",unit:"cardio days",
+ {id:"cardio",live:1,legend:{bd:"cols",yr:"line"},name:"Cardio",section:"Physical Health",type:"Habit",g:"@heart",field:"grey",start:"0621",source:"Strava",unit:"cardio days",
   combo:{pair:["walk","ride"],g:"@combo!",c:"#2b3137",name:"Walk and bike"},
   layers:[{id:"walk",name:"Walk",g:"@walk!",c:"#8a93a1",kind:"icon"},{id:"ruck",name:"Ruck",g:"@ruck!",c:"#2f78c4",kind:"icon"},{id:"run",name:"Run",g:"@run!",c:"#e0975a",kind:"icon"},{id:"ride",name:"Bike",g:"@bike!",c:"#1e8e5a",kind:"icon"},{id:"ski",name:"Ski",g:"@ski!",c:"#2b3137",kind:"icon"},{id:"paddle",name:"Paddle",g:"@paddle!",c:"#2b3137",kind:"icon"}],
   build(c){["walk","ride","run"].forEach(l=>S(D[l]).forEach(k=>add(c,k,l)));}},
- {id:"sober",live:1,name:"Sober Curious",section:"Physical Health",type:"Log",g:"@vice",field:"white",start:"0101",source:"Drinks record",unit:"dry days",big:"dry",
+ {id:"sober",live:1,legend:{bd:"tiles",yr:"cols"},name:"Sober Curious",section:"Physical Health",type:"Log",g:"@vice",field:"white",start:"0101",source:"Drinks record",unit:"dry days",big:"dry",
   layers:[{id:"drinks",name:"Drinks that night",g:"drop",c:"#e02b20",kind:"number"}],
   build(c){Object.keys(DRINK).forEach(k=>add(c,k,"drinks",{n:DRINK[k]}));}},
  {id:"prev",name:"Preventative Health",section:"Physical Health",type:"Log",g:"@steth2",field:"white",cell:"#ecf6fc",start:"0101",source:"Health notes",unit:"days with something logged",sample:1,
@@ -33,12 +33,12 @@ var CATS=[
    "0122 0326 0605 0619 0709 0906 1118".split(" ").forEach(k=>add(c,k,"mig"));"0201 1121 1122 1123".split(" ").forEach(k=>add(c,k,"cold"));
    "0513 0520 0605 0613 0622 0814 0902".split(" ").forEach(k=>add(c,k,"ther"));add(c,"1114","doc");add(c,"1108","den");
    add(c,"0401","note",{t:"Start allergy season"});add(c,"0607","note",{t:"End allergy season"});}},
- {id:"med",live:1,name:"Meditation",section:"Emotional Health",type:"Habit",g:"@lotus",field:"grey",start:"0815",source:"Master Habit Tracker",unit:"meditations",
+ {id:"med",live:1,legend:{bd:"plain",yr:"line"},name:"Meditation",section:"Emotional Health",type:"Habit",g:"@lotus",field:"grey",start:"0815",source:"Master Habit Tracker",unit:"meditations",
   layers:[{id:"med",name:"Meditation",g:"@lotus",c:"#7a7a7a",kind:"icon"}],build(c){c.mins=D.medmins;S(D.med).forEach(k=>add(c,k,"med"));}},
  {id:"cue",name:"Cue Cards",section:"Mental Fitness",type:"Habit",g:"sq",field:"white",start:"0810",source:"Master Habit Tracker",unit:"days on the Cue Cards",crowd:"pips",nopdf:1,
   layers:[["ai","AI Workout"],["ah","Atomic Habits"],["twk","Things Worth Knowing"],["feed","The Feed"],["take","Takeaways"],["wr","Wait, Really?!"],["ram","Repeat After Me"]].map(([id,name])=>({id,name,g:"sq",c:"#2f6fb0",kind:"icon"})),
   build(c){c.layers.forEach(l=>S(D[l.id]).forEach(k=>add(c,k,l.id)));}},
- {id:"social",live:1,name:"Social",section:"Social Well-Being",type:"Habit",g:"ring",field:"white",start:"0101",source:"Connections log, the same records as your Connections page",unit:"Social Activities",tall:1,filter:1,wk:1,count:"marks",
+ {id:"social",live:1,legend:{bd:"bars",yr:"plain"},name:"Social",section:"Social Well-Being",type:"Habit",g:"ring",field:"white",start:"0101",source:"Connections log, the same records as your Connections page",unit:"Social Activities",tall:1,filter:1,wk:1,count:"marks",
   views:["Year grid","Overdue","People","Birthdays","Social Circles","Orbit ↗","Night Sky ↗","Set rings ↗"],viewLinks:{"Overdue":"connections.html","People":"connections.html","Birthdays":"connections.html","Social Circles":"connections.html","Orbit ↗":"social-orbit.html","Night Sky ↗":"social-sky.html","Set rings ↗":"social-rings.html"},log:{label:"+ Log Social Moment",href:"connections.html"},
   layers:[["my family","My Family","#bfbdfb"],["extended family","Extended Family","#cdd4ff"],["personal friend","Personal Friend","#c5ebff"],["old greenwich","Old Greenwich","#f5e992"],["creative social","Creative Social","#eed7f0"],["work related","Work Related","#fed8b4"],["ex work","Ex Work","#c4dfc6"],["tribe","Tribe","#44c1ff"],["mom","Mom","#c9d0da"],["","No group yet","#eceff4"]].map(a=>({id:a[0],name:a[1],c:a[2],kind:"block"})).concat([{id:"bday",name:"Birthdays",g:"#🎂",c:"#e08a2b",kind:"badge"}]),
   build(c){const ids=c.layers.map(l=>l.id);SOC.forEach(r=>add(c,r[0],ids.includes(r[2])?r[2]:"",{t:r[1],ch:r[3]}));BD.forEach(b=>add(c,b[0],"bday",{t:b[1]+", birthday"}));}},
@@ -95,3 +95,35 @@ var XT={
   return [`<b>${on.length}</b> days that gave me energy`,`Longest run: <b>${r.b} days</b>`,`Busiest month: <b>${MF[t]}</b> (${by[t]})`,`<i>Sample marks until the Energy card is connected</i>`];},
  woke(c){const h=cn(c,"home"),a=cn(c,"away"),t=h+a||1;
   return [`<b>${Math.round(h/t*100)}%</b> of mornings at home, <b>${Math.round(a/t*100)}%</b> away`,`<b>${a}</b> mornings away so far`,`<i>Sample marks until Apple Photos is connected</i>`];}};
+
+/* Legend data for each live category: column 1 (big), column 2 (items, tail), column 3 (yrs, only years tracked), column 4 (xt, six lines).
+   Past years are the numbers printed on the 2023 to 2025 PDF pages until the import lands. */
+var LEG={
+ cardio(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),r=runs(d,k=>hasAny(c,k)),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
+  const wd=Array(7).fill(0);on.forEach(k=>wd[wday(k)]++);const both=on.filter(k=>{const m=marks(c,k).map(x=>x.l);return m.includes("walk")&&m.includes("ride");}).length,rb=runs(d,k=>marks(c,k).some(x=>x.l==="ride"));
+  return {big:[on.length,"Cardio Days","tracking began "+nice(c.start).replace(", 2026","")],
+   items:c.layers.map(l=>({i:gl(l.g,l.c),n:cn(c,l.id),l:l.name,c:l.c,cnt:1})),tail:[d.length-on.length,"No exercise"],
+   yrs:[["2024",220],["2025",175],["2026",on.length]],
+   xt:[`Longest run: <b>${r.b} days</b> in a row`,`Busiest month: <b>${MF[t]}</b> (${tn} days)`,`<b>${Math.round(on.length/d.length*100)}%</b> of days since tracking began`,`Walk and bike on the same day: <b>${both}</b> times`,`Most active weekday: <b>${WD[topOf(wd)[0]]}</b>`,`Longest bike run: <b>${rb.b} days</b> in a row`]};},
+ med(c){const n=cn(c,"med"),d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),r=runs(d,k=>hasAny(c,k)),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
+  const wd=Array(7).fill(0);on.forEach(k=>wd[wday(k)]++);const l30=d.slice(-30).filter(k=>hasAny(c,k)).length,L=c.layers[0];
+  return {big:[n,"Meditations","tracking began "+nice(c.start).replace(", 2026","")],
+   items:[{i:gl(L.g,L.c),n,l:"Sits",c:L.c||"#555",cnt:1},{i:"",n:(c.mins/60).toFixed(1),l:"Hours"},{i:"",n:c.mins,l:"Minutes"},{i:"",n:Math.round(c.mins/(n||1)),l:"Avg min"}],
+   yrs:[["2023",153],["2024",117],["2025",148],["2026",n]],
+   xt:[`Longest run: <b>${r.b} days</b> in a row`,`Busiest month: <b>${MF[t]}</b> (${tn})`,`Average sit: <b>${Math.round(c.mins/(n||1))} min</b>`,`Against 2025 (148): <b>${n>=148?(n-148)+" ahead":(148-n)+" behind"}</b> so far`,`Most common day: <b>${WD[topOf(wd)[0]]}</b>`,`Last 30 days: <b>${l30}</b> of 30`]};},
+ sober(c){const d=span(c.start,TODAY),on=d.filter(k=>DRINK[k]!=null),tot=on.reduce((a,k)=>a+DRINK[k],0),r0=runs(d,k=>DRINK[k]==null);let mx=on[0];on.forEach(k=>{if(DRINK[k]>DRINK[mx])mx=k;});
+  const dryM=MF.filter((_,m)=>!on.some(k=>+k.slice(0,2)===m+1)&&key(m,DIM[m])<=TODAY).length,byM=Array(12).fill(0);on.forEach(k=>byM[+k.slice(0,2)-1]++);const [t,tn]=topOf(byM);
+  const wd=Array(7).fill(0);on.forEach(k=>wd[wday(k)]++);const last=on[on.length-1],ago=last?span(last,TODAY).length-1:0;
+  return {big:[tot,"Drinks","on "+on.length+" nights"],
+   items:[{i:`<svg width="14" height="22" viewBox="0 0 14 24"><path d="M5 0h4v6c3 1 5 3 5 6v12H0V12c0-3 2-5 5-6z" fill="#111"/></svg>`,n:on.length,l:"Days drinking",c:"#111",cnt:1},{i:"",n:d.length-on.length,l:"Days not"},{i:"",n:r0.b,l:"Longest break"},{i:"",n:on.length?(tot/on.length).toFixed(1):0,l:"Avg per night"},{i:"",n:mx?nice(mx).replace(", 2026",""):"none",l:"Most boozey"}],
+   yrs:[["2025",90],["2026",tot]],
+   xt:[`<b>${dryM} fully dry months</b> so far`,`Against 2025 (90): <b>${Math.round((1-tot/90)*100)}% fewer</b> drinks`,`1 drinking night every <b>${Math.round(d.length/(on.length||1))} days</b>`,last?`Last drink: <b>${nice(last).replace(", 2026","")}</b>, ${ago} days ago`:"No drinks this year",`Most drinking nights: <b>${MF[t]}</b> (${tn})`,`Most common night: <b>${WD[topOf(wd)[0]]}</b>`]};},
+ social(c){const d=span(c.start,TODAY),all=[];d.forEach(k=>(c.marks[k]||[]).forEach(m=>{if(LY(c,m.l).kind==="block")all.push([k,m]);}));
+  const G=c.layers.filter(l=>l.kind==="block").map(l=>({l,n:all.filter(x=>x[0]&&x[1].l===l.id).length})).filter(g=>g.n);
+  const byM=Array(12).fill(0);all.forEach(x=>byM[+x[0].slice(0,2)-1]++);const mm=Math.max(...byM),tops=byM.map((v,i)=>v===mm?MF[i]:null).filter(Boolean);
+  const ch={};all.forEach(x=>{const k=x[1].ch||"other";ch[k]=(ch[k]||0)+1;});const ppl={};all.forEach(x=>{ppl[x[1].t]=(ppl[x[1].t]||0)+1;});const pp=Object.entries(ppl).sort((a,b)=>b[1]-a[1])[0];
+  const wd=Array(7).fill(0);all.forEach(x=>wd[wday(x[0])]++);const bg=G.slice().sort((a,b)=>b.n-a.n)[0];
+  return {big:[all.length,"Social Activities",new Set(all.map(x=>x[1].t)).size+" different people"],
+   items:G.map(g=>({i:`<span class="lgsw" style="background:${g.l.c}"></span>`,n:g.n,l:g.l.name,c:g.l.c,cnt:1})),tail:[BD.length,"🎂 Birthdays"],
+   yrs:[["2026",all.length]],
+   xt:[`<b>${d.filter(k=>hasAny(c,k)).length} days</b> of the year with something on`,bg?`Busiest group: <b>${bg.l.name}</b> (${bg.n})`:"",`Busiest month${tops.length>1?"s":""}: <b>${tops.join(" and ")}</b> (${mm}${tops.length>1?" each":""})`,Object.entries(ch).sort((a,b)=>b[1]-a[1]).map(e=>`${e[0]} <b>${e[1]}</b>`).join(", ").replace(/^./,s=>s.toUpperCase()),pp?`Most seen: <b>${pp[0]}</b> (${pp[1]})`:"",`Most social day: <b>${WD[topOf(wd)[0]]}</b>`].filter(Boolean)};}};
