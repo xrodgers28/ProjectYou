@@ -1,0 +1,97 @@
+/* Where each live category's records come from. Runs before the page starts. */
+var acLoad=async function(sb,YEAR){const mmdd=d=>d.slice(5,7)+d.slice(8,10);
+  const from=YEAR+"-01-01",to=YEAR+"-12-31";
+  const [q,dr,cn,bd]=await Promise.all([
+    sb.from("qs_log").select("tracker,date,minutes").in("tracker",["Walk","Ride","Run","Meditation"]).gte("date",from).lte("date",to).is("retired_at",null).limit(5000),
+    sb.from("drink_log").select("day,drinks").gte("day",from).lte("day",to).limit(1000),
+    sb.from("connections").select("happened_on,person,social_group,channel,planned,superseded").gte("happened_on",from).lte("happened_on",to).limit(5000),
+    sb.from("v_person_birthdays").select("bday_person,bmonth,bday")]);
+  for(const r of [q,dr,cn,bd])if(r.error)throw r.error;
+  const sets={walk:new Set(),ride:new Set(),run:new Set(),med:new Set()},map={Walk:"walk",Ride:"ride",Run:"run",Meditation:"med"};let medmins=0;
+  q.data.forEach(r=>{sets[map[r.tracker]].add(mmdd(r.date));if(r.tracker==="Meditation")medmins+=+r.minutes||0;});
+  window.D={walk:[...sets.walk].join(" "),ride:[...sets.ride].join(" "),run:[...sets.run].join(" "),med:[...sets.med].join(" "),medmins};
+  window.DRINK={};dr.data.forEach(r=>{if(+r.drinks>0)DRINK[mmdd(r.day)]=+r.drinks;});
+  window.SOC=cn.data.filter(r=>!r.planned&&!r.superseded).map(r=>[mmdd(r.happened_on),r.person,(r.social_group||"").replace("no group yet",""),r.channel||""]).sort((a,b)=>a[0]<b[0]?-1:1);
+  const seen=new Set();window.BD=bd.data.filter(r=>r.bmonth&&r.bday&&!seen.has(r.bday_person)&&seen.add(r.bday_person)).map(r=>[String(r.bmonth).padStart(2,"0")+String(r.bday).padStart(2,"0"),r.bday_person]).sort((a,b)=>a[0]<b[0]?-1:1);
+};
+/* Annual Calendar settings: one entry per Life Logging Category.
+   To add or change a category, edit this file only. The template (annual-calendar.html) holds no category names.
+   live:1 = wired to real records. No live flag = shown as "Not connected yet". */
+/* ---------- SETTINGS FILE (one entry per Life Logging Category) ---------- */
+var CATS=[
+ {id:"cardio",live:1,name:"Cardio",section:"Physical Health",type:"Habit",g:"@heart",field:"grey",start:"0621",source:"Strava",unit:"cardio days",
+  combo:{pair:["walk","ride"],g:"@combo!",c:"#2b3137",name:"Walk and bike"},
+  layers:[{id:"walk",name:"Walk",g:"@walk!",c:"#8a93a1",kind:"icon"},{id:"ruck",name:"Ruck",g:"@ruck!",c:"#2f78c4",kind:"icon"},{id:"run",name:"Run",g:"@run!",c:"#e0975a",kind:"icon"},{id:"ride",name:"Bike",g:"@bike!",c:"#1e8e5a",kind:"icon"},{id:"ski",name:"Ski",g:"@ski!",c:"#2b3137",kind:"icon"},{id:"paddle",name:"Paddle",g:"@paddle!",c:"#2b3137",kind:"icon"}],
+  build(c){["walk","ride","run"].forEach(l=>S(D[l]).forEach(k=>add(c,k,l)));}},
+ {id:"sober",live:1,name:"Sober Curious",section:"Physical Health",type:"Log",g:"@vice",field:"white",start:"0101",source:"Drinks record",unit:"dry days",big:"dry",
+  layers:[{id:"drinks",name:"Drinks that night",g:"drop",c:"#e02b20",kind:"number"}],
+  build(c){Object.keys(DRINK).forEach(k=>add(c,k,"drinks",{n:DRINK[k]}));}},
+ {id:"prev",name:"Preventative Health",section:"Physical Health",type:"Log",g:"@steth2",field:"white",cell:"#ecf6fc",start:"0101",source:"Health notes",unit:"days with something logged",sample:1,
+  layers:[{id:"season",name:"Allergy season",c:"#f3c9cc",kind:"band"},{id:"nerve",name:"Pinched nerve",c:"#c9c9c9",kind:"thread"},{id:"meds",name:"Allergy meds",g:"@meds",c:"#333",kind:"icon"},{id:"mig",name:"Migraine",g:"@mig",c:"#333",kind:"icon"},{id:"cold",name:"Cold",g:"@cold",c:"#333",kind:"icon"},{id:"ther",name:"Therapist",g:"@couch",c:"#1ea81e",box:"#1ea81e",kind:"icon"},{id:"doc",name:"Doctor",g:"@steth",c:"#1ea81e",box:"#1ea81e",kind:"icon"},{id:"den",name:"Dentist",g:"@tooth",c:"#1ea81e",box:"#1ea81e",kind:"icon"},{id:"note",name:"Notes",c:"#777",kind:"note"}],
+  build(c){c.spans=[{l:"season",from:"0401",to:"0607"},{l:"nerve",from:"0811",to:"0915",label:"Pinched nerve"}];
+   span("0402","0606").forEach((k,i)=>{if(i%3==0||i%7==2)add(c,k,"meds");});
+   "0122 0326 0605 0619 0709 0906 1118".split(" ").forEach(k=>add(c,k,"mig"));"0201 1121 1122 1123".split(" ").forEach(k=>add(c,k,"cold"));
+   "0513 0520 0605 0613 0622 0814 0902".split(" ").forEach(k=>add(c,k,"ther"));add(c,"1114","doc");add(c,"1108","den");
+   add(c,"0401","note",{t:"Start allergy season"});add(c,"0607","note",{t:"End allergy season"});}},
+ {id:"med",live:1,name:"Meditation",section:"Emotional Health",type:"Habit",g:"@lotus",field:"grey",start:"0815",source:"Master Habit Tracker",unit:"meditations",
+  layers:[{id:"med",name:"Meditation",g:"@lotus",c:"#7a7a7a",kind:"icon"}],build(c){c.mins=D.medmins;S(D.med).forEach(k=>add(c,k,"med"));}},
+ {id:"cue",name:"Cue Cards",section:"Mental Fitness",type:"Habit",g:"sq",field:"white",start:"0810",source:"Master Habit Tracker",unit:"days on the Cue Cards",crowd:"pips",nopdf:1,
+  layers:[["ai","AI Workout"],["ah","Atomic Habits"],["twk","Things Worth Knowing"],["feed","The Feed"],["take","Takeaways"],["wr","Wait, Really?!"],["ram","Repeat After Me"]].map(([id,name])=>({id,name,g:"sq",c:"#2f6fb0",kind:"icon"})),
+  build(c){c.layers.forEach(l=>S(D[l.id]).forEach(k=>add(c,k,l.id)));}},
+ {id:"social",live:1,name:"Social",section:"Social Well-Being",type:"Habit",g:"ring",field:"white",start:"0101",source:"Connections log, the same records as your Connections page",unit:"Social Activities",tall:1,filter:1,wk:1,count:"marks",
+  views:["Year grid","Overdue","People","Birthdays","Social Circles","Orbit ↗","Night Sky ↗","Set rings ↗"],viewLinks:{"Overdue":"connections.html","People":"connections.html","Birthdays":"connections.html","Social Circles":"connections.html","Orbit ↗":"social-orbit.html","Night Sky ↗":"social-sky.html","Set rings ↗":"social-rings.html"},log:{label:"+ Log Social Moment",href:"connections.html"},
+  layers:[["my family","My Family","#bfbdfb"],["extended family","Extended Family","#cdd4ff"],["personal friend","Personal Friend","#c5ebff"],["old greenwich","Old Greenwich","#f5e992"],["creative social","Creative Social","#eed7f0"],["work related","Work Related","#fed8b4"],["ex work","Ex Work","#c4dfc6"],["tribe","Tribe","#44c1ff"],["mom","Mom","#c9d0da"],["","No group yet","#eceff4"]].map(a=>({id:a[0],name:a[1],c:a[2],kind:"block"})).concat([{id:"bday",name:"Birthdays",g:"#🎂",c:"#e08a2b",kind:"badge"}]),
+  build(c){const ids=c.layers.map(l=>l.id);SOC.forEach(r=>add(c,r[0],ids.includes(r[2])?r[2]:"",{t:r[1],ch:r[3]}));BD.forEach(b=>add(c,b[0],"bday",{t:b[1]+", birthday"}));}},
+ {id:"safari",spanDays:1,name:"Safaris",section:"Environmental Health",type:"Log",g:"@boat",field:"white",start:"0101",source:"TripIt and Swarm",unit:"days away",sample:1,
+  layers:[{id:"nyc",name:"NYC",c:"#cdbbe0",kind:"bar"},{id:"west",name:"West Coast",c:"#fbd3a6",kind:"bar"},{id:"isl",name:"Islands",c:"#97dcae",kind:"bar"},{id:"abroad",name:"Further afield",c:"#bfe6fb",kind:"bar"},{id:"work",name:"Work trips",c:"#c4c4c4",kind:"bar"}],
+  build(c){c.spans=[["west","0210","0217","California"],["abroad","0610","0613","Copenhagen"],["isl","0616","0622","Martha's Vineyard","@boat"],["west","0624","0627","Palm Springs"],["work","0727","0802","Tijuana"],["isl","0808","0810","Martha's Vineyard"],["west","0911","0918","Los Angeles, shoot"],["abroad","0925","1001","Maine, shoot","@boat"],["work","1018","1018","Detroit"]].map(a=>({l:a[0],from:a[1],to:a[2],label:a[3],ends:a[4]}));
+   "0108 0113 0121 0304 0307 1007 1009 1020".split(" ").forEach(k=>c.spans.push({l:"nyc",from:k,to:k,label:"NYC"}));}},
+ {id:"woke",name:"Where I Woke Up",section:"Environmental Health",type:"Log",g:"sq",field:"white",start:"0101",source:"Apple Photos, one picture per morning",unit:"mornings photographed",sample:1,
+  layers:[{id:"home",name:"Home",g:"sq",c:"#8d8d8d",kind:"photo"},{id:"away",name:"Away",g:"sq",c:"#c98b4b",kind:"photo"}],
+  build(c){const away=new Set();CATS.find(x=>x.id==="safari").spans.forEach(s=>span(s.from,s.to).forEach(k=>away.add(k)));const tones=["#c98b4b","#5d8fb8","#d6a15c","#3c6f8f","#b9744a"];
+   span("0101",TODAY).forEach((k,i)=>away.has(k)?add(c,k,"away",{c:tones[i%5]}):add(c,k,"home",{c:["#8d8d8d","#858585","#959595"][i%3]}));}},
+ {id:"rec",name:"Recreation",section:"Recreational Health",type:"Log",g:"@puzzle",field:"white",start:"0101",source:"Movies list and Social log",unit:"days of play",sample:1,
+  layers:[{id:"mov",name:"Movies and shows",g:"@popcorn",c:"#9a9a9a",kind:"label"},{id:"game",name:"Playing games",g:"@cards",c:"#222",kind:"icon"},{id:"gaming",name:"Gaming",g:"@pad",c:"#9a9a9a",kind:"label"},{id:"live",name:"Live event",g:"@live",c:"#222",kind:"icon"},{id:"trip",name:"Trips",c:"#cdbbe0",kind:"bar"}],
+  build(c){c.spans=[{l:"trip",from:"0624",to:"0626",label:"Palm Springs"}];
+   [["0101","Tennant"],["0218","The Night Agent"],["0220","The Night Agent"],["0223","The Night Agent"],["0224","The Night Agent"],["0225","The Night Agent"],["0308","Sicario"],["0319","Fallout"],["0419","White Lotus"],["0627","Swingers"],["0926","Black Rabbit"],["0927","Black Rabbit"],["1101","Suits"],["1107","Tehran"],["1108","Tehran"],["1121","Pulp Fiction with Carson"],["1127","Knives Out 3"]].forEach(a=>add(c,a[0],"mov",{t:a[1]}));
+   "0105 0112 0113 0116 0119 0123 0424 0502 1127 1128".split(" ").forEach(k=>add(c,k,"game"));"0403 0405 0406 0410 0411".split(" ").forEach(k=>add(c,k,"gaming",{t:"Assassins Creed"}));"0628 0909 1112".split(" ").forEach(k=>add(c,k,"live"));}},
+ {id:"purpose",name:"Sense of Purpose",section:"Sense of Purpose",type:"Log",g:"@bolt",field:"white",start:"0101",source:"Energy card and Projects",unit:"days that gave me energy",sample:1,
+  layers:[{id:"op",name:"Op Manual / Future Casting",c:"#f6c98f",kind:"thread"},{id:"energy",name:"Days that gave me energy",g:"@bolt",c:"#111",kind:"icon"},{id:"photo",name:"Photography",g:"@photo",c:"#111",kind:"icon"},{id:"pilot",name:"Pilots",c:"#f4e58c",kind:"bar"},{id:"retreat",name:"Creative retreat",c:"#bfe6fb",kind:"bar"},{id:"maker",name:"Maker",c:"#e6cdee",kind:"bar"}],
+  build(c){c.spans=[{l:"op",from:"0101",to:"0224"},{l:"op",from:"1122",to:"1128"},{l:"pilot",from:"0518",to:"0520",label:"Savannah"},{l:"retreat",from:"0610",to:"0613",label:"Copenhagen"},{l:"maker",from:"0921",to:"0923",label:"Will Forney website"}];
+   "0103 0104 0117 0121 0128 0212 0213 1123 1124 1126".split(" ").forEach(k=>add(c,k,"energy"));"0716 0920 0927".split(" ").forEach(k=>add(c,k,"photo"));}}
+];
+
+var INFO={
+ cardio(c){const d=span(c.start,TODAY),act=d.filter(k=>hasAny(c,k)).length,L=c.layers,tot=L.reduce((a,l)=>a+cn(c,l.id),0);
+  return bigs(act,"Cardio Days","tracking began "+nice(c.start).replace(", 2026","")+", so not yet comparable with 2025")+
+   `<div><table class="itab"><tr>${L.map(l=>`<td class="ic">${gl(l.g,l.c)}</td>`).join("")}<td></td></tr><tr>${L.map(l=>`<td>${cn(c,l.id)}</td>`).join("")}<td><b>${tot}</b></td></tr><tr>${L.map(l=>`<td class="lb2">${l.name}</td>`).join("")}<td class="lb2"><i>No exercise</i> <b>${d.length-act}</b></td></tr></table></div>`+years([["2024",220],["2025",175],["2026",act]]);},
+ med(c){const n=cn(c,"med");return bigs(n,"Meditations","tracking began "+nice(c.start).replace(", 2026",""))+`<div class="yrow"><div><small>Practice Hours</small><b>${(c.mins/60).toFixed(1)}</b></div><div><small>Practice Minutes</small><b>${c.mins}</b></div></div>`+years([["2023",153],["2024",117],["2025",148],["2026",n]]);},
+ sober(c){const d=span(c.start,TODAY),on=d.filter(k=>DRINK[k]!=null),tot=on.reduce((a,k)=>a+DRINK[k],0),r0=runs(d,k=>DRINK[k]==null);let mx=on[0];on.forEach(k=>{if(DRINK[k]>DRINK[mx])mx=k;});
+  const dryM=MF.filter((_,m)=>!on.some(k=>+k.slice(0,2)===m+1)&&key(m,DIM[m])<=TODAY).length;const byM=Array(12).fill(0);on.forEach(k=>byM[+k.slice(0,2)-1]++);const top=byM.indexOf(Math.max(...byM));
+  return stat("# of Drinks",tot,"Drinking<br>Easy total","red")+stat("Days in row",r0.b,"Longest<br>Break","grn")+stat("",(tot/on.length).toFixed(2),"Avg drinks<br>per session","",1)+stat("","&nbsp;","Most Boozey Day<br><b>"+nice(mx).replace(", 2026","")+"</b>","",1)+stat("",on.length,"Days drinking","red",1)+stat("",d.length-on.length,"Days not<br>drinking","grn",1)+
+   `<div class="xtra"><div class="cap2">Extra context</div><b>${dryM}</b> fully dry months so far.<br>Most drinking nights: <b>${MF[top]}</b> (${byM[top]}).<br>Against 2025 (90 drinks on 33 days): <b>${Math.round((1-tot/90)*100)}% fewer drinks</b> and <b>${33-on.length} fewer drinking days</b>, with a month still to go.<br>On average <b>1 drinking night every ${Math.round(d.length/on.length)} days</b>.</div>`;},
+ prev(c){return vt("Days",lrow(c,["mig","cold","meds","nerve"]))+vt("Visits",lrow(c,["doc","den","ther"],1))+vt("Key",[["",`<i style="background:#f3c9cc"></i>`,"Allergy Season"]]);},
+ safari(c){const by={};let tot=0;c.spans.filter(s=>s.l!=="nyc").forEach(s=>{const n=Math.max(1,span(s.from,s.to).length-1);by[s.label]=(by[s.label]||0)+n;tot+=n;});const rows=Object.keys(by).map(k=>[by[k],"",k]);rows.push([`<b>${tot}</b>`,"","<b>Total</b>"]);
+  return `<div><div class="cap2">Locations</div><table class="vtab">${c.layers.map(l=>`<tr><td class="g"><i style="background:${l.c}"></i></td><td>${l.name}</td></tr>`).join("")}</table></div>`+vt("Nights Away",rows)+vt("Day Trips",[[c.spans.filter(s=>s.l==="nyc").length,"","NYC, day trips"]])+vt("Modes of Transport",[[c.spans.filter(s=>s.ends).length,gl("@boat"),"Ferry"]])+`<div class="plist"><h5>Still to connect</h5><div>City Walks</div><div>Beach Walks</div><div>Mountain Walks</div><div>Flights, bike, paddle</div></div>`;},
+ rec(c){const seen=[];Object.keys(c.marks).sort().forEach(k=>c.marks[k].forEach(m=>{if(m.l==="mov"&&!seen.includes(m.t))seen.push(m.t);}));
+  return vt("Counts",lrow(c,["game","mov","gaming","live"]).concat([[c.spans.length,`<i style="background:#cdbbe0"></i>`,"Safaris"],[0,"","Museums"]]))+`<div class="plist"><h5>Watched</h5>${seen.map(t=>`<div>${t}</div>`).join("")}</div><div class="plist"><h5>Games</h5><div>Still to connect</div><h5 style="margin-top:10px">Card Games</h5><div>Still to connect</div></div>`;},
+ purpose(c){return `<div><div class="cap2">Photos</div><div class="phs"><span>your photo</span><span>your photo</span><span>your photo</span><span>your photo</span></div></div>`+vt("Counts",lrow(c,["maker","pilot","retreat","energy","photo"]))+`<div class="plist"><h5>Places</h5><div>Still to connect</div><h5 style="margin-top:10px">Activities</h5><div>Still to connect</div><h5 style="margin-top:10px">Documenting</h5><div>Still to connect</div></div>`;},
+ woke(c){return vt("Mornings",lrow(c,["home","away"]));},
+ social(c){const d=span(c.start,TODAY),nm=[];d.forEach(k=>marks(c,k).forEach(m=>{if(LY(c,m.l).kind==="block")nm.push(m.t);}));const L=c.layers.filter(l=>l.kind==="block"&&cn(c,l.id));
+  return vt("By group",L.map(l=>{let n=0;d.forEach(k=>(c.marks[k]||[]).forEach(m=>{if(m.l===l.id)n++;}));return [n,`<i style="background:${l.c}"></i>`,l.name];}))+bigs(nm.length,"Social Activities")+`<div class="xtra"><div class="cap2">Also in 2026</div><b>${new Set(nm).size}</b> different people or events<br><b>${d.filter(k=>hasAny(c,k)).length}</b> days of the year with something on<br><b>${BD.length}</b> birthdays on the calendar</div>`;}};
+
+var XT={
+ cardio(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),r=runs(d,k=>hasAny(c,k)),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const t=by.indexOf(Math.max(...by)),L=c.layers.map(l=>[l.name,cn(c,l.id)]).sort((a,b)=>b[1]-a[1])[0];
+  return [`Longest run: <b>${r.b} days</b> in a row`,`Busiest month: <b>${MF[t]}</b> (${by[t]} days)`,`Most used: <b>${L[0]}</b> (${L[1]})`,`<b>${Math.round(on.length/d.length*100)}%</b> of days since tracking began`];},
+ med(c){const n=cn(c,"med"),d=span(c.start,TODAY),r=runs(d,k=>hasAny(c,k)),by=Array(12).fill(0);d.filter(k=>hasAny(c,k)).forEach(k=>by[+k.slice(0,2)-1]++);const t=by.indexOf(Math.max(...by));
+  return [`Longest run: <b>${r.b} days</b> in a row`,`Busiest month: <b>${MF[t]}</b> (${by[t]})`,`Average sit: <b>${Math.round(c.mins/n)} min</b>`,`Against 2025 (148): <b>${n-148>0?"+":""}${n-148}</b> so far`];},
+ prev(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const t=by.indexOf(Math.max(...by)),v=["doc","den","ther"].reduce((a,i)=>a+cn(c,i),0);
+  return [`<b>${on.length}</b> days with something logged`,`<b>${v}</b> visits in all`,`Busiest month: <b>${MF[t]}</b> (${by[t]})`,`<i>Sample marks until your health notes are connected</i>`];},
+ safari(c){const L=c.spans.filter(s=>s.l!=="nyc").map(s=>[s.label,span(s.from,s.to).length]).sort((a,b)=>b[1]-a[1]),n=new Set(c.spans.map(s=>s.label)).size;
+  return [`<b>${n}</b> different places`,L[0]?`Longest stay: <b>${L[0][0]}</b> (${L[0][1]} days)`:"",`<b>${c.spans.length}</b> trips on the grid`,`<i>Sample trips until TripIt is connected</i>`].filter(Boolean);},
+ rec(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const t=by.indexOf(Math.max(...by)),L=c.layers.map(l=>[l.name,cn(c,l.id)]).sort((a,b)=>b[1]-a[1])[0];
+  return [`<b>${on.length}</b> days of play`,`Busiest month: <b>${MF[t]}</b> (${by[t]})`,L?`Most common: <b>${L[0]}</b> (${L[1]})`:"",`<i>Sample marks until Movies and Social log are connected</i>`].filter(Boolean);},
+ purpose(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),r=runs(d,k=>hasAny(c,k)),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const t=by.indexOf(Math.max(...by));
+  return [`<b>${on.length}</b> days that gave me energy`,`Longest run: <b>${r.b} days</b>`,`Busiest month: <b>${MF[t]}</b> (${by[t]})`,`<i>Sample marks until the Energy card is connected</i>`];},
+ woke(c){const h=cn(c,"home"),a=cn(c,"away"),t=h+a||1;
+  return [`<b>${Math.round(h/t*100)}%</b> of mornings at home, <b>${Math.round(a/t*100)}%</b> away`,`<b>${a}</b> mornings away so far`,`<i>Sample marks until Apple Photos is connected</i>`];}};
