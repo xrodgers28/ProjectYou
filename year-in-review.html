@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Year In Review · ProjectYou</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
-<!-- year-in-review.html v3.0 (Dec 1, 2026), Scott: The Annual Report cover replaces the drawn figure (see the cover block).
+<!-- year-in-review.html v3.1 (Dec 2, 2026), Scott: Reorder on the cover (drag tiles, + and − to resize; saved for every device).
+     Charts on the same topic now share one window with tabs instead of stacking: Sober curious (This year / The funnel / Out of every 100 days),
+     Sleep (A year of nights / Sleep patterns, from Oct 2022 when the Watch started), Where my time went (Where it went / Work vs passion,
+     from the first week the calendar tallied hours).
+     v3.0 (Dec 1, 2026), Scott: The Annual Report cover replaces the drawn figure (see the cover block).
      v2.9 (Dec 1, 2026), Scott: Days away marks the three longest stretches with the well-travelled suitcase, also in the legend.
      v2.8 (Dec 1, 2026), Scott: removed The year in six habits; Safaris drops "ideas still waiting";
      Cue Cards and Where my time went get a Since it started / Full year toggle (untracked months shown grey, never guessed);
@@ -91,7 +95,7 @@
     <span class="pn-group"><span class="pn-label">Habit Modules</span><span class="pn-links"><a href="habit-modules.html" class="pn-link">Cue Cards</a></span></span>
     <span class="pn-group"><span class="pn-label">Quantified Self</span><span class="pn-links"><a href="qs-dashboard.html" class="pn-link">QS Dashboard</a></span></span>
     <span class="pn-group"><span class="pn-label">Operating System</span><span class="pn-links"><a href="build.html" class="pn-link">Components</a><a href="automated-tracking.html" class="pn-link">Automated<br>Tracking</a><span class="pn-drop"><span class="pn-link pn-dropbtn" tabindex="0">Maps &#9662;</span><span class="pn-menu"><a href="maps.html" class="pn-link">Overview</a><a href="dfd.html" class="pn-link">Data Flow Diagram</a><a href="blueprint.html" class="pn-link">Knowledge Graph</a><a href="knowledge-graph.html" class="pn-link">Interactive Knowledge Graph</a><a href="architecture-map.html" class="pn-link">Architecture Map</a></span></span><a href="mission.html" class="pn-link">Mission<br>Control</a><a href="library.html" class="pn-link">Docs<br>Library</a></span></span>
-    <span class="pn-ver">v3.0</span>
+    <span class="pn-ver">v3.1</span>
     <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
   </div>
 <style>
@@ -159,12 +163,19 @@
     .arc .arh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 8px}
     .arc .arh b{font-size:13px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;color:#9aa6b4}
     .arc .arh span{font-size:12px;color:var(--muted)}
-    .arg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(118px,auto);gap:6px}
+    .arg{display:grid;grid-auto-flow:dense;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(118px,auto);gap:6px}
     .arb{position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:14px 16px;border-radius:4px;text-decoration:none;color:#1f2a44;overflow:hidden;transition:transform .15s}
     .arb:hover{transform:translateY(-2px)}
     .arb .n{font-size:clamp(34px,5.4vw,76px);font-weight:900;line-height:.95;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
     .arb.big .n{font-size:clamp(54px,9vw,128px)}
     .arb .n.wait{opacity:.25}
+    .arbtn{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:34px;margin-left:auto}
+    .arbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+    .arg.editing .arb{cursor:grab;outline:2px dashed rgba(31,42,68,.35);outline-offset:-4px}
+    .arg.editing .arb:active{cursor:grabbing}
+    .arb.drag{opacity:.35}
+    .arb .sz{position:absolute;top:8px;right:8px;display:none;gap:4px}.arg.editing .arb .sz{display:flex}
+    .arb .sz button{font:inherit;font-size:11px;font-weight:900;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#1f2a44;cursor:pointer}
     .arb .k{font-size:12.5px;line-height:1.3;max-width:28ch}
     .arb .m{font-size:10.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;opacity:.75;margin-bottom:6px}
     .arb.dk{color:#fff}.arb.dk .k{color:rgba(255,255,255,.88)}
@@ -174,7 +185,7 @@
     @media(max-width:760px){.arg{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(96px,auto)}.arb{grid-column:span 3!important;grid-row:auto!important}.arb.big,.arb.title{grid-column:span 6!important}}
   </style>
   <div class="arc" id="cover" aria-label="The year in numbers">
-    <div class="arh"><b>The year in numbers</b><span>Tap a number to jump to its module</span></div>
+    <div class="arh"><b>The year in numbers</b><span id="arhint">Tap a number to jump to its module</span><button type="button" id="arEdit" class="arbtn">Reorder</button></div>
     <div class="arg" id="arg"></div>
   </div>
   <script>
@@ -204,13 +215,44 @@
     ];
     function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
     var g=document.getElementById('arg');
-    B.forEach(function(b){var a=document.createElement(b.title?'div':'a');a.className='arb'+(b.dk?' dk':'')+(b.big?' big':'')+(b.title?' title':'');
+    var ORD=null;
+    B.forEach(function(b){b.key=b.id||'title'});
+    B.forEach(function(b){var a=document.createElement(b.title?'div':'a');a.dataset.key=b.key;a.draggable=false;a.className='arb'+(b.dk?' dk':'')+(b.big?' big':'')+(b.title?' title':'');
       a.style.gridColumn='span '+b.c;a.style.gridRow='span '+b.r;if(!b.title)a.style.background=b.bg;
       if(b.title){a.innerHTML='<div class="n">2026</div><div class="k">Scott’s Year In Review</div>'}
       else{a.href='#'+b.id;a.innerHTML='<div class="m">'+esc(b.m)+'</div><div><div class="n wait">&hellip;</div><div class="k">loading</div></div>';
         if(b.fixed){a.querySelector('.n').textContent=b.fixed[0];a.querySelector('.n').classList.remove('wait');a.querySelector('.k').textContent=b.fixed[1]}
         a.addEventListener('click',function(ev){var t=document.getElementById(b.id);if(t){ev.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'})}})}
+      var sz=document.createElement('span');sz.className='sz';sz.innerHTML='<button type="button" data-sz="-1" title="Smaller">\u2212</button><button type="button" data-sz="1" title="Bigger">+</button>';a.appendChild(sz);
       g.appendChild(a);b.el=a});
+    /* v3.1 Reorder: drag tiles (or use the arrows), + and - to resize. Saved to yir_settings key cover_order, cached in this browser. */
+    (function(){
+      var KEY='cover_order',ed=false,dragEl=null;
+      [].forEach.call(g.children,function(a){var sz=a.querySelector('.sz');sz.insertAdjacentHTML('afterbegin','<button type="button" data-mv="-1" title="Move earlier">←</button><button type="button" data-mv="1" title="Move later">→</button>')});
+      function state(){var o={order:[],size:{}};[].forEach.call(g.children,function(a){o.order.push(a.dataset.key);o.size[a.dataset.key]=[+a.style.gridColumn.replace('span ',''),+a.style.gridRow.replace('span ','')]});return o}
+      function apply(o){if(!o||!o.order)return;o.order.forEach(function(k){var a=g.querySelector('[data-key="'+k+'"]');if(a)g.appendChild(a)});
+        Object.keys(o.size||{}).forEach(function(k){var a=g.querySelector('[data-key="'+k+'"]'),v=o.size[k];if(a&&v&&v[0]>=2&&v[0]<=12&&v[1]>=1&&v[1]<=3){a.style.gridColumn='span '+v[0];a.style.gridRow='span '+v[1]}})}
+      try{apply(JSON.parse(localStorage.getItem('yir-cover-order')||'null'))}catch(e){}
+      function save(){var o=state();try{localStorage.setItem('yir-cover-order',JSON.stringify(o))}catch(e){}
+        try{var c=window.supabase&&window.supabase.createClient('https://arnjntspmrhigodlssbn.supabase.co',window.YIR_KEY);if(c)c.from('yir_settings').upsert({key:KEY,value:o}).then(function(){})}catch(e){}}
+      window.addEventListener('load',function(){try{var c=window.supabase&&window.supabase.createClient('https://arnjntspmrhigodlssbn.supabase.co',window.YIR_KEY);if(!c)return;
+        c.from('yir_settings').select('value').eq('key',KEY).maybeSingle().then(function(r){if(r&&r.data&&r.data.value&&!ed){apply(r.data.value);try{localStorage.setItem('yir-cover-order',JSON.stringify(r.data.value))}catch(e){}}})}catch(e){}});
+      var btn=document.getElementById('arEdit'),hint=document.getElementById('arhint');
+      btn.addEventListener('click',function(){ed=!ed;g.classList.toggle('editing',ed);btn.classList.toggle('on',ed);btn.textContent=ed?'Done':'Reorder';
+        hint.textContent=ed?'Drag a tile, or use the arrows. + and − change its size.':'Tap a number to jump to its module';
+        [].forEach.call(g.children,function(a){a.draggable=ed});if(!ed)save()});
+      g.addEventListener('click',function(e){if(!ed)return;var mv=e.target.closest('[data-mv]'),z=e.target.closest('[data-sz]');e.preventDefault();e.stopPropagation();
+        var a=e.target.closest('.arb');if(!a)return;
+        if(mv){var d=+mv.dataset.mv;if(d<0&&a.previousElementSibling)g.insertBefore(a,a.previousElementSibling);else if(d>0&&a.nextElementSibling)g.insertBefore(a.nextElementSibling,a)}
+        if(z){var c=+a.style.gridColumn.replace('span ',''),r=+a.style.gridRow.replace('span ',''),d2=+z.dataset.sz;
+          var sizes=[[3,1],[4,1],[6,1],[6,2],[12,2]],i=0,best=99;sizes.forEach(function(s,j){var dd=Math.abs(s[0]-c)+Math.abs(s[1]-r)*3;if(dd<best){best=dd;i=j}});
+          i=Math.max(0,Math.min(sizes.length-1,i+d2));a.style.gridColumn='span '+sizes[i][0];a.style.gridRow='span '+sizes[i][1];a.classList.toggle('big',sizes[i][1]>1)}},true);
+      g.addEventListener('dragstart',function(e){if(!ed)return;dragEl=e.target.closest('.arb');if(dragEl){dragEl.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragEl.dataset.key)}catch(x){}}});
+      g.addEventListener('dragover',function(e){if(!ed||!dragEl)return;e.preventDefault();var t=e.target.closest('.arb');if(!t||t===dragEl)return;
+        var r=t.getBoundingClientRect(),after=(e.clientX-r.left)>r.width/2;g.insertBefore(dragEl,after?t.nextSibling:t)});
+      g.addEventListener('dragend',function(){if(dragEl)dragEl.classList.remove('drag');dragEl=null});
+    })();
+
     function fill(b){var box=document.getElementById(b.st);if(!box)return false;var d=box.querySelector('div');if(!d)return false;
       var x=d.querySelector('b'),s=d.querySelector('span');if(!x)return false;
       var n=b.el.querySelector('.n');n.textContent=x.textContent.trim();n.classList.remove('wait');b.el.querySelector('.k').textContent=s?s.textContent.trim():'';return true}
@@ -694,9 +736,14 @@ whenSeen($('away'),function(){
     <div class="modh">
       <div><div class="mn">MODULE</div><h2>My sober curious year</h2><div class="rng" id="s-rng">Loads when you scroll here</div></div>
     </div>
+<div class="vtabs" role="tablist" data-mod="sober"><button type="button" role="tab" data-pane="main" aria-selected="true">This year</button><button type="button" role="tab" data-pane="funnel" aria-selected="false">The funnel</button><button type="button" role="tab" data-pane="hundred" aria-selected="false">Out of every 100 days</button></div>
+    <div class="vpane" data-pane="main">
     <div class="stats" id="s-stats"></div>
     <p class="find" id="s-find"></p>
     <div id="s-view"><div class="empty">Loading your Booze Log...</div></div>
+    </div>
+    <div class="vpane" data-pane="funnel" hidden><p class="find" id="sf-find"></p><div class="xchart" id="sf-view"><div class="empty">Loading...</div></div><div class="xkey"><span><i style="background:#4f7d63"></i>All drinks that year</span><span><i style="background:#b9d3c1"></i>Nights with a drink</span></div></div>
+    <div class="vpane" data-pane="hundred" hidden><p class="find" id="sh-find"></p><div class="hgrids" id="sh-view"><div class="empty">Loading...</div></div><div class="xkey"><span><i style="background:#6f9f7f"></i>Dry day</span><span><svg viewBox="0 0 20 20" style="width:13px;height:13px;display:inline-block;vertical-align:-2px;margin-right:6px"><use href="#bottle"/></svg>A day with a drink</span></div></div>
     <p class="mvlink">Every night lives in your <a href="drink-log.html">Booze Log</a>. Add or fix a night there and this updates.</p>
   </section>
   <section class="mod" id="safaris" data-title="Safaris">
@@ -803,6 +850,17 @@ whenSeen($('safaris'),function(){if(!sb)return;Promise.all([
   .strip i{flex:1 1 0;min-width:0;background:#eef1f5;border-radius:1px}
   .strip i.on{background:var(--c,#3f6f8f)}
   .strip i.fz{background:#bfe3f0}
+  .vtabs{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 14px;border-bottom:1px solid var(--line)}
+  .vtabs button{font:inherit;font-size:13.5px;font-weight:700;border:0;background:none;color:var(--muted);padding:9px 12px;border-bottom:3px solid transparent;cursor:pointer;min-height:40px}
+  .vtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+  .vpane[hidden]{display:none}
+  .xchart svg{width:100%;height:auto;display:block}
+  .xchart .ax{font:400 11px Roboto,Arial,sans-serif;fill:#7d8b9a}.xchart .ann{font:500 12px Roboto,Arial,sans-serif;fill:#1f2a44}.xchart .lbl{font:700 13px Roboto,Arial,sans-serif;fill:#1f2a44}.xchart .big{font:900 26px Roboto,Arial,sans-serif;fill:#2f4a3a}
+  .xkey{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}.xkey i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+  .hgrids{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}@media(max-width:760px){.hgrids{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .hgrids h3{margin:0;font-size:17px;font-weight:900}.hgrids .w{font-size:12px;color:#7d8b9a;margin:0 0 8px}
+  .hcells{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}.hcells i{aspect-ratio:1;border-radius:3px;background:#6f9f7f;display:block}.hcells i.b{background:none;display:flex;align-items:center;justify-content:center}.hcells i.b svg{width:88%;height:88%}
+  .hgrids .n{font-size:30px;font-weight:900;color:#2f4a3a;line-height:1;margin-top:8px}.hgrids .n span{font-size:12.5px;font-weight:500;color:var(--muted)}
   .strip i.nt{background:repeating-linear-gradient(135deg,#eef1f5 0 3px,#e2e7ee 3px 5px)}
   .strip i.fu{background:#f7f9fb}
   .ribx{display:grid;grid-template-columns:150px minmax(0,1fr) 44px;gap:10px;margin-top:4px}
@@ -819,10 +877,14 @@ whenSeen($('safaris'),function(){if(!sb)return;Promise.all([
     <div id="c-view"><div class="empty">Loading your cue cards...</div></div>
   </section>
   <section class="mod" id="sleep" data-title="Sleep">
-    <div class="modh"><div><div class="mn">MODULE</div><h2>A year of nights</h2><div class="rng" id="z-rng">Loads when you scroll here</div></div></div>
+    <div class="modh"><div><div class="mn">MODULE</div><h2>Sleep</h2><div class="rng" id="z-rng">Loads when you scroll here</div></div></div>
+    <div class="vtabs" role="tablist" data-mod="sleep"><button type="button" role="tab" data-pane="main" aria-selected="true">A year of nights</button><button type="button" role="tab" data-pane="patterns" aria-selected="false">Sleep patterns</button></div>
+    <div class="vpane" data-pane="main">
     <div class="stats" id="z-stats"></div>
     <p class="find" id="z-find"></p>
     <div id="z-view"><div class="empty">Loading your sleep...</div></div>
+    </div>
+    <div class="vpane" data-pane="patterns" hidden><p class="find" id="zp-find"></p><div class="xchart" id="zp-view"><div class="empty">Loading...</div></div><div class="xkey"><span><i style="background:#173b6b"></i>Average asleep a night, by month</span><span>Months with fewer than 15 nights are left off</span></div></div>
   </section>
 </div>
 <script>
@@ -924,9 +986,13 @@ whenSeen($('sleep'),function(){if(!sb)return;sb.from('health_metrics').select('d
 <div class="yr" style="padding-top:0">
   <section class="mod" id="time" data-title="Where my time went">
     <div class="modh"><div><div class="mn">MODULE</div><h2>Where my time went</h2><div class="rng" id="t-rng">Loads when you scroll here</div></div><div class="seg" role="group" aria-label="Range"><button type="button" data-tr="since" aria-pressed="true">Since it started</button><button type="button" data-tr="year" aria-pressed="false">Full year</button></div></div>
+<div class="vtabs" role="tablist" data-mod="time"><button type="button" role="tab" data-pane="main" aria-selected="true">Where it went</button><button type="button" role="tab" data-pane="work" aria-selected="false">Work vs passion</button></div>
+    <div class="vpane" data-pane="main">
     <div class="stats" id="t-stats"></div>
     <p class="find" id="t-find"></p>
     <div id="t-view"><div class="empty">Loading your calendar...</div></div>
+    </div>
+    <div class="vpane" data-pane="work" hidden><p class="find" id="tw-find"></p><div class="xchart" id="tw-view"><div class="empty">Loading...</div></div><div class="xkey"><span><i style="background:#e39a3b"></i>Amazon work</span><span><i style="background:#e8a0b8"></i>Project YOU</span><span><i style="background:#2e8b9a"></i>TreadWell</span></div></div>
     <p class="mvlink">These are your calendar's own day totals, the same ones Todays Tasks and the Habit Dashboard use. Fix a day there and this updates.</p>
   </section>
 </div>
@@ -978,6 +1044,102 @@ whenSeen($('time'),function(){if(!sb)return;sb.from('day_tally').select('day,amz
 </script>
 
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="bottle" viewBox="0 0 20 20"><path d="M8 1h4v4l2 3v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V8l2-3z" fill="#8e2f3c"/><circle cx="10" cy="12" r="2.4" fill="#fff"/><path d="M8.3 15.6l3.4-1.6M8.3 14l3.4 1.6" stroke="#fff" stroke-width=".9"/></symbol></defs></svg>
+<script>
+/* v3.1 (Dec 2, 2026): view tabs so same-topic charts share one window, plus the funnel, 100 days, sleep patterns and work vs passion views. */
+(function(){
+var SB_URL='https://arnjntspmrhigodlssbn.supabase.co';
+window.YIR_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM';
+var sb=window.supabase?window.supabase.createClient(SB_URL,window.YIR_KEY):null;
+var MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date())}
+function pd(s){var p=s.split('-');return MO[+p[1]-1]+' '+(+p[2])+(p[0]!==today().slice(0,4)?', '+p[0]:'')}
+function days(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5)+1}
+function pageAll(q,cb){var out=[],from=0;(function next(){q().range(from,from+999).then(function(r){if(!r||r.error){cb(null);return}out=out.concat(r.data||[]);if((r.data||[]).length===1000){from+=1000;next()}else cb(out)},function(){cb(null)})})()}
+var built={};
+var BUILD={funnel:soberFunnel,hundred:soberFunnel,patterns:sleepPatterns,work:workPassion};
+function show(bar,k){var mod=bar.closest('section');[].forEach.call(bar.querySelectorAll('[data-pane]'),function(b){b.setAttribute('aria-selected',b.dataset.pane===k)});
+ [].forEach.call(mod.querySelectorAll('.vpane'),function(p){p.hidden=p.dataset.pane!==k});
+ var rng=mod.querySelector('.seg[aria-label=Range]');if(rng)rng.style.visibility=k==='main'?'':'hidden';
+ if(BUILD[k]&&!built[k]){built[k]=1;BUILD[k]()}
+ try{var st=JSON.parse(localStorage.getItem('yir-tabs')||'{}');st[bar.dataset.mod]=k;localStorage.setItem('yir-tabs',JSON.stringify(st))}catch(e){}}
+var saved={};try{saved=JSON.parse(localStorage.getItem('yir-tabs')||'{}')||{}}catch(e){}
+[].forEach.call(document.querySelectorAll('.vtabs'),function(bar){bar.addEventListener('click',function(e){var b=e.target.closest('[data-pane]');if(b)show(bar,b.dataset.pane)});
+ var k=saved[bar.dataset.mod];if(k&&bar.querySelector('[data-pane="'+k+'"]'))show(bar,k)});
+
+/* Sober: the funnel and out of every 100 days, from the Booze Log. The log starts on its first night; the current year runs to today. */
+var soberDone=false;
+function soberFunnel(){if(soberDone)return;soberDone=true;if(!sb)return;
+ pageAll(function(){return sb.from('drink_log').select('day,drinks').order('day')},function(rows){
+  if(!rows){$('sf-view').innerHTML=$('sh-view').innerHTML='<div class="empty">Could not load your Booze Log.</div>';return}
+  var t=today(),first=rows[0].day,Y={};
+  rows.forEach(function(r){if(!(+r.drinks>0))return;var y=r.day.slice(0,4);Y[y]=Y[y]||{nights:0,drinks:0};Y[y].nights++;Y[y].drinks+=+r.drinks});
+  var ys=[];for(var y=+first.slice(0,4);y<=+t.slice(0,4);y++){var a=y===+first.slice(0,4)?first:y+'-01-01',b=y===+t.slice(0,4)?t:y+'-12-31',o=Y[y]||{nights:0,drinks:0};ys.push({y:y,a:a,b:b,days:days(a,b),nights:o.nights,drinks:Math.round(o.drinks*10)/10})}
+  /* funnel */
+  var W=1100,H=40+ys.length*110,cx=600,maxD=Math.max.apply(null,ys.map(function(r){return r.drinks}))||1,maxW=600,g='';
+  ys.forEach(function(r,i){var y0=20+i*110,y1=y0+100,w0=Math.max(r.drinks/maxD*maxW,8),nx=ys[i+1],w1=nx?Math.max(nx.drinks/maxD*maxW,8):w0*.7,n0=r.drinks?r.nights/r.drinks*w0:0,n1=nx&&nx.drinks?nx.nights/nx.drinks*w1:n0*.7;
+   g+='<path d="M'+(cx-w0/2)+' '+y0+'L'+(cx+w0/2)+' '+y0+'L'+(cx+w1/2)+' '+y1+'L'+(cx-w1/2)+' '+y1+'Z" fill="#4f7d63"/><path d="M'+(cx-n0/2)+' '+y0+'L'+(cx+n0/2)+' '+y0+'L'+(cx+n1/2)+' '+y1+'L'+(cx-n1/2)+' '+y1+'Z" fill="#b9d3c1"/>';
+   g+='<text class="big" x="40" y="'+(y0+40)+'">'+r.y+'</text><text class="ax" x="40" y="'+(y0+60)+'">'+pd(r.a)+' to '+pd(r.b)+', '+r.days+' days</text>';
+   g+='<text class="lbl" x="'+(cx+w0/2+16)+'" y="'+(y0+28)+'">'+r.drinks+' drinks</text><text class="ax" x="'+(cx+w0/2+16)+'" y="'+(y0+46)+'">'+r.nights+' nights'+(r.nights?' · '+(r.drinks/r.nights).toFixed(2)+' a night':'')+'</text>'});
+  $('sf-view').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Funnel: drinks and drinking nights per year">'+g+'</svg>';
+  var last=ys[ys.length-1],prev=ys[ys.length-2];
+  $('sf-find').innerHTML=prev?'<b>'+last.y+': '+last.drinks+' drinks over '+last.nights+' nights, down from '+prev.drinks+' over '+prev.nights+' in '+prev.y+'.</b> The outer shape is every drink, the paler inner shape is the nights you drank. '+ys[0].y+' starts on '+pd(ys[0].a)+', the first night in your log.':'';
+  /* hundred */
+  $('sh-view').innerHTML=ys.map(function(r){var dry=Math.round((r.days-r.nights)/r.days*100),c='';for(var i=0;i<100;i++)c+=i<dry?'<i></i>':'<i class="b"><svg viewBox="0 0 20 20"><use href="#bottle"/></svg></i>';
+   return '<div><h3>'+r.y+'</h3><div class="w">'+pd(r.a)+' to '+pd(r.b)+'</div><div class="hcells">'+c+'</div><div class="n">'+dry+' <span>dry days in every 100</span></div></div>'}).join('');
+  var d0=Math.round((ys[0].days-ys[0].nights)/ys[0].days*100),d1=Math.round((last.days-last.nights)/last.days*100);
+  $('sh-find').innerHTML='<b>From '+d0+' dry days in every 100 in '+ys[0].y+' to '+d1+' in '+last.y+'.</b> Each year is scaled to 100 days: green squares were dry, bottles had a drink.'})}
+
+/* Sleep patterns: monthly average since the Apple Watch started (the first month with hours). */
+function sleepPatterns(){if(!sb)return;
+ pageAll(function(){return sb.from('health_metrics').select('day,value').eq('metric','sleep_asleep').gt('value',0).order('day')},function(rows){
+  if(!rows||!rows.length){$('zp-view').innerHTML='<div class="empty">Could not load your sleep.</div>';return}
+  var M={};rows.forEach(function(r){var v=+r.value;if(v>24)v=v/60;if(!(v>1&&v<16))return;var m=r.day.slice(0,7);M[m]=M[m]||{n:0,s:0};M[m].n++;M[m].s+=v});
+  var ks=Object.keys(M).sort(),pts=ks.filter(function(k){return M[k].n>=15}).map(function(k){return {m:k,h:M[k].s/M[k].n,n:M[k].n}});
+  if(!pts.length){$('zp-view').innerHTML='<div class="empty">Not enough nights yet.</div>';return}
+  var a=pts[0].m,b=pts[pts.length-1].m,ya=+a.slice(0,4),ma=+a.slice(5)-1,span=(+b.slice(0,4)-ya)*12+(+b.slice(5)-1-ma)||1;
+  var W=1100,H=340,L=50,R=W-20,T=30,B=H-46;function x(m){return L+(((+m.slice(0,4)-ya)*12+(+m.slice(5)-1-ma))/span)*(R-L)}
+  var lo=5.5,hi=8;pts.forEach(function(p){lo=Math.min(lo,Math.floor(p.h*2)/2);hi=Math.max(hi,Math.ceil(p.h*2)/2)});function y(h){return B-(h-lo)/(hi-lo)*(B-T)}
+  var g='';for(var yr=ya;yr<=+b.slice(0,4);yr++){var m0=yr===ya?a:yr+'-01',xx=x(m0);g+='<line x1="'+xx+'" x2="'+xx+'" y1="'+T+'" y2="'+B+'" stroke="#f1f3f6"/><text class="ax" x="'+(xx+3)+'" y="'+(B+18)+'">'+(yr===ya?MO[ma]+' ':'')+yr+'</text>'}
+  for(var h=Math.ceil(lo);h<=hi;h++)g+='<line x1="'+L+'" x2="'+R+'" y1="'+y(h)+'" y2="'+y(h)+'" stroke="#eef1f5"/><text class="ax" x="'+(L-6)+'" y="'+(y(h)+4)+'" text-anchor="end">'+h+'h</text>';
+  g+='<line x1="'+L+'" x2="'+R+'" y1="'+y(8)+'" y2="'+y(8)+'" stroke="#5f9e7f" stroke-dasharray="5 4"/><text class="ax" x="'+(R-4)+'" y="'+(y(8)-6)+'" text-anchor="end">8 hours</text>';
+  g+='<path d="'+pts.map(function(p,i){return (i?'L':'M')+x(p.m).toFixed(1)+' '+y(p.h).toFixed(1)}).join(' ')+'" fill="none" stroke="#173b6b" stroke-width="2.4" stroke-linejoin="round"/>';
+  function hm(v){var t=Math.round(v*60);return Math.floor(t/60)+'h '+('0'+t%60).slice(-2)+'m'}
+  function mm(m){return MO[+m.slice(5)-1]+' '+m.slice(0,4)}
+  var mn=pts.reduce(function(p,c){return c.h<p.h?c:p}),mx=pts.reduce(function(p,c){return c.h>p.h?c:p});
+  g+='<circle cx="'+x(mn.m)+'" cy="'+y(mn.h)+'" r="4" fill="#b5485f"/><text class="ann" x="'+(x(mn.m)-8)+'" y="'+(y(mn.h)+20)+'" text-anchor="end">Shortest, '+mm(mn.m)+': '+hm(mn.h)+'</text>';
+  g+='<circle cx="'+x(mx.m)+'" cy="'+y(mx.h)+'" r="4" fill="#3f7d5f"/><text class="ann" x="'+(x(mx.m)+8)+'" y="'+(y(mx.h)-10)+'">Best, '+mm(mx.m)+': '+hm(mx.h)+'</text>';
+  $('zp-view').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Average sleep per month since '+mm(a)+'">'+g+'</svg>';
+  function yrAvg(Y){var s=0,n=0;pts.forEach(function(p){if(p.m.slice(0,4)===Y){s+=p.h*p.n;n+=p.n}});return n?s/n:null}
+  var t=today().slice(0,4),cur=yrAvg(t),pv=yrAvg(String(+t-1));
+  $('zp-find').innerHTML='<b>'+(cur?t+' so far: '+hm(cur)+' a night'+(pv?', '+(cur<pv?'down':'up')+' from '+hm(pv)+' in '+(+t-1):'')+'.</b> ':'')+'Average hours asleep per month since '+mm(a)+', when your Apple Watch started recording.'})}
+
+/* Work vs passion: weekly Amazon hours above the line, Project YOU and TreadWell below, from the first week the calendar tallied hours. */
+function workPassion(){if(!sb)return;
+ pageAll(function(){return sb.from('day_tally').select('day,amz,py,treadwell').order('day')},function(rows){
+  if(!rows){$('tw-view').innerHTML='<div class="empty">Could not load your calendar totals.</div>';return}
+  var W={};rows.forEach(function(r){var d=new Date(r.day+'T12:00:00'),dw=(d.getDay()+6)%7;d.setDate(d.getDate()-dw);var k=d.toISOString().slice(0,10);W[k]=W[k]||{a:0,p:0,t:0};W[k].a+=+r.amz||0;W[k].p+=+r.py||0;W[k].t+=+r.treadwell||0});
+  var ks=Object.keys(W).sort(),start=ks.findIndex(function(k){return W[k].a+W[k].p+W[k].t>0});if(start<0){$('tw-view').innerHTML='<div class="empty">No hours tallied yet.</div>';return}
+  ks=ks.slice(start);var wk=ks.map(function(k){return {k:k,a:W[k].a/60,p:W[k].p/60,t:W[k].t/60}});
+  var mxA=Math.max.apply(null,wk.map(function(w){return w.a})),mxP=Math.max.apply(null,wk.map(function(w){return w.p+w.t})),top=Math.ceil(mxA/10)*10||10,bot=Math.ceil(mxP/10)*10||10;
+  var Wd=1100,H=440,L=56,R=Wd-20,T=30,Bm=H-46,mid=T+(Bm-T)*top/(top+bot),sc=(Bm-T)/(top+bot),n=wk.length,cw=(R-L)/n,g='';
+  for(var h=10;h<=top;h+=10)g+='<line x1="'+L+'" x2="'+R+'" y1="'+(mid-h*sc)+'" y2="'+(mid-h*sc)+'" stroke="#eef1f5"/><text class="ax" x="'+(L-6)+'" y="'+(mid-h*sc+4)+'" text-anchor="end">'+h+'h</text>';
+  for(h=10;h<=bot;h+=10)g+='<line x1="'+L+'" x2="'+R+'" y1="'+(mid+h*sc)+'" y2="'+(mid+h*sc)+'" stroke="#eef1f5"/><text class="ax" x="'+(L-6)+'" y="'+(mid+h*sc+4)+'" text-anchor="end">'+h+'h</text>';
+  wk.forEach(function(w,i){var x=L+i*cw+cw*.14,bw=cw*.72,lab='Week of '+pd(w.k)+': ';
+   if(w.a)g+='<rect x="'+x.toFixed(1)+'" y="'+(mid-w.a*sc).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(w.a*sc).toFixed(1)+'" rx="2" fill="#e39a3b"><title>'+lab+'Amazon '+Math.round(w.a)+'h</title></rect>';
+   if(w.p)g+='<rect x="'+x.toFixed(1)+'" y="'+mid+'" width="'+bw.toFixed(1)+'" height="'+(w.p*sc).toFixed(1)+'" rx="2" fill="#e8a0b8"><title>'+lab+'Project YOU '+Math.round(w.p)+'h</title></rect>';
+   if(w.t)g+='<rect x="'+x.toFixed(1)+'" y="'+(mid+w.p*sc).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(w.t*sc).toFixed(1)+'" rx="2" fill="#2e8b9a"><title>'+lab+'TreadWell '+Math.round(w.t)+'h</title></rect>';
+   if(i%2===0)g+='<text class="ax" x="'+(x+bw/2).toFixed(1)+'" y="'+(H-22)+'" text-anchor="middle">'+pd(w.k)+'</text>'});
+  g+='<line x1="'+L+'" x2="'+R+'" y1="'+mid+'" y2="'+mid+'" stroke="#1f2a44" stroke-width="1.5"/><text class="lbl" x="'+(L+6)+'" y="'+(T+4)+'" fill="#b8801f">Amazon</text><text class="lbl" x="'+(L+6)+'" y="'+(Bm-4)+'">Project YOU and TreadWell</text>';
+  var ia=wk.reduce(function(p,w,i){return w.a>wk[p].a?i:p},0),ip=wk.reduce(function(p,w,i){return w.p+w.t>wk[p].p+wk[p].t?i:p},0);
+  $('tw-view').innerHTML='<svg viewBox="0 0 '+Wd+' '+H+'" role="img" aria-label="Weekly hours, Amazon above, Project YOU and TreadWell below">'+g+'</svg>';
+  var sa=0,sp=0;wk.forEach(function(w){sa+=w.a;sp+=w.p+w.t});
+  $('tw-find').innerHTML='<b>'+Math.round(sa)+' hours at Amazon and '+Math.round(sp)+' on your own projects since the week of '+pd(wk[0].k)+'.</b> Your biggest Amazon week was '+pd(wk[ia].k)+' ('+Math.round(wk[ia].a)+'h); your most passion time was '+pd(wk[ip].k)+' ('+Math.round(wk[ip].p+wk[ip].t)+'h). The current week is partial.'})}
+})();
+
+</script>
 <script src="nav-config.js"></script><script src="navpatch.js"></script>
 </body>
 </html>
