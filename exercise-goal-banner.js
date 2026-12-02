@@ -104,7 +104,7 @@ function build(raw,td){
  var baseDay=Math.max(0,(pst-wmi*spm)/28), daysLeft=days.filter(function(d){return !d.has}).length; /* steps that come anyway from ordinary moving around */
  var nMin=Math.max(0,Math.ceil((GOAL_MIN-tot.min)/walkMin)), nSt=Math.max(0,Math.ceil((GOAL_STEPS-tot.steps-baseDay*daysLeft)/walkSteps));
  var walks={n:Math.max(nMin,nSt),min:Math.round(walkMin),steps:Math.round(walkSteps/100)*100};
- return {mon:mon,td:td,days:days,tot:tot,lines:lines,prev:prev,walks:walks,spm:spm,goalMi:GOAL_STEPS/spm,avg:{min:am/52,steps:as/52},lastData:lastData};
+ return {dis:raw.dis,mon:mon,td:td,days:days,tot:tot,lines:lines,prev:prev,walks:walks,spm:spm,goalMi:GOAL_STEPS/spm,avg:{min:am/52,steps:as/52},lastData:lastData};
 }
 
 /* ---------- drawing ---------- */
@@ -136,7 +136,7 @@ function bannerHTML(S,open){
  var n=S.lines.length,hl=22*n,ph=hl+19;
  var pole='<div style="position:absolute;left:0;right:0;top:0;height:'+ph+'px;pointer-events:none"><div style="width:85%;position:relative;height:100%">'
   +'<div class="pole" tabindex="0" style="pointer-events:auto;left:'+(G*100).toFixed(1)+'%;height:'+ph+'px"><span class="l"></span><span class="tip">Black line is the weekly goal, past it is bonus</span>'
-  +'<span class="gl">Weekly goal: '+hmTxtPlain(GOAL_MIN)+' + '+Math.round(S.goalMi)+' mi + '+(GOAL_STEPS/1000)+'k steps'+'<br><span style="color:'+SLATE+'">Guideline top: '+hmTxtPlain(GUIDE_MIN)+' + '+Math.round(GUIDE_STEPS/S.spm)+' mi + '+(GUIDE_STEPS/1000)+'k steps</span></span></div></div></div>';
+  +'<span class="gl">Weekly goal: '+hmTxtPlain(GOAL_MIN)+' + '+Math.round(S.goalMi)+' mi + '+(GOAL_STEPS/1000)+'k steps'+'<br><span style="color:'+SLATE+'">Guideline: '+hmTxtPlain(GUIDE_MIN)+' + '+Math.round(GUIDE_STEPS/S.spm)+' mi + '+(GUIDE_STEPS/1000)+'k steps &middot; you aim higher</span></span></div></div></div>';
  var dots='<div class="dots">'+S.days.map(function(d,i){return '<span class="dt">'+DL[i]+pie(d,i,S.td)+'</span>'}).join('')+'</div>';
  return '<div class="bar"><div class="hd">Weekly<br>exercise goal</div><div class="mid"><div style="position:relative">'+S.lines.map(lineHTML).join('')+pole+dots+'</div></div>'
   +summary(S)+'<button class="tg" id="tg" aria-expanded="'+open+'" aria-label="'+(open?'Pull the shade up to close the week':'Pull the shade down to open the week')+'"><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="'+INK+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate('+(open?180:0)+'deg)"><path d="M3 5l4 4 4-4"/></svg></span></button></div>'}
@@ -163,7 +163,7 @@ function shadeHTML(S,sel,view){
   return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid '+LINE+'" role="img" aria-label="'+lab(w.mon)+' to '+lab(addD(w.mon,6))+': '+hmTxt(w.min)+', '+comma(w.steps)+' steps, '+(ok?'both goals met':'not both goals met')+'">'
    +'<div style="width:80px;flex:none"><div style="font-size:12.5px;font-weight:700">'+lab(w.mon)+' to '+(+addD(w.mon,6).slice(8))+'</div></div>'
    +'<div style="flex:1;position:relative;height:20px">'+thinSm(tp,C_TIME,3)+thinSm(sp,C_STEPS,11)+'<span style="position:absolute;left:'+(G*100)+'%;top:-1px;width:2px;height:22px;background:'+INK+';margin-left:-1px"></span><span class="ic" style="left:'+tip.toFixed(1)+'%;display:flex;gap:2px;align-items:center;transform:translate(-8px,-50%)">'+ics+'</span></div>'
-   +'<div class="num" style="width:210px;flex:none;font-size:11px;text-align:right;line-height:1.4"><span style="color:'+MUTED+'"><b>'+hm(w.min).replace(/<u>/g,'<span style="font-weight:400">').replace(/<\/u>/g,'</span>')+'</b> &middot; '+kfmt(w.steps)+' steps &middot; '+mi(w.dist)+'</span>'+(function(){var sm=GOAL_MIN-w.min,ss=GOAL_STEPS-w.steps,p=[];if(sm>0)p.push(mins(sm));if(ss>0)p.push((Math.round(ss/S.spm*10)/10).toFixed(1)+' miles ('+kfmt(ss)+' steps)');return (p.length?'<br><span style="color:#c05f7a;font-weight:400">'+p.join(', ')+' short</span>':'')+(w.gaps?'<br><span style="color:'+SLATE+'">'+w.gaps+' day'+(w.gaps>1?'s':'')+' of data missing</span>':'')})()+'</div>'+tick(ok)+'</div>'}).join('');
+   +'<div class="num" style="width:210px;flex:none;font-size:11px;text-align:right;line-height:1.4"><span style="color:'+MUTED+'"><b>'+hm(w.min).replace(/<u>/g,'<span style="font-weight:400">').replace(/<\/u>/g,'</span>')+'</b> &middot; '+kfmt(w.steps)+' steps &middot; '+mi(w.dist)+'</span>'+(function(){var sm=GOAL_MIN-w.min,ss=GOAL_STEPS-w.steps,p=[];if(sm>0)p.push(mins(sm));if(ss>0)p.push((Math.round(ss/S.spm*10)/10).toFixed(1)+' miles ('+kfmt(ss)+' steps)');return (p.length&&!w.gaps?'<br><span style="color:#c05f7a;font-weight:400">'+p.join(', ')+' short</span>':'')+(w.gaps?'<br><span style="color:'+SLATE+'">'+w.gaps+' day'+(w.gaps>1?'s':'')+' of data missing, so this week is incomplete</span>':'')})()+'</div>'+tick(ok)+'</div>'}).join('');
  var prev=prevHead+(view==='circles'?prevCircles:prevLines);
  function gbar(name,val,goal,txt,col){return '<div class="gb"><div class="t"><b>'+name+'</b><span class="num" style="color:'+MUTED+'">'+txt+'</span></div><div class="gbar"><i style="width:'+Math.min(100,val/goal*100).toFixed(1)+'%;background:'+col+'"></i></div></div>'}
  var ml=Math.max(0,GOAL_MIN-S.tot.min), sl=Math.max(0,GOAL_STEPS-S.tot.steps);
@@ -177,13 +177,15 @@ function shadeHTML(S,sel,view){
    +'<div class="st3"><div><div>Distance</div><div>'+(w.mi>0?mi(w.mi):'–')+'</div></div><div><div>Time</div><div>'+hmTxt(w.minutes)+'</div></div><div><div>Pace</div><div>'+(w.mi>0&&w.minutes>0?(w.mi/(w.minutes/60)).toFixed(1)+' mph':'–')+'</div></div></div></div></div>'}).join('');
  var wsum=sd.w.reduce(function(a,w){return a+w.minutes},0), other=Math.round(sd.min-wsum);
  if(sd.has&&other>=1)rows+='<div class="ar"><span style="width:24px;flex:none;display:flex;justify-content:center;margin-top:2px">'+iconImg('walk',22)+'</span><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;gap:8px"><div><div style="font-size:15px;font-weight:700">Other brisk movement</div><div class="sm">Counted by your watch, not logged as a workout</div></div><span class="chip">Apple Health</span></div><div class="st3"><div><div>Time</div><div>'+hmTxt(other)+'</div></div></div></div></div>';
+ var slow=Math.round(wsum-sd.min);
+ if(sd.has&&slow>=1&&sd.w.length)rows+='<div class="sm" style="padding:10px 0 2px">'+hmTxt(slow)+' of these walks was at an easy pace, so Apple does not count it in the exercise ring.</div>';
  if(!rows)rows='<div class="sm" style="padding:12px 0">'+(sd.has?'No walks, rides or runs logged as workouts this day. Exercise minutes still count.':'No Apple Health data for this day yet.')+'</div>';
  var acts='<div class="acts"><div class="ah"><div><div style="font-size:15px;font-weight:800">Activities</div><div class="sm">'+DN[di]+', '+lab(sd.iso,true)+'</div></div><div class="num" style="font-size:12.5px;font-weight:700;text-align:right">'+hmTxt(sd.min)+' exercise<br><span style="font-weight:400;color:'+MUTED+'">'+comma(sd.steps)+' steps</span></div></div><div style="max-height:330px;overflow-y:auto;padding:4px 16px 8px">'+rows+'</div></div>';
  return '<div class="sh"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px"><div style="display:flex;flex-direction:column;gap:4px"><div class="kick">'+lab(S.mon)+' to '+lab(addD(S.mon,6),true)+'</div><div class="h21">Your week in bubbles</div><div class="sm">Bigger bubble, more exercise minutes. Tap a day to see its walks, rides and runs.</div></div><div class="pill"><i style="background:'+st[0]+'"></i>'+st[1]+'</div></div>'
   +'<div class="grid"><div style="display:flex;flex-direction:column;gap:8px"><div class="wk7" style="font-size:13px;font-weight:700;color:'+MUTED+'">'+DL.map(function(x){return '<span>'+x+'</span>'}).join('')+'</div>'
   +'<div class="wkh"><span>This week</span><span class="num">'+hmTxt(S.tot.min)+' of '+hmTxtPlain(GOAL_MIN)+' so far</span></div>'+cur+avg+prev+'</div>'
   +'<div style="display:flex;flex-direction:column;gap:16px">'+goals+acts+'</div></div>'
-  +'<div class="foot"><span>From Apple Health: exercise minutes, steps, and each walk, ride and run.</span><span>Dashed = still to come, with the minutes a day needed.</span>'+(S.lastData?'<span>Data through '+lab(S.lastData,true)+'.</span>':'')+'</div></div>'}
+  +'<div class="foot"><span>From Apple Health: exercise minutes, steps, and each walk, ride and run.</span><span>Dashed = still to come, with the minutes a day needed.</span>'+(function(){var n=0,from=addD(S.mon,-28);Object.keys(S.dis||{}).forEach(function(k){if(k>=from&&k<=S.td)n++});return n?'<span>'+n+' day'+(n>1?'s':'')+' where your devices disagreed by over 10%; the larger number is used.</span>':''})()+(S.lastData?'<span>Data through '+lab(S.lastData,true)+'.</span>':'')+'</div></div>'}
 
 /* ---------- the banner ---------- */
 function mk(host){
@@ -207,7 +209,8 @@ function mk(host){
    sb.from('health_workouts').select('day,kind,start_ts,minutes,distance,distance_unit,raw').in('kind',['walking','cycling','running']).gte('day',addD(mon,-28)).lte('day',hi).limit(2000)
   ]).then(function(r){var e0=r[0].error||r[1].error;if(e0)throw e0;
    var raw={m:{},w:{}};
-   (r[0].data||[]).forEach(function(x){var d=raw.m[x.day]||(raw.m[x.day]={});var v=+x.value||0;if(!(x.metric in d)||v>d[x.metric])d[x.metric]=v});
+   var lo2={},dis={};
+   (r[0].data||[]).forEach(function(x){var d=raw.m[x.day]||(raw.m[x.day]={});var v=+x.value||0;var k=x.day+x.metric;if(!(x.metric in d)||v>d[x.metric])d[x.metric]=v;if(x.metric!=='walking_running_distance'){if(k in lo2&&Math.min(lo2[k],v)<.9*Math.max(lo2[k],v))dis[x.day]=1;if(!(k in lo2)||v<lo2[k])lo2[k]=v}});raw.dis=dis;
    (r[1].data||[]).forEach(function(x){var dist=+x.distance||0;if(/km/i.test(x.distance_unit||''))dist*=KM;else if(/^m$/i.test(x.distance_unit||''))dist=dist/1000*KM;
     (raw.w[x.day]||(raw.w[x.day]=[])).push({kind:x.kind,start:x.start_ts,minutes:+x.minutes||0,mi:dist,name:x.raw&&x.raw.name})});
    S=build(raw,td);if(!sel||!S.days.some(function(d){return d.iso===sel&&d.counted})){var c=S.days.filter(function(d){return d.counted&&d.has});sel=(c.length?c[c.length-1]:S.days[0]).iso}
