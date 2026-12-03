@@ -3,14 +3,15 @@ var acLoad=async function(sb,YEAR){const mmdd=d=>d.slice(5,7)+d.slice(8,10);
   const from=YEAR+"-01-01",to=YEAR+"-12-31";
   const [q,dr,cn,bd]=await Promise.all([
     sb.from("qs_log").select("tracker,date,minutes").in("tracker",["Walk","Ride","Run","Meditation"]).gte("date",from).lte("date",to).is("retired_at",null).limit(5000),
-    sb.from("drink_log").select("day,drinks").gte("day",from).lte("day",to).limit(1000),
+    sb.from("drink_log").select("day,drinks,why").limit(5000),
     sb.from("connections").select("happened_on,person,social_group,channel,planned,superseded").gte("happened_on",from).lte("happened_on",to).limit(5000),
     sb.from("v_person_birthdays").select("bday_person,bmonth,bday")]);
   for(const r of [q,dr,cn,bd])if(r.error)throw r.error;
   const sets={walk:new Set(),ride:new Set(),run:new Set(),med:new Set()},map={Walk:"walk",Ride:"ride",Run:"run",Meditation:"med"};let medmins=0;
   q.data.forEach(r=>{sets[map[r.tracker]].add(mmdd(r.date));if(r.tracker==="Meditation")medmins+=+r.minutes||0;});
   window.D={walk:[...sets.walk].join(" "),ride:[...sets.ride].join(" "),run:[...sets.run].join(" "),med:[...sets.med].join(" "),medmins};
-  window.DRINK={};dr.data.forEach(r=>{if(+r.drinks>0)DRINK[mmdd(r.day)]=+r.drinks;});
+  window.DRK={};dr.data.forEach(r=>{DRK[r.day]={n:r.drinks==null?null:+r.drinks,why:r.why||""};});window.acDrank=r=>!!r&&(r.n==null||r.n>0);window.DRINK={};Object.keys(DRK).forEach(d=>{if(d.slice(0,4)==String(YEAR)&&acDrank(DRK[d]))DRINK[mmdd(d)]=DRK[d].n==null?"?":DRK[d].n;});
+  const dn=await sb.from("drink_notes").select("day,note,approx_day").limit(5000);if(dn.error)throw dn.error;window.DNOTE={};dn.data.forEach(r=>{(DNOTE[r.day]=DNOTE[r.day]||[]).push(r.note+(r.approx_day?" (date approximate)":""));});
   window.SOC=cn.data.filter(r=>!r.planned&&!r.superseded).map(r=>[mmdd(r.happened_on),r.person,(r.social_group||"").replace("no group yet",""),r.channel||""]).sort((a,b)=>a[0]<b[0]?-1:1);
   const seen=new Set();window.BD=bd.data.filter(r=>r.bmonth&&r.bday&&!seen.has(r.bday_person)&&seen.add(r.bday_person)).map(r=>[String(r.bmonth).padStart(2,"0")+String(r.bday).padStart(2,"0"),r.bday_person]).sort((a,b)=>a[0]<b[0]?-1:1);
   const [cu,tr,sl,ph,en,mv]=await Promise.all([
@@ -37,9 +38,33 @@ var CATS=[
   combo:{pair:["walk","ride"],g:"@combo!",c:"#2b3137",name:"Walk and bike"},
   layers:[{id:"walk",name:"Walk",g:"@walk!",c:"#8a93a1",kind:"icon"},{id:"ruck",name:"Ruck",g:"@ruck!",c:"#2f78c4",kind:"icon"},{id:"run",name:"Run",g:"@run!",c:"#e0975a",kind:"icon"},{id:"ride",name:"Bike",g:"@bike!",c:"#1e8e5a",kind:"icon"},{id:"ski",name:"Ski",g:"@ski!",c:"#2b3137",kind:"icon"},{id:"paddle",name:"Paddle",g:"@paddle!",c:"#2b3137",kind:"icon"}],
   build(c){["walk","ride","run"].forEach(l=>S(D[l]).forEach(k=>add(c,k,l)));}},
- {id:"sober",live:1,legend:{bd:"tiles",yr:"cols"},name:"Sober Curious",section:"Physical Health",type:"Log",g:"@vice",field:"white",start:"0101",source:"Drinks record",unit:"dry days",big:"dry",
+ {id:"sober",live:1,legend:{bd:"tiles",yr:"stack"},name:"Sober Curious",section:"Physical Health",type:"Log",g:"@vice",field:"white",start:"0101",source:"Drinks record",unit:"dry days",big:"dry",
+  views:["Year grid","List"],years:["2023","2024","2025","2026"],yearAll:true,yearStart:{"2023":"0702"},
   layers:[{id:"drinks",name:"Drinks that night",g:"drop",c:"#e02b20",kind:"number"}],
-  build(c){Object.keys(DRINK).forEach(k=>add(c,k,"drinks",{n:DRINK[k]}));}},
+  iso:(k,y)=>(y||ACY)+"-"+k.slice(0,2)+"-"+k.slice(2),
+  useYear(c,y){window.DRINK={};window.HEAT=null;
+    if(y==="All"){const h={};Object.keys(DRK).forEach(d=>{if(acDrank(DRK[d])){const k=d.slice(5,7)+d.slice(8,10);(h[k]=h[k]||[]).push(d.slice(0,4));}});window.HEAT=h;return;}
+    Object.keys(DRK).forEach(d=>{if(d.slice(0,4)===y&&acDrank(DRK[d]))DRINK[d.slice(5,7)+d.slice(8,10)]=DRK[d].n==null?"?":DRK[d].n;});},
+  build(c){Object.keys(DRINK).forEach(k=>add(c,k,"drinks",{n:DRINK[k]}));},
+  heat(c,k){const h=ACY==="All"&&window.HEAT&&HEAT[k];return h?";background:rgba(224,43,32,"+(0.15+0.85*h.length/4).toFixed(2)+")":"";},
+  tip(c,k){if(ACY==="All"){const h=window.HEAT&&HEAT[k];return h?`<b>${h.length} of 4 years</b> had drinks on this date<br><small>${h.join(", ")}</small>`:"";}
+    const d=c.iso(k),r=DRK[d],ns=(DNOTE[d]||[]).filter(x=>!(r&&r.why&&r.why.includes(x.replace(" (date approximate)",""))));if(!acDrank(r)&&!ns.length)return "";
+    return (acDrank(r)?`<b>${r.n==null?"Drinks, amount not noted":r.n+" drink"+(r.n==1?"":"s")}</b>${r.why?"<br>"+esc(r.why):""}`:"<b>Dry</b>")+(ns.length?`<br><small>${ns.map(esc).join("<br>")}</small>`:"");},
+  dot(c,k){if(ACY==="All")return false;const d=c.iso(k);return !acDrank(DRK[d])&&(DNOTE[d]||[]).length>0;},
+  edit:{unit:"drinks",zero:"Dry",whyHint:"Why? (optional)",clearLabel:"Make it a dry day",chips:["Stress","Social","Celebrating","Relief","Habit","Trip","Bored"],
+    icon:n=>bottle(n,2),
+    get(c,k,y){const d=c.iso(k,y),r=DRK[d];return {has:!!r,n:r?(r.n||0):0,why:r?r.why:"",notes:DNOTE[d]||[]};},
+    async put(c,k,y,v){const d=c.iso(k,y),ex=DRK[d];let r;
+      if(!v||(v.n<=0&&!(v.why||"").trim())){if(ex){r=await sb.from("drink_log").delete().eq("day",d);if(r.error)throw r.error;}delete DRK[d];return;}
+      const why=(v.why||"").trim()||null;
+      if(ex)r=await sb.from("drink_log").update({drinks:v.n,why,updated_at:new Date().toISOString()}).eq("day",d);
+      else r=await sb.from("drink_log").insert({day:d,drinks:v.n,why,source:"annual-calendar"});
+      if(r.error)throw r.error;DRK[d]={n:v.n,why:why||""};}},
+  list(c){const all=ACY==="All",lim=String(YEAR)+"-"+TODAY0.slice(0,2)+"-"+TODAY0.slice(2);
+    const ds=[...new Set(Object.keys(DRK).concat(Object.keys(DNOTE)))].filter(d=>(all||d.startsWith(ACY))&&d<=lim).sort().reverse();
+    const f=d=>MF[+d.slice(5,7)-1]+" "+(+d.slice(8,10))+", "+d.slice(0,4);
+    return {head:["Date","Drinks","Why","Notes"],rows:ds.map(d=>{const r=DRK[d];return {y:d.slice(0,4),k:d.slice(5,7)+d.slice(8,10),
+      cells:[f(d),acDrank(r)?(r.n==null?"?":r.n):'<span style="color:#1e8e5a;font-weight:500">Dry</span>',r&&r.why?esc(r.why):'<span style="color:#bbb">no reason yet</span>',(DNOTE[d]||[]).filter(x=>!(r&&r.why&&r.why.includes(x.replace(" (date approximate)","")))).map(esc).join("<br>")]};})};}},
  {id:"prev",name:"Preventative Health",section:"Physical Health",type:"Log",g:"@steth2",field:"white",cell:"#ecf6fc",start:"0101",source:"Health notes",unit:"days with something logged",sample:1,
   layers:[{id:"season",name:"Allergy season",c:"#f3c9cc",kind:"band"},{id:"nerve",name:"Pinched nerve",c:"#c9c9c9",kind:"thread"},{id:"meds",name:"Allergy meds",g:"@meds",c:"#333",kind:"icon"},{id:"mig",name:"Migraine",g:"@mig",c:"#333",kind:"icon"},{id:"cold",name:"Cold",g:"@cold",c:"#333",kind:"icon"},{id:"ther",name:"Therapist",g:"@couch",c:"#1ea81e",box:"#1ea81e",kind:"icon"},{id:"doc",name:"Doctor",g:"@steth",c:"#1ea81e",box:"#1ea81e",kind:"icon"},{id:"den",name:"Dentist",g:"@tooth",c:"#1ea81e",box:"#1ea81e",kind:"icon"},{id:"note",name:"Notes",c:"#777",kind:"note"}],
   build(c){c.spans=[{l:"season",from:"0401",to:"0607"},{l:"nerve",from:"0811",to:"0915",label:"Pinched nerve"}];
@@ -79,12 +104,12 @@ var CATS=[
 
 var INFO={
  cardio(c){const d=span(c.start,TODAY),act=d.filter(k=>hasAny(c,k)).length,L=c.layers,tot=L.reduce((a,l)=>a+cn(c,l.id),0);
-  return bigs(act,"Cardio Days","tracking began "+nice(c.start).replace(", 2026","")+", so not yet comparable with 2025")+
+  return bigs(act,"Cardio Days","tracking began "+nice(c.start).replace(/, \d{4}$/,"")+", so not yet comparable with 2025")+
    `<div><table class="itab"><tr>${L.map(l=>`<td class="ic">${gl(l.g,l.c)}</td>`).join("")}<td></td></tr><tr>${L.map(l=>`<td>${cn(c,l.id)}</td>`).join("")}<td><b>${tot}</b></td></tr><tr>${L.map(l=>`<td class="lb2">${l.name}</td>`).join("")}<td class="lb2"><i>No exercise</i> <b>${d.length-act}</b></td></tr></table></div>`+years([["2024",220],["2025",175],["2026",act]]);},
- med(c){const n=cn(c,"med");return bigs(n,"Meditations","tracking began "+nice(c.start).replace(", 2026",""))+`<div class="yrow"><div><small>Practice Hours</small><b>${(c.mins/60).toFixed(1)}</b></div><div><small>Practice Minutes</small><b>${c.mins}</b></div></div>`+years([["2023",153],["2024",117],["2025",148],["2026",n]]);},
+ med(c){const n=cn(c,"med");return bigs(n,"Meditations","tracking began "+nice(c.start).replace(/, \d{4}$/,""))+`<div class="yrow"><div><small>Practice Hours</small><b>${(c.mins/60).toFixed(1)}</b></div><div><small>Practice Minutes</small><b>${c.mins}</b></div></div>`+years([["2023",153],["2024",117],["2025",148],["2026",n]]);},
  sober(c){const d=span(c.start,TODAY),on=d.filter(k=>DRINK[k]!=null),tot=on.reduce((a,k)=>a+DRINK[k],0),r0=runs(d,k=>DRINK[k]==null);let mx=on[0];on.forEach(k=>{if(DRINK[k]>DRINK[mx])mx=k;});
   const dryM=MF.filter((_,m)=>!on.some(k=>+k.slice(0,2)===m+1)&&key(m,DIM[m])<=TODAY).length;const byM=Array(12).fill(0);on.forEach(k=>byM[+k.slice(0,2)-1]++);const top=byM.indexOf(Math.max(...byM));
-  return stat("# of Drinks",tot,"Drinking<br>Easy total","red")+stat("Days in row",r0.b,"Longest<br>Break","grn")+stat("",(tot/on.length).toFixed(2),"Avg drinks<br>per session","",1)+stat("","&nbsp;","Most Boozey Day<br><b>"+nice(mx).replace(", 2026","")+"</b>","",1)+stat("",on.length,"Days drinking","red",1)+stat("",d.length-on.length,"Days not<br>drinking","grn",1)+
+  return stat("# of Drinks",tot,"Drinking<br>Easy total","red")+stat("Days in row",r0.b,"Longest<br>Break","grn")+stat("",(tot/on.length).toFixed(2),"Avg drinks<br>per session","",1)+stat("","&nbsp;","Most Boozey Day<br><b>"+nice(mx).replace(/, \d{4}$/,"")+"</b>","",1)+stat("",on.length,"Days drinking","red",1)+stat("",d.length-on.length,"Days not<br>drinking","grn",1)+
    `<div class="xtra"><div class="cap2">Extra context</div><b>${dryM}</b> fully dry months so far.<br>Most drinking nights: <b>${MF[top]}</b> (${byM[top]}).<br>Against 2025 (90 drinks on 33 days): <b>${Math.round((1-tot/90)*100)}% fewer drinks</b> and <b>${33-on.length} fewer drinking days</b>, with a month still to go.<br>On average <b>1 drinking night every ${Math.round(d.length/on.length)} days</b>.</div>`;},
  prev(c){return vt("Days",lrow(c,["mig","cold","meds","nerve"]))+vt("Visits",lrow(c,["doc","den","ther"],1))+vt("Key",[["",`<i style="background:#f3c9cc"></i>`,"Allergy Season"]]);},
  safari(c){const by={};let tot=0;c.spans.filter(s=>s.l!=="nyc").forEach(s=>{const n=Math.max(1,span(s.from,s.to).length-1);by[s.label]=(by[s.label]||0)+n;tot+=n;});const rows=Object.keys(by).map(k=>[by[k],"",k]);rows.push([`<b>${tot}</b>`,"","<b>Total</b>"]);
@@ -117,23 +142,31 @@ var XT={
 var LEG={
  cardio(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),r=runs(d,k=>hasAny(c,k)),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
   const wd=Array(7).fill(0);on.forEach(k=>wd[wday(k)]++);const both=on.filter(k=>{const m=marks(c,k).map(x=>x.l);return m.includes("walk")&&m.includes("ride");}).length,rb=runs(d,k=>marks(c,k).some(x=>x.l==="ride"));
-  return {big:[on.length,"Cardio Days","tracking began "+nice(c.start).replace(", 2026","")],
+  return {big:[on.length,"Cardio Days","tracking began "+nice(c.start).replace(/, \d{4}$/,"")],
    items:c.layers.map(l=>({i:gl(l.g,l.c),n:cn(c,l.id),l:l.name,c:l.c,cnt:1})),tail:[d.length-on.length,"No exercise"],
    yrs:[["2024",220],["2025",175],["2026",on.length]],
    xt:[`Longest run: <b>${r.b} days</b> in a row`,`Busiest month: <b>${MF[t]}</b> (${tn} days)`,`<b>${Math.round(on.length/d.length*100)}%</b> of days since tracking began`,`Walk and bike on the same day: <b>${both}</b> times`,`Most active weekday: <b>${WD[topOf(wd)[0]]}</b>`,`Longest bike run: <b>${rb.b} days</b> in a row`]};},
  med(c){const n=cn(c,"med"),d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),r=runs(d,k=>hasAny(c,k)),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
   const wd=Array(7).fill(0);on.forEach(k=>wd[wday(k)]++);const l30=d.slice(-30).filter(k=>hasAny(c,k)).length,L=c.layers[0];
-  return {big:[n,"Meditations","tracking began "+nice(c.start).replace(", 2026","")],
+  return {big:[n,"Meditations","tracking began "+nice(c.start).replace(/, \d{4}$/,"")],
    items:[{i:gl(L.g,L.c),n,l:"Sits",c:L.c||"#555",cnt:1},{i:"",n:(c.mins/60).toFixed(1),l:"Hours"},{i:"",n:c.mins,l:"Minutes"},{i:"",n:Math.round(c.mins/(n||1)),l:"Avg min"}],
    yrs:[["2023",153],["2024",117],["2025",148],["2026",n]],
    xt:[`Longest run: <b>${r.b} days</b> in a row`,`Busiest month: <b>${MF[t]}</b> (${tn})`,`Average sit: <b>${Math.round(c.mins/(n||1))} min</b>`,`Against 2025 (148): <b>${n>=148?(n-148)+" ahead":(148-n)+" behind"}</b> so far`,`Most common day: <b>${WD[topOf(wd)[0]]}</b>`,`Last 30 days: <b>${l30}</b> of 30`]};},
- sober(c){const d=span(c.start,TODAY),on=d.filter(k=>DRINK[k]!=null),tot=on.reduce((a,k)=>a+DRINK[k],0),r0=runs(d,k=>DRINK[k]==null);let mx=on[0];on.forEach(k=>{if(DRINK[k]>DRINK[mx])mx=k;});
-  const dryM=MF.filter((_,m)=>!on.some(k=>+k.slice(0,2)===m+1)&&key(m,DIM[m])<=TODAY).length,byM=Array(12).fill(0);on.forEach(k=>byM[+k.slice(0,2)-1]++);const [t,tn]=topOf(byM);
-  const wd=Array(7).fill(0);on.forEach(k=>wd[wday(k)]++);const last=on[on.length-1],ago=last?span(last,TODAY).length-1:0;
-  return {big:[tot,"Drinks","on "+on.length+" nights"],
-   items:[{i:`<svg width="14" height="22" viewBox="0 0 14 24"><path d="M5 0h4v6c3 1 5 3 5 6v12H0V12c0-3 2-5 5-6z" fill="#111"/></svg>`,n:on.length,l:"Days drinking",c:"#111",cnt:1},{i:"",n:d.length-on.length,l:"Days not"},{i:"",n:r0.b,l:"Longest break"},{i:"",n:on.length?(tot/on.length).toFixed(1):0,l:"Avg per night"},{i:"",n:mx?nice(mx).replace(", 2026",""):"none",l:"Most boozey"}],
-   yrs:[["2025",90],["2026",tot]],
-   xt:[`<b>${dryM} fully dry months</b> so far`,`Against 2025 (90): <b>${Math.round((1-tot/90)*100)}% fewer</b> drinks`,`1 drinking night every <b>${Math.round(d.length/(on.length||1))} days</b>`,last?`Last drink: <b>${nice(last).replace(", 2026","")}</b>, ${ago} days ago`:"No drinks this year",`Most drinking nights: <b>${MF[t]}</b> (${tn})`,`Most common night: <b>${WD[topOf(wd)[0]]}</b>`]};},
+ sober(c){const all=ACY==="All",d=span(c.start,TODAY),on=d.filter(k=>DRINK[k]!=null),tot=+on.reduce((a,k)=>a+(+DRINK[k]||0),0).toFixed(1),r0=runs(d,k=>DRINK[k]==null);let mx=on[0];on.forEach(k=>{if((+DRINK[k]||0)>(+DRINK[mx]||0))mx=k;});
+  const Y={};Object.keys(DRK).forEach(x=>{const y=x.slice(0,4);Y[y]=Y[y]||{n:0,t:0};if(acDrank(DRK[x])){Y[y].n++;Y[y].t+=DRK[x].n||0;}});const cy=String(YEAR),yc=Y[cy]||{n:0,t:0};
+  const nights=Object.keys(DRK).filter(x=>acDrank(DRK[x])).sort(),glasses=+nights.reduce((a,x)=>a+(DRK[x].n||0),0).toFixed(1),lastD=nights[nights.length-1];
+  const ti=cy+"-"+TODAY0.slice(0,2)+"-"+TODAY0.slice(2),dd=(a,b)=>Math.round((Date.UTC(+b.slice(0,4),+b.slice(5,7)-1,+b.slice(8,10))-Date.UTC(+a.slice(0,4),+a.slice(5,7)-1,+a.slice(8,10)))/864e5);
+  const dry=lastD?(lastD===ti?0:dd(lastD,ti)):0,fd=x=>MF[+x.slice(5,7)-1]+" "+(+x.slice(8,10))+", "+x.slice(0,4);
+  const B=`<svg width="14" height="22" viewBox="0 0 14 24"><path d="M5 0h4v6c3 1 5 3 5 6v12H0V12c0-3 2-5 5-6z" fill="#111"/></svg>`,yrs=Object.keys(Y).sort().map(y=>[y,+Y[y].t.toFixed(1)]);
+  const live=[`Dry days in a row: <b>${dry}</b>${lastD?` (last drink ${fd(lastD)})`:""}`,`Nights in ${cy}: <b>${yc.n}</b> (${+yc.t.toFixed(1)} drinks)`,`Nights on record: <b>${nights.length}</b> since Jul 2, 2023`];
+  if(all){const H=window.HEAT||{},hk=Object.keys(H),hm=hk.filter(k=>H[k].length>1).length;let top=hk[0];hk.forEach(k=>{if(H[k].length>H[top].length)top=k;});const bm=Array(12).fill(0);hk.forEach(k=>bm[+k.slice(0,2)-1]+=H[k].length);const [t,tn]=topOf(bm);
+    return {big:[glasses,"Drinks","on "+nights.length+" nights since Jul 2, 2023"],
+     items:[{i:B,n:nights.length,l:"Nights drinking",c:"#111",cnt:1},{i:"",n:hk.length,l:"Dates ever"},{i:"",n:hm,l:"Dates in 2+ years"},{i:"",n:nights.length?(glasses/nights.length).toFixed(1):0,l:"Avg per night"}],
+     yrs,xt:live.concat([`Most repeated date: <b>${top?nice(top):"none"}</b>${top?` (${H[top].length} years)`:""}`,`Busiest month across years: <b>${MF[t]}</b>`,`Darker red = more years drinking that date`])};}
+  const byM=Array(12).fill(0);on.forEach(k=>byM[+k.slice(0,2)-1]++);const [t,tn]=topOf(byM),wd=Array(7).fill(0);on.forEach(k=>wd[wday(k)]++);
+  return {big:[tot,"Drinks","on "+on.length+" nights"+(c.start!=="0101"?" from "+nice(c.start).replace(/, \d{4}$/,""):"")],
+   items:[{i:B,n:on.length,l:"Days drinking",c:"#111",cnt:1},{i:"",n:d.length-on.length,l:"Days not"},{i:"",n:r0.b,l:"Longest break"},{i:"",n:on.length?(tot/on.length).toFixed(1):0,l:"Avg per night"},{i:"",n:mx?nice(mx).replace(/, \d{4}$/,""):"none",l:"Most boozey"}],
+   yrs,xt:live.concat([`Longest break this year: <b>${r0.b} days</b>`,on.length?`Busiest month: <b>${MF[t]}</b> (${tn} nights)`:`<b>No drinking nights</b> this year`,on.length?`Most common night: <b>${WD[topOf(wd)[0]]}</b>`:""]).filter(Boolean)};},
  social(c){const d=span(c.start,TODAY),all=[];d.forEach(k=>(c.marks[k]||[]).forEach(m=>{if(LY(c,m.l).kind==="block")all.push([k,m]);}));
   const G=c.layers.filter(l=>l.kind==="block").map(l=>({l,n:all.filter(x=>x[0]&&x[1].l===l.id).length})).filter(g=>g.n);
   const byM=Array(12).fill(0);all.forEach(x=>byM[+x[0].slice(0,2)-1]++);const mm=Math.max(...byM),tops=byM.map((v,i)=>v===mm?MF[i]:null).filter(Boolean);
@@ -150,10 +183,10 @@ Object.assign(LEG,{
   return {big:[all.length,"Watched","movies and shows"],
    items:[{i:gl("@popcorn","#9a9a9a"),n:mv,l:"Movies",c:"#9a9a9a",cnt:1},{i:gl("@popcorn","#5d8fb8"),n:sh,l:"Shows",c:"#5d8fb8",cnt:1}],
    yrs:[["2026",all.length]],
-   xt:[`Busiest month: <b>${MF[t]}</b> (${tn})`,`Most common night: <b>${WD[topOf(wd)[0]]}</b>`,`Double bills: <b>${dbl}</b> night${dbl==1?"":"s"} with two`,last?`Latest: <b>${esc(last[1].t)}</b> (${nice(last[0]).replace(", 2026","")})`:"",`One every <b>${Math.round(d.length/(all.length||1))} days</b> on average`,`Games and live events: <b>not logged yet</b>`].filter(Boolean)};},
+   xt:[`Busiest month: <b>${MF[t]}</b> (${tn})`,`Most common night: <b>${WD[topOf(wd)[0]]}</b>`,`Double bills: <b>${dbl}</b> night${dbl==1?"":"s"} with two`,last?`Latest: <b>${esc(last[1].t)}</b> (${nice(last[0]).replace(/, \d{4}$/,"")})`:"",`One every <b>${Math.round(d.length/(all.length||1))} days</b> on average`,`Games and live events: <b>not logged yet</b>`].filter(Boolean)};},
  cue(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),r=runs(d,k=>hasAny(c,k)),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
   const per=on.map(k=>marks(c,k).length),tot=per.reduce((a,b)=>a+b,0),L=c.layers.map(l=>[l,cn(c,l.id)]),top=L.slice().sort((a,b)=>b[1]-a[1])[0],l7=d.slice(-7).filter(k=>hasAny(c,k)).length;
-  return {big:[on.length,"Days on the Cue Cards","since "+nice(c.start).replace(", 2026","")],
+  return {big:[on.length,"Days on the Cue Cards","since "+nice(c.start).replace(/, \d{4}$/,"")],
    items:L.filter(x=>x[1]).map(([l,n])=>({i:`<span class="lgsw" style="background:${l.c}"></span>`,n,l:l.name,c:l.c,cnt:1})),
    yrs:[["2026",on.length]],
    xt:[`Longest run: <b>${r.b} days</b> in a row`,`Busiest month: <b>${MF[t]}</b> (${tn} days)`,`Most used: <b>${top[0].name}</b> (${top[1]})`,`<b>${(tot/(on.length||1)).toFixed(1)}</b> cards a day on average`,`<b>${Math.round(on.length/d.length*100)}%</b> of days since you started`,`Last 7 days: <b>${l7}</b> of 7`]};},
@@ -166,14 +199,14 @@ Object.assign(LEG,{
    yrs:[["2026",away.size]],
    xt:[`<b>${trips.length} trips</b> to <b>${Object.keys(pl).length}</b> places`,lng?`Longest trip: <b>${lng[0]}</b> (${lng[1]} days)`:"",tp?`Most visited: <b>${tp[0]}</b> (${tp[1]} trips)`:"",`Most time away: <b>${MF[t]}</b> (${tn} days)`,`<b>${loc}</b> local safaris logged`,`<b>${Math.round(away.size/span("0101",TODAY).length*100)}%</b> of the year away from home`].filter(Boolean)};},
  woke(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),r=runs(d,k=>hasAny(c,k)),h=cn(c,"home"),a=cn(c,"away"),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by),last=on[on.length-1];
-  return {big:[on.length,"Mornings photographed","since "+nice(c.start).replace(", 2026","")],
+  return {big:[on.length,"Mornings photographed","since "+nice(c.start).replace(/, \d{4}$/,"")],
    items:[{i:`<span class="lgsw" style="background:#8d8d8d"></span>`,n:h,l:"Home",c:"#8d8d8d",cnt:1},{i:`<span class="lgsw" style="background:#c98b4b"></span>`,n:a,l:"Away",c:"#c98b4b",cnt:1},{i:"",n:d.length-on.length,l:"Missed"}],
    yrs:[["2026",on.length]],
-   xt:[`<b>${Math.round(on.length/d.length*100)}%</b> of mornings since you started`,`Longest run: <b>${r.b} mornings</b> in a row`,`Most photos: <b>${MF[t]}</b> (${tn})`,`Away from home: <b>${a}</b> mornings`,last?`Latest: <b>${nice(last).replace(", 2026","")}</b>`:"",`Home or away comes from your Safaris trips`].filter(Boolean)};},
+   xt:[`<b>${Math.round(on.length/d.length*100)}%</b> of mornings since you started`,`Longest run: <b>${r.b} mornings</b> in a row`,`Most photos: <b>${MF[t]}</b> (${tn})`,`Away from home: <b>${a}</b> mornings`,last?`Latest: <b>${nice(last).replace(/, \d{4}$/,"")}</b>`:"",`Home or away comes from your Safaris trips`].filter(Boolean)};},
  purpose(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),r=runs(d,k=>hasAny(c,k)),N=c.notes||{},tot=Object.values(N).reduce((a,v)=>a+v.length,0),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
   const most=Object.entries(N).sort((a,b)=>b[1].length-a[1].length)[0],last=on[on.length-1],esc=s=>s.replace(/[<>&]/g,"");
-  return {big:[on.length,"Days that gave me energy","since "+nice(c.start).replace(", 2026","")],
+  return {big:[on.length,"Days that gave me energy","since "+nice(c.start).replace(/, \d{4}$/,"")],
    items:[{i:gl("@bolt","#111"),n:on.length,l:"Days",c:"#111",cnt:1},{i:"",n:tot,l:"Notes"},{i:"",n:(tot/(on.length||1)).toFixed(1),l:"Notes a day"}],
    yrs:[["2026",on.length]],
-   xt:[`Busiest month: <b>${MF[t]}</b> (${tn} days)`,most?`Most in one day: <b>${most[1].length}</b> on ${nice(most[0]).replace(", 2026","")}`:"",`Longest run: <b>${r.b} days</b> in a row`,`<b>${Math.round(on.length/d.length*100)}%</b> of days since you started`,last?`Latest: <b>${nice(last).replace(", 2026","")}</b>`:"",last&&N[last]?`"${esc(N[last][0]).slice(0,42)}"`:""].filter(Boolean)};}
+   xt:[`Busiest month: <b>${MF[t]}</b> (${tn} days)`,most?`Most in one day: <b>${most[1].length}</b> on ${nice(most[0]).replace(/, \d{4}$/,"")}`:"",`Longest run: <b>${r.b} days</b> in a row`,`<b>${Math.round(on.length/d.length*100)}%</b> of days since you started`,last?`Latest: <b>${nice(last).replace(/, \d{4}$/,"")}</b>`:"",last&&N[last]?`"${esc(N[last][0]).slice(0,42)}"`:""].filter(Boolean)};}
 });

@@ -84,7 +84,7 @@ window.NAV_CONFIG = {
   "Parking Lot": [
     /* Nov 14 2026, Scott: All Lists is now LIFE LOGGING (things that actually happened). Same page address
        (all-lists.html) so no link breaks. Asa Activities moved under Travel, Coffee Days came over from YouMatics,
-       and Bucket List sits LAST (Decision Review answer). Booze Log keeps the name set by another chat today. */
+       and Bucket List sits LAST (Decision Review answer). Booze Log keeps the name set by another chat today. Dec 2 2026: Booze Log merged into the Sober Curious calendar; nav now points there. */
     /* Nov 30 2026, Scott: Year In Review (year-in-review.html) joins Life Logging, just above Bucket List, which stays last. */
     /* Dec 1 2026: Annual Calendar (annual-calendar.html) joins Life Logging under Year In Review. */
     /* Dec 2 2026, Scott: Year in Pictures (year-in-pictures.html), the museum-grid page he is exploring, sits under Year In Review. */
@@ -93,7 +93,7 @@ window.NAV_CONFIG = {
       { "label": "Movies", "href": "movies.html" },
       { "label": "Coffee Days", "href": "coffee-days.html" },
       { "label": "Food Log", "href": "food-log.html" },
-      { "label": "Booze Log", "href": "drink-log.html" },
+      { "label": "Sober Curious Log", "href": "annual-calendar.html?cat=sober" },
       { "label": "Year In Review", "href": "year-in-review.html" },
       { "label": "Year in Pictures", "href": "year-in-pictures.html" },
       { "label": "Annual Calendar", "href": "annual-calendar.html" },
@@ -233,7 +233,7 @@ window.LISTS_NAV = {
     { "label": "Movies",         "href": "movies.html",         "count": "movies" },
     { "label": "Coffee Days",    "href": "coffee-days.html" },
     { "label": "Food Log",       "href": "food-log.html" },
-    { "label": "Booze Log",      "href": "drink-log.html" },
+    { "label": "Sober Curious Log", "href": "annual-calendar.html?cat=sober" },
     { "label": "Bucket List",    "href": "my-bucket-list.html", "count": "bucket_list" }
   ]
 };
@@ -375,7 +375,7 @@ window.PAGE_VERSIONS = {
   "travel.html": "v1.2",
   "badges.html": "v1.0",
   "modes-of-transport.html": "v1.16",
-  "drink-log.html": "v1.3",
+  "drink-log.html": "v2.0",
   "editors.html": "v1.1",
   "components.html": "v1.1",
   "reconciliation.html": "v1.0",
