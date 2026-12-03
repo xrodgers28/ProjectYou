@@ -122,7 +122,7 @@
     <span class="pn-group"><span class="pn-label">Habit Modules</span><span class="pn-links"><a href="habit-modules.html" class="pn-link">Cue Cards</a></span></span>
     <span class="pn-group"><span class="pn-label">Quantified Self</span><span class="pn-links"><a href="qs-dashboard.html" class="pn-link">QS Dashboard</a></span></span>
     <span class="pn-group"><span class="pn-label">Operating System</span><span class="pn-links"><a href="build.html" class="pn-link">Components</a><a href="automated-tracking.html" class="pn-link">Automated<br>Tracking</a><span class="pn-drop"><span class="pn-link pn-dropbtn" tabindex="0">Maps &#9662;</span><span class="pn-menu"><a href="maps.html" class="pn-link">Overview</a><a href="dfd.html" class="pn-link">Data Flow Diagram</a><a href="blueprint.html" class="pn-link">Knowledge Graph</a><a href="knowledge-graph.html" class="pn-link">Interactive Knowledge Graph</a><a href="architecture-map.html" class="pn-link">Architecture Map</a></span></span><a href="mission.html" class="pn-link">Mission<br>Control</a><a href="library.html" class="pn-link">Docs<br>Library</a></span></span>
-    <span class="pn-ver">v5.7</span>
+    <span class="pn-ver">v5.8</span>
     <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
   </div>
 <style>
@@ -1187,27 +1187,43 @@ function familyChart(){if(!sb)return;var ok={},FY='all',DAY=null;try{FY=localSto
 BUILD.family=familyChart;
 /* v4.9 (Dec 2, 2026): Cards viewed by month. Every Cue Card opened (one per card per day, from the Habits Tracker), with SparkBoard as its own line. Same look as Talking to family. */
 function cueLine(){if(!sb)return;
- pageAll(function(){return sb.from('v_cue_card_use').select('day,card').gte('day','2026-01-01').order('day')},function(rows){
+ /* v5.8 Dec 2 2026, Scott: one wide, see-through, smooth ribbon per Cue Card, Jan 1 to Dec 31 2026. Two styles to choose from: Ranked (cards swap places, count inside) and By views (height is views). */
+ pageAll(function(){return sb.from('v_cue_card_use').select('day,card').gte('day','2026-01-01').lte('day','2026-12-31').order('day')},function(rows){
   if(!rows||!rows.length){$('cl-view').innerHTML='<div class="empty">No Cue Card visits loaded. Sign in to see them.</div>';return}
-  var t=today(),all={},sp={};rows.forEach(function(r){var m=r.day.slice(0,7);all[m]=(all[m]||0)+1;if(r.card==='SparkBoard')sp[m]=(sp[m]||0)+1});
-  var ms=[],a=rows[0].day.slice(0,7),y0=+a.slice(0,4),m0=+a.slice(5)-1,b=t.slice(0,7);for(var k=0;;k++){var yy=y0+Math.floor((m0+k)/12),mo=(m0+k)%12+1,key=yy+'-'+('0'+mo).slice(-2);if(key>b)break;ms.push(key)}
-  var W=1100,L=70,R=W-150,T=30,BH=240,H=T+BH+50,mx=Math.max.apply(null,ms.map(function(m){return all[m]||0}))||1;
-  function x(i){return ms.length<2?(L+R)/2:L+i*(R-L)/(ms.length-1)}function yv(v){return T+BH-v/mx*(BH-20)}
-  var g='',L2=[{n:'All Cue Cards',c:'#1f2a44',d:all},{n:'SparkBoard',c:'#ffb000',d:sp,dash:1}];
-  [0,.5,1].forEach(function(f){var v=Math.round(mx*f),yy=yv(v);g+='<line x1="'+L+'" x2="'+R+'" y1="'+yy+'" y2="'+yy+'" stroke="#f1f3f6"/><text class="ax" x="'+(L-10)+'" y="'+(yy+4)+'" text-anchor="end">'+v+'</text>'});
-  g+='<line x1="'+L+'" x2="'+R+'" y1="'+(T+BH)+'" y2="'+(T+BH)+'" stroke="#c9d2dc"/>';
-  ms.forEach(function(m,i){g+='<text class="ax" x="'+x(i)+'" y="'+(T+BH+20)+'" text-anchor="middle">'+MO[+m.slice(5)-1]+(m===b?' (so far)':'')+'</text>'});
-  var part=ms.length>1&&ms[ms.length-1]===b,nf=part?ms.length-1:ms.length,labY=[];
-  L2.forEach(function(s){var pt=function(m,i){return x(i).toFixed(1)+' '+yv(s.d[m]||0).toFixed(1)};
-   g+='<path d="'+ms.slice(0,nf).map(function(m,i){return (i?'L':'M')+pt(m,i)}).join(' ')+'" fill="none" stroke="'+s.c+'" stroke-width="3" stroke-linejoin="round"/>';
-   if(part)g+='<path d="M'+pt(ms[nf-1],nf-1)+' L'+pt(ms[nf],nf)+'" fill="none" stroke="'+s.c+'" stroke-width="2" stroke-dasharray="4 4" opacity=".5"/>';
-   ms.forEach(function(m,i){var v=s.d[m]||0;g+='<circle cx="'+x(i)+'" cy="'+yv(v)+'" r="4.5" fill="#fff" stroke="'+s.c+'" stroke-width="2"/><text class="ann" x="'+x(i)+'" y="'+(yv(v)-10)+'" text-anchor="middle" style="paint-order:stroke;stroke:#fff;stroke-width:3px">'+v+'</text>'});
-   var ly=yv(s.d[ms[nf-1]]||0)+4;labY.forEach(function(o){if(Math.abs(o-ly)<16)ly=o+16});labY.push(ly);g+='<text class="lbl" x="'+(x(nf-1)+(part?0:14))+'" y="'+(part?ly-22:ly)+'" text-anchor="'+(part?'middle':'start')+'" style="fill:'+s.c+';font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px"></text>';});
-  g+=L2.map(function(s,k){return '<g transform="translate('+(R+14)+','+(T+10+k*20)+')"><line x1="0" x2="22" y1="0" y2="0" stroke="'+s.c+'" stroke-width="3"/><text class="lbl" x="30" y="4" style="fill:'+s.c+';font-weight:700">'+s.n+'</text></g>'}).join('');
-  if(part)g+='<text class="ax" x="'+x(nf)+'" y="'+(T+BH+34)+'" text-anchor="middle">dashed: month still running</text>';
-  $('cl-view').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Cue Cards viewed per month, with SparkBoard">'+g+'</svg>';
-  var tot=rows.length,spt=rows.filter(function(r){return r.card==='SparkBoard'}).length,full=ms.filter(function(m){return m!==b}),pk=full.reduce(function(q,m){return (all[m]||0)>(all[q]||0)?m:q},full[0]||ms[0]);
-  $('cl-find').innerHTML='<b>'+tot+' Cue Cards viewed since '+pd(rows[0].day)+', '+spt+' of them SparkBoard ('+Math.round(spt/tot*100)+'%).</b> Busiest month: '+MO[+pk.slice(5)-1]+', '+all[pk]+' cards. Each card counts once a day.'})}
+  var t=today(),b=t.slice(0,7),Y='2026',ms=[];for(var k=1;k<=12;k++)ms.push(Y+'-'+('0'+k).slice(-2));
+  var C={},first={};rows.forEach(function(r){var m=r.day.slice(0,7);(C[r.card]=C[r.card]||{})[m]=(C[r.card][m]||0)+1;if(!first[r.card]||r.day<first[r.card])first[r.card]=r.day});
+  var cards=Object.keys(C).sort(function(a,c){var ta=0,tc=0;for(var m in C[a])ta+=C[a][m];for(m in C[c])tc+=C[c][m];return tc-ta});
+  var PAL=['#5b8fd6','#e0789b','#3fae8a','#e58a52','#8e6cc9','#2fa7c4','#c9a227','#d4606b','#6fae4f','#b07a5a','#4f6fa8','#c77fc0','#5fb3a3','#e0a95a','#8aa0b8','#b5485f','#7a9a3a','#a0704a'],COL={};cards.forEach(function(c,k){COL[c]=c==='SparkBoard'?'#ffb000':PAL[k%PAL.length]});
+  var act=ms.filter(function(m){return m<=b&&cards.some(function(c){return first[c].slice(0,7)<=m})}),a0=act[0];
+  var MODE='rank';try{MODE=localStorage.getItem('yir-cue-ribbon')||'rank'}catch(e){}
+  var W=1180,L=40,R=W-190,T=34;function x(m){return L+((+m.slice(5)-0.5)/12)*(R-L)}
+  function curve(P){var d='M'+P[0][0].toFixed(1)+' '+P[0][1].toFixed(1);for(var q=1;q<P.length;q++){var mx=(P[q-1][0]+P[q][0])/2;d+=' C'+mx.toFixed(1)+' '+P[q-1][1].toFixed(1)+' '+mx.toFixed(1)+' '+P[q][1].toFixed(1)+' '+P[q][0].toFixed(1)+' '+P[q][1].toFixed(1)}return d}
+  function live(c,m){return first[c].slice(0,7)<=m&&m<=b}
+  var g='',H;
+  if(MODE==='rank'){var n=cards.length,RH=Math.max(22,Math.min(30,520/n)),BW=RH*.72;H=T+n*RH+46;var pos={};
+   act.forEach(function(m){var on=cards.filter(function(c){return live(c,m)}).sort(function(p,q){return ((C[q][m]||0)-(C[p][m]||0))||(p<q?-1:1)});on.forEach(function(c,r){(pos[c]=pos[c]||{})[m]=T+r*RH+RH/2})});
+   cards.forEach(function(c){var mm=act.filter(function(m){return pos[c]&&pos[c][m]!=null});if(!mm.length)return;var P=mm.map(function(m){return [x(m),pos[c][m]]}),col=COL[c],tot=0;mm.forEach(function(m){tot+=C[c][m]||0});
+    var tip=esc('<b>'+c+'</b><br>'+mm.map(function(m){return MO[+m.slice(5)-1]+': '+(C[c][m]||0)}).join(' · ')+'<br><small>'+tot+' views since '+pd(first[c])+'</small>');
+    g+='<g class="rib" data-tip="'+tip+'"><path d="'+curve(P)+'" fill="none" stroke="'+col+'" stroke-opacity=".5" stroke-width="'+BW.toFixed(1)+'"/>';
+    mm.forEach(function(m){var v=C[c][m]||0,xx=x(m),yy=pos[c][m];g+='<rect x="'+(xx-13)+'" y="'+(yy-BW/2)+'" width="26" height="'+BW.toFixed(1)+'" rx="4" fill="'+col+'" fill-opacity="'+(v?.85:.25)+'"/><text x="'+xx+'" y="'+(yy+4)+'" text-anchor="middle" style="font:700 11px Roboto,Arial,sans-serif;fill:'+(v?'#fff':'#5f6b7a')+'">'+v+'</text>'});
+    var lm=mm[mm.length-1],fm=mm[0];g+='<text x="'+(x(lm)+20)+'" y="'+(pos[c][lm]+4)+'" style="font:600 11.5px Roboto,Arial,sans-serif;fill:'+col+'">'+esc(c)+'</text>';
+    g+='</g>'})}
+  else{var BH=340;H=T+BH+46;var mx=1;cards.forEach(function(c){act.forEach(function(m){mx=Math.max(mx,C[c][m]||0)})});function yv(v){return T+BH-v/mx*(BH-16)}
+   [0,.5,1].forEach(function(f){var v=Math.round(mx*f),yy=yv(v);g+='<line x1="'+L+'" x2="'+R+'" y1="'+yy+'" y2="'+yy+'" stroke="#eef1f5"/><text class="ax" x="'+(L+2)+'" y="'+(yy-4)+'">'+v+'</text>'});
+   var lab=[];cards.forEach(function(c){var mm=act.filter(function(m){return live(c,m)});if(!mm.length)return;var col=COL[c],P=mm.map(function(m){return [x(m),yv(C[c][m]||0)]}),tot=0;mm.forEach(function(m){tot+=C[c][m]||0});
+    var tip=esc('<b>'+c+'</b><br>'+mm.map(function(m){return MO[+m.slice(5)-1]+': '+(C[c][m]||0)}).join(' · ')+'<br><small>'+tot+' views since '+pd(first[c])+'</small>');
+    var Pf=mm[mm.length-1]===b&&P.length>1?P.slice(0,-1):P,last=Pf[Pf.length-1];
+    g+='<g class="rib" data-tip="'+tip+'"><path d="'+curve(Pf)+'" fill="none" stroke="'+col+'" stroke-opacity=".45" stroke-width="12" stroke-linecap="round"/>'+(Pf!==P?'<path d="'+curve([last,P[P.length-1]])+'" fill="none" stroke="'+col+'" stroke-opacity=".2" stroke-width="6" stroke-dasharray="2 6" stroke-linecap="round"/>':'')+'</g>';lab.push([last[1]+4,c,col,R-8])});
+   lab.sort(function(p,q){return p[0]-q[0]});for(var q=1;q<lab.length;q++)if(lab[q][0]-lab[q-1][0]<13)lab[q][0]=lab[q-1][0]+13;
+   lab.forEach(function(l){g+='<text x="'+(l[3]+14)+'" y="'+l[0]+'" style="font:600 11px Roboto,Arial,sans-serif;fill:'+l[2]+'">'+esc(l[1])+'</text>'});g+='<text class="ax" x="'+x(b)+'" y="'+(T-10)+'" text-anchor="middle">dotted: month still running</text>'}
+  var by=H-30;g+='<line x1="'+L+'" x2="'+R+'" y1="'+by+'" y2="'+by+'" stroke="#c9d2dc"/>';
+  ms.forEach(function(m){g+='<line x1="'+x(m)+'" x2="'+x(m)+'" y1="'+T+'" y2="'+by+'" stroke="#f3f5f8"/><text class="ax" x="'+x(m)+'" y="'+(by+18)+'" text-anchor="middle">'+MO[+m.slice(5)-1]+(m===b?' (so far)':'')+'</text>'});
+  if(a0>ms[0]){var xe=x(a0)-(R-L)/24;g='<rect x="'+L+'" y="'+T+'" width="'+(xe-L)+'" height="'+(by-T)+'" fill="#f6f7f9"/><text class="ax" x="'+((L+xe)/2)+'" y="'+(T+(by-T)/2)+'" text-anchor="middle">Cue Cards not in use yet: first card '+pd(rows[0].day)+'</text>'+g}
+  var seg='<div class="seg" id="cl-mode" role="group" aria-label="Ribbon style" style="margin:0 0 10px"><button type="button" data-cm="rank" aria-pressed="'+(MODE==='rank')+'">Ranked, count inside</button><button type="button" data-cm="views" aria-pressed="'+(MODE!=='rank')+'">Height is views</button></div>';
+  $('cl-view').innerHTML=seg+'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="One ribbon per Cue Card, views per month in 2026">'+g+'</svg>';
+  $('cl-mode').onclick=function(e){var bt=e.target.closest('[data-cm]');if(!bt)return;try{localStorage.setItem('yir-cue-ribbon',bt.dataset.cm)}catch(x){}built.cueline=0;cueLine()};
+  var tot=rows.length,top=cards[0],tt=0;for(var m in C[top])tt+=C[top][m];
+  $('cl-find').innerHTML='<b>'+tot+' Cue Card views in 2026 across '+cards.length+' cards, since '+pd(rows[0].day)+'.</b> Most viewed: '+esc(top)+', '+tt+'. Each ribbon is one card; '+(MODE==='rank'?'the card on top was the most viewed that month, the number is its views.':'the higher the ribbon, the more views that month.')+' Hover a ribbon for its months. Each card counts once a day.'})}
 BUILD.cueline=cueLine;
 
 function show(bar,k){var mod=bar.closest('section');var h2=mod.querySelector('.modh h2'),tb=bar.querySelector('[data-pane="'+k+'"]');if(h2&&tb){if(!h2.dataset.orig)h2.dataset.orig=h2.textContent;h2.textContent=tb.textContent}if(mod.dataset.title!=null&&tb)mod.dataset.title=tb.textContent;[].forEach.call(bar.querySelectorAll('[data-pane]'),function(b){b.setAttribute('aria-selected',b.dataset.pane===k)});
@@ -1491,7 +1507,7 @@ if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',i
 </script>
 
 <div id="yirtip" style="position:fixed;z-index:90;display:none;max-width:260px;background:#1f2a44;color:#fff;font:12.5px/1.4 Roboto,Arial,sans-serif;padding:8px 10px;border-radius:8px;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.18)"></div>
-<style>.blab{font:600 9.5px Roboto,Arial,sans-serif;fill:#5f6b7a;paint-order:stroke;stroke:#fff;stroke-width:3px;letter-spacing:.02em;text-transform:uppercase}#yirtip small{color:#c4cddb}.dot[data-tip],.fdot[data-tip]{cursor:pointer}.dot[data-tip]:hover{stroke:#1f2a44;stroke-width:2}</style>
+<style>.blab{font:600 9.5px Roboto,Arial,sans-serif;fill:#5f6b7a;paint-order:stroke;stroke:#fff;stroke-width:3px;letter-spacing:.02em;text-transform:uppercase}#yirtip small{color:#c4cddb}.dot[data-tip],.fdot[data-tip]{cursor:pointer}.dot[data-tip]:hover{stroke:#1f2a44;stroke-width:2}.rib:hover path{stroke-opacity:.85}.rib{cursor:pointer}</style>
 <script>/* v5.6 rollovers for wheel dots and family dots */
 (function(){var t=document.getElementById('yirtip');document.addEventListener('mouseover',function(e){var d=e.target.closest&&e.target.closest('[data-tip]');if(!d){t.style.display='none';return}t.innerHTML=d.getAttribute('data-tip');t.style.display='block';var r=d.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight;t.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';t.style.top=(r.top-h-10<8?r.bottom+10:r.top-h-10)+'px'});window.addEventListener('scroll',function(){t.style.display='none'},true)})();</script>
 <script>/* v5.7 Dec 2 2026: Connections views inside Social Well-Being. Same site, so the page is shown without its top bar and tab row, opened on the right view, and sized to fit. Full Connections functions keep working. */
