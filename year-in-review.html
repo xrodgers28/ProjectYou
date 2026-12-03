@@ -122,7 +122,7 @@
     <span class="pn-group"><span class="pn-label">Habit Modules</span><span class="pn-links"><a href="habit-modules.html" class="pn-link">Cue Cards</a></span></span>
     <span class="pn-group"><span class="pn-label">Quantified Self</span><span class="pn-links"><a href="qs-dashboard.html" class="pn-link">QS Dashboard</a></span></span>
     <span class="pn-group"><span class="pn-label">Operating System</span><span class="pn-links"><a href="build.html" class="pn-link">Components</a><a href="automated-tracking.html" class="pn-link">Automated<br>Tracking</a><span class="pn-drop"><span class="pn-link pn-dropbtn" tabindex="0">Maps &#9662;</span><span class="pn-menu"><a href="maps.html" class="pn-link">Overview</a><a href="dfd.html" class="pn-link">Data Flow Diagram</a><a href="blueprint.html" class="pn-link">Knowledge Graph</a><a href="knowledge-graph.html" class="pn-link">Interactive Knowledge Graph</a><a href="architecture-map.html" class="pn-link">Architecture Map</a></span></span><a href="mission.html" class="pn-link">Mission<br>Control</a><a href="library.html" class="pn-link">Docs<br>Library</a></span></span>
-    <span class="pn-ver">v5.5</span>
+    <span class="pn-ver">v5.6</span>
     <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
   </div>
 <style>
@@ -232,7 +232,7 @@
       {id:'made',   st:'stats',  m:'What I made',          bg:'#f8eed6',c:6,r:1},
       {id:'away',   st:'a-stats',m:'Days away',            bg:'#e2ecf3',c:3,r:1},
       {id:'people', st:'p-stats',m:'Who I spent time with',bg:'#f6e1e8',c:3,r:1},
-      {id:'sleep',  st:'z-stats',m:'A year of nights',     bg:'#1f3a52',dk:1,c:4,r:1},
+      {id:'sleep',  st:'z-stats',m:'2026 Sleep Patterns',     bg:'#1f3a52',dk:1,c:4,r:1},
       {id:'time',   st:'t-stats',m:'Where my time went',   bg:'#F1BB7E',c:4,r:1},
       {id:'cues',   st:'c-stats',m:'Cue Cards and Mindset',bg:'#7a5cc7',dk:1,c:4,r:1},
       {id:'watched',st:'w-stats',m:'What I watched',       bg:'#e0efe6',c:3,r:1},
@@ -551,7 +551,7 @@ function d2(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
 function pretty(s){var d=d2(s);return MO[d.getMonth()]+' '+d.getDate()}
 function today(){try{if(window.PY&&PY.today){var t=PY.today();if(/^\d{4}-\d{2}-\d{2}$/.test(t))return t}}catch(e){}return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date())}
 function people(){var m={};rows.forEach(function(r){if(r.yir_hidden||String(r.happened_on).slice(0,4)!==YEAR)return;var k=r.person_key||r.person;if(!k)return;
-  var p=m[k]=m[k]||{k:k,name:r.person,circle:'',dates:[],months:{}};if(r.circle&&!p.circle)p.circle=r.circle;p.dates.push(r.happened_on);p.months[d2(r.happened_on).getMonth()]=1});
+  var p=m[k]=m[k]||{k:k,name:r.person,circle:'',dates:[],months:{},ev:{}};if(r.circle&&!p.circle)p.circle=r.circle;p.dates.push(r.happened_on);(p.ev[r.happened_on]=p.ev[r.happened_on]||[]).push({ch:r.channel||r.kind||'',pl:r.place||'',no:r.notes||'',mi:r.mins||0});p.months[d2(r.happened_on).getMonth()]=1});
  return Object.keys(m).map(function(k){var p=m[k];p.dates.sort();p.n=p.dates.length;p.nm=Object.keys(p.months).length;p.last=p.dates[p.dates.length-1];if(CIRC.indexOf(p.circle)<0)p.circle='';return p})}
 function groups(P){return{c:P.filter(function(p){return p.nm>=4}),p:P.filter(function(p){return p.nm>=2&&p.nm<4}),o:P.filter(function(p){return p.nm<2})}}
 function quiet(P){if(YEAR!==NOWY)return[];var t=today();return P.filter(function(p){return p.circle==='inner'&&Math.round((d2(t)-d2(p.last))/864e5)>90})}
@@ -576,7 +576,12 @@ function orbit(){var P=people();if(!P.length)return '<div class="empty">Nothing 
 if(YEAR===NOWY){var tnow=ang(today());g+='<line x1="'+C+'" y1="'+C+'" x2="'+(C+Math.cos(tnow)*(R1+6)).toFixed(1)+'" y2="'+(C+Math.sin(tnow)*(R1+6)).toFixed(1)+'" stroke="#c6d0dc" stroke-dasharray="3 3"/>'}
  P.forEach(function(p,i){var r=R0+i*step,col=CC[p.circle];
   g+='<circle class="ring'+(p.circle==='inner'?' in':'')+'" cx="'+C+'" cy="'+C+'" r="'+r.toFixed(1)+'"><title>'+esc(p.name)+'</title></circle>';
-  p.dates.forEach(function(d){var a=ang(d);g+='<circle class="dot" cx="'+(C+Math.cos(a)*r).toFixed(1)+'" cy="'+(C+Math.sin(a)*r).toFixed(1)+'" r="'+(p.n>=4?4.2:3.4)+'" fill="'+col+'"><title>'+esc(p.name)+' · '+esc(pretty(d))+'</title></circle>'})});
+  p.dates.forEach(function(d,di){var a=ang(d),e=(p.ev[d]||[])[0]||{},tip='<b>'+esc(p.name)+'</b><br>'+esc(pretty(d))+(e.ch?' · '+esc(e.ch):'')+(e.mi?' · '+e.mi+' min':'')+(e.pl?'<br>'+esc(e.pl):'')+(e.no?'<br><i>'+esc(String(e.no).slice(0,90))+'</i>':'')+'<br><small>'+esc(CN[p.circle])+' · time '+(di+1)+' of '+p.n+' this year, across '+p.nm+' month'+(p.nm===1?'':'s')+'</small>';
+   g+='<circle class="dot" data-tip="'+esc(tip)+'" cx="'+(C+Math.cos(a)*r).toFixed(1)+'" cy="'+(C+Math.sin(a)*r).toFixed(1)+'" r="'+(p.n>=4?4.2:3.4)+'" fill="'+col+'"></circle>'})});
+ /* v5.6: what distance from the centre means, labelled on the wheel */
+ var band={};P.forEach(function(p,i){var r=R0+i*step;(band[p.circle]=band[p.circle]||[]).push(r)});
+ CIRC.forEach(function(c){var b=band[c];if(!b)return;var r=(b[0]+b[b.length-1])/2;g+='<text class="blab" x="'+(C-6)+'" y="'+(C-r+3).toFixed(1)+'" text-anchor="end">'+esc(CN[c])+'</text>'});
+ g+='<text class="blab" x="'+(C+6)+'" y="'+(C-R0+4)+'" text-anchor="start">closest</text><text class="blab" x="'+(C+6)+'" y="'+(C-R1+4)+'" text-anchor="start">furthest</text>';
  g+='<circle cx="'+C+'" cy="'+C+'" r="'+(R0*.62).toFixed(1)+'" fill="#1f2a44"/><text class="me" x="'+C+'" y="'+(C+5)+'" style="fill:#fff">Me</text>';
  var G=groups(P),Q=quiet(P).map(function(p){return p.k});
  function chips(L){return L.length?'<div class="pl">'+L.sort(function(a,b){return b.n-a.n}).map(function(p){return '<span'+(Q.indexOf(p.k)>=0?' class="quiet" title="Inner circle, quiet for 90+ days"':'')+'>'+esc(p.name)+'<b>'+p.n+'</b></span>'}).join('')+'</div>':'<div class="pl"><span>No one yet</span></div>'}
@@ -585,7 +590,7 @@ if(YEAR===NOWY){var tnow=ang(today());g+='<line x1="'+C+'" y1="'+C+'" x2="'+(C+M
   +'<h3>Pulses <span>2 or 3 months</span></h3>'+chips(G.p)
   +'<h3>Once <span>a single month</span></h3>'+chips(G.o)
   +'<div class="ckey">'+CIRC.map(function(c){return '<span><i style="background:'+CC[c]+'"></i>'+CN[c]+'</span>'}).join('')+'<span>Pink chip: inner circle, quiet 90+ days</span></div></div></div>'
-  +'<p class="ckey">Each ring is one person, inner circle closest to me. Dots are the days we connected, going clockwise from January.'+(YEAR===NOWY?' The dashed line is today.':'')+'</p>'}
+  +'<p class="ckey"><b>Distance from the centre is how close we are:</b> each ring is one person, inner circle nearest to me, then middle, outer and everyone else; inside a circle, the people I saw most sit closer in. Dots are the days we connected, going clockwise from January.'+(YEAR===NOWY?' The dashed line is today.':'')+'</p>'}
 function edit(){var P=people().sort(function(a,b){return b.n-a.n});if(!P.length)return '<div class="empty">Nothing logged yet.</div>';
  return '<p class="find" style="color:var(--muted)">The x takes a person off the year only. Their visits stay in your Social log. Names come straight from the log, so a duplicate like “Mom &amp; Dad” and “Mom and Dad” is fixed there.</p>'+P.map(function(p){
   return '<div class="row"><span class="dt" style="background:'+CC[p.circle]+'"></span><span class="tx">'+esc(p.name)+'<span class="src" style="color:var(--muted)">'+p.n+' time'+(p.n===1?'':'s')+', last '+esc(pretty(p.last))+'</span></span><button class="ib x" type="button" data-px="'+esc(p.k)+'" aria-label="Take off the year" title="Take off the year">&times;</button></div>'}).join('')}
@@ -598,7 +603,7 @@ document.addEventListener('click',function(e){
  var x=e.target.closest('[data-px]');if(x){var k=x.getAttribute('data-px');setHidden(k,true);last=k;$('p-toastT').textContent='Took “'+k+'” off the year.';$('p-toast').hidden=false;clearTimeout(undoT);undoT=setTimeout(function(){$('p-toast').hidden=true;last=null},8000)}});
 $('p-toastU').addEventListener('click',function(){if(last==null)return;var k=last;last=null;$('p-toast').hidden=true;setHidden(k,false)});
 if(!sb){$('p-view').innerHTML='<div class="empty">Cannot reach your data right now.</div>';return}
-sb.from('connections').select('id,person,person_key,circle,happened_on,superseded,planned,yir_hidden').gte('happened_on','2025-01-01').lt('happened_on',(+NOWY+1)+'-01-01').order('happened_on').then(function(r){
+sb.from('connections').select('id,person,person_key,circle,happened_on,superseded,planned,yir_hidden,channel,place,notes,mins,kind').gte('happened_on','2025-01-01').lt('happened_on',(+NOWY+1)+'-01-01').order('happened_on').then(function(r){
  if(r.error)throw r.error;rows=(r.data||[]).filter(function(x){return !x.superseded&&!x.planned});render()}).catch(function(){$('p-view').innerHTML='<div class="empty">Could not load who you saw. Try again in a moment.</div>'});
 })();
 </script>
@@ -916,7 +921,7 @@ whenSeen($('safaris'),function(){if(!sb)return;Promise.all([
   </section>
   <section class="mod" id="sleep" data-title="Sleep">
     <div class="modh"><div><div class="mn">MODULE</div><h2>Sleep</h2><div class="rng" id="z-rng">Loads when you scroll here</div></div></div>
-    <div class="vtabs" role="tablist" data-mod="sleep"><button type="button" role="tab" data-pane="main" aria-selected="true">A year of nights</button><button type="button" role="tab" data-pane="patterns" aria-selected="false">Sleep patterns</button></div>
+    <div class="vtabs" role="tablist" data-mod="sleep"><button type="button" role="tab" data-pane="main" aria-selected="true">2026 Sleep Patterns</button><button type="button" role="tab" data-pane="patterns" aria-selected="false">2022-Today Sleep History</button></div>
     <div class="vpane" data-pane="main">
     <div class="stats" id="z-stats"></div>
     <p class="find" id="z-find"></p>
@@ -1124,7 +1129,7 @@ var MILE=[
  {id:'max16',d:'2024-05-25',t:'Max turns 16',p:'Max',src:'Family notes: Max born May 25, 2008'}
 ];
 MILE.sort(function(a,b){return a.d<b.d?1:-1});
-function familyChart(){if(!sb)return;var ok={},FY='all';try{FY=localStorage.getItem('yir-fam-yr')||'all'}catch(e){}
+function familyChart(){if(!sb)return;var ok={},FY='all',DAY=null;try{FY=localStorage.getItem('yir-fam-yr')||'all'}catch(e){}
  $('pf-yr').addEventListener('click',function(e){var b=e.target.closest('[data-fy]');if(!b)return;FY=b.dataset.fy;try{localStorage.setItem('yir-fam-yr',FY)}catch(x){}if(rows)draw(rows)});
  function draw(rows0){
   [].forEach.call($('pf-yr').querySelectorAll('[data-fy]'),function(b){b.setAttribute('aria-pressed',b.dataset.fy===FY)});
@@ -1141,16 +1146,22 @@ function familyChart(){if(!sb)return;var ok={},FY='all';try{FY=localStorage.getI
    var ms=[];for(var k=0;k<=span;k++){var yy=ya+Math.floor((ma+k)/12),mo=(ma+k)%12+1,key=yy+'-'+('0'+mo).slice(-2);if(key>=Object.keys(by[p]).sort()[0])ms.push(key)}
    g+='<line x1="'+L+'" x2="'+R+'" y1="'+bot+'" y2="'+bot+'" stroke="#c9d2dc"/>';
    g+='<text class="ax" x="'+(L-6)+'" y="'+(top+18)+'" text-anchor="end">'+mx+'</text><text class="ax" x="'+(L-6)+'" y="'+(bot+4)+'" text-anchor="end">0</text><line x1="'+(L-3)+'" x2="'+L+'" y1="'+(top+14)+'" y2="'+(top+14)+'" stroke="#c9d2dc"/>';
-   g+='<path d="'+ms.map(function(k,j){return (j?'L':'M')+x(k).toFixed(1)+' '+(bot-(by[p][k]||0)/mx*(BH-14)).toFixed(1)}).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="2" stroke-linejoin="round"/>';
+   g+='<path d="'+ms.map(function(k,j){return (j?'L':'M')+x(k).toFixed(1)+' '+(bot-(by[p][k]||0)/mx*(BH-14)).toFixed(1)}).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="'+(DAY?1.2:2)+'" stroke-opacity="'+(DAY?.45:1)+'" stroke-linejoin="round"/>';
+   if(DAY){var dpath='',rings='',f0=ms[0];DAY.forEach(function(r){if(r.person!==p)return;var mk=r.day.slice(0,7);if(mk<f0||mk>b||(FY!=='all'&&r.day.slice(0,4)!==FY))return;
+     var dim=new Date(+mk.slice(0,4),+mk.slice(5),0).getDate(),xd=x(mk)+((+r.day.slice(8)-1)/dim)*((R-L)/span),n=r.texts,st=n?Math.min(3,(BH-22)/n):0;
+     for(var q=0;q<n;q++)dpath+='M'+xd.toFixed(1)+' '+(bot-3-q*st).toFixed(1)+'h0';
+     if(r.calls)rings+='<circle class="fdot" data-tip="'+esc('<b>'+FAM[p].n+'</b><br>'+pd(r.day)+'<br>'+r.calls+' call'+(r.calls>1?'s':'')+', '+Math.round(r.call_minutes)+' min'+(n?'<br>'+n+' texts that day':''))+'" cx="'+xd.toFixed(1)+'" cy="'+(bot-6-n*st).toFixed(1)+'" r="4.5" fill="#fff" stroke="'+c+'" stroke-width="1.8"/>';
+     else if(n)rings+='<rect class="fdot" data-tip="'+esc('<b>'+FAM[p].n+'</b><br>'+pd(r.day)+'<br>'+n+' text'+(n>1?'s':''))+'" x="'+(xd-1.5).toFixed(1)+'" y="'+(bot-4-n*st).toFixed(1)+'" width="3" height="'+(n*st+3).toFixed(1)+'" fill="transparent"/>';});
+    g+='<path d="'+dpath+'" stroke="'+c+'" stroke-opacity=".6" stroke-width="'+(FY==='all'?1.6:2.6)+'" stroke-linecap="round"/>'+rings}
    g+='<circle cx="44" cy="'+(top+BH/2)+'" r="26" fill="'+c+'"/><text x="44" y="'+(top+BH/2+8)+'" text-anchor="middle" style="font:900 22px Roboto,Arial,sans-serif;fill:#fff">'+FAM[p].i+'</text><text class="lbl" x="44" y="'+(top+BH/2+44)+'" text-anchor="middle">'+esc(FAM[p].n)+'</text>';
    var pk=ms.reduce(function(q,k){return (by[p][k]||0)>(by[p][q]||0)?k:q},ms[0]);g+='<text class="ax" x="'+Math.min(x(pk)+6,R-120)+'" y="'+(top+12)+'">Most: '+MO[+pk.slice(5)-1]+' '+pk.slice(0,4)+', '+by[p][pk]+' texts</text>';
    var nth=0;MILE.forEach(function(m){if(!ok[m.id]||m.p!==p||!inR(m))return;var xx=x(m.d.slice(0,7)),yy=bot-(by[p][m.d.slice(0,7)]||0)/mx*(BH-14),ly=top+14+(nth++)*15;g+='<circle cx="'+xx+'" cy="'+yy+'" r="4" fill="#fff" stroke="'+c+'" stroke-width="2"/><line x1="'+xx+'" x2="'+xx+'" y1="'+(ly+3)+'" y2="'+(yy-5)+'" stroke="'+c+'" stroke-width=".8" stroke-dasharray="2 2"/><text class="ann" data-mi="'+m.id+'" x="'+(xx-6)+'" y="'+ly+'" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:3px">'+esc(m.t)+'</text>'})});
   var nb=0;MILE.forEach(function(m){if(!ok[m.id]||m.p||!inR(m))return;var xx=x(m.d.slice(0,7)),rt=xx>R-180;g+='<text class="ann" data-mi="'+m.id+'" x="'+(rt?xx-5:xx+5)+'" y="'+(H-36-(nb++)*14)+'" text-anchor="'+(rt?'end':'start')+'" style="paint-order:stroke;stroke:#fff;stroke-width:3px">'+esc(m.t)+'</text>'});
-  g+='<text class="ax" x="'+(L-6)+'" y="'+(T-6)+'" text-anchor="end">Texts a month</text>';
+  g+='<text class="ax" x="'+(L-6)+'" y="'+(T-6)+'" text-anchor="end">Texts a month</text>'+(DAY?'<g transform="translate('+(R-330)+','+(T-10)+')"><circle cx="0" cy="-4" r="2.2" fill="#6b7685"/><text class="ax" x="7" y="0">one text (stacked per day)</text><circle cx="168" cy="-4" r="4.5" fill="#fff" stroke="#6b7685" stroke-width="1.8"/><text class="ax" x="177" y="0">a call (log starts Sep 24, 2026)</text></g>':'');
   $('pf-view').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Texts per month with family">'+g+'</svg>';
   var y26=String(+b.slice(0,4)),tot={};ppl.forEach(function(p){tot[p]=0;Object.keys(by[p]).forEach(function(k){if(k.slice(0,4)===y26)tot[p]+=by[p][k]})});
   var mxP=ppl.reduce(function(q,p){return tot[p]>tot[q]?p:q},ppl[0]),maxNov=(by.Max||{})[y26+'-11'];
-  $('pf-find').innerHTML='<b>'+ppl.map(function(p){return FAM[p].n+' '+tot[p]}).join(', ')+' texts in '+y26+'.</b> '+(maxNov?'Since Max left for USC in August his line has climbed: '+maxNov+' texts in November'+(maxNov>=Math.max.apply(null,Object.keys(by.Max).map(function(k){return by.Max[k]}))?', his most ever':'')+'. ':'')+'Each line is texts per month, measured against that person’s own busiest month (the number at the top of each lane). Texts are counted, never read. Phone calls join as their own lines once you export your call log.';
+  $('pf-find').innerHTML='<b>'+ppl.map(function(p){return FAM[p].n+' '+tot[p]}).join(', ')+' texts in '+y26+'.</b> '+(maxNov?'Since Max left for USC in August his line has climbed: '+maxNov+' texts in November'+(maxNov>=Math.max.apply(null,Object.keys(by.Max).map(function(k){return by.Max[k]}))?', his most ever':'')+'. ':'')+'Each dot is one text (sent or received), stacked by day; each ring is a call, hover it for the minutes. The faint line is texts per month against that person’s busiest month. Counted from your Mac, never read. Calls go back to Sep 24, 2026, as far as your Mac keeps them.';
   /* v5.3: drafts are ticked, then Save sends them to the chart; saved ones leave the drafts and live in the Milestone List table */
   var box=$('pf-miles'),intro=box.previousElementSibling,drafts=MILE.filter(function(m){return !ok[m.id]}),saved=MILE.filter(function(m){return ok[m.id]});
   if(!box.dataset.wired){box.dataset.wired=1;var lw=document.createElement('div');lw.id='pf-mlw';box.parentNode.appendChild(lw);
@@ -1169,7 +1180,9 @@ function familyChart(){if(!sb)return;var ok={},FY='all';try{FY=localStorage.getI
  var rows=null,pend={};
  function save(){sb.from('yir_settings').upsert({key:'family_milestones',value:ok}).then(function(){})}
  sb.from('yir_settings').select('value').eq('key','family_milestones').maybeSingle().then(function(r){ok=(r&&r.data&&r.data.value)||{};
-  sb.from('family_texts').select('person,month,texts').then(function(q){rows=(q&&!q.error&&q.data)||[];draw(rows)})});}
+  pageAll(function(){return sb.from('family_contact_daily').select('person,day,texts,calls,call_minutes').order('day')},function(dd){
+   if(dd&&dd.length){DAY=dd;var mm={};dd.forEach(function(r){var k=r.person+'|'+r.day.slice(0,7);mm[k]=(mm[k]||0)+r.texts});rows=Object.keys(mm).map(function(k){var a=k.split('|');return {person:a[0],month:a[1],texts:mm[k]}});draw(rows);return}
+   sb.from('family_texts').select('person,month,texts').then(function(q){rows=(q&&!q.error&&q.data)||[];draw(rows)})})});}
 BUILD.family=familyChart;
 /* v4.9 (Dec 2, 2026): Cards viewed by month. Every Cue Card opened (one per card per day, from the Habits Tracker), with SparkBoard as its own line. Same look as Talking to family. */
 function cueLine(){if(!sb)return;
@@ -1203,8 +1216,11 @@ function show(bar,k){var mod=bar.closest('section');var h2=mod.querySelector('.m
  if(window.acFrames)setTimeout(window.acFrames,0);
  try{var st=JSON.parse(localStorage.getItem('yir-tabs2')||'{}');st[bar.dataset.mod]=k;localStorage.setItem('yir-tabs2',JSON.stringify(st))}catch(e){}}
 var saved={};try{saved=JSON.parse(localStorage.getItem('yir-tabs2')||'{}')||{}}catch(e){}
-[].forEach.call(document.querySelectorAll('.vtabs'),function(bar){bar.addEventListener('click',function(e){var b=e.target.closest('[data-pane]');if(b)show(bar,b.dataset.pane)});
- var k=saved[bar.dataset.mod];if(!(k&&bar.querySelector('[data-pane="'+k+'"]'))){var d=bar.querySelector('[aria-selected="true"]');k=d&&d.dataset.pane}if(k)show(bar,k)});
+/* v5.6 Dec 2 2026: one click listener for every tab bar, so bars further down the page (Safaris 2025) work too */
+document.addEventListener('click',function(e){var b=e.target.closest('.vtabs [data-pane]');if(b)show(b.closest('.vtabs'),b.dataset.pane)});
+function initTabs(){[].forEach.call(document.querySelectorAll('.vtabs'),function(bar){if(bar.dataset.ti)return;bar.dataset.ti='1';
+ var k=saved[bar.dataset.mod];if(!(k&&bar.querySelector('[data-pane="'+k+'"]'))){var d=bar.querySelector('[aria-selected="true"]');k=d&&d.dataset.pane}if(k)show(bar,k)})}
+initTabs();document.addEventListener('DOMContentLoaded',initTabs);
 
 /* Sober: the funnel and out of every 100 days, from the Booze Log. The log starts on its first night; the current year runs to today. */
 var soberDone=false;
@@ -1472,6 +1488,10 @@ function init(){
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<script src="nav-config.js"></script><script src="navpatch.js"></script>
-</body>
+
+<div id="yirtip" style="position:fixed;z-index:90;display:none;max-width:260px;background:#1f2a44;color:#fff;font:12.5px/1.4 Roboto,Arial,sans-serif;padding:8px 10px;border-radius:8px;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.18)"></div>
+<style>.blab{font:600 9.5px Roboto,Arial,sans-serif;fill:#5f6b7a;paint-order:stroke;stroke:#fff;stroke-width:3px;letter-spacing:.02em;text-transform:uppercase}#yirtip small{color:#c4cddb}.dot[data-tip],.fdot[data-tip]{cursor:pointer}.dot[data-tip]:hover{stroke:#1f2a44;stroke-width:2}</style>
+<script>/* v5.6 rollovers for wheel dots and family dots */
+(function(){var t=document.getElementById('yirtip');document.addEventListener('mouseover',function(e){var d=e.target.closest&&e.target.closest('[data-tip]');if(!d){t.style.display='none';return}t.innerHTML=d.getAttribute('data-tip');t.style.display='block';var r=d.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight;t.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';t.style.top=(r.top-h-10<8?r.bottom+10:r.top-h-10)+'px'});window.addEventListener('scroll',function(){t.style.display='none'},true)})();</script>
+<script src="nav-config.js"></script><script src="navpatch.js"></script></body>
 </html>
