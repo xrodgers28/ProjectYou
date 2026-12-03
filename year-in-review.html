@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Year In Review · ProjectYou</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
-<!-- year-in-review.html v4.9 (Dec 2, 2026), Scott: new chart in Cue Cards and Mindset, "Cards viewed by month": every Cue Card opened per month with SparkBoard as its own line, in the Talking to family look. The module now has two tabs. Nothing else changed.
+<!-- year-in-review.html v5.0 (Dec 2, 2026), Scott: rail names for the nine Annual Calendar views are now "2026 <name> Log" (2026 Social Log, 2026 Cardio Log...), their page titles match; a module's title now follows its selected tab; Talking to family has an All years / 2026 switch. Nothing else changed.
+     was: year-in-review.html v4.9 (Dec 2, 2026), Scott: new chart in Cue Cards and Mindset, "Cards viewed by month": every Cue Card opened per month with SparkBoard as its own line, in the Talking to family look. The module now has two tabs. Nothing else changed.
      was: year-in-review.html v4.8 (Dec 2, 2026), Scott, Talking to family: 13 more drafted milestones from his Travel Log, Social Log and family notes (2024 to 2026, each shows only once ticked); rolling over a milestone's grey line highlights its words; once any milestone is on the chart the milestone list tucks behind a "2026 Milestone List" link at the bottom. Nothing else changed.
      was: year-in-review.html v4.7 (Dec 2, 2026), Scott: in the left rail, the Sober Curious and Social 2026 views replace the old "Sober curious" and "Who I spent time with" entries (each duplicated its own first tab). Their tabs stay underneath. Nothing else changed.
      was: year-in-review.html v4.6 (Dec 2, 2026), Scott: "How I moved" renamed "Modes of Transport" and moved from Physical Health to Environmental Health. Nothing else changed.
@@ -115,7 +116,7 @@
     <span class="pn-group"><span class="pn-label">Habit Modules</span><span class="pn-links"><a href="habit-modules.html" class="pn-link">Cue Cards</a></span></span>
     <span class="pn-group"><span class="pn-label">Quantified Self</span><span class="pn-links"><a href="qs-dashboard.html" class="pn-link">QS Dashboard</a></span></span>
     <span class="pn-group"><span class="pn-label">Operating System</span><span class="pn-links"><a href="build.html" class="pn-link">Components</a><a href="automated-tracking.html" class="pn-link">Automated<br>Tracking</a><span class="pn-drop"><span class="pn-link pn-dropbtn" tabindex="0">Maps &#9662;</span><span class="pn-menu"><a href="maps.html" class="pn-link">Overview</a><a href="dfd.html" class="pn-link">Data Flow Diagram</a><a href="blueprint.html" class="pn-link">Knowledge Graph</a><a href="knowledge-graph.html" class="pn-link">Interactive Knowledge Graph</a><a href="architecture-map.html" class="pn-link">Architecture Map</a></span></span><a href="mission.html" class="pn-link">Mission<br>Control</a><a href="library.html" class="pn-link">Docs<br>Library</a></span></span>
-    <span class="pn-ver">v4.9</span>
+    <span class="pn-ver">v5.0</span>
     <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
   </div>
 <style>
@@ -523,7 +524,7 @@ sb.from('movies').select('id,title,kind,watched_on,rating,rt_score,poster_url,yi
     <div id="p-view"><div class="empty">Loading who you saw...</div></div>
     <div class="msg" id="p-msg"></div>
     </div>
-    <div class="vpane" data-pane="family" hidden><p class="find" id="pf-find"></p><div class="xchart" id="pf-view"><div class="empty">Loading...</div></div>
+    <div class="vpane" data-pane="family" hidden><div class="seg" role="group" aria-label="Years" id="pf-yr" style="margin:0 0 12px"><button type="button" data-fy="all" aria-pressed="true">All years</button><button type="button" data-fy="2026" aria-pressed="false">2026</button></div><p class="find" id="pf-find"></p><div class="xchart" id="pf-view"><div class="empty">Loading...</div></div>
     <p class="mvlink" style="margin-top:14px"><b>Milestones, drafted from your logs.</b> Tick one to put it on the chart. Faces replace the letters once you approve them.</p><div class="pfm" id="pf-miles"></div></div>
   </section>
 </div>
@@ -1118,23 +1119,27 @@ var MILE=[
  {id:'max16',d:'2024-05-25',t:'Max turns 16',p:'Max',src:'Family notes: Max born May 25, 2008'}
 ];
 MILE.sort(function(a,b){return a.d<b.d?1:-1});
-function familyChart(){if(!sb)return;var ok={};
- function draw(rows){
+function familyChart(){if(!sb)return;var ok={},FY='all';try{FY=localStorage.getItem('yir-fam-yr')||'all'}catch(e){}
+ $('pf-yr').addEventListener('click',function(e){var b=e.target.closest('[data-fy]');if(!b)return;FY=b.dataset.fy;try{localStorage.setItem('yir-fam-yr',FY)}catch(x){}if(rows)draw(rows)});
+ function draw(rows0){
+  [].forEach.call($('pf-yr').querySelectorAll('[data-fy]'),function(b){b.setAttribute('aria-pressed',b.dataset.fy===FY)});
+  var rows=FY==='all'?rows0:rows0.filter(function(r){return r.month.slice(0,4)===FY});
   var by={};rows.forEach(function(r){(by[r.person]=by[r.person]||{})[r.month]=r.texts});
   var ppl=['Mom','Max','Todd'].filter(function(p){return by[p]});if(!ppl.length){$('pf-view').innerHTML='<div class="empty">No family texts loaded. Sign in to see them.</div>';return}
   var all=[];ppl.forEach(function(p){all=all.concat(Object.keys(by[p]))});all.sort();var a=all[0],b=today().slice(0,7);
   var ya=+a.slice(0,4),ma=+a.slice(5)-1,span=(+b.slice(0,4)-ya)*12+(+b.slice(5)-1-ma)||1;
   var W=1100,L=96,R=W-24,BH=118,GAP=26,T=20,H=T+ppl.length*(BH+GAP)+30;function x(m){return L+(((+m.slice(0,4)-ya)*12+(+m.slice(5)-1-ma))/span)*(R-L)}
-  var g='';for(var yr=ya+1;yr<=+b.slice(0,4);yr++){var xx=x(yr+'-01');g+='<line x1="'+xx+'" x2="'+xx+'" y1="'+T+'" y2="'+(H-30)+'" stroke="#f1f3f6"/><text class="ax" x="'+xx+'" y="'+(H-12)+'" text-anchor="middle">'+yr+'</text>'}
-  MILE.forEach(function(m){if(!ok[m.id])return;var xx=x(m.d.slice(0,7));g+='<rect class="msl" data-mi="'+m.id+'" x="'+(xx-3)+'" y="'+T+'" width="6" height="'+(H-50-T)+'" fill="#eef1f5"/><rect class="msh" data-mi="'+m.id+'" x="'+(xx-8)+'" y="'+T+'" width="16" height="'+(H-50-T)+'" fill="transparent" style="cursor:pointer"><title>'+esc(m.t)+'</title></rect>'});
+  var g='';if(FY!=='all'){for(var mi=0;mi<=span;mi++){var mk=ya+'-'+('0'+(ma+mi+1)).slice(-2),xx=x(mk);g+='<line x1="'+xx+'" x2="'+xx+'" y1="'+T+'" y2="'+(H-30)+'" stroke="#f1f3f6"/><text class="ax" x="'+xx+'" y="'+(H-12)+'" text-anchor="middle">'+MO[ma+mi]+'</text>'}}else for(var yr=ya+1;yr<=+b.slice(0,4);yr++){var xx=x(yr+'-01');g+='<line x1="'+xx+'" x2="'+xx+'" y1="'+T+'" y2="'+(H-30)+'" stroke="#f1f3f6"/><text class="ax" x="'+xx+'" y="'+(H-12)+'" text-anchor="middle">'+yr+'</text>'}
+  var inR=function(m){return m.d.slice(0,7)>=a&&m.d.slice(0,7)<=b};
+  MILE.forEach(function(m){if(!ok[m.id]||!inR(m))return;var xx=x(m.d.slice(0,7));g+='<rect class="msl" data-mi="'+m.id+'" x="'+(xx-3)+'" y="'+T+'" width="6" height="'+(H-50-T)+'" fill="#eef1f5"/><rect class="msh" data-mi="'+m.id+'" x="'+(xx-8)+'" y="'+T+'" width="16" height="'+(H-50-T)+'" fill="transparent" style="cursor:pointer"><title>'+esc(m.t)+'</title></rect>'});
   ppl.forEach(function(p,i){var top=T+i*(BH+GAP),bot=top+BH,mx=Math.max.apply(null,Object.keys(by[p]).map(function(k){return by[p][k]})),c=FAM[p].c;
    var ms=[];for(var k=0;k<=span;k++){var yy=ya+Math.floor((ma+k)/12),mo=(ma+k)%12+1,key=yy+'-'+('0'+mo).slice(-2);if(key>=Object.keys(by[p]).sort()[0])ms.push(key)}
    g+='<line x1="'+L+'" x2="'+R+'" y1="'+bot+'" y2="'+bot+'" stroke="#c9d2dc"/>';
    g+='<path d="'+ms.map(function(k,j){return (j?'L':'M')+x(k).toFixed(1)+' '+(bot-(by[p][k]||0)/mx*(BH-14)).toFixed(1)}).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="2" stroke-linejoin="round"/>';
    g+='<circle cx="44" cy="'+(top+BH/2)+'" r="26" fill="'+c+'"/><text x="44" y="'+(top+BH/2+8)+'" text-anchor="middle" style="font:900 22px Roboto,Arial,sans-serif;fill:#fff">'+FAM[p].i+'</text><text class="lbl" x="44" y="'+(top+BH/2+44)+'" text-anchor="middle">'+esc(FAM[p].n)+'</text>';
    var pk=ms.reduce(function(q,k){return (by[p][k]||0)>(by[p][q]||0)?k:q},ms[0]);g+='<text class="ax" x="'+Math.min(x(pk)+6,R-120)+'" y="'+(top+12)+'">Most: '+MO[+pk.slice(5)-1]+' '+pk.slice(0,4)+', '+by[p][pk]+' texts</text>';
-   var nth=0;MILE.forEach(function(m){if(!ok[m.id]||m.p!==p)return;var xx=x(m.d.slice(0,7)),yy=bot-(by[p][m.d.slice(0,7)]||0)/mx*(BH-14),ly=top+14+(nth++)*15;g+='<circle cx="'+xx+'" cy="'+yy+'" r="4" fill="#fff" stroke="'+c+'" stroke-width="2"/><line x1="'+xx+'" x2="'+xx+'" y1="'+(ly+3)+'" y2="'+(yy-5)+'" stroke="'+c+'" stroke-width=".8" stroke-dasharray="2 2"/><text class="ann" data-mi="'+m.id+'" x="'+(xx-6)+'" y="'+ly+'" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:3px">'+esc(m.t)+'</text>'})});
-  var nb=0;MILE.forEach(function(m){if(!ok[m.id]||m.p)return;var xx=x(m.d.slice(0,7)),rt=xx>R-180;g+='<text class="ann" data-mi="'+m.id+'" x="'+(rt?xx-5:xx+5)+'" y="'+(H-36-(nb++)*14)+'" text-anchor="'+(rt?'end':'start')+'" style="paint-order:stroke;stroke:#fff;stroke-width:3px">'+esc(m.t)+'</text>'});
+   var nth=0;MILE.forEach(function(m){if(!ok[m.id]||m.p!==p||!inR(m))return;var xx=x(m.d.slice(0,7)),yy=bot-(by[p][m.d.slice(0,7)]||0)/mx*(BH-14),ly=top+14+(nth++)*15;g+='<circle cx="'+xx+'" cy="'+yy+'" r="4" fill="#fff" stroke="'+c+'" stroke-width="2"/><line x1="'+xx+'" x2="'+xx+'" y1="'+(ly+3)+'" y2="'+(yy-5)+'" stroke="'+c+'" stroke-width=".8" stroke-dasharray="2 2"/><text class="ann" data-mi="'+m.id+'" x="'+(xx-6)+'" y="'+ly+'" text-anchor="end" style="paint-order:stroke;stroke:#fff;stroke-width:3px">'+esc(m.t)+'</text>'})});
+  var nb=0;MILE.forEach(function(m){if(!ok[m.id]||m.p||!inR(m))return;var xx=x(m.d.slice(0,7)),rt=xx>R-180;g+='<text class="ann" data-mi="'+m.id+'" x="'+(rt?xx-5:xx+5)+'" y="'+(H-36-(nb++)*14)+'" text-anchor="'+(rt?'end':'start')+'" style="paint-order:stroke;stroke:#fff;stroke-width:3px">'+esc(m.t)+'</text>'});
   $('pf-view').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Texts per month with family">'+g+'</svg>';
   var y26=String(+b.slice(0,4)),tot={};ppl.forEach(function(p){tot[p]=0;Object.keys(by[p]).forEach(function(k){if(k.slice(0,4)===y26)tot[p]+=by[p][k]})});
   var mxP=ppl.reduce(function(q,p){return tot[p]>tot[q]?p:q},ppl[0]),maxNov=(by.Max||{})[y26+'-11'];
@@ -1178,7 +1183,7 @@ function cueLine(){if(!sb)return;
   $('cl-find').innerHTML='<b>'+tot+' Cue Cards viewed since '+pd(rows[0].day)+', '+spt+' of them SparkBoard ('+Math.round(spt/tot*100)+'%).</b> Busiest month: '+MO[+pk.slice(5)-1]+', '+all[pk]+' cards. Each card counts once a day.'})}
 BUILD.cueline=cueLine;
 
-function show(bar,k){var mod=bar.closest('section');[].forEach.call(bar.querySelectorAll('[data-pane]'),function(b){b.setAttribute('aria-selected',b.dataset.pane===k)});
+function show(bar,k){var mod=bar.closest('section');var h2=mod.querySelector('.modh h2'),tb=bar.querySelector('[data-pane="'+k+'"]');if(h2&&tb){if(!h2.dataset.orig)h2.dataset.orig=h2.textContent;h2.textContent=tb.textContent}if(mod.dataset.title!=null&&tb)mod.dataset.title=tb.textContent;[].forEach.call(bar.querySelectorAll('[data-pane]'),function(b){b.setAttribute('aria-selected',b.dataset.pane===k)});
  [].forEach.call(mod.querySelectorAll('.vpane'),function(p){p.hidden=p.dataset.pane!==k});
  [].forEach.call(mod.querySelectorAll('.seg'),function(sg){if(!sg.closest('.vpane'))sg.style.visibility=k==='main'?'':'hidden'});
  if(BUILD[k]&&!built[k]){built[k]=1;BUILD[k]()}
@@ -1261,47 +1266,47 @@ function workPassion(){if(!sb)return;
 <style>.acf{width:100%;border:0;display:block;min-height:560px;background:#fff}</style>
 <div class="yr" style="padding-top:0">
   <section class="mod" id="cardio" data-title="2026 view: Cardio">
-    <div class="modh"><div><h2>Cardio</h2><div class="rng">Every walk, run and bike ride since tracking began on Jun 21, from your habit log.</div></div></div>
+    <div class="modh"><div><h2>2026 Cardio Log</h2><div class="rng">Every walk, run and bike ride since tracking began on Jun 21, from your habit log.</div></div></div>
     <iframe class="acf" title="Cardio, from the Annual Calendar" data-src="annual-calendar.html?embed=1&cat=cardio"></iframe>
     <p class="mvlink">Lives on the <a href="annual-calendar.html">Annual Calendar</a>. Change it there and this updates.</p>
   </section>
   <section class="mod" id="ysober" data-title="2026 view: Sober Curious">
-    <div class="modh"><div><h2>Sober Curious</h2><div class="rng">Each night you had a drink and how many, from your drink log. Blank days are dry.</div></div></div>
+    <div class="modh"><div><h2>2026 Sober Curious Log</h2><div class="rng">Each night you had a drink and how many, from your drink log. Blank days are dry.</div></div></div>
     <iframe class="acf" title="Sober Curious, from the Annual Calendar" data-src="annual-calendar.html?embed=1&cat=sober"></iframe>
     <p class="mvlink">Lives on the <a href="annual-calendar.html">Annual Calendar</a>. Change it there and this updates.</p>
   </section>
   <section class="mod" id="ysocial" data-title="2026 view: Social">
-    <div class="modh"><div><h2>Social</h2><div class="rng">Every time you saw, called or texted someone, coloured by circle, from your Connections log.</div></div></div>
+    <div class="modh"><div><h2>2026 Social Log</h2><div class="rng">Every time you saw, called or texted someone, coloured by circle, from your Connections log.</div></div></div>
     <iframe class="acf" title="Social, from the Annual Calendar" data-src="annual-calendar.html?embed=1&cat=social"></iframe>
     <p class="mvlink">Lives on the <a href="annual-calendar.html">Annual Calendar</a>. Change it there and this updates.</p>
   </section>
   <section class="mod" id="med" data-title="2026 view: Meditation">
-    <div class="modh"><div><h2>Meditation</h2><div class="rng">Each day you meditated since Aug 15, from your habit log.</div></div></div>
+    <div class="modh"><div><h2>2026 Meditation Log</h2><div class="rng">Each day you meditated since Aug 15, from your habit log.</div></div></div>
     <iframe class="acf" title="Meditation, from the Annual Calendar" data-src="annual-calendar.html?embed=1&cat=med"></iframe>
     <p class="mvlink">Lives on the <a href="annual-calendar.html">Annual Calendar</a>. Change it there and this updates.</p>
   </section>
   <section class="mod" id="ycue" data-title="2026 view: Cue Cards">
-    <div class="modh"><div><h2>Cue Cards</h2><div class="rng">Which Cue Cards you opened each day since Aug 10, one colour per card.</div></div></div>
+    <div class="modh"><div><h2>2026 Cue Cards Log</h2><div class="rng">Which Cue Cards you opened each day since Aug 10, one colour per card.</div></div></div>
     <iframe class="acf" title="Cue Cards, from the Annual Calendar" data-src="annual-calendar.html?embed=1&cat=cue"></iframe>
     <p class="mvlink">Lives on the <a href="annual-calendar.html">Annual Calendar</a>. Change it there and this updates.</p>
   </section>
   <section class="mod" id="ysafari" data-title="2026 view: Safaris">
-    <div class="modh"><div><h2>Safaris</h2><div class="rng">Your trips from TripIt as bars, plus the local safaris in your Safari log.</div></div></div>
+    <div class="modh"><div><h2>2026 Safaris Log</h2><div class="rng">Your trips from TripIt as bars, plus the local safaris in your Safari log.</div></div></div>
     <iframe class="acf" title="Safaris, from the Annual Calendar" data-src="annual-calendar.html?embed=1&cat=safari"></iframe>
     <p class="mvlink">Lives on the <a href="annual-calendar.html">Annual Calendar</a>. Change it there and this updates.</p>
   </section>
   <section class="mod" id="ywoke" data-title="2026 view: What I Woke Up To">
-    <div class="modh"><div><h2>What I Woke Up To</h2><div class="rng">Your morning photo for each day since Sep 4.</div></div></div>
+    <div class="modh"><div><h2>2026 What I Woke Up To Log</h2><div class="rng">Your morning photo for each day since Sep 4.</div></div></div>
     <iframe class="acf" title="What I Woke Up To, from the Annual Calendar" data-src="annual-calendar.html?embed=1&cat=woke"></iframe>
     <p class="mvlink">Lives on the <a href="annual-calendar.html">Annual Calendar</a>. Change it there and this updates.</p>
   </section>
   <section class="mod" id="yrec" data-title="2026 view: Recreation">
-    <div class="modh"><div><h2>Recreation</h2><div class="rng">The movies and shows you watched this year, from your Movies list.</div></div></div>
+    <div class="modh"><div><h2>2026 Recreation Log</h2><div class="rng">The movies and shows you watched this year, from your Movies list.</div></div></div>
     <iframe class="acf" title="Recreation, from the Annual Calendar" data-src="annual-calendar.html?embed=1&cat=rec"></iframe>
     <p class="mvlink">Lives on the <a href="annual-calendar.html">Annual Calendar</a>. Change it there and this updates.</p>
   </section>
   <section class="mod" id="ypurpose" data-title="2026 view: Sense of Purpose">
-    <div class="modh"><div><h2>Sense of Purpose</h2><div class="rng">Each day you noted something that gave you energy, since Oct 3.</div></div></div>
+    <div class="modh"><div><h2>2026 Sense of Purpose Log</h2><div class="rng">Each day you noted something that gave you energy, since Oct 3.</div></div></div>
     <iframe class="acf" title="Sense of Purpose, from the Annual Calendar" data-src="annual-calendar.html?embed=1&cat=purpose"></iframe>
     <p class="mvlink">Lives on the <a href="annual-calendar.html">Annual Calendar</a>. Change it there and this updates.</p>
   </section>
@@ -1380,7 +1385,7 @@ var CATS=[
 {id:'pur',n:'Sense of Purpose',c:'#cf9088',ico:'pywheel',m:['ypurpose','made','time']},
 {id:'men',n:'Mental Fitness',c:'#c6a63f',ico:'bulb',m:['ycue','cues']},
 {id:'emo',n:'Emotional Health',c:'#7d81c2',ico:'energy',m:['med']}];
-var T={cardio:'2026 view: Cardio',ysober:'2026 view: Sober Curious',ysocial:'2026 view: Social',med:'2026 view: Meditation',ycue:'2026 view: Cue Cards',ysafari:'2026 view: Safaris',ywoke:'2026 view: What I Woke Up To',yrec:'2026 view: Recreation',ypurpose:'2026 view: Sense of Purpose',made:'What I made',watched:'What I watched',people:'Social',away:'Days away',moved:'Modes of Transport',sober:'Sober Curious',safaris:'Safaris',cues:'Cue Cards',sleep:'Sleep',time:'Where my time went'};
+var T={cardio:'2026 Cardio Log',ysober:'2026 Sober Curious Log',ysocial:'2026 Social Log',med:'2026 Meditation Log',ycue:'2026 Cue Cards Log',ysafari:'2026 Safaris Log',ywoke:'2026 What I Woke Up To Log',yrec:'2026 Recreation Log',ypurpose:'2026 Sense of Purpose Log',made:'What I made',watched:'What I watched',people:'2026 Social Log',away:'Days away',moved:'Modes of Transport',sober:'2026 Sober Curious Log',safaris:'Safaris',cues:'Cue Cards',sleep:'Sleep',time:'Where my time went'};
 /* v4.7: in the rail, the 2026 calendar views take the place of the old Sober curious and Who I spent time with entries (those duplicated their own first tab). The old modules' tabs stay underneath. */
 var GO={sober:'ysober',people:'ysocial'};
 var cur='cover',acc={},R,C,L,first,wraps,coverEls=[];
