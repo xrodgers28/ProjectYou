@@ -374,7 +374,7 @@ window.PAGE_VERSIONS = {
   "all-lists.html": "v1.3",
   "travel.html": "v1.2",
   "badges.html": "v1.0",
-  "modes-of-transport.html": "v1.16",
+  "modes-of-transport.html": "v1.18",
   "drink-log.html": "v2.0",
   "editors.html": "v1.1",
   "components.html": "v1.1",
