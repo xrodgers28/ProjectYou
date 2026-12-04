@@ -2,14 +2,14 @@
 var acLoad=async function(sb,YEAR){const mmdd=d=>d.slice(5,7)+d.slice(8,10);
   const from=YEAR+"-01-01",to=YEAR+"-12-31";
   const [q,dr,cn,bd]=await Promise.all([
-    sb.from("qs_log").select("tracker,date,minutes").in("tracker",["Walk","Ride","Run","Meditation"]).gte("date",from).lte("date",to).is("retired_at",null).limit(5000),
+    sb.from("qs_log").select("tracker,date,minutes").in("tracker",["Walk","Ride","Run","Meditation","Stretching","Balance","Micro Learning","Learning"]).gte("date",from).lte("date",to).is("retired_at",null).limit(5000),
     sb.from("drink_log").select("day,drinks,why").limit(5000),
     sb.from("connections").select("happened_on,person,social_group,channel,planned,superseded").gte("happened_on",from).lte("happened_on",to).limit(5000),
     sb.from("v_person_birthdays").select("bday_person,bmonth,bday")]);
   for(const r of [q,dr,cn,bd])if(r.error)throw r.error;
-  const sets={walk:new Set(),ride:new Set(),run:new Set(),med:new Set()},map={Walk:"walk",Ride:"ride",Run:"run",Meditation:"med"};let medmins=0;
+  const sets={walk:new Set(),ride:new Set(),run:new Set(),med:new Set(),stretch:new Set(),bal:new Set(),lq:new Set()},map={Walk:"walk",Ride:"ride",Run:"run",Meditation:"med",Stretching:"stretch",Balance:"bal","Micro Learning":"lq",Learning:"lq"};let medmins=0;
   q.data.forEach(r=>{sets[map[r.tracker]].add(mmdd(r.date));if(r.tracker==="Meditation")medmins+=+r.minutes||0;});
-  window.D={walk:[...sets.walk].join(" "),ride:[...sets.ride].join(" "),run:[...sets.run].join(" "),med:[...sets.med].join(" "),medmins};
+  window.D={walk:[...sets.walk].join(" "),ride:[...sets.ride].join(" "),run:[...sets.run].join(" "),med:[...sets.med].join(" "),medmins,stretch:[...sets.stretch].join(" "),bal:[...sets.bal].join(" "),lq:[...sets.lq].join(" ")};
   window.DRK={};dr.data.forEach(r=>{DRK[r.day]={n:r.drinks==null?null:+r.drinks,why:r.why||""};});window.acDrank=r=>!!r&&(r.n==null||r.n>0);window.DRINK={};Object.keys(DRK).forEach(d=>{if(d.slice(0,4)==String(YEAR)&&acDrank(DRK[d]))DRINK[mmdd(d)]=DRK[d].n==null?"?":DRK[d].n;});
   const dn=await sb.from("drink_notes").select("day,note,approx_day").limit(5000);if(dn.error)throw dn.error;window.DNOTE={};dn.data.forEach(r=>{(DNOTE[r.day]=DNOTE[r.day]||[]).push(r.note+(r.approx_day?" (date approximate)":""));});
   window.SOC=cn.data.filter(r=>!r.planned&&!r.superseded).map(r=>[mmdd(r.happened_on),r.person,(r.social_group||"").replace("no group yet",""),r.channel||""]).sort((a,b)=>a[0]<b[0]?-1:1);
@@ -21,13 +21,15 @@ var acLoad=async function(sb,YEAR){const mmdd=d=>d.slice(5,7)+d.slice(8,10);
     sb.from("photo_shots").select("day,path").eq("series","wiwut").gte("day",from).lte("day",to).limit(1000),
     sb.from("energy_notes").select("day,text").gte("day",from).lte("day",to).limit(2000),
     sb.from("movies").select("title,kind,watched_on").gte("watched_on",from).lte("watched_on",to).limit(1000)]);
+  const ll=await sb.from("learning_log").select("happened_on,what,minutes,kind").gte("happened_on",from).lte("happened_on",to).limit(2000);if(ll.error)throw ll.error;
   for(const r of [cu,tr,sl,ph,en,mv])if(r.error)throw r.error;
   window.X={cue:cu.data.map(r=>[mmdd(r.day),r.card]),
     trips:tr.data.map(r=>({name:r.name||"",loc:r.location||"",from:r.start_day<from?"0101":mmdd(r.start_day),to:r.end_day>to?"1231":mmdd(r.end_day)})),
     safari:sl.data.map(r=>[mmdd(r.happened_on),r.place||r.town||"Safari",r.kind||""]),
     woke:ph.data.map(r=>[mmdd(r.day),r.path]),
     energy:en.data.map(r=>[mmdd(r.day),r.text||""]),
-    movies:mv.data.map(r=>[mmdd(r.watched_on),r.title||"",/tv|show|series/i.test(r.kind||"")?"show":"mov"])};
+    movies:mv.data.map(r=>[mmdd(r.watched_on),r.title||"",/game/i.test(r.kind||"")?"game":/tv|show|series/i.test(r.kind||"")?"show":"mov"]),
+    learn:ll.data.map(r=>[mmdd(r.happened_on),r.what||r.kind||"Learning",+r.minutes||0])};
 };
 /* Annual Calendar settings: one entry per Life Logging Category.
    To add or change a category, edit this file only. The template (annual-calendar.html) holds no category names.
@@ -74,6 +76,12 @@ var CATS=[
    add(c,"0401","note",{t:"Start allergy season"});add(c,"0607","note",{t:"End allergy season"});}},
  {id:"med",live:1,legend:{bd:"plain",yr:"line"},name:"Meditation",section:"Emotional Health",type:"Habit",g:"@lotus",field:"grey",start:"0815",source:"Master Habit Tracker",unit:"meditations",
   layers:[{id:"med",name:"Meditation",g:"@lotus",c:"#7a7a7a",kind:"icon"}],build(c){c.mins=D.medmins;S(D.med).forEach(k=>add(c,k,"med"));}},
+ {id:"stab",live:1,legend:{bd:"plain",yr:"cols"},name:"Stability",section:"Physical Health",type:"Habit",g:"#🤸",field:"grey",start:"0101",source:"Master Habit Tracker",unit:"stability days",
+  layers:[{id:"stretch",name:"Stretching",g:"#🤸",c:"#7a7a7a",kind:"icon"},{id:"bal",name:"Balance",g:"#⚖️",c:"#7a7a7a",kind:"icon"}],
+  build(c){S(D.stretch).forEach(k=>add(c,k,"stretch"));S(D.bal).forEach(k=>add(c,k,"bal"));}},
+ {id:"learn",live:1,legend:{bd:"plain",yr:"cols"},name:"Learning",section:"Mental Fitness",type:"Log",g:"#📚",field:"white",start:"0101",source:"Learning Log and Micro Learning ticks",unit:"learning days",
+  layers:[{id:"lesson",name:"Learning Log",g:"#📚",c:"#2f78c4",kind:"icon"},{id:"micro",name:"Micro Learning",g:"#💡",c:"#7a7a7a",kind:"icon"}],
+  build(c){const lg=new Set();X.learn.filter(m=>m[0]<=TODAY).forEach(([k,t,mi])=>{lg.add(k);add(c,k,"lesson",{t});});S(D.lq).forEach(k=>{if(!lg.has(k))add(c,k,"micro");});}},
  {id:"cue",live:1,legend:{bd:"bars",yr:"plain"},name:"Cue Cards",section:"Mental Fitness",type:"Habit",g:"sq",field:"white",start:"0810",source:"Cue Cards visits",unit:"days on the Cue Cards",crowd:"pips",nopdf:1,
   cards:{"AI Workout":"ai","Atomic Habits":"ah","Things Worth Knowing":"twk","Takeaways":"take","Wait, Really?!":"wr","Repeat After Me":"ram","Photo Booth":"pb","SparkBoard":"spark"},
   layers:[["ai","AI Workout","#2f6fb0"],["ah","Atomic Habits","#3f8f6a"],["twk","Things Worth Knowing","#8a5a2b"],["take","Takeaways","#8a5fb0"],["wr","Wait, Really?!","#c05f7a"],["ram","Repeat After Me","#4a9aa8"],["pb","Photo Booth","#6b6b6b"],["spark","SparkBoard","#ffb000"],["other","Other cards","#b9c1cb"]].map(([id,name,c])=>({id,name,g:"sq",c,kind:"icon"})),
@@ -94,8 +102,8 @@ var CATS=[
   thumb:p=>`#ccc url(https://arnjntspmrhigodlssbn.supabase.co/storage/v1/render/image/public/photobooth/${encodeURI(p)}?width=96&height=96&resize=cover) center/cover`,
   build(c){const away=new Set();CATS.find(x=>x.id==="safari").spans.filter(s=>s.l!=="local").forEach(s=>span(s.from,s.to).slice(1).forEach(k=>away.add(k)));
    const seen=new Set();X.woke.forEach(([k,p])=>{if(seen.has(k)||k>TODAY)return;seen.add(k);add(c,k,away.has(k)?"away":"home",{c:c.thumb(p)});});}},
- {id:"rec",live:1,legend:{bd:"plain",yr:"plain"},name:"Recreation",section:"Recreational Health",type:"Log",g:"@puzzle",field:"white",start:"0101",source:"Movies list",unit:"movies and shows watched",
-  layers:[{id:"mov",name:"Movies",g:"@popcorn",c:"#9a9a9a",kind:"label"},{id:"show",name:"Shows",g:"@popcorn",c:"#5d8fb8",kind:"label"}],
+ {id:"rec",live:1,legend:{bd:"plain",yr:"plain"},name:"Recreation",section:"Recreational Health",type:"Log",g:"@puzzle",field:"white",start:"0101",source:"Movies list",unit:"movies, shows and games",
+  layers:[{id:"mov",name:"Movies",g:"@popcorn",c:"#9a9a9a",kind:"label"},{id:"show",name:"Shows",g:"@popcorn",c:"#5d8fb8",kind:"label"},{id:"game",name:"Games",g:"#🃏",c:"#3a8f5c",kind:"label"}],
   build(c){X.movies.filter(m=>m[0]<=TODAY).forEach(([k,t,l])=>add(c,k,l,{t}));}},
  {id:"purpose",live:1,legend:{bd:"plain",yr:"plain"},name:"Sense of Purpose",section:"Sense of Purpose",type:"Log",g:"@bolt",field:"white",start:"1003",source:"What gave me energy notes",unit:"days that gave me energy",
   layers:[{id:"energy",name:"Days that gave me energy",g:"@bolt",c:"#111",kind:"icon"}],
@@ -146,6 +154,16 @@ var LEG={
    items:c.layers.map(l=>({i:gl(l.g,l.c),n:cn(c,l.id),l:l.name,c:l.c,cnt:1})),tail:[d.length-on.length,"No exercise"],
    yrs:[["2024",220],["2025",175],["2026",on.length]],
    xt:[`Longest run: <b>${r.b} days</b> in a row`,`Busiest month: <b>${MF[t]}</b> (${tn} days)`,`<b>${Math.round(on.length/d.length*100)}%</b> of days since tracking began`,`Walk and bike on the same day: <b>${both}</b> times`,`Most active weekday: <b>${WD[topOf(wd)[0]]}</b>`,`Longest bike run: <b>${rb.b} days</b> in a row`]};},
+ stab(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),r=runs(d,k=>hasAny(c,k)),st=cn(c,"stretch"),ba=cn(c,"bal"),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by),last=on[on.length-1];
+  return {big:[on.length,"Stability days","stretching and balance"],
+   items:[{i:gl("#🤸","#7a7a7a"),n:st,l:"Stretching",c:"#7a7a7a",cnt:1},{i:gl("#⚖️","#7a7a7a"),n:ba,l:"Balance",c:"#7a7a7a",cnt:1}],
+   yrs:[["2024",91],["2025",46],["2026",on.length]],
+   xt:[`Against 2025 (46): <b>${on.length>=46?(on.length-46)+" ahead":(46-on.length)+" behind"}</b>`,on.length?`Busiest month: <b>${MF[t]}</b> (${tn} days)`:`<b>Nothing logged</b> yet this year`,`Longest run: <b>${r.b} day${r.b==1?"":"s"}</b> in a row`,last?`Last one: <b>${nice(last).replace(/, \d{4}$/,"")}</b>`:"",`Logged in the Master Habit Tracker`].filter(Boolean)};},
+ learn(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),ls=cn(c,"lesson"),mi=cn(c,"micro"),mins=X.learn.reduce((a,m)=>a+m[2],0),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by),last=X.learn[X.learn.length-1];
+  return {big:[on.length,"Learning days","Learning Log and Micro Learning"],
+   items:[{i:gl("#📚","#2f78c4"),n:ls,l:"Learning Log",c:"#2f78c4",cnt:1},{i:gl("#💡","#7a7a7a"),n:mi,l:"Micro Learning",c:"#7a7a7a",cnt:1},{i:"",n:mins,l:"Minutes logged"}],
+   yrs:[["2025",91],["2026",on.length]],
+   xt:[`Against 2025 (91 micro moments): <b>${on.length>=91?(on.length-91)+" ahead":(91-on.length)+" behind"}</b>`,on.length?`Busiest month: <b>${MF[t]}</b> (${tn} days)`:`<b>Nothing logged</b> yet this year`,last?`Latest: <b>${String(last[1]).replace(/[<>&]/g,"").slice(0,40)}</b>`:"",`A day counts once, even with both a log and a tick`].filter(Boolean)};},
  med(c){const n=cn(c,"med"),d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),r=runs(d,k=>hasAny(c,k)),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
   const wd=Array(7).fill(0);on.forEach(k=>wd[wday(k)]++);const l30=d.slice(-30).filter(k=>hasAny(c,k)).length,L=c.layers[0];
   return {big:[n,"Meditations","tracking began "+nice(c.start).replace(/, \d{4}$/,"")],
@@ -178,12 +196,12 @@ var LEG={
    xt:[`<b>${d.filter(k=>hasAny(c,k)).length} days</b> of the year with something on`,bg?`Busiest group: <b>${bg.l.name}</b> (${bg.n})`:"",`Busiest month${tops.length>1?"s":""}: <b>${tops.join(" and ")}</b> (${mm}${tops.length>1?" each":""})`,Object.entries(ch).sort((a,b)=>b[1]-a[1]).map(e=>`${e[0]} <b>${e[1]}</b>`).join(", ").replace(/^./,s=>s.toUpperCase()),pp?`Most seen: <b>${pp[0]}</b> (${pp[1]})`:"",`Most social day: <b>${WD[topOf(wd)[0]]}</b>`].filter(Boolean)};}};
 
 Object.assign(LEG,{
- rec(c){const d=span(c.start,TODAY),all=[];d.forEach(k=>(c.marks[k]||[]).forEach(m=>all.push([k,m])));const mv=all.filter(x=>x[1].l==="mov").length,sh=all.filter(x=>x[1].l==="show").length,by=Array(12).fill(0);all.forEach(x=>by[+x[0].slice(0,2)-1]++);const [t,tn]=topOf(by);
+ rec(c){const d=span(c.start,TODAY),all=[];d.forEach(k=>(c.marks[k]||[]).forEach(m=>all.push([k,m])));const mv=all.filter(x=>x[1].l==="mov").length,sh=all.filter(x=>x[1].l==="show").length,gm=all.filter(x=>x[1].l==="game").length,by=Array(12).fill(0);all.forEach(x=>by[+x[0].slice(0,2)-1]++);const [t,tn]=topOf(by);
   const wd=Array(7).fill(0);all.forEach(x=>wd[wday(x[0])]++);const last=all[all.length-1],dbl=Object.keys(c.marks).filter(k=>c.marks[k].length>1).length,esc=s=>String(s).replace(/[<>&]/g,"");
-  return {big:[all.length,"Watched","movies and shows"],
-   items:[{i:gl("@popcorn","#9a9a9a"),n:mv,l:"Movies",c:"#9a9a9a",cnt:1},{i:gl("@popcorn","#5d8fb8"),n:sh,l:"Shows",c:"#5d8fb8",cnt:1}],
+  return {big:[all.length,gm?"Watched and played":"Watched",gm?"movies, shows and games":"movies and shows"],
+   items:[{i:gl("@popcorn","#9a9a9a"),n:mv,l:"Movies",c:"#9a9a9a",cnt:1},{i:gl("@popcorn","#5d8fb8"),n:sh,l:"Shows",c:"#5d8fb8",cnt:1},{i:gl("#🃏","#3a8f5c"),n:gm,l:"Games",c:"#3a8f5c",cnt:1}],
    yrs:[["2026",all.length]],
-   xt:[`Busiest month: <b>${MF[t]}</b> (${tn})`,`Most common night: <b>${WD[topOf(wd)[0]]}</b>`,`Double bills: <b>${dbl}</b> night${dbl==1?"":"s"} with two`,last?`Latest: <b>${esc(last[1].t)}</b> (${nice(last[0]).replace(/, \d{4}$/,"")})`:"",`One every <b>${Math.round(d.length/(all.length||1))} days</b> on average`,`Games and live events: <b>not logged yet</b>`].filter(Boolean)};},
+   xt:[`Busiest month: <b>${MF[t]}</b> (${tn})`,`Most common night: <b>${WD[topOf(wd)[0]]}</b>`,`Double bills: <b>${dbl}</b> night${dbl==1?"":"s"} with two`,last?`Latest: <b>${esc(last[1].t)}</b> (${nice(last[0]).replace(/, \d{4}$/,"")})`:"",`One every <b>${Math.round(d.length/(all.length||1))} days</b> on average`,(gm?`Games played: <b>${gm}</b>`:`Games: <b>none logged yet</b>, add them on the Movies board`)].filter(Boolean)};},
  cue(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),r=runs(d,k=>hasAny(c,k)),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
   const per=on.map(k=>marks(c,k).length),tot=per.reduce((a,b)=>a+b,0),L=c.layers.map(l=>[l,cn(c,l.id)]),top=L.slice().sort((a,b)=>b[1]-a[1])[0],l7=d.slice(-7).filter(k=>hasAny(c,k)).length;
   return {big:[on.length,"Days on the Cue Cards","since "+nice(c.start).replace(/, \d{4}$/,"")],
