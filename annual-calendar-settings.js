@@ -21,6 +21,7 @@ var acLoad=async function(sb,YEAR){const mmdd=d=>d.slice(5,7)+d.slice(8,10);
     sb.from("photo_shots").select("day,path").eq("series","wiwut").gte("day",from).lte("day",to).limit(1000),
     sb.from("energy_notes").select("day,text").gte("day",from).lte("day",to).limit(2000),
     sb.from("movies").select("title,kind,watched_on").gte("watched_on",from).lte("watched_on",to).limit(1000)]);
+  const hl=await sb.from("health_log").select("day,end_day,kind,label").order("day").limit(5000);if(hl.error)throw hl.error;window.HL=hl.data;
   const ll=await sb.from("learning_log").select("happened_on,what,minutes,kind").gte("happened_on",from).lte("happened_on",to).limit(2000);if(ll.error)throw ll.error;
   for(const r of [cu,tr,sl,ph,en,mv])if(r.error)throw r.error;
   window.X={cue:cu.data.map(r=>[mmdd(r.day),r.card]),
@@ -67,20 +68,26 @@ var CATS=[
     const f=d=>MF[+d.slice(5,7)-1]+" "+(+d.slice(8,10))+", "+d.slice(0,4);
     return {head:["Date","Drinks","Why","Notes"],rows:ds.map(d=>{const r=DRK[d];return {y:d.slice(0,4),k:d.slice(5,7)+d.slice(8,10),
       cells:[f(d),acDrank(r)?(r.n==null?"?":r.n):'<span style="color:#1e8e5a;font-weight:500">Dry</span>',r&&r.why?esc(r.why):'<span style="color:#bbb">no reason yet</span>',(DNOTE[d]||[]).filter(x=>!(r&&r.why&&r.why.includes(x.replace(" (date approximate)","")))).map(esc).join("<br>")]};})};}},
- {id:"prev",name:"Preventative Health",section:"Physical Health",type:"Log",g:"@steth2",field:"white",cell:"#ecf6fc",start:"0101",source:"Health notes",unit:"days with something logged",sample:1,
-  layers:[{id:"season",name:"Allergy season",c:"#f3c9cc",kind:"band"},{id:"nerve",name:"Pinched nerve",c:"#c9c9c9",kind:"thread"},{id:"meds",name:"Allergy meds",g:"@meds",c:"#333",kind:"icon"},{id:"mig",name:"Migraine",g:"@mig",c:"#333",kind:"icon"},{id:"cold",name:"Cold",g:"@cold",c:"#333",kind:"icon"},{id:"ther",name:"Therapist",g:"@couch",c:"#1ea81e",box:"#1ea81e",kind:"icon"},{id:"doc",name:"Doctor",g:"@steth",c:"#1ea81e",box:"#1ea81e",kind:"icon"},{id:"den",name:"Dentist",g:"@tooth",c:"#1ea81e",box:"#1ea81e",kind:"icon"},{id:"note",name:"Notes",c:"#777",kind:"note"}],
-  build(c){c.spans=[{l:"season",from:"0401",to:"0607"},{l:"nerve",from:"0811",to:"0915",label:"Pinched nerve"}];
-   span("0402","0606").forEach((k,i)=>{if(i%3==0||i%7==2)add(c,k,"meds");});
-   "0122 0326 0605 0619 0709 0906 1118".split(" ").forEach(k=>add(c,k,"mig"));"0201 1121 1122 1123".split(" ").forEach(k=>add(c,k,"cold"));
-   "0513 0520 0605 0613 0622 0814 0902".split(" ").forEach(k=>add(c,k,"ther"));add(c,"1114","doc");add(c,"1108","den");
-   add(c,"0401","note",{t:"Start allergy season"});add(c,"0607","note",{t:"End allergy season"});}},
+ {id:"prev",live:1,legend:{bd:"tiles",yr:"cols"},name:"Preventative Health",section:"Physical Health",type:"Log",g:"@steth2",field:"white",cell:"#ecf6fc",start:"0101",source:"Health log",unit:"days with something logged",
+  years:["2025","2026"],
+  layers:[{id:"season",name:"Allergy season",c:"#f3c9cc",kind:"band"},{id:"nerve",name:"Pinched nerve",c:"#c9c9c9",kind:"thread"},{id:"asthmaspan",name:"Asthma",c:"#cfd8de",kind:"bar"},{id:"sadspan",name:"Seasonal Affective Disorder",c:"#cdd3f0",kind:"bar"},
+   {id:"meds",name:"Allergy meds",g:"@allergy",c:"#333",kind:"icon"},{id:"mig",name:"Migraine",g:"@mig",c:"#333",kind:"icon"},{id:"cold",name:"Cold",g:"@cold",c:"#333",kind:"icon"},{id:"dizzy",name:"Dizzy",g:"@dizzy",c:"#333",kind:"icon"},{id:"itch",name:"Itch",g:"@itch",c:"#333",kind:"icon"},{id:"asthma",name:"Asthma flare",g:"@asthma",c:"#333",kind:"icon"},{id:"sad",name:"SAD low",g:"@sad",c:"#333",kind:"icon"},
+   {id:"adhdmed",name:"ADHD meds change",g:"@adhd",c:"#333",kind:"icon"},{id:"sadlamp",name:"SAD lamp",g:"@sadlamp",c:"#333",kind:"icon"},{id:"dst",name:"Clocks change",g:"@dst",c:"#333",kind:"icon"},
+   {id:"doc",name:"Doctor",g:"@steth",c:"#1ea81e",box:"#1ea81e",kind:"icon"},{id:"den",name:"Dentist",g:"@tooth",c:"#1ea81e",box:"#1ea81e",kind:"icon"},{id:"eye",name:"Eye doctor",g:"@eye",c:"#1ea81e",box:"#1ea81e",kind:"icon"},{id:"adhddoc",name:"ADHD doctor",g:"@adhd",c:"#1ea81e",box:"#1ea81e",kind:"icon"},
+   {id:"ther",name:"Therapist",g:"@couch",c:"#1ea81e",box:"#1ea81e",kind:"icon"},{id:"skin",name:"Skin doctor",g:"@skin",c:"#1ea81e",box:"#1ea81e",kind:"icon"},{id:"allergydoc",name:"Allergy doctor",g:"@nosedoc",c:"#1ea81e",box:"#1ea81e",kind:"icon"},
+   {id:"note",name:"Notes",c:"#777",kind:"note"}],
+  visits:["doc","den","eye","adhddoc","ther","skin","allergydoc"],
+  build(c){const y=window.ACY&&ACY!=="All"?ACY:String(YEAR),md=d=>d.slice(5,7)+d.slice(8,10),ids=c.layers.map(l=>l.id);
+   (window.HL||[]).filter(r=>r.day.slice(0,4)===y&&ids.includes(r.kind)).forEach(r=>{const k=md(r.day);if(k>TODAY)return;
+    if(r.end_day){const e=r.end_day.slice(0,4)>y?"1231":md(r.end_day);c.spans.push({l:r.kind,from:k,to:e<TODAY?e:TODAY,label:r.label||""});}
+    else add(c,k,r.kind,r.label?{t:r.label}:null);});}},
  {id:"med",live:1,legend:{bd:"plain",yr:"line"},name:"Meditation",section:"Emotional Health",type:"Habit",g:"@lotus",field:"grey",start:"0815",source:"Master Habit Tracker",unit:"meditations",
   layers:[{id:"med",name:"Meditation",g:"@lotus",c:"#7a7a7a",kind:"icon"}],build(c){c.mins=D.medmins;S(D.med).forEach(k=>add(c,k,"med"));}},
- {id:"stab",live:1,legend:{bd:"plain",yr:"cols"},name:"Stability",section:"Physical Health",type:"Habit",g:"#🤸",field:"grey",start:"0101",source:"Master Habit Tracker",unit:"stability days",
-  layers:[{id:"stretch",name:"Stretching",g:"#🤸",c:"#7a7a7a",kind:"icon"},{id:"bal",name:"Balance",g:"#⚖️",c:"#7a7a7a",kind:"icon"}],
+ {id:"stab",live:1,legend:{bd:"plain",yr:"cols"},name:"Stability",section:"Physical Health",type:"Habit",g:"@stab",field:"grey",start:"0904",source:"Master Habit Tracker",unit:"stability days",
+  layers:[{id:"stretch",name:"Stretching",g:"@stab",c:"#7a7a7a",kind:"icon"},{id:"bal",name:"Balance",g:"@stab!",c:"#4a90c2",kind:"icon"}],
   build(c){S(D.stretch).forEach(k=>add(c,k,"stretch"));S(D.bal).forEach(k=>add(c,k,"bal"));}},
- {id:"learn",live:1,legend:{bd:"plain",yr:"cols"},name:"Learning",section:"Mental Fitness",type:"Log",g:"#📚",field:"white",start:"0101",source:"Learning Log and Micro Learning ticks",unit:"learning days",
-  layers:[{id:"lesson",name:"Learning Log",g:"#📚",c:"#2f78c4",kind:"icon"},{id:"micro",name:"Micro Learning",g:"#💡",c:"#7a7a7a",kind:"icon"}],
+ {id:"learn",live:1,legend:{bd:"plain",yr:"cols"},name:"Learning",section:"Mental Fitness",type:"Log",g:"@learn",field:"white",start:"0810",source:"Learning Log and Micro Learning ticks",unit:"learning days",
+  layers:[{id:"lesson",name:"Learning Log",g:"@learn",c:"#9a9a9a",kind:"label"},{id:"micro",name:"Micro Learning",g:"@micro",c:"#7a7a7a",kind:"icon"}],
   build(c){const lg=new Set();X.learn.filter(m=>m[0]<=TODAY).forEach(([k,t,mi])=>{lg.add(k);add(c,k,"lesson",{t});});S(D.lq).forEach(k=>{if(!lg.has(k))add(c,k,"micro");});}},
  {id:"cue",live:1,legend:{bd:"bars",yr:"plain"},name:"Cue Cards",section:"Mental Fitness",type:"Habit",g:"sq",field:"white",start:"0810",source:"Cue Cards visits",unit:"days on the Cue Cards",crowd:"pips",nopdf:1,
   cards:{"AI Workout":"ai","Atomic Habits":"ah","Things Worth Knowing":"twk","Takeaways":"take","Wait, Really?!":"wr","Repeat After Me":"ram","Photo Booth":"pb","SparkBoard":"spark"},
@@ -103,7 +110,7 @@ var CATS=[
   build(c){const away=new Set();CATS.find(x=>x.id==="safari").spans.filter(s=>s.l!=="local").forEach(s=>span(s.from,s.to).slice(1).forEach(k=>away.add(k)));
    const seen=new Set();X.woke.forEach(([k,p])=>{if(seen.has(k)||k>TODAY)return;seen.add(k);add(c,k,away.has(k)?"away":"home",{c:c.thumb(p)});});}},
  {id:"rec",live:1,legend:{bd:"plain",yr:"plain"},name:"Recreation",section:"Recreational Health",type:"Log",g:"@puzzle",field:"white",start:"0101",source:"Movies list",unit:"movies, shows and games",
-  layers:[{id:"mov",name:"Movies",g:"@popcorn",c:"#9a9a9a",kind:"label"},{id:"show",name:"Shows",g:"@popcorn",c:"#5d8fb8",kind:"label"},{id:"game",name:"Games",g:"#🃏",c:"#3a8f5c",kind:"label"}],
+  layers:[{id:"mov",name:"Movies",g:"@popcorn",c:"#9a9a9a",kind:"label"},{id:"show",name:"Shows",g:"@popcorn",c:"#5d8fb8",kind:"label"},{id:"game",name:"Games",g:"@cards",c:"#333",kind:"label"}],
   build(c){X.movies.filter(m=>m[0]<=TODAY).forEach(([k,t,l])=>add(c,k,l,{t}));}},
  {id:"purpose",live:1,legend:{bd:"plain",yr:"plain"},name:"Sense of Purpose",section:"Sense of Purpose",type:"Log",g:"@bolt",field:"white",start:"1003",source:"What gave me energy notes",unit:"days that gave me energy",
   layers:[{id:"energy",name:"Days that gave me energy",g:"@bolt",c:"#111",kind:"icon"}],
@@ -156,14 +163,23 @@ var LEG={
    xt:[`Longest run: <b>${r.b} days</b> in a row`,`Busiest month: <b>${MF[t]}</b> (${tn} days)`,`<b>${Math.round(on.length/d.length*100)}%</b> of days since tracking began`,`Walk and bike on the same day: <b>${both}</b> times`,`Most active weekday: <b>${WD[topOf(wd)[0]]}</b>`,`Longest bike run: <b>${rb.b} days</b> in a row`]};},
  stab(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),r=runs(d,k=>hasAny(c,k)),st=cn(c,"stretch"),ba=cn(c,"bal"),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by),last=on[on.length-1];
   return {big:[on.length,"Stability days","stretching and balance"],
-   items:[{i:gl("#🤸","#7a7a7a"),n:st,l:"Stretching",c:"#7a7a7a",cnt:1},{i:gl("#⚖️","#7a7a7a"),n:ba,l:"Balance",c:"#7a7a7a",cnt:1}],
+   items:[{i:gl("@stab","#7a7a7a"),n:st,l:"Stretching",c:"#7a7a7a",cnt:1},{i:gl("@stab!","#4a90c2"),n:ba,l:"Balance",c:"#7a7a7a",cnt:1}],
    yrs:[["2024",91],["2025",46],["2026",on.length]],
-   xt:[`Against 2025 (46): <b>${on.length>=46?(on.length-46)+" ahead":(46-on.length)+" behind"}</b>`,on.length?`Busiest month: <b>${MF[t]}</b> (${tn} days)`:`<b>Nothing logged</b> yet this year`,`Longest run: <b>${r.b} day${r.b==1?"":"s"}</b> in a row`,last?`Last one: <b>${nice(last).replace(/, \d{4}$/,"")}</b>`:"",`Logged in the Master Habit Tracker`].filter(Boolean)};},
+   xt:[`Against 2025 (46): <b>${on.length>=46?(on.length-46)+" ahead":(46-on.length)+" behind"}</b>`,on.length?`Busiest month: <b>${MF[t]}</b> (${tn} day${tn==1?"":"s"})`:`<b>Nothing logged</b> yet this year`,`Longest run: <b>${r.b} day${r.b==1?"":"s"}</b> in a row`,last?`Last one: <b>${nice(last).replace(/, \d{4}$/,"")}</b>`:"",`Logged in the Master Habit Tracker`].filter(Boolean)};},
  learn(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),ls=cn(c,"lesson"),mi=cn(c,"micro"),mins=X.learn.reduce((a,m)=>a+m[2],0),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by),last=X.learn[X.learn.length-1];
   return {big:[on.length,"Learning days","Learning Log and Micro Learning"],
-   items:[{i:gl("#📚","#2f78c4"),n:ls,l:"Learning Log",c:"#2f78c4",cnt:1},{i:gl("#💡","#7a7a7a"),n:mi,l:"Micro Learning",c:"#7a7a7a",cnt:1},{i:"",n:mins,l:"Minutes logged"}],
+   items:[{i:gl("@learn","#9a9a9a"),n:ls,l:"Learning Log",c:"#9a9a9a",cnt:1},{i:gl("@micro","#7a7a7a"),n:mi,l:"Micro Learning",c:"#7a7a7a",cnt:1},{i:"",n:mins,l:"Minutes logged"}],
    yrs:[["2025",91],["2026",on.length]],
-   xt:[`Against 2025 (91 micro moments): <b>${on.length>=91?(on.length-91)+" ahead":(91-on.length)+" behind"}</b>`,on.length?`Busiest month: <b>${MF[t]}</b> (${tn} days)`:`<b>Nothing logged</b> yet this year`,last?`Latest: <b>${String(last[1]).replace(/[<>&]/g,"").slice(0,40)}</b>`:"",`A day counts once, even with both a log and a tick`].filter(Boolean)};},
+   xt:[`Against 2025 (91 micro moments): <b>${on.length>=91?(on.length-91)+" ahead":(91-on.length)+" behind"}</b>`,on.length?`Busiest month: <b>${MF[t]}</b> (${tn} day${tn==1?"":"s"})`:`<b>Nothing logged</b> yet this year`,last?`Latest: <b>${String(last[1]).replace(/[<>&]/g,"").slice(0,40)}</b>`:"",`A day counts once, even with both a log and a tick`].filter(Boolean)};},
+ prev(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),V=c.visits,cnt=id=>id==="season"||id==="nerve"||/span$/.test(id)?c.spans.filter(s=>s.l===id).reduce((a,s)=>a+span(s.from,s.to).length,0):cn(c,id);
+  const vis=V.reduce((a,id)=>a+cn(c,id),0),sym=c.layers.filter(l=>l.kind==="icon"&&!V.includes(l.id)&&!["dst","adhdmed","sadlamp"].includes(l.id));
+  const Y={};(window.HL||[]).forEach(r=>{if(!r.end_day&&r.kind!=="note"&&r.kind!=="dst"){const y=r.day.slice(0,4);(Y[y]=Y[y]||new Set()).add(r.day)}});
+  const items=sym.map(l=>({i:gl(l.g,l.c),n:cn(c,l.id),l:l.name,c:l.c,cnt:1})).filter(x=>x.n).concat(c.layers.filter(l=>V.includes(l.id)).map(l=>({i:gl(l.g,l.c),n:cn(c,l.id),l:l.name,c:l.c,cnt:1})).filter(x=>x.n));
+  const y=ACY,YS=c.years.map(k=>[k,Y[k]?Y[k].size:0]),dd=[...(Y[y]||[])].map(x=>x.slice(5,7)+x.slice(8,10)).filter(k=>k<=TODAY),by=Array(12).fill(0);dd.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
+  if(!dd.length&&!c.spans.length)return {big:[0,"Days logged","nothing logged for "+y+" yet"],items:[{i:gl("@steth","#1ea81e"),n:0,l:"Visits",c:"#1ea81e",cnt:1}],yrs:YS,xt:[`<b>${y} is ready</b> for your health notes`,`Symptoms, meds and visits each get their own icon`,`Visits show with a green box`,`Seasons and longer spells show as bands`]};
+  return {big:[dd.length,"Days logged","symptoms, meds and visits"],items,
+   yrs:YS,
+   xt:[`Visits: <b>${vis}</b> (green boxes)`,cnt("season")?`Allergy season: <b>${cnt("season")} days</b>`:"",cnt("nerve")?`Pinched nerve: <b>${cnt("nerve")} days</b>`:"",cnt("asthmaspan")?`Asthma spell: <b>${cnt("asthmaspan")} days</b>`:"",dd.length?`Busiest month: <b>${MF[t]}</b> (${tn} days)`:"",`Allergy meds days: <b>${cn(c,"meds")}</b>`].filter(Boolean).slice(0,6)};},
  med(c){const n=cn(c,"med"),d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),r=runs(d,k=>hasAny(c,k)),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
   const wd=Array(7).fill(0);on.forEach(k=>wd[wday(k)]++);const l30=d.slice(-30).filter(k=>hasAny(c,k)).length,L=c.layers[0];
   return {big:[n,"Meditations","tracking began "+nice(c.start).replace(/, \d{4}$/,"")],
@@ -199,7 +215,7 @@ Object.assign(LEG,{
  rec(c){const d=span(c.start,TODAY),all=[];d.forEach(k=>(c.marks[k]||[]).forEach(m=>all.push([k,m])));const mv=all.filter(x=>x[1].l==="mov").length,sh=all.filter(x=>x[1].l==="show").length,gm=all.filter(x=>x[1].l==="game").length,by=Array(12).fill(0);all.forEach(x=>by[+x[0].slice(0,2)-1]++);const [t,tn]=topOf(by);
   const wd=Array(7).fill(0);all.forEach(x=>wd[wday(x[0])]++);const last=all[all.length-1],dbl=Object.keys(c.marks).filter(k=>c.marks[k].length>1).length,esc=s=>String(s).replace(/[<>&]/g,"");
   return {big:[all.length,gm?"Watched and played":"Watched",gm?"movies, shows and games":"movies and shows"],
-   items:[{i:gl("@popcorn","#9a9a9a"),n:mv,l:"Movies",c:"#9a9a9a",cnt:1},{i:gl("@popcorn","#5d8fb8"),n:sh,l:"Shows",c:"#5d8fb8",cnt:1},{i:gl("#🃏","#3a8f5c"),n:gm,l:"Games",c:"#3a8f5c",cnt:1}],
+   items:[{i:gl("@popcorn","#9a9a9a"),n:mv,l:"Movies",c:"#9a9a9a",cnt:1},{i:gl("@popcorn","#5d8fb8"),n:sh,l:"Shows",c:"#5d8fb8",cnt:1},{i:gl("@cards","#333"),n:gm,l:"Games",c:"#333",cnt:1}],
    yrs:[["2026",all.length]],
    xt:[`Busiest month: <b>${MF[t]}</b> (${tn})`,`Most common night: <b>${WD[topOf(wd)[0]]}</b>`,`Double bills: <b>${dbl}</b> night${dbl==1?"":"s"} with two`,last?`Latest: <b>${esc(last[1].t)}</b> (${nice(last[0]).replace(/, \d{4}$/,"")})`:"",`One every <b>${Math.round(d.length/(all.length||1))} days</b> on average`,(gm?`Games played: <b>${gm}</b>`:`Games: <b>none logged yet</b>, add them on the Movies board`)].filter(Boolean)};},
  cue(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),r=runs(d,k=>hasAny(c,k)),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
