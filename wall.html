@@ -46,6 +46,7 @@
   .spact{display:flex;gap:6px;margin-top:2px}
   .spact button{flex:1;font:inherit;font-size:12.5px;font-weight:600;padding:5px 0;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
   .spact button[aria-pressed="true"]{background:var(--star);color:#fff;border-color:var(--star)}
+  /* v2.42 (Dec 3, 2026): the SNL tile button now says Add to video playlist, and a watched SNL clip stays hidden after a reload, not only until you refresh. */
   /* v2.41 (Nov 27, 2026): the weekly SNL tile now appears on Thursdays, stays until you tap I watched it, then hides until next Thursday. It has a star, and Thursdays is a choice in the settings list. */
   /* v2.40 (Nov 27, 2026): every Morning sparks and Suggested source picture opens large on black like the other tiles (tap left or right to move, star upper left, Open the original lower right). Star, Hide and the repeated source name under each picture are gone. */
   .spcell.gone .spart,.spcell.gone .spcap,.spcell.gone .spwhy{opacity:.3}
@@ -798,7 +799,7 @@
   <div class="head">
     <div>
       <div class="kick">External inspiration only</div>
-      <h1>Sparkboard <span class="ver">v2.41</span></h1>
+      <h1>Sparkboard <span class="ver">v2.42</span></h1>
       <div class="sub" id="sub">Loading this morning</div>
       <div class="daystep" id="daystep" hidden>
         <button class="daybtn" type="button" id="dayback" aria-label="Back a day">&#8249;</button>
@@ -971,7 +972,7 @@ function today(){
 }
 
 var ITEMS=[], DAY=null, LAYOUT="rails", oneAt=0;
-var ALLROWS=[], DAYIDX=0, DAYLOAD=false;
+var ALLROWS=[], DAYIDX=0, DAYLOAD=false, SEEN_URLS={};
 
 /* The running order is worked out from the date, so it holds still all day
    and comes out different tomorrow. Same pictures, never the same run. */
@@ -1272,7 +1273,7 @@ function fillTray(n){
          (d?'<span class="dur">'+esc(d)+'</span>':'')+'</div>'+
          '<div><h3>'+esc(it.title)+'</h3>'+(it.blurb?'<p>'+esc(it.blurb)+'</p>':'')+
          (it.cadence==="thursday"?'<button class="w2btn pri" type="button" data-w2watched="'+it.item_id+'">I watched it</button> ':'')+
-         '<button class="w2btn'+(it.cadence==="thursday"?'':' pri')+'" type="button" data-w2watch="'+it.item_id+'">Send to Watchlist</button></div></div>';
+         '<button class="w2btn'+(it.cadence==="thursday"?'':' pri')+'" type="button" data-w2watch="'+it.item_id+'">'+(it.cadence==="thursday"?'Add to video playlist':'Send to Watchlist')+'</button></div></div>';
     });
   } else if(b==="read"){
     var rp=DECKS[g.key]||{}, rt=rp.total||0, rs=Math.min(rt,rp.seen||1);
@@ -1643,8 +1644,9 @@ function w2watched(id){
 }
 function w2afterWatched(wlid){
   var iid=W2WID[wlid]; if(!iid) return;
+  ITEMS.forEach(function(i){ if(i.item_id===iid && i.link) SEEN_URLS[i.link]=1; });
   ITEMS=ITEMS.filter(function(i){ return i.item_id!==iid; });
-  delete W2WID[wlid]; paint(); toast("Watched. It comes back next Thursday.");
+  delete W2WID[wlid]; paint(); toast("Watched. The next SNL clip comes next Thursday.");
 }
 function w2deck(k,choice){
   api("rpc/wall_deck_choice",{method:"POST",body:JSON.stringify({p_key:k,p_choice:choice})})
@@ -2806,7 +2808,7 @@ function showDay(idx){
   if(idx<0) idx=0;
   if(idx>ds.length-1) idx=ds.length-1;
   DAYIDX=idx; DAY=ds[idx];
-  ITEMS=ALLROWS.filter(function(r){ return r.day===DAY; });
+  ITEMS=ALLROWS.filter(function(r){ return r.day===DAY && !(r.cadence==="thursday" && SEEN_URLS[r.link]); });
   ITEMS=shuffled(ITEMS, seedFrom(DAY));
   renderDateLine();
   paint();
@@ -2833,6 +2835,8 @@ function boot(){
   .then(function(res){ return res[0]; }).then(function(rows){
     if(!rows || !rows.length) throw new Error("nothing has been dealt yet");
     ALLROWS=rows;
+    return api("watchlist?select=url&watched=is.true&limit=500").then(function(w){ (w||[]).forEach(function(x){ SEEN_URLS[x.url]=1; }); },function(){});
+  }).then(function(){
     showDay(0);
     setTimeout(mountPhotogs,1200);
     bootHabit();
