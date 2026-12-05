@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-/* AI Assistant v1.0, Dec 2, 2026 (Scott picked Option F). Row look copied from the Staging Area
+/* AI Assistant v1.1, Dec 5, 2026 (stars and pills are now tags; one Send to Todos list button; Filed section). Was v1.0, Dec 2, 2026 (Scott picked Option F). Row look copied from the Staging Area
    (inbox.html v2.12): same star, task text, grey sub line, small pills, grey until rollover. */
 :root{--ink:#1f2a44;--ink2:#3c4761;--muted:#5b6472;--soft:#9aa6b4;--faint:#9aa6b4;--line:#e3e7ee;--bg:#eef1f6;--surface:#fff;--accent:#3f6f8f;--accent2:#2f5a74;--green:#1e8e5a;--navy:#3f6f8f;--amber:#a9741a;--hot:#c0453b;--radius:12px;--shadow:0 8px 22px rgba(31,42,68,.07);--f:Arial,Helvetica,sans-serif;--fn:Roboto,Arial,sans-serif}
 *{box-sizing:border-box}
@@ -36,6 +36,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Arial,Helveti
 .ix{border:0;background:none;color:#b7bec8;font-size:15px;cursor:pointer;padding:0 2px;line-height:1}.ix:hover{color:var(--hot)}
 .empty{font-size:12px;color:var(--soft);padding:5px 0 2px}
 .foot{font-family:var(--fn);font-size:11px;color:var(--muted);margin:2px 0 0}
+
+.star.on{color:#d9a21b;font-size:15px;margin-top:1px}
+.irow .dst.on,.irow:not(:hover) .dst.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tm{width:4.4em;font:11px var(--fn);border:1px solid #cfe0ee;border-radius:6px;height:19px;padding:0 4px;color:var(--ink2);background:#fff}
+.tm.t{width:6.6em}
+.irow:not(:hover) .tm{border-color:#e4e7ec;color:#b8bfc8}
+.send{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:6px;padding:0 10px;font:700 11px var(--fn);line-height:19px;cursor:pointer;margin-left:auto}
+.irow:not(:hover) .send{background:#fff;color:var(--accent)}
+.frow{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:5px 4px;border-bottom:1px solid #f1f3f7;font-size:12.5px;color:var(--ink2)}
+.frow .fd{font-family:var(--fn);font-size:11px;color:var(--green);font-weight:700}
+.frow .fw{font-family:var(--fn);font-size:11px;color:var(--soft)}
+.fhead{cursor:pointer}
 #tst{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:none;gap:10px;align-items:center;background:var(--ink);color:#fff;border-radius:9px;padding:8px 12px;font-size:12.5px;box-shadow:0 8px 22px rgba(0,0,0,.2);z-index:50}
 #tst button{border:0;background:#fff;color:var(--ink);border-radius:6px;font:700 11.5px var(--f);padding:2px 9px;cursor:pointer}
 </style>
@@ -58,8 +70,8 @@ try{set(parent.document.body.classList.contains('cal-shut'))}catch(e){}
 window.addEventListener('message',function(e){if(e.origin!==location.origin)return;if(e.data&&'pyCalShut' in e.data)set(e.data.pyCalShut)});})();</script>
 <style>html.embed.calshut .wrap{max-width:none}</style>
 </head><body><div class="wrap">
-<div class="secbar"><h1>AI Assistant</h1><span class="ver" id="verchip">v1.0</span><span class="date" id="today"></span></div>
-<p class="sub0">Asks from your email that may need you. Tap the star to send one to Today. Personal first, then work. The likely ones sit on top; the grey rows are maybes.</p>
+<div class="secbar"><h1>AI Assistant</h1><span class="ver" id="verchip">v1.1</span><span class="date" id="today"></span></div>
+<p class="sub0">Asks from your email that may need you. Tag it (star, minutes, Waiting, To calendar), then tap Send to Todos list. Personal first, then work. The likely ones sit on top; the grey rows are maybes.</p>
 <div class="stage"><div class="body" id="list"><div class="empty">Loading…</div></div></div>
 <div id="tst"></div>
 </div>
@@ -86,17 +98,26 @@ function load(){
  .then(function(r){return r.ok?r.json():Promise.reject(r.status)})
  .then(function(d){R=d;render()})
  .catch(function(){$('#list').innerHTML='<div class="empty">Sign in on Todays Tasks to see your reminders.</div>'})}
+function tg(i){if(!i.tags||typeof i.tags!=='object')i.tags={};return i.tags}
 function live(side){var t=todayKey();return R.filter(function(i){return i.side===side&&(i.status==='open'||i.status==='draft'||(i.status==='snoozed'&&(!i.snooze_until||i.snooze_until<=t)))})}
-function row(i){
- return '<div class="irow"><button class="star" data-a="today" data-id="'+i.id+'" title="Send to Today" aria-label="Send to Today">\u2606</button><div>'
+function filedList(){return R.filter(function(i){return i.status==='today'||i.status==='waiting'||i.status==='calendar'}).sort(function(a,b){return String(b.acted_at||'').localeCompare(String(a.acted_at||''))}).slice(0,40)}
+function hm(m){var h=Math.floor(m/60),n=m%60,ap=h>=12?'pm':'am';h=h%12||12;return h+':'+(n<10?'0':'')+n+ap}
+function hhmm(m){return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2)}
+function unhh(s){var p=(s||'').split(':');return p.length===2&&isFinite(p[0])&&isFinite(p[1])?(+p[0])*60+(+p[1]):null}
+function defStart(){var n=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'}));return Math.min(1410,Math.ceil((n.getHours()*60+n.getMinutes()+5)/30)*30)}
+function row(i){var t=tg(i);
+ return '<div class="irow"><button class="star'+(t.star?' on':'')+'" data-a="tstar" data-id="'+i.id+'" title="Tag as a star. It goes on Today as a starred task." aria-label="Star tag">'+(t.star?'★':'☆')+'</button><div>'
  +'<div class="txt">'+esc(i.task)+'</div><div class="isubr">'
- +'<span class="who">'+(i.is_person&&i.initials?'<span class="ini">'+esc(i.initials)+'</span>':'')+esc(i.who||'')+(i.msg_at?' \u00b7 '+when(i.msg_at):'')+'</span>'
+ +'<span class="who">'+(i.is_person&&i.initials?'<span class="ini">'+esc(i.initials)+'</span>':'')+esc(i.who||'')+(i.msg_at?' · '+when(i.msg_at):'')+'</span>'
  +(i.link?'<a class="dst" href="'+esc(i.link)+'" target="_blank" rel="noopener">Open message</a>':'')
  +'<button class="dst" data-a="draft" data-id="'+i.id+'">'+(i.status==='draft'?'Draft asked for':'Draft reply')+'</button>'
- +'<button class="dst" data-a="waiting" data-id="'+i.id+'">Waiting</button>'
- +'<button class="dst" data-a="calendar" data-id="'+i.id+'">To calendar</button>'
+ +'<button class="dst'+(t.waiting?' on':'')+'" data-a="twaiting" data-id="'+i.id+'" title="Tag: goes to Waiting On">Waiting</button>'
+ +'<button class="dst'+(t.cal?' on':'')+'" data-a="tcal" data-id="'+i.id+'" title="Tag: also puts it on Today\'s calendar">To calendar</button>'
+ +(t.cal?'<input class="tm t" type="time" step="900" data-f="cal" data-id="'+i.id+'" value="'+hhmm(t.cal_min!=null?t.cal_min:defStart())+'" aria-label="Calendar time">':'')
+ +'<input class="tm" data-f="est" data-id="'+i.id+'" value="'+esc(t.est||'')+'" placeholder="min" inputmode="numeric" aria-label="Minutes" title="Minutes it will take">'
  +'<button class="dst" data-a="snooze" data-id="'+i.id+'">Snooze</button>'
- +'<button class="ix" data-a="del" data-id="'+i.id+'" title="Delete. It will not come back." aria-label="Delete">\u00d7</button>'
+ +'<button class="send" data-a="send" data-id="'+i.id+'">Send to Todos list</button>'
+ +'<button class="ix" data-a="del" data-id="'+i.id+'" title="Delete. It will not come back." aria-label="Delete">×</button>'
  +'</div></div></div>'}
 function sect(title,side){var l=live(side),hi=l.filter(function(i){return i.confidence!=='maybe'}),md=l.filter(function(i){return i.confidence==='maybe'});
  var h='<div class="sec">'+title+' <span class="cnt">'+l.length+'</span></div>';
@@ -104,37 +125,67 @@ function sect(title,side){var l=live(side),hi=l.filter(function(i){return i.conf
  h+=hi.map(row).join('');
  if(md.length)h+='<div class="maybe">Maybe, worth a look</div><div class="mbox">'+md.map(row).join('')+'</div>';
  return h}
-function render(){$('#list').innerHTML=sect('Personal','personal')+sect('Work','work')}
+var FOPEN=true;
+function fsect(){var f=filedList();
+ var h='<div class="sec fhead" data-a="ftoggle">Filed <span class="cnt">'+f.length+'</span></div>';
+ if(!FOPEN)return h;
+ if(!f.length)return h+'<div class="empty">Nothing filed yet. Sent tasks land here.</div>';
+ return h+f.map(function(i){var t=tg(i),where=i.status==='waiting'?'Waiting On':(i.status==='calendar'?'Today at '+hm(t.cal_min||0):'Todays Todos');
+  return '<div class="frow"><span class="fd">✓ '+esc(where)+'</span><span>'+esc(i.task)+'</span><span class="fw">'+(t.est?t.est+' min · ':'')+(t.star?'starred · ':'')+esc(i.who||'')+'</span><button class="dst" data-a="back" data-id="'+i.id+'">Put back</button></div>'}).join('')}
+function render(){$('#list').innerHTML=sect('Personal','personal')+sect('Work','work')+fsect()}
 
 function patchRem(id,body){return fetch(SUPA+'/rest/v1/ai_reminders?id=eq.'+id,{method:'PATCH',headers:HDR({'Content-Type':'application/json',Prefer:'return=minimal'}),body:JSON.stringify(body)}).then(function(r){if(!r.ok)return Promise.reject(r.status)})}
-/* Same placement as the Staging Area: a task sent to Today goes in at the line, then the line moves down one. */
-var BLOCKS=['\u23F3 Waiting On','Need to Schedule','Coming Appointments','\u2713 Completed Tasks'];
+var BLOCKS=['⏳ Waiting On','Need to Schedule','Coming Appointments','✓ Completed Tasks'];
 function getLine(){return fetch(SUPA+'/rest/v1/board_meta?select=val&key=eq.master_line',{headers:HDR()}).then(function(r){return r.ok?r.json():Promise.reject(r.status)}).then(function(d){var n=d&&d[0]?Number(d[0].val):5;return isFinite(n)&&n>=0?n:5})}
 function setLine(n){return fetch(SUPA+'/rest/v1/board_meta?on_conflict=key',{method:'POST',headers:HDR({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({key:'master_line',val:n})}).then(function(r){if(!r.ok)return Promise.reject(r.status)})}
 function liveRows(){var q=SUPA+'/rest/v1/todos?select=id,position,section&done=not.is.true&skipped=not.is.true&archived=not.is.true&staged=not.is.true&is_habit=not.is.true&star_color=is.null'
  +'&section=not.in.('+BLOCKS.map(function(s){return encodeURIComponent('"'+s+'"')}).join(',')+')&order=position.asc&limit=2000';
  return fetch(q,{headers:HDR()}).then(function(r){return r.ok?r.json():Promise.reject(r.status)})}
-function addTodo(i,section,pos){var body={task:i.task,section:section,bucket:'today',status:'todo',link:i.link||null,source_project:'AI Assistant',for_date:todayKey()};if(pos!=null)body.position=pos;
+function postTodo(i,section,pos,extra){var body=Object.assign({task:i.task,section:section,bucket:'today',status:'todo',link:i.link||null,source_project:'AI Assistant',for_date:todayKey()},extra||{});if(pos!=null)body.position=pos;
  return fetch(SUPA+'/rest/v1/todos',{method:'POST',headers:HDR({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify(body)})
  .then(function(r){return r.ok?r.json():Promise.reject(r.status)}).then(function(d){return d[0].id})}
 function delTodo(id){return fetch(SUPA+'/rest/v1/todos?id=eq.'+id,{method:'DELETE',headers:HDR()})}
-function toToday(i){var line;
- return Promise.all([liveRows(),getLine()]).then(function(v){var rest=v[0],cut=Math.max(0,Math.min(v[1],rest.length)),pos,b=rest[cut-1],a=rest[cut];line=cut;
+/* Todays Todos: goes in at the line, then the line moves down one. Waiting On: no line. */
+function filePlace(i,section,extra,useLine){
+ if(!useLine)return postTodo(i,section,null,extra).then(function(t){return {tid:t,line:false}});
+ var line;return Promise.all([liveRows(),getLine()]).then(function(v){var rest=v[0],cut=Math.max(0,Math.min(v[1],rest.length)),pos,b=rest[cut-1],a=rest[cut];line=cut;
   if(!rest.length)pos=1;else if(!b)pos=(a.position||1)-1;else if(!a)pos=(b.position||0)+1;else pos=((b.position||0)+(a.position||0))/2;
-  return addTodo(i,i.side==='work'?'Amazon':'Personal',pos)}).then(function(tid){return setLine(line+1).then(function(){return tid})})}
-function act(a,i){var prev={status:i.status,snooze_until:i.snooze_until,todo_id:i.todo_id},now=new Date().toISOString();
- function done(st,extra,msg,undoTodo){var body=Object.assign({status:st,acted_at:now},extra||{});Object.assign(i,body);render();
-  return patchRem(i.id,body).then(function(){toast(msg,function(){var u=Object.assign({},prev);Object.assign(i,u);render();patchRem(i.id,u).catch(bad);
-   if(undoTodo&&body.todo_id){delTodo(body.todo_id);if(a==='today')getLine().then(function(n){return setLine(Math.max(0,n-1))})}})})}
+  return postTodo(i,section,pos,extra)}).then(function(tid){return setLine(line+1).then(function(){return {tid:tid,line:true}})})}
+function postBlock(i,tid,start,mins){return fetch(SUPA+'/rest/v1/day_blocks',{method:'POST',headers:HDR({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify({day:todayKey(),todo_id:tid,title:i.task,start_min:start,mins:mins,cat:'todo',amz:i.side==='work',done:false})})
+ .then(function(r){return r.ok?r.json():Promise.reject(r.status)}).then(function(d){return d[0].id})}
+function saveTags(i){return patchRem(i.id,{tags:tg(i)}).catch(bad)}
+function send(i){var t=tg(i),est=t.est?+t.est:null,wait=!!t.waiting,cal=!!t.cal,start=cal?(t.cal_min!=null?t.cal_min:defStart()):null,extra={est_minutes:est};
+ if(t.star){extra.starred=true;extra.star_color='yellow'}
+ var section=wait?BLOCKS[0]:(i.side==='work'?'Amazon':'Personal'),res;
+ return filePlace(i,section,extra,!wait).then(function(r){res=r;return cal?postBlock(i,r.tid,start,est||30):null})
+ .then(function(bid){t.cal_min=start;t.block_id=bid;t.line_used=res.line;
+  var st=cal?'calendar':(wait?'waiting':'today'),body={status:st,todo_id:res.tid,acted_at:new Date().toISOString(),tags:t};
+  var prev={status:i.status};Object.assign(i,body);render();
+  return patchRem(i.id,body).then(function(){toast('Sent. It is in Filed below'+(cal?', and on Today\'s calendar at '+hm(start):'')+'.',function(){back(i)})})})}
+function back(i){var t=tg(i),tid=i.todo_id;
+ var p=Promise.resolve();
+ if(tid){p=p.then(function(){return fetch(SUPA+'/rest/v1/day_blocks?todo_id=eq.'+tid,{method:'DELETE',headers:HDR()})}).then(function(){return delTodo(tid)})}
+ if(t.line_used)p=p.then(function(){return getLine().then(function(n){return setLine(Math.max(0,n-1))})});
+ return p.then(function(){delete t.block_id;delete t.line_used;i.status='open';i.todo_id=null;render();return patchRem(i.id,{status:'open',todo_id:null,tags:t})}).then(function(){toast('Put back on the list.')}).catch(bad)}
+function act(a,i){var t=tg(i),now=new Date().toISOString();
+ if(a==='tstar'){t.star=!t.star;render();return saveTags(i)}
+ if(a==='twaiting'){t.waiting=!t.waiting;render();return saveTags(i)}
+ if(a==='tcal'){t.cal=!t.cal;if(t.cal&&t.cal_min==null)t.cal_min=defStart();render();return saveTags(i)}
+ if(a==='send')return send(i).catch(function(e){render();bad(e)});
+ if(a==='back')return back(i);
+ var prev={status:i.status,snooze_until:i.snooze_until};
+ function done(st,extra,msg){var body=Object.assign({status:st,acted_at:now},extra||{});Object.assign(i,body);render();
+  return patchRem(i.id,body).then(function(){toast(msg,function(){Object.assign(i,prev);render();patchRem(i.id,prev).catch(bad)})})}
  var p;
- if(a==='today')p=toToday(i).then(function(t){return done('today',{todo_id:t},'Sent to Today, with a link back to the message.',true)});
- else if(a==='waiting')p=addTodo(i,'\u23F3 Waiting On').then(function(t){return done('waiting',{todo_id:t},'Moved to Waiting On.',true)});
- else if(a==='calendar')p=addTodo(i,'Need to Schedule').then(function(t){return done('calendar',{todo_id:t},'Added to Need to Schedule.',true)});
- else if(a==='snooze'){var d=new Date(todayKey()+'T12:00:00');d.setDate(d.getDate()+1);p=done('snoozed',{snooze_until:d.toISOString().slice(0,10)},'Snoozed until tomorrow.')}
+ if(a==='snooze'){var d=new Date(todayKey()+'T12:00:00');d.setDate(d.getDate()+1);p=done('snoozed',{snooze_until:d.toISOString().slice(0,10)},'Snoozed until tomorrow.')}
  else if(a==='draft')p=done('draft',null,'Claude will draft a reply on the next check. Nothing is sent without you.');
  else if(a==='del')p=done('deleted',null,'Deleted. It will not come back.');
  if(p)p.catch(function(e){Object.assign(i,prev);render();bad(e)})}
-document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var i=R.find(function(x){return x.id===b.dataset.id});if(i)act(b.dataset.a,i)});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='ftoggle'){FOPEN=!FOPEN;render();return}var i=R.find(function(x){return x.id===b.dataset.id});if(i)act(b.dataset.a,i)});
+document.addEventListener('change',function(e){var f=e.target.dataset&&e.target.dataset.f;if(!f)return;var i=R.find(function(x){return x.id===e.target.dataset.id});if(!i)return;var t=tg(i);
+ if(f==='est'){var v=e.target.value.replace(/[^0-9]/g,'').slice(0,3);e.target.value=v;t.est=v?+v:null}
+ if(f==='cal'){var m=unhh(e.target.value);if(m!=null)t.cal_min=m}
+ saveTags(i)});
 load();
 </script>
 <script src="nav-config.js"></script><script src="navpatch.js"></script></body></html>
