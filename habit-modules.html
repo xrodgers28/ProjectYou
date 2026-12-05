@@ -18,6 +18,7 @@
 <script src="social-log.js"></script>
 <script src="safari-log.js"></script>
 <!-- v6.95 (Oct 12, 2026): the What gave me energy card now has a Park button and parks into the Parked area. -->
+<!-- v6.115 (Dec 4, 2026): weekly exercise ticks now count Strava rides as well as walks (a ride is an outing; 3 outings or 3 miles earns the day). -->
 <!-- v6.114 (Nov 26, 2026): the TreadWell Watch card is renamed TreadWell Recon, card name, habit name and tracker name together. -->
 <!-- v6.113 (Nov 24, 2026): What gave me energy card works on phones: full width, no clipped box, tap-to-add idea chips, and a microphone button that turns speech into a line. -->
 <!-- v6.109 (Nov 6, 2026): Repeat After Me card added beside Wait, Really?! (repeat-after-me.html, habit "Repeat After Me", deck repeat-after-me). -->
@@ -884,13 +885,13 @@ if(window.PYBackfill&&!window.PYBackfill.dateKey){window.PYBackfill.dateKey=func
     <span class="pn-group"><span class="pn-label">Habit Modules</span><span class="pn-links"><a href="habit-modules.html" class="pn-link">Cue Cards</a></span></span>
     <span class="pn-group"><span class="pn-label">Quantified Self</span><span class="pn-links"><a href="qs-dashboard.html" class="pn-link">QS Dashboard</a></span></span>
     <span class="pn-group"><span class="pn-label">Operating System</span><span class="pn-links"><a href="build.html" class="pn-link">Components</a><a href="automated-tracking.html" class="pn-link">Automated<br>Tracking</a><span class="pn-drop"><span class="pn-link pn-dropbtn" tabindex="0">Maps &#9662;</span><span class="pn-menu"><a href="maps.html" class="pn-link">Overview</a><a href="dfd.html" class="pn-link">Data Flow Diagram</a><a href="blueprint.html" class="pn-link">Knowledge Graph</a><a href="knowledge-graph.html" class="pn-link">Interactive Knowledge Graph</a><a href="architecture-map.html" class="pn-link">Architecture Map</a></span></span><a href="mission.html" class="pn-link">Mission<br>Control</a><a href="library.html" class="pn-link">Docs<br>Library</a></span></span>
-    <span class="pn-ver">v6.114</span>
+    <span class="pn-ver">v6.115</span>
     <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
   </div>
 
   <div class="wrap">
     <div class="pagehead">
-      <h1><span class="em">1%</span> Better Every Day <span class="ver">v6.114</span></h1>
+      <h1><span class="em">1%</span> Better Every Day <span class="ver">v6.115</span></h1>
       <div class="pjtog" id="pjtog" role="group" aria-label="Which board to show">
         <button type="button" data-view="cards" class="on">Cue Cards</button>
         <button type="button" data-view="projects" data-href="projects.html">Projects</button>
@@ -1733,8 +1734,8 @@ var VICEICON={choc:{dim:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH4AAABZC
        Eastern boundary is honoured exactly like everywhere else. */
     var exWkS=monday(wd);
     var exLoD=(d && d<exWkS)?d:exWkS, exHiD=(d && d>wd)?d:wd;
-    var exWalkReq=sb.from('todos').select('done_at,value')
-      .eq('source_project','strava').ilike('task','🚶 Walk%')
+    var exWalkReq=sb.from('todos').select('done_at,value,task')
+      .eq('source_project','strava').or('task.ilike.🚶 Walk%,task.ilike.🚴 Ride%')
       .gte('done_at',dadd(exLoD,-1)).lt('done_at',dadd(exHiD,2));
     var res=await Promise.all([
       sb.from('todos').select('*').in('tracker',trackers).eq('is_habit',true),
@@ -1774,17 +1775,19 @@ var VICEICON={choc:{dim:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH4AAABZC
        still counts for the day Scott started it. A day earns its tick at
        3+ separate sessions OR 3+ miles that day, whichever comes first —
        max one tick per day either way. */
-    R.exByDay={};
+    R.exByDay={}; var exWalkOnly={};
     ((res[15]||{}).data||[]).forEach(function(r){
       var k=PY.day(r.done_at);
       (R.exByDay[k]=R.exByDay[k]||[]).push(+r.value||0);
+      /* Dec 4, 2026: rides now count toward the weekly tick (Scott's call), but only a WALK dims the walk marks */
+      if(String(r.task||'').indexOf('🚶')===0) (exWalkOnly[k]=exWalkOnly[k]||[]).push(1);
     });
     R.exWeek=[0,1,2,3,4,5,6].map(function(i){
       var arr=R.exByDay[dadd(exWkS,i)]||[];
       var mi=arr.reduce(function(a,b){return a+b;},0);
       return arr.length>=3 || mi>=3;
     });
-    R.exWalkToday=!!(R.exByDay[d]||[]).length;
+    R.exWalkToday=!!(exWalkOnly[d]||[]).length;
     (res[0].data||[]).forEach(function(r){ /* v6.75: Water, Social and Photo Booth each have two lines on the day; a done one must win so the tile never shows the unticked twin */ if(r.tracker && !(R.rows[r.tracker] && R.rows[r.tracker].done && !r.done)) R.rows[r.tracker]=r; });
     R.cups=(res[1].data||[]).map(function(r){return r.strength;});
     R.cofOpen=false; R.cofJustOpened=false; R.cofLastId=null; R.cofType=null; R.cofMilk=null;
