@@ -21,6 +21,7 @@ var acLoad=async function(sb,YEAR){const mmdd=d=>d.slice(5,7)+d.slice(8,10);
     sb.from("photo_shots").select("day,path").eq("series","wiwut").gte("day",from).lte("day",to).limit(1000),
     sb.from("energy_notes").select("day,text").gte("day",from).lte("day",to).limit(2000),
     sb.from("movies").select("title,kind,watched_on").gte("watched_on",from).lte("watched_on",to).limit(1000)]);
+  const ar=await sb.from("cal_archive").select("cat,day,end_day,layer,label").order("day").limit(20000);if(ar.error)throw ar.error;window.ARCH=ar.data;
   const hl=await sb.from("health_log").select("day,end_day,kind,label").order("day").limit(5000);if(hl.error)throw hl.error;window.HL=hl.data;
   const ll=await sb.from("learning_log").select("happened_on,what,minutes,kind").gte("happened_on",from).lte("happened_on",to).limit(2000);if(ll.error)throw ll.error;
   for(const r of [cu,tr,sl,ph,en,mv])if(r.error)throw r.error;
@@ -154,6 +155,16 @@ var XT={
 
 /* Legend data for each live category: column 1 (big), column 2 (items, tail), column 3 (yrs, only years tracked), column 4 (xt, six lines).
    Past years are the numbers printed on the 2023 to 2025 PDF pages until the import lands. */
+
+/* v2.2 past years from the Keynote pages (cal_archive). Page facts are what the page itself prints. */
+var ARCHCFG={
+ med:{years:["2023","2024","2025"],start:{"2023":"0701","2024":"0101","2025":"0101"},facts:{"2025":{stated:148,hours:19.5,mins:1170},"2024":{stated:117,hours:19.5,mins:1170},"2023":{stated:153,hours:25.5,mins:1530}}}
+};
+(function(){CATS.forEach(c=>{const A=ARCHCFG[c.id];if(!A)return;const b0=c.build,cy=String(YEAR);
+  c.years=A.years.concat([cy]);c.yearStart=Object.assign({},A.start);c.archFacts=A.facts;c.arch=1;
+  c.build=function(c){const y=window.ACY&&ACY!=="All"?ACY:cy;if(y===cy){b0(c);c._live=new Set(Object.keys(c.marks).filter(k=>c.marks[k]&&c.marks[k].length)).size;return;}
+   (window.ARCH||[]).filter(r=>r.cat===c.id&&r.day.slice(0,4)===y).forEach(r=>{const k=r.day.slice(5,7)+r.day.slice(8,10);
+    if(r.end_day)c.spans.push({l:r.layer,from:k,to:r.end_day.slice(5,7)+r.end_day.slice(8,10),label:r.label||""});else add(c,k,r.layer,r.label?{t:r.label}:null);});};});})();
 var LEG={
  cardio(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),r=runs(d,k=>hasAny(c,k)),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
   const wd=Array(7).fill(0);on.forEach(k=>wd[wday(k)]++);const both=on.filter(k=>{const m=marks(c,k).map(x=>x.l);return m.includes("walk")&&m.includes("ride");}).length,rb=runs(d,k=>marks(c,k).some(x=>x.l==="ride"));
@@ -244,3 +255,14 @@ Object.assign(LEG,{
    yrs:[["2026",on.length]],
    xt:[`Busiest month: <b>${MF[t]}</b> (${tn} days)`,most?`Most in one day: <b>${most[1].length}</b> on ${nice(most[0]).replace(/, \d{4}$/,"")}`:"",`Longest run: <b>${r.b} days</b> in a row`,`<b>${Math.round(on.length/d.length*100)}%</b> of days since you started`,last?`Latest: <b>${nice(last).replace(/, \d{4}$/,"")}</b>`:"",last&&N[last]?`"${esc(N[last][0]).slice(0,42)}"`:""].filter(Boolean)};}
 });
+
+/* v2.2 legend for a past year */
+(function(){Object.keys(ARCHCFG).forEach(id=>{const L0=LEG[id];if(!L0)return;LEG[id]=function(c){const cy=String(YEAR);if(!c.arch||ACY===cy||ACY==="All")return L0(c);
+  const y=ACY,F=(c.archFacts||{})[y]||{},d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),n=on.length,r=runs(d,k=>hasAny(c,k)),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
+  const wd=Array(7).fill(0);on.forEach(k=>wd[wday(k)]++);
+  const items=c.layers.filter(l=>l.kind!=="note").map(l=>({i:l.g?gl(l.g,l.c):"",n:cn(c,l.id),l:l.name,c:l.c||"#555",cnt:1}));
+  if(F.mins){items.push({i:"",n:F.hours,l:"Hours"},{i:"",n:F.mins,l:"Minutes"},{i:"",n:Math.round(F.mins/(n||1)),l:"Avg min"});}
+  const Y={};(window.ARCH||[]).forEach(r=>{if(r.cat===c.id){const k=r.day.slice(0,4);(Y[k]=Y[k]||new Set()).add(r.day)}});
+  const yrs=c.years.map(k=>[k,k===cy?(c._live||0):(Y[k]?Y[k].size:0)]);
+  return {big:[n,c.unit.charAt(0).toUpperCase()+c.unit.slice(1),"from your "+y+" Keynote page"],items,yrs,
+   xt:[F.stated!=null&&F.stated!==n?`Your page says <b>${F.stated}</b>; ${n} land on real dates`:`Matches your page: <b>${n}</b>`,`Busiest month: <b>${MF[t]}</b> (${tn})`,`Longest run: <b>${r.b} day${r.b==1?"":"s"}</b> in a row`,`Most common day: <b>${WD[topOf(wd)[0]]}</b>`,c.start!=="0101"?`Tracking began <b>${nice(c.start).replace(/, \d{4}$/,"")}</b>`:"",`Read off your ${y} Keynote page`].filter(Boolean).slice(0,6)};};});})();
