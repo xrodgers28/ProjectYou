@@ -99,7 +99,7 @@ var CATS=[
   layers:[["my family","My Family","#bfbdfb"],["extended family","Extended Family","#cdd4ff"],["personal friend","Personal Friend","#c5ebff"],["old greenwich","Old Greenwich","#f5e992"],["creative social","Creative Social","#eed7f0"],["work related","Work Related","#fed8b4"],["ex work","Ex Work","#c4dfc6"],["tribe","Tribe","#44c1ff"],["mom","Mom","#c9d0da"],["","No group yet","#eceff4"]].map(a=>({id:a[0],name:a[1],c:a[2],kind:"block"})).concat([{id:"bday",name:"Birthdays",g:"#🎂",c:"#e08a2b",kind:"badge"}]),
   build(c){const ids=c.layers.map(l=>l.id);SOC.forEach(r=>add(c,r[0],ids.includes(r[2])?r[2]:"",{t:r[1],ch:r[3]}));BD.forEach(b=>add(c,b[0],"bday",{t:b[1]+", birthday"}));}},
  {id:"safari",live:1,legend:{bd:"bars",yr:"plain"},spanDays:1,name:"Safaris",section:"Environmental Health",type:"Log",g:"@boat",field:"white",start:"0101",source:"TripIt trips and the Safari log",unit:"days away",
-  layers:[{id:"isl",name:"Islands",c:"#97dcae",kind:"bar"},{id:"west",name:"West",c:"#fbd3a6",kind:"bar"},{id:"work",name:"Work trips",c:"#c4c4c4",kind:"bar"},{id:"trip",name:"Other trips",c:"#cdbbe0",kind:"bar"},{id:"abroad",name:"Further afield",c:"#bfe6fb",kind:"bar"},{id:"local",name:"Local safaris",g:"sq",c:"#2f6fb0",kind:"label"}],
+  layers:[{id:"isl",name:"Islands",c:"#97dcae",kind:"bar"},{id:"west",name:"West",c:"#fbd3a6",kind:"bar"},{id:"work",name:"Work trips",c:"#c4c4c4",kind:"bar"},{id:"trip",name:"Other trips",c:"#cdbbe0",kind:"bar"},{id:"abroad",name:"Further afield",c:"#bfe6fb",kind:"bar"},{id:"local",name:"Local safaris",g:"sq",c:"#2f6fb0",kind:"label"},{id:"nyc25",name:"NYC",c:"#d0bcdc",kind:"bar"},{id:"west25",name:"California and the West",c:"#ffd8a9",kind:"bar"},{id:"trip25",name:"Other trips",c:"#c5ebff",kind:"bar"},{id:"isl25",name:"Martha's Vineyard",c:"#96dcae",kind:"bar"},{id:"fam25",name:"Boston, family",c:"#5bc980",kind:"bar"},{id:"work25",name:"Detroit, work",c:"#b8b8b8",kind:"bar"},{id:"vol25",name:"Volunteering",c:"#e4e0a0",kind:"bar"},{id:"ferry",name:"Ferry",g:"@boat",c:"#333",kind:"icon"}],
   /* how a TripIt trip is coloured, checked in this order */
   rules:[["isl",/vineyard|edgartown|nantucket|island|antigua/i],["work",/hyundai|gillette|braun|p&g|bil summit|summit|grid|casting|shoot|edit|meeting|conference/i],["west",/, ?(CA|UT|CO|NV|AZ|OR|WA|NM)\b/],["trip",/, ?[A-Z]{2}\b/]],
   build(c){X.trips.filter(t=>t.from<=TODAY).forEach(t=>{const s=t.name+" "+t.loc,r=c.rules.find(x=>x[1].test(s));const lab=(t.loc||t.name).split(",")[0];
@@ -111,7 +111,7 @@ var CATS=[
   build(c){const away=new Set();CATS.find(x=>x.id==="safari").spans.filter(s=>s.l!=="local").forEach(s=>span(s.from,s.to).slice(1).forEach(k=>away.add(k)));
    const seen=new Set();X.woke.forEach(([k,p])=>{if(seen.has(k)||k>TODAY)return;seen.add(k);add(c,k,away.has(k)?"away":"home",{c:c.thumb(p)});});}},
  {id:"rec",live:1,legend:{bd:"plain",yr:"plain"},name:"Recreation",section:"Recreational Health",type:"Log",g:"@puzzle",field:"white",start:"0101",source:"Movies list",unit:"movies, shows and games",
-  layers:[{id:"mov",name:"Movies",g:"@popcorn",c:"#9a9a9a",kind:"label"},{id:"show",name:"Shows",g:"@popcorn",c:"#5d8fb8",kind:"label"},{id:"game",name:"Games",g:"@cards",c:"#333",kind:"label"}],
+  layers:[{id:"mov",name:"Movies",g:"@popcorn",c:"#9a9a9a",kind:"label"},{id:"show",name:"Shows",g:"@popcorn",c:"#5d8fb8",kind:"label"},{id:"game",name:"Games",g:"@cards",c:"#333",kind:"label"},{id:"eight",name:"Pool",g:"@eightball",c:"#111",kind:"icon"},{id:"hitster",name:"Hitster",g:"@hitster",c:"#111",kind:"icon"},{id:"cah",name:"Cards Against Humanity",g:"@cah",c:"#111",kind:"icon"},{id:"gam25",name:"Gaming",g:"@gamepad",c:"#9a9a9a",kind:"label"},{id:"live25",name:"Live event",g:"@live",c:"#111",kind:"icon"},{id:"helmet",name:"Inspo safari",g:"@helmet",c:"#c9a46a",kind:"icon"},{id:"rnyc",name:"NYC",c:"#d0bcdc",kind:"bar"},{id:"rtrip",name:"Trips",c:"#c5ebff",kind:"bar"},{id:"rwest",name:"CA",c:"#ffd8a9",kind:"bar"}],
   build(c){X.movies.filter(m=>m[0]<=TODAY).forEach(([k,t,l])=>add(c,k,l,{t}));}},
  {id:"purpose",live:1,legend:{bd:"plain",yr:"plain"},name:"Sense of Purpose",section:"Sense of Purpose",type:"Log",g:"@bolt",field:"white",start:"1003",source:"What gave me energy notes",unit:"days that gave me energy",
   layers:[{id:"energy",name:"Days that gave me energy",g:"@bolt",c:"#111",kind:"icon"}],
@@ -161,14 +161,16 @@ var ARCHCFG={
  cardio:{only:["walkb","runb","fivek","tenk","bikeb","skib","paddleb","rest","note"],years:["2024","2025"],start:{"2024":"0101","2025":"0101"},facts:{}},
  stab:{only:["stretchg"],map:{stretch:"stretchg"},years:["2024","2025"],start:{"2024":"0101","2025":"0101"},facts:{}},
  learn:{only:["head","wheelf","wheelp","wheell","confb","confo"],field:{"2024":"grey","2025":"grey"},years:["2024","2025"],start:{"2024":"1025","2025":"0101"},facts:{}},
+ safari:{only:["nyc25","west25","trip25","isl25","fam25","work25","vol25","ferry"],years:["2025"],start:{"2025":"0101"},facts:{}},
+ rec:{only:["eight","hitster","cah","gam25","live25","helmet","rnyc","rtrip","rwest"],map:{play:"game",nyc25:"rnyc",trip25:"rtrip",west25:"rwest"},years:["2025"],start:{"2025":"0101"},facts:{}},
  med:{years:["2023","2024","2025"],start:{"2023":"0701","2024":"0101","2025":"0101"},facts:{"2025":{stated:148,hours:19.5,mins:1170},"2024":{stated:117,hours:19.5,mins:1170},"2023":{stated:153,hours:25.5,mins:1530,useStated:1}}}
 };
 (function(){CATS.forEach(c=>{const A=ARCHCFG[c.id];if(!A)return;const b0=c.build,cy=String(YEAR);
   c.years=A.years.concat([cy]);c.yearStart=Object.assign({},A.start);c.archFacts=A.facts;c.arch=1;
   c.allLayers=c.allLayers||c.layers.slice();c.layers=c.allLayers.filter(l=>!(A.only||[]).includes(l.id));
   if(c.field0==null)c.field0=c.field;c.build=function(c){const y=window.ACY&&ACY!=="All"?ACY:cy;c.field=(A.field||{})[y]||c.field0;c.layers=y===cy?c.allLayers.filter(l=>!(A.only||[]).includes(l.id)):c.allLayers.slice();if(y===cy){b0(c);c._live=new Set(Object.keys(c.marks).filter(k=>c.marks[k]&&c.marks[k].length)).size;return;}
-   const M=A.map||{},used=new Set();(window.ARCH||[]).filter(r=>r.cat===c.id&&r.day.slice(0,4)===y).forEach(r=>{const k=r.day.slice(5,7)+r.day.slice(8,10),L=M[r.layer]||r.layer;used.add(L);
-    if(r.end_day)c.spans.push({l:L,from:k,to:r.end_day.slice(5,7)+r.end_day.slice(8,10),label:r.label||""});else add(c,k,L,r.label?{t:r.label}:null);});
+   const M=A.map||{},used=new Set();c._sd=new Set();(window.ARCH||[]).filter(r=>r.cat===c.id&&r.day.slice(0,4)===y).forEach(r=>{const k=r.day.slice(5,7)+r.day.slice(8,10),L=M[r.layer]||r.layer;used.add(L);
+    if(r.end_day){const k2=r.end_day.slice(5,7)+r.end_day.slice(8,10);c.spans.push({l:L,from:k,to:k2,label:r.label||""});span(k,k2).forEach(x=>c._sd.add(x));}else add(c,k,L,r.label?{t:r.label}:null);});
    c.layers=c.allLayers.filter(l=>used.has(l.id));};});})();
 var LEG={
  cardio(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),r=runs(d,k=>hasAny(c,k)),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
@@ -262,14 +264,15 @@ Object.assign(LEG,{
 });
 
 /* v2.2 legend for a past year */
+function AD(r){if(!r.end_day)return [r.day];const o=[],d=new Date(r.day+'T12:00:00'),e=new Date(r.end_day+'T12:00:00');for(;d<=e;d.setDate(d.getDate()+1))o.push(d.toISOString().slice(0,10));return o;}
 (function(){Object.keys(ARCHCFG).forEach(id=>{const L0=LEG[id];if(!L0)return;LEG[id]=function(c){const cy=String(YEAR);if(!c.arch||ACY==="All")return L0(c);
-  if(ACY===cy){const o=L0(c),AF=c.archFacts||{},NK0=new Set(c.allLayers?c.allLayers.filter(l=>l.kind==="note").map(l=>l.id):[]),Y0={};(window.ARCH||[]).forEach(r=>{if(r.cat===c.id&&!NK0.has(r.layer)){const k=r.day.slice(0,4);(Y0[k]=Y0[k]||new Set()).add(r.day)}});
+  if(ACY===cy){const o=L0(c),AF=c.archFacts||{},NK0=new Set(c.allLayers?c.allLayers.filter(l=>l.kind==="note").map(l=>l.id):[]),Y0={};(window.ARCH||[]).forEach(r=>{if(r.cat===c.id&&!NK0.has(r.layer)){const k=r.day.slice(0,4);AD(r).forEach(x=>(Y0[k]=Y0[k]||new Set()).add(x))}});
    const cur=(o.yrs||[]).find(x=>x[0]===cy);o.yrs=c.years.map(k=>[k,k===cy?(cur?cur[1]:(c._live||0)):(AF[k]&&AF[k].useStated?AF[k].stated:(Y0[k]?Y0[k].size:0))]);return o;}
-  const y=ACY,F=(c.archFacts||{})[y]||{},NK=new Set(c.layers.filter(l=>l.kind==="note").map(l=>l.id)),has=k=>(c.marks[k]||[]).some(m=>!NK.has(m.l)),d=span(c.start,TODAY),on=d.filter(has),n=on.length,r=runs(d,has),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
+  const y=ACY,F=(c.archFacts||{})[y]||{},NK=new Set(c.layers.filter(l=>l.kind==="note").map(l=>l.id)),has=k=>(c._sd&&c._sd.has(k))||(c.marks[k]||[]).some(m=>!NK.has(m.l)),d=span(c.start,TODAY),on=d.filter(has),n=on.length,r=runs(d,has),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
   const wd=Array(7).fill(0);on.forEach(k=>wd[wday(k)]++);
   const items=c.layers.filter(l=>l.kind!=="note").map(l=>({i:l.g?gl(l.g,l.c):"",n:cn(c,l.id),l:l.name,c:l.c||"#555",cnt:1})).filter(x=>x.n||c.layers.length===1);
   if(F.useStated)items.forEach(x=>{if(x.cnt&&c.layers.length===1)x.n=F.stated});if(F.mins){items.push({i:"",n:F.hours,l:"Hours"},{i:"",n:F.mins,l:"Minutes"},{i:"",n:Math.round(F.mins/((F.useStated?F.stated:n)||1)),l:"Avg min"});}
-  const Y={};(window.ARCH||[]).forEach(r=>{if(r.cat===c.id&&!NK.has(r.layer)){const k=r.day.slice(0,4);(Y[k]=Y[k]||new Set()).add(r.day)}});
+  const Y={};(window.ARCH||[]).forEach(r=>{if(r.cat===c.id&&!NK.has(r.layer)){const k=r.day.slice(0,4);AD(r).forEach(x=>(Y[k]=Y[k]||new Set()).add(x))}});
   const AF=c.archFacts||{},yrs=c.years.map(k=>[k,k===cy?(c._live||0):(AF[k]&&AF[k].useStated?AF[k].stated:(Y[k]?Y[k].size:0))]),N=F.useStated?F.stated:n;
   return {big:[N,c.unit.charAt(0).toUpperCase()+c.unit.slice(1),"from your "+y+" Keynote page"],items,yrs,
-   xt:[F.useStated?`Total from your page: <b>${F.stated}</b> (${n} icons on the grid)`:F.stated==null?`Counted from the icons on your page: <b>${n}</b>`:F.stated!==n?`Your page says <b>${F.stated}</b>; ${n} land on real dates`:`Matches your page: <b>${n}</b>`,`Busiest month: <b>${MF[t]}</b> (${tn})`,`Longest run: <b>${r.b} day${r.b==1?"":"s"}</b> in a row`,`Most common day: <b>${WD[topOf(wd)[0]]}</b>`,c.start!=="0101"?`Tracking began <b>${nice(c.start).replace(/, \d{4}$/,"")}</b>`:"",`Read off your ${y} Keynote page`].filter(Boolean).slice(0,6)};};});})();
+   xt:[F.useStated?`Total from your page: <b>${F.stated}</b> (${n} icons on the grid)`:F.stated==null?(c._sd&&c._sd.size?`Counted from the bars on your page: <b>${n}</b>`:`Counted from the icons on your page: <b>${n}</b>`):F.stated!==n?`Your page says <b>${F.stated}</b>; ${n} land on real dates`:`Matches your page: <b>${n}</b>`,`Busiest month: <b>${MF[t]}</b> (${tn})`,`Longest run: <b>${r.b} day${r.b==1?"":"s"}</b> in a row`,`Most common day: <b>${WD[topOf(wd)[0]]}</b>`,c.start!=="0101"?`Tracking began <b>${nice(c.start).replace(/, \d{4}$/,"")}</b>`:"",`Read off your ${y} Keynote page`].filter(Boolean).slice(0,6)};};});})();
