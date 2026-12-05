@@ -244,7 +244,7 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-si
  <div class="view classic" id="v-classic"><p class="cap" style="margin:0 0 8px">Your existing Automated Tracking page, kept as it is. <a class="mini" style="text-decoration:none" href="automated-tracking.html">Open it on its own ↗</a></p><iframe src="automated-tracking.html" title="Automated Tracking" style="width:100%;height:1400px;border:1px solid var(--line);border-radius:10px;background:#fff" loading="lazy"></iframe></div>
 </div></div>
 
-<footer><span>Project YOU · Automation Dashboard · status read live from your database</span><span>v1.18 · Dec 5, 2026</span></footer>
+<footer><span>Project YOU · Automation Dashboard · status read live from your database</span><span>v1.19 · Dec 5, 2026</span></footer>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -256,6 +256,7 @@ var SUPA='https://arnjntspmrhigodlssbn.supabase.co',AK='eyJhbGciOiJIUzI1NiIsInR5
 var PERSIST=['on','cur','chk','cm','add','trk','watch','jon','up','rup','whide'],LASTSAVED={},SAVET=null,LOADED=false;
 var SBC=null,TOK=null;try{SBC=window.supabase.createClient(SUPA,AK)}catch(e){}
 function session(){if(!SBC)return Promise.resolve(null);return SBC.auth.getSession().then(function(r){TOK=r.data.session?r.data.session.access_token:null;return TOK})}
+function wake(){return fetch(SUPA+'/functions/v1/wake-claude',{method:'POST',headers:{apikey:AK,Authorization:'Bearer '+(TOK||AK),'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.json()}).catch(function(){return{ok:false}})}
 function api(path,opt){opt=opt||{};opt.headers=Object.assign({apikey:AK,Authorization:'Bearer '+(TOK||AK),'Content-Type':'application/json'},opt.headers||{});return fetch(SUPA+'/rest/v1/'+path,opt).then(function(r){if(!r.ok)throw new Error(r.status);return r.status===204?null:r.text().then(function(t){return t?JSON.parse(t):null})})}
 function toast(t){var el=document.getElementById('toast');if(!el)return;el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('on')},4500)}
 function save(){if(!LOADED)return;clearTimeout(SAVET);SAVET=setTimeout(function(){var rows=[];PERSIST.forEach(function(k){if(st[k]==null)return;var v=JSON.stringify(st[k]);if(v!==LASTSAVED[k]){rows.push({k:k,v:st[k],updated_at:new Date().toISOString()});LASTSAVED[k]=v}});if(!rows.length)return;api('automation_prefs?on_conflict=k',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)}).catch(function(){toast('Could not save. Check your connection.');rows.forEach(function(r){delete LASTSAVED[r.k]})})},400)}
@@ -449,7 +450,7 @@ function loadAll(){return Promise.all([
 
 var INST_ST={waiting:['w','Waiting'],working:['w','Working'],done:['d','Done'],needs_chat:['n','Needs a chat']};
 function loadInst(){return api('automation_comments?select=id,body,status,answer,created_at,done_at&order=id.desc&limit=8').then(function(rows){var el=document.getElementById('instList');if(!el)return;var wasWaiting=window.__iw||{};var nowWaiting={};var changed=false;el.innerHTML=rows.map(function(r){var c=INST_ST[r.status]||['w',r.status];if(r.status==='waiting'||r.status==='working')nowWaiting[r.id]=1;else if(wasWaiting[r.id])changed=true;return '<div class="icm"><span class="chip '+c[0]+'">'+c[1]+'</span><div>'+esc(r.body)+' <span class="when">'+fmtET(r.created_at)+' ET</span></div>'+(r.answer?'<div class="ans">'+esc(r.answer)+'</div>':'')+'</div>'}).join('');window.__iw=nowWaiting;if(changed){loadAll()}}).catch(function(){})}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#instGo');if(!b)return;var t=document.getElementById('instTxt'),v=(t.value||'').trim(),m=document.getElementById('instMsg');if(!v){m.textContent='Write something first.';return}if(!TOK){m.textContent='Sign in on Todays Tasks first.';return}b.disabled=true;api('automation_comments',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({body:v})}).then(function(){t.value='';m.textContent='Sent. It shows as Waiting until Claude deals with it.';toast('Sent to Claude');loadInst()}).catch(function(){m.textContent='Could not send. Try again.'}).then(function(){b.disabled=false})});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#instGo');if(!b)return;var t=document.getElementById('instTxt'),v=(t.value||'').trim(),m=document.getElementById('instMsg');if(!v){m.textContent='Write something first.';return}if(!TOK){m.textContent='Sign in on Todays Tasks first.';return}b.disabled=true;api('automation_comments',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({body:v})}).then(function(){t.value='';m.textContent='Sent. Waking Claude up...';toast('Sent to Claude');loadInst();wake().then(function(w){m.textContent=w&&w.ok?'Sent. Claude is working on it now.':'Sent. Claude will pick it up on the next hourly check.'})}).catch(function(){m.textContent='Could not send. Try again.'}).then(function(){b.disabled=false})});
 setInterval(function(){if(!document.hidden&&TOK)loadInst()},60000);
 session().then(function(t){if(t)loadInst()});
 drawAll();session().then(function(t){if(!t){document.getElementById('gate').hidden=false;document.getElementById('chkat').textContent='Not signed in'}return loadAll()});
@@ -468,7 +469,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  b.disabled=true;m.textContent='Sending...';var ok=[];
  ks.reduce(function(p,k){return p.then(function(){return api('automation_comments',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({body:'Note on '+nameOf(k)+': '+st.cm[k].trim()})}).then(function(){ok.push(k)})})},Promise.resolve())
  .catch(function(){}).then(function(){ok.forEach(function(k){st.cm[k]='';st.cmo[k]=false});save();try{localStorage.removeItem(NBK)}catch(e){}drawAll();b.disabled=false;
-  m.textContent=ok.length===ks.length?'Sent '+ok.length+' to Claude. They show under Leave an instruction as Waiting.':'Sent '+ok.length+' of '+ks.length+'. The rest are kept, press Send again.';toast(m.textContent);loadInst()})});
+  var full=ok.length===ks.length;m.textContent=full?'Sent '+ok.length+' to Claude. Waking Claude up...':'Sent '+ok.length+' of '+ks.length+'. The rest are kept, press Send again.';toast(m.textContent);loadInst();if(ok.length)wake().then(function(w){if(full)m.textContent=w&&w.ok?'Sent '+ok.length+'. Claude is working on them now, answers appear under Leave an instruction.':'Sent '+ok.length+'. Claude will pick them up on the next hourly check.'})})});
 })();
 </script><div class="toast" id="toast"></div>
 <script src="nav-config.js"></script><script src="navpatch.js"></script>
