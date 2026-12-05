@@ -1,3 +1,4 @@
+/* v1.3 (Dec 5, 2026, Scott): brisk row sub-label adds 'estimated by Claude' (ring minutes minus logged workout minutes is an estimate). */
 /* v1.2 (Dec 5, 2026, Scott): row renamed to Watch-counted brisk minutes (no workout started). */
 /* v1.1 (Dec 4, 2026, Scott): past weeks carry small grey all-caps labels (Last week, Two weeks ago, ...), the panel title reads Last month’s results, and the date range above it is gone. */
 /* Weekly exercise goal, habits dashboard banner v1.0 (Dec 1, 2026).
@@ -181,7 +182,7 @@ function shadeHTML(S,sel,view){
   return arow(K.ic,esc(w.name||K.name),clockET(w.start),'<b style="color:'+INK+'">'+hmTxt(w.minutes)+'</b>'+(w.mi>0?' &middot; '+mi(w.mi)+' &middot; '+(w.mi/(w.minutes/60)).toFixed(1)+' mph':''))}).join('');
  if(!rows)rows='<div class="sm" style="padding:12px 0">'+(sd.has?'No walks, rides or runs logged as workouts this day. Exercise minutes still count.':'No Apple Health data for this day yet.')+'</div>';
  var wsum=sd.w.reduce(function(a,w){return a+w.minutes},0), other=Math.round(sd.min-wsum);
- if(sd.has&&other>=1)rows+=arow('walk','Watch-counted brisk minutes','no workout started','<b style="color:'+INK+'">'+hmTxt(other)+'</b>');
+ if(sd.has&&other>=1)rows+=arow('walk','Watch-counted brisk minutes','no workout started, estimated by Claude','<b style="color:'+INK+'">'+hmTxt(other)+'</b>');
  var slow=Math.round(wsum-sd.min);
  if(sd.has&&slow>=1&&sd.w.length)rows+='<div class="sm" style="padding:10px 0 2px">'+hmTxt(slow)+' of these walks was at an easy pace, so Apple does not count it in the exercise ring.</div>';
  var acts='<div class="acts"><div class="ah"><div><div style="font-size:15px;font-weight:800">Activities</div><div class="sm">'+DN[di]+', '+lab(sd.iso,true)+'</div></div><div class="num" style="font-size:12.5px;font-weight:700;text-align:right">'+hmTxt(sd.min)+' exercise<br><span style="font-weight:400;color:'+MUTED+'">'+comma(sd.steps)+' steps</span></div></div><div style="max-height:330px;overflow-y:auto;padding:4px 16px 8px">'+rows+'</div></div>';
