@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-/* AI Assistant v1.4, Dec 5, 2026 (four tag pills: Type of todo, Label, Sub cat from the live Task Library, PY category filled in automatically). Was v1.3, Dec 5, 2026 (label menu: regular weight Roboto, no lines between rows). Was v1.2 (label pill first, menu in Clarity Compass colours, Send to Todos list after the task text). Was v1.1, Dec 5, 2026 (stars and pills are now tags; one Send to Todos list button; Filed section). Was v1.0, Dec 2, 2026 (Scott picked Option F). Row look copied from the Staging Area
+/* AI Assistant v1.5, Dec 5, 2026 (add a new label or sub cat as you go; the picker now lives in the shared pill-picker.js so other pages can use it). Was v1.4, Dec 5, 2026 (four tag pills: Type of todo, Label, Sub cat from the live Task Library, PY category filled in automatically). Was v1.3, Dec 5, 2026 (label menu: regular weight Roboto, no lines between rows). Was v1.2 (label pill first, menu in Clarity Compass colours, Send to Todos list after the task text). Was v1.1, Dec 5, 2026 (stars and pills are now tags; one Send to Todos list button; Filed section). Was v1.0, Dec 2, 2026 (Scott picked Option F). Row look copied from the Staging Area
    (inbox.html v2.12): same star, task text, grey sub line, small pills, grey until rollover. */
 :root{--ink:#1f2a44;--ink2:#3c4761;--muted:#5b6472;--soft:#9aa6b4;--faint:#9aa6b4;--line:#e3e7ee;--bg:#eef1f6;--surface:#fff;--accent:#3f6f8f;--accent2:#2f5a74;--green:#1e8e5a;--navy:#3f6f8f;--amber:#a9741a;--hot:#c0453b;--radius:12px;--shadow:0 8px 22px rgba(31,42,68,.07);--f:Arial,Helvetica,sans-serif;--fn:Roboto,Arial,sans-serif}
 *{box-sizing:border-box}
@@ -84,11 +84,12 @@ try{set(parent.document.body.classList.contains('cal-shut'))}catch(e){}
 window.addEventListener('message',function(e){if(e.origin!==location.origin)return;if(e.data&&'pyCalShut' in e.data)set(e.data.pyCalShut)});})();</script>
 <style>html.embed.calshut .wrap{max-width:none}</style>
 </head><body><div class="wrap">
-<div class="secbar"><h1>AI Assistant</h1><span class="ver" id="verchip">v1.4</span><span class="date" id="today"></span></div>
+<div class="secbar"><h1>AI Assistant</h1><span class="ver" id="verchip">v1.5</span><span class="date" id="today"></span></div>
 <p class="sub0">Asks from your email that may need you. Pick its type, label and sub cat, tag it (star, minutes, Waiting, To calendar), then tap Send to Todos list beside the task. Personal first, then work. The likely ones sit on top; the grey rows are maybes.</p>
 <div class="stage"><div class="body" id="list"><div class="empty">Loading…</div></div></div>
 <div id="tst"></div>
 </div>
+<script src="pill-picker.js"></script>
 <script>
 var SUPA='https://arnjntspmrhigodlssbn.supabase.co';
 var ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM';
@@ -119,26 +120,17 @@ function hm(m){var h=Math.floor(m/60),n=m%60,ap=h>=12?'pm':'am';h=h%12||12;retur
 function hhmm(m){return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2)}
 function unhh(s){var p=(s||'').split(':');return p.length===2&&isFinite(p[0])&&isFinite(p[1])?(+p[0])*60+(+p[1]):null}
 function defStart(){var n=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'}));return Math.min(1410,Math.ceil((n.getHours()*60+n.getMinutes()+5)/30)*30)}
-var PYC=[['Physical Health','d38fa2','faf2f4','784762','eed4dc'],['Environmental Health','4fa08a','eaf4f1','396b6b','bcdbd3'],['Social Well-Being','5b8fce','ebf2f9','406290','c1d4ec'],['Recreational Health','e0975a','fbf3eb','795a46','f3d7c0'],['Sense of Purpose (Ikigai)','d46fa0','fbeff5','8a4a6b','efcfe0'],['Mental Fitness','c6a63f','f8f4e8','6c6139','e9ddb6'],['Emotional Health','7d81c2','eff0f8','535a89','cecfe8']];
-var LT={};PYC.forEach(function(p){LT[p[0]]=p});
-var TYPES=['Personal','Family','Work'];
-var LBS={Personal:['SER','Project You','TreadWell'],Family:['Asa and Scott Tasks','Carson College','DIY','Groceries','Errands','Finances'],Work:['P&G','Olympics','Admin']};
+var PYC=PYPick.PYC,LT=PYPick.LT,TYPES=PYPick.TYPES;
 var NEUT=['6b7280','f4f5f7','3c4761','dfe3ea'];
-/* Sub cats come from the live Task Library (loaded below); Scott's rules decide which labels show which. */
-var LIB=[];
-function kidsOf(name,level){var out=[];LIB.forEach(function(n){if(n.parent_id==null)return;var p=LIB.find(function(x){return x.id===n.parent_id});if(p&&p.name===name&&(!level||p.level===level)&&out.indexOf(n.name)<0)out.push(n.name)});return out}
-function subsFor(label){var o=[],add=function(a){a.forEach(function(x){if(o.indexOf(x)<0)o.push(x)})};
- if(label==='SER'){add(['Social']);add(kidsOf('Social'));add(kidsOf('Health and appointments'))}
- else if(label==='Project You'){add(kidsOf('Project YOU'));add(['Elevator Pitch'])}
- else if(label==='TreadWell')add(kidsOf('TreadWell'));
- else if(label==='Carson College')add(kidsOf('Carson'));
- return o.filter(function(n){return LIB.some(function(x){return x.name===n})})}
-function loadLib(){return fetch(SUPA+'/rest/v1/task_library?select=id,parent_id,level,name,position,archived&archived=not.is.true&order=position.asc',{headers:HDR()}).then(function(r){return r.ok?r.json():[]}).then(function(d){LIB=d||[]}).catch(function(){LIB=[]})}
+function labelsFor(ty){return PYPick.labels(ty)}
+function subsFor(l){return PYPick.subs(l)}
+function autoPy(a,b,c){return PYPick.autoPy(a,b,c)}
+function loadLib(){PYPick.setup({supa:SUPA,hdr:HDR});return PYPick.load()}
 function typeOf(i){var t=tg(i);if(TYPES.indexOf(t.type)>=0)return t.type;
  var w=((i.who||'')+' '+(i.task||'')).toLowerCase();
  if(/(^|\W)(åsa|asa|max)(\W|$)|carson/.test(w))return 'Family';
  return i.side==='work'?'Work':'Personal'}
-function labelOf(i){var t=tg(i),ty=typeOf(i),l=LBS[ty];if(t.label&&l.indexOf(t.label)>=0)return t.label;
+function labelOf(i){var t=tg(i),ty=typeOf(i),l=labelsFor(ty);if(t.label&&l.indexOf(t.label)>=0)return t.label;
  var w=((i.who||'')+' '+(i.task||'')).toLowerCase();
  if(ty==='Family')return /carson/.test(w)?'Carson College':'Asa and Scott Tasks';
  return l[ty==='Work'?2:0]}
@@ -155,15 +147,18 @@ function pyOf(i){var t=tg(i);if(t.py&&LT[t.py])return t.py;return autoPy(typeOf(
 function lcss(n){var p=LT[n];return p?'color:#'+p[3]+';background:#'+p[2]+';border-color:#'+p[4]:''}
 var LOPEN=null;
 function mp(a,i,k,txt,cur,dot){return '<button type="button" class="lmp plain'+(cur?' cur':'')+'" data-a="'+a+'" data-k="'+esc(k)+'" data-id="'+i.id+'">'+(dot?'<i style="width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:4px;background:#'+dot+'"></i>':'')+esc(txt)+'</button>'}
+function addbox(i,what){var open=LOPEN&&LOPEN.add;
+ return open?'<div class="lml"><span class="lmc"></span><input class="tm nw" data-f="newname" data-id="'+i.id+'" placeholder="Name the new '+what+'" aria-label="New '+what+'" style="width:15em"><button type="button" class="lmp plain" data-a="addok" data-id="'+i.id+'">Add</button><button type="button" class="lmp plain" data-a="addcancel" data-id="'+i.id+'">Cancel</button></div>'
+  :'<div class="lml"><span class="lmc"></span><button type="button" class="lmp plain" data-a="addnew" data-id="'+i.id+'" style="border-style:dashed">+ New '+what+'</button></div>'}
 function lmenu(i){var n=LOPEN.n,ty=typeOf(i),lb=labelOf(i),sb=subOf(i),h='<div class="lmenu">';
  if(n===1)h+='<div class="lml"><span class="lmc">Type of todo</span>'+TYPES.map(function(x){return mp('lpick1',i,x,x,x===ty)}).join('')+'</div>';
- if(n===2)h+='<div class="lml"><span class="lmc">'+esc(ty)+'</span>'+LBS[ty].map(function(x){return mp('lpick2',i,x,x,x===lb)}).join('')+'</div>';
- if(n===3)h+='<div class="lml"><span class="lmc">'+esc(lb)+'</span>'+subsFor(lb).map(function(x){return mp('lpick3',i,x,x,x===sb)}).join('')+'</div><button type="button" class="lclr" data-a="lpick3" data-k="" data-id="'+i.id+'">No sub cat</button>';
+ if(n===2)h+='<div class="lml"><span class="lmc">'+esc(ty)+'</span>'+labelsFor(ty).map(function(x){return mp('lpick2',i,x,x,x===lb)}).join('')+'</div>'+addbox(i,'label');
+ if(n===3)h+='<div class="lml"><span class="lmc">'+esc(lb)+'</span>'+subsFor(lb).map(function(x){return mp('lpick3',i,x,x,x===sb)}).join('')+'</div>'+(subsFor(lb).length?'<button type="button" class="lclr" data-a="lpick3" data-k="" data-id="'+i.id+'">No sub cat</button>':'')+addbox(i,'sub cat');
  if(n===4)h+='<div class="lml"><span class="lmc">PY category</span>'+PYC.map(function(p){return mp('lpick4',i,p[0],p[0],p[0]===pyOf(i),p[1])}).join('')+'</div><button type="button" class="lclr" data-a="lpick4" data-k="" data-id="'+i.id+'">Back to automatic</button>';
  return h+'</div>'}
 function pill(i,n,txt,css,cls,dot){return '<button class="dst lab set'+(cls||'')+'" data-a="lab" data-k="'+n+'" data-id="'+i.id+'" style="'+css+'">'+(dot?'<i style="background:#'+dot+'"></i>':'')+esc(txt)+' ▾</button>'}
 function pillsFor(i){var ty=typeOf(i),lb=labelOf(i),sb=subOf(i),py=pyOf(i),t=tg(i),pp=LT[py],nc='color:#'+NEUT[2]+';background:#'+NEUT[1]+';border-color:#'+NEUT[3];
- return pill(i,1,ty,nc)+pill(i,2,lb,nc)+(subsFor(lb).length?pill(i,3,sb||'Sub cat',nc):'')+pill(i,4,py+(t.py?'':' · auto'),lcss(py),t.py?'':' auto',pp[1])}
+ return pill(i,1,ty,nc)+pill(i,2,lb,nc)+(subsFor(lb).length?pill(i,3,sb||'Sub cat',nc):pill(i,3,'+ Sub cat',nc,' auto'))+pill(i,4,py+(t.py?'':' · auto'),lcss(py),t.py?'':' auto',pp[1])}
 function row(i){var t=tg(i);
  return '<div class="irow"><button class="star'+(t.star?' on':'')+'" data-a="tstar" data-id="'+i.id+'" title="Tag as a star. It goes on Today as a starred task." aria-label="Star tag">'+(t.star?'★':'☆')+'</button><div>'
  +'<div class="tl"><span class="txt">'+esc(i.task)+'</span><button class="go" data-a="send" data-id="'+i.id+'">Send to Todos list</button></div><div class="isubr">'
@@ -226,9 +221,15 @@ function back(i){var t=tg(i),tid=i.todo_id;
  if(tid){p=p.then(function(){return fetch(SUPA+'/rest/v1/day_blocks?todo_id=eq.'+tid,{method:'DELETE',headers:HDR()})}).then(function(){return delTodo(tid)})}
  if(t.line_used)p=p.then(function(){return getLine().then(function(n){return setLine(Math.max(0,n-1))})});
  return p.then(function(){delete t.block_id;delete t.line_used;i.status='open';i.todo_id=null;render();return patchRem(i.id,{status:'open',todo_id:null,tags:t})}).then(function(){toast('Put back on the list.')}).catch(bad)}
+function addNew(i,name){name=(name||'').trim();if(!name)return;var n=LOPEN.n,ty=typeOf(i),t=tg(i);
+ var p=n===2?PYPick.addLabel(ty,name):PYPick.addSub(labelOf(i),name);
+ return p.then(function(){if(n===2){t.type=ty;t.label=name;t.sub=''}else t.sub=name;LOPEN=null;render();toast('Added "'+name+'". It is now in the picker and the Task Library.');return saveTags(i)}).catch(function(){toast('That did not save. Sign in on Todays Tasks and try again.')})}
 function act(a,i,k){var t=tg(i),now=new Date().toISOString();
  if(a==='lab'){var n=+k;LOPEN=(LOPEN&&LOPEN.id===i.id&&LOPEN.n===n)?null:{id:i.id,n:n};render();return}
- if(a==='lpick1'){t.type=k;t.label=LBS[k][0];t.sub='';LOPEN=null;render();return saveTags(i)}
+ if(a==='addnew'){LOPEN.add=true;render();var f=document.querySelector('input[data-f=newname]');if(f)f.focus();return}
+ if(a==='addcancel'){LOPEN.add=false;render();return}
+ if(a==='addok'){var f2=document.querySelector('input[data-f=newname]');return addNew(i,f2?f2.value:'')}
+ if(a==='lpick1'){t.type=k;t.label=labelsFor(k)[0];t.sub='';LOPEN=null;render();return saveTags(i)}
  if(a==='lpick2'){t.type=typeOf(i);t.label=k;t.sub='';LOPEN=null;render();return saveTags(i)}
  if(a==='lpick3'){t.sub=k;LOPEN=null;render();return saveTags(i)}
  if(a==='lpick4'){t.py=k||null;LOPEN=null;render();return saveTags(i)}
@@ -246,6 +247,7 @@ function act(a,i,k){var t=tg(i),now=new Date().toISOString();
  else if(a==='del')p=done('deleted',null,'Deleted. It will not come back.');
  if(p)p.catch(function(e){Object.assign(i,prev);render();bad(e)})}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='ftoggle'){FOPEN=!FOPEN;render();return}var i=R.find(function(x){return x.id===b.dataset.id});if(i)act(b.dataset.a,i,b.dataset.k)});
+document.addEventListener('keydown',function(e){if(e.key!=='Enter'||!(e.target.dataset&&e.target.dataset.f==='newname'))return;var i=R.find(function(x){return x.id===e.target.dataset.id});if(i&&LOPEN)addNew(i,e.target.value)});
 document.addEventListener('change',function(e){var f=e.target.dataset&&e.target.dataset.f;if(!f)return;var i=R.find(function(x){return x.id===e.target.dataset.id});if(!i)return;var t=tg(i);
  if(f==='est'){var v=e.target.value.replace(/[^0-9]/g,'').slice(0,3);e.target.value=v;t.est=v?+v:null}
  if(f==='cal'){var m=unhh(e.target.value);if(m!=null)t.cal_min=m}
