@@ -236,6 +236,10 @@ window.LISTS_NAV = {
     { "label": "Coffee Days",    "href": "coffee-days.html" },
     { "label": "Food Log",       "href": "food-log.html" },
     { "label": "Sober Curious Log", "href": "annual-calendar.html?cat=sober" },
+    /* Dec 5 2026, Scott: the three pages the Life Logging drop-down already had now sit in this tab bar too, same order. */
+    { "label": "Year In Review", "href": "year-in-review.html" },
+    { "label": "Year in Pictures", "href": "year-in-pictures.html" },
+    { "label": "Annual Calendar", "href": "annual-calendar.html" },
     { "label": "Bucket List",    "href": "my-bucket-list.html", "count": "bucket_list" }
   ]
 };
