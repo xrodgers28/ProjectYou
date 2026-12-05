@@ -90,6 +90,9 @@ var CATS=[
  {id:"learn",live:1,legend:{bd:"plain",yr:"cols"},name:"Learning",section:"Mental Fitness",type:"Log",g:"@learn",field:"white",start:"0810",source:"Learning Log and Micro Learning ticks",unit:"learning days",
   layers:[{id:"lesson",name:"Learning Log",g:"@learn",c:"#9a9a9a",kind:"label"},{id:"micro",name:"Micro Learning",g:"@micro",c:"#7a7a7a",kind:"icon"},{id:"head",name:"Micro moment",g:"@learnhead",c:"#777",kind:"icon"},{id:"wheelf",name:"Micro learning, full",g:"@wheelf",c:"#555",kind:"icon"},{id:"wheelp",name:"Micro learning, part",g:"@wheelp",c:"#555",kind:"icon"},{id:"wheell",name:"Micro learning, light",g:"@wheell",c:"#888",kind:"icon"},{id:"confb",name:"Conference",c:"#8ccff6",kind:"bar"},{id:"confo",name:"Conference",c:"#fcd089",kind:"bar"}],
   build(c){const lg=new Set();X.learn.filter(m=>m[0]<=TODAY).forEach(([k,t,mi])=>{lg.add(k);add(c,k,"lesson",{t});});S(D.lq).forEach(k=>{if(!lg.has(k))add(c,k,"micro");});}},
+ {id:"focus",live:1,legend:{bd:"plain",yr:"cols"},name:"Focus",section:"Mental Fitness",type:"Habit",g:"@focus",field:"grey",start:"0101",source:"No 2026 focus log yet",unit:"focus exercises",
+  layers:[{id:"focusg",name:"Focus exercise",g:"@focusg!",c:"#777",kind:"icon"}],
+  build(c){}},
  {id:"cue",live:1,legend:{bd:"bars",yr:"plain"},name:"Cue Cards",section:"Mental Fitness",type:"Habit",g:"sq",field:"white",start:"0810",source:"Cue Cards visits",unit:"days on the Cue Cards",crowd:"pips",nopdf:1,
   cards:{"AI Workout":"ai","Atomic Habits":"ah","Things Worth Knowing":"twk","Takeaways":"take","Wait, Really?!":"wr","Repeat After Me":"ram","Photo Booth":"pb","SparkBoard":"spark"},
   layers:[["ai","AI Workout","#2f6fb0"],["ah","Atomic Habits","#3f8f6a"],["twk","Things Worth Knowing","#8a5a2b"],["take","Takeaways","#8a5fb0"],["wr","Wait, Really?!","#c05f7a"],["ram","Repeat After Me","#4a9aa8"],["pb","Photo Booth","#6b6b6b"],["spark","SparkBoard","#ffb000"],["other","Other cards","#b9c1cb"]].map(([id,name,c])=>({id,name,g:"sq",c,kind:"icon"})),
@@ -163,7 +166,8 @@ var ARCHCFG={
  learn:{only:["head","wheelf","wheelp","wheell","confb","confo"],field:{"2024":"grey","2025":"grey"},years:["2024","2025"],start:{"2024":"1025","2025":"0101"},facts:{}},
  safari:{only:["nyc25","west25","trip25","isl25","fam25","work25","vol25","ferry"],years:["2025"],start:{"2025":"0101"},facts:{"2025":{stated:104,useStated:1,what:"nights away"}}},
  rec:{only:["eight","hitster","cah","gam25","live25","helmet","rnyc","rtrip","rwest"],map:{play:"game",nyc25:"rnyc",trip25:"rtrip",west25:"rwest"},noBars:1,years:["2025"],start:{"2025":"0101"},facts:{}},
- purpose:{only:["maker","pilot","oppie","opline","cr","cr2","vol","trad","drawing","photog"],map:{energy25:"energy"},years:["2025"],start:{"2025":"0101"},facts:{"2025":{stated:21,useStated:1,what:"days that gave you energy"}}},
+ purpose:{only:["maker","pilot","oppie","opline","cr","cr2","vol","trad","drawing","photog"],map:{energy25:"energy"},years:["2025"],start:{"2025":"0101"},facts:{"2025":{stated:21,useStated:1,what:"days that gave you energy",layerN:{photog:15}}}},
+ focus:{years:["2025"],start:{"2025":"0101"},facts:{"2025":{stated:49,hours:1.2,mins:72}}},
  med:{years:["2023","2024","2025"],start:{"2023":"0701","2024":"0101","2025":"0101"},facts:{"2025":{stated:148,hours:19.5,mins:1170},"2024":{stated:117,hours:19.5,mins:1170},"2023":{stated:153,hours:25.5,mins:1530,useStated:1}}}
 };
 (function(){CATS.forEach(c=>{const A=ARCHCFG[c.id];if(!A)return;const b0=c.build,cy=String(YEAR);
@@ -174,6 +178,7 @@ var ARCHCFG={
     if(r.end_day){const k2=r.end_day.slice(5,7)+r.end_day.slice(8,10);c.spans.push({l:L,from:k,to:k2,label:r.label||""});if(!A.noBars&&(c.allLayers.find(l=>l.id===L)||{}).kind!=="thread")span(k,k2).forEach(x=>c._sd.add(x));}else add(c,k,L,r.label?{t:r.label}:null);});
    c.layers=c.allLayers.filter(l=>used.has(l.id));};});})();
 var LEG={
+ focus(c){const n=Object.keys(c.marks).filter(k=>c.marks[k].length).length;return {big:[n,"Focus exercises","no 2026 focus log yet"],items:[{i:gl("@focusg!","#777"),n,l:"Focus exercise",c:"#777",cnt:1}],yrs:[["2025",49],["2026",n]],xt:["Nothing logged for focus in 2026 yet","Tap 2025 to see your Keynote year"]};},
  cardio(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),r=runs(d,k=>hasAny(c,k)),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
   const wd=Array(7).fill(0);on.forEach(k=>wd[wday(k)]++);const both=on.filter(k=>{const m=marks(c,k).map(x=>x.l);return m.includes("walk")&&m.includes("ride");}).length,rb=runs(d,k=>marks(c,k).some(x=>x.l==="ride"));
   return {big:[on.length,"Cardio Days","tracking began "+nice(c.start).replace(/, \d{4}$/,"")],
@@ -271,8 +276,8 @@ function AD(r){if(!r.end_day)return [r.day];if((ARCHCFG[r.cat]||{}).noBars||r.la
    const cur=(o.yrs||[]).find(x=>x[0]===cy);o.yrs=c.years.map(k=>[k,k===cy?(cur?cur[1]:(c._live||0)):(AF[k]&&AF[k].useStated?AF[k].stated:(Y0[k]?Y0[k].size:0))]);return o;}
   const y=ACY,F=(c.archFacts||{})[y]||{},NK=new Set(c.layers.filter(l=>l.kind==="note").map(l=>l.id)),has=k=>(c._sd&&c._sd.has(k))||(c.marks[k]||[]).some(m=>!NK.has(m.l)),d=span(c.start,TODAY),on=d.filter(has),n=on.length,r=runs(d,has),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
   const wd=Array(7).fill(0);on.forEach(k=>wd[wday(k)]++);
-  const items=c.layers.filter(l=>l.kind!=="note"&&l.kind!=="thread").map(l=>({i:l.g?gl(l.g,l.c):"",n:cn(c,l.id),l:l.name,c:l.c||"#555",cnt:1})).filter(x=>x.n||c.layers.length===1);
-  if(F.useStated)items.forEach(x=>{if(x.cnt&&c.layers.length===1)x.n=F.stated});if(F.mins){items.push({i:"",n:F.hours,l:"Hours"},{i:"",n:F.mins,l:"Minutes"},{i:"",n:Math.round(F.mins/((F.useStated?F.stated:n)||1)),l:"Avg min"});}
+  const items=c.layers.filter(l=>l.kind!=="note"&&l.kind!=="thread").map(l=>({id:l.id,i:l.g?gl(l.g,l.c):"",n:cn(c,l.id),l:l.name,c:l.c||"#555",cnt:1})).filter(x=>x.n||c.layers.length===1);
+  if(F.layerN)items.forEach(x=>{if(F.layerN[x.id]!=null){x.n=F.layerN[x.id];x.l+=" (from your page)";}});if(F.useStated)items.forEach(x=>{if(x.cnt&&c.layers.length===1)x.n=F.stated});if(F.mins){items.push({i:"",n:F.hours,l:"Hours"},{i:"",n:F.mins,l:"Minutes"},{i:"",n:Math.round(F.mins/((F.useStated?F.stated:n)||1)),l:"Avg min"});}
   const Y={};(window.ARCH||[]).forEach(r=>{if(r.cat===c.id&&!NK.has(r.layer)){const k=r.day.slice(0,4);AD(r).forEach(x=>(Y[k]=Y[k]||new Set()).add(x))}});
   const AF=c.archFacts||{},yrs=c.years.map(k=>[k,k===cy?(c._live||0):(AF[k]&&AF[k].useStated?AF[k].stated:(Y[k]?Y[k].size:0))]),N=F.useStated?F.stated:n;
   return {big:[N,c.unit.charAt(0).toUpperCase()+c.unit.slice(1),"from your "+y+" Keynote page"],items,yrs,
