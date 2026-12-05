@@ -14,9 +14,11 @@ window.NAV_CONFIG = {
   "To Do List": [
     /* Nov 25 2026, Scott: Todays Tasks gets a drop-down to Staging Area, Task Library and Project Dashboard. */
     { "label": "Todays<br>Tasks", "href": "index.html", "children": [
+      /* Dec 5 2026, Scott: the drop-down must match the tabs on the Todays Tasks page, same names, same order (Today is the parent itself). AI Assistant added; "Project Dashboard" is "Projects Dashboard". */
+      { "label": "AI Assistant", "href": "ai-assistant.html" },
       { "label": "Staging Area", "href": "inbox.html" },
       { "label": "Task Library", "href": "task-library.html" },
-      { "label": "Project Dashboard", "href": "projects-dashboard.html" }
+      { "label": "Projects Dashboard", "href": "projects-dashboard.html" }
     ] },
     /* Oct 9 2026, Scott, nav simplification: Staging Area (scotts-call.html) and Claude's List
        (claudes-list.html) came off the bar. Both pages still work. Moving the links switched nothing off
@@ -281,6 +283,8 @@ window.TRAVEL_NAV = {
     { "label": "Future Travel", "href": "future-travel.html" },
     { "label": "Safari Log", "href": "safari-log.html" },
     { "label": "Travel Log", "href": "travel-log.html" },
+    /* Dec 5 2026: Travel Charges was in the Travel drop-down but missing here; added so the tab bar matches the drop-down. */
+    { "label": "Travel Charges", "href": "travel-charges.html" },
     { "label": "Asa Activities", "href": "asa-activities.html" },
     { "label": "Travel Badges", "href": "badges.html" }
   ]
