@@ -40,7 +40,7 @@ var acLoad=async function(sb,YEAR){const mmdd=d=>d.slice(5,7)+d.slice(8,10);
 var CATS=[
  {id:"cardio",live:1,legend:{bd:"cols",yr:"line"},name:"Cardio",section:"Physical Health",type:"Habit",g:"@heart",field:"grey",start:"0621",source:"Strava",unit:"cardio days",
   combo:{pair:["walk","ride"],g:"@combo!",c:"#2b3137",name:"Walk and bike"},
-  layers:[{id:"walk",name:"Walk",g:"@walk!",c:"#8a93a1",kind:"icon"},{id:"ruck",name:"Ruck",g:"@ruck!",c:"#2f78c4",kind:"icon"},{id:"run",name:"Run",g:"@run!",c:"#e0975a",kind:"icon"},{id:"ride",name:"Bike",g:"@bike!",c:"#1e8e5a",kind:"icon"},{id:"ski",name:"Ski",g:"@ski!",c:"#2b3137",kind:"icon"},{id:"paddle",name:"Paddle",g:"@paddle!",c:"#2b3137",kind:"icon"}],
+  layers:[{id:"walk",name:"Walk",g:"@walk!",c:"#8a93a1",kind:"icon"},{id:"ruck",name:"Ruck",g:"@ruck!",c:"#2f78c4",kind:"icon"},{id:"run",name:"Run",g:"@run!",c:"#e0975a",kind:"icon"},{id:"ride",name:"Bike",g:"@bike!",c:"#1e8e5a",kind:"icon"},{id:"ski",name:"Ski",g:"@ski!",c:"#2b3137",kind:"icon"},{id:"paddle",name:"Paddle",g:"@paddle!",c:"#2b3137",kind:"icon"},{id:"walkb",name:"Walk",g:"@walkb",c:"#111",kind:"icon"},{id:"runb",name:"Run",g:"@runb",c:"#111",kind:"icon"},{id:"fivek",name:"5k steps",g:"@fivek",c:"#111",kind:"icon"},{id:"tenk",name:"10k steps",g:"@tenk",c:"#111",kind:"icon"},{id:"bikeb",name:"Bike",g:"@bikeb",c:"#111",kind:"icon"},{id:"skib",name:"Ski",g:"@skib",c:"#111",kind:"icon"},{id:"paddleb",name:"Paddle board",g:"@paddleb",c:"#111",kind:"icon"},{id:"rest",name:"Rest day",c:"#b9b9b9",kind:"note"},{id:"note",name:"Notes",c:"#777",kind:"note"}],
   build(c){["walk","ride","run"].forEach(l=>S(D[l]).forEach(k=>add(c,k,l)));}},
  {id:"sober",live:1,legend:{bd:"tiles",yr:"stack"},name:"Sober Curious",section:"Physical Health",type:"Log",g:"@vice",field:"white",start:"0101",source:"Drinks record",unit:"dry days",big:"dry",
   views:["Year grid","List"],years:["2023","2024","2025","2026"],yearAll:true,yearStart:{"2023":"0702"},
@@ -158,11 +158,13 @@ var XT={
 
 /* v2.2 past years from the Keynote pages (cal_archive). Page facts are what the page itself prints. */
 var ARCHCFG={
- med:{years:["2023","2024","2025"],start:{"2023":"0701","2024":"0101","2025":"0101"},facts:{"2025":{stated:148,hours:19.5,mins:1170},"2024":{stated:117,hours:19.5,mins:1170},"2023":{stated:153,hours:25.5,mins:1530}}}
+ cardio:{only:["walkb","runb","fivek","tenk","bikeb","skib","paddleb","rest","note"],years:["2024","2025"],start:{"2024":"0101","2025":"0101"},facts:{"2025":{stated:175},"2024":{stated:220}}},
+ med:{years:["2023","2024","2025"],start:{"2023":"0701","2024":"0101","2025":"0101"},facts:{"2025":{stated:148,hours:19.5,mins:1170},"2024":{stated:117,hours:19.5,mins:1170},"2023":{stated:153,hours:25.5,mins:1530,useStated:1}}}
 };
 (function(){CATS.forEach(c=>{const A=ARCHCFG[c.id];if(!A)return;const b0=c.build,cy=String(YEAR);
   c.years=A.years.concat([cy]);c.yearStart=Object.assign({},A.start);c.archFacts=A.facts;c.arch=1;
-  c.build=function(c){const y=window.ACY&&ACY!=="All"?ACY:cy;if(y===cy){b0(c);c._live=new Set(Object.keys(c.marks).filter(k=>c.marks[k]&&c.marks[k].length)).size;return;}
+  c.allLayers=c.allLayers||c.layers.slice();c.layers=c.allLayers.filter(l=>!(A.only||[]).includes(l.id));
+  c.build=function(c){const y=window.ACY&&ACY!=="All"?ACY:cy;c.layers=y===cy?c.allLayers.filter(l=>!(A.only||[]).includes(l.id)):c.allLayers.slice();if(y===cy){b0(c);c._live=new Set(Object.keys(c.marks).filter(k=>c.marks[k]&&c.marks[k].length)).size;return;}
    (window.ARCH||[]).filter(r=>r.cat===c.id&&r.day.slice(0,4)===y).forEach(r=>{const k=r.day.slice(5,7)+r.day.slice(8,10);
     if(r.end_day)c.spans.push({l:r.layer,from:k,to:r.end_day.slice(5,7)+r.end_day.slice(8,10),label:r.label||""});else add(c,k,r.layer,r.label?{t:r.label}:null);});};});})();
 var LEG={
@@ -258,11 +260,11 @@ Object.assign(LEG,{
 
 /* v2.2 legend for a past year */
 (function(){Object.keys(ARCHCFG).forEach(id=>{const L0=LEG[id];if(!L0)return;LEG[id]=function(c){const cy=String(YEAR);if(!c.arch||ACY===cy||ACY==="All")return L0(c);
-  const y=ACY,F=(c.archFacts||{})[y]||{},d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),n=on.length,r=runs(d,k=>hasAny(c,k)),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
+  const y=ACY,F=(c.archFacts||{})[y]||{},NK=new Set(c.layers.filter(l=>l.kind==="note").map(l=>l.id)),has=k=>(c.marks[k]||[]).some(m=>!NK.has(m.l)),d=span(c.start,TODAY),on=d.filter(has),n=on.length,r=runs(d,has),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
   const wd=Array(7).fill(0);on.forEach(k=>wd[wday(k)]++);
-  const items=c.layers.filter(l=>l.kind!=="note").map(l=>({i:l.g?gl(l.g,l.c):"",n:cn(c,l.id),l:l.name,c:l.c||"#555",cnt:1}));
-  if(F.mins){items.push({i:"",n:F.hours,l:"Hours"},{i:"",n:F.mins,l:"Minutes"},{i:"",n:Math.round(F.mins/(n||1)),l:"Avg min"});}
-  const Y={};(window.ARCH||[]).forEach(r=>{if(r.cat===c.id){const k=r.day.slice(0,4);(Y[k]=Y[k]||new Set()).add(r.day)}});
-  const yrs=c.years.map(k=>[k,k===cy?(c._live||0):(Y[k]?Y[k].size:0)]);
-  return {big:[n,c.unit.charAt(0).toUpperCase()+c.unit.slice(1),"from your "+y+" Keynote page"],items,yrs,
-   xt:[F.stated!=null&&F.stated!==n?`Your page says <b>${F.stated}</b>; ${n} land on real dates`:`Matches your page: <b>${n}</b>`,`Busiest month: <b>${MF[t]}</b> (${tn})`,`Longest run: <b>${r.b} day${r.b==1?"":"s"}</b> in a row`,`Most common day: <b>${WD[topOf(wd)[0]]}</b>`,c.start!=="0101"?`Tracking began <b>${nice(c.start).replace(/, \d{4}$/,"")}</b>`:"",`Read off your ${y} Keynote page`].filter(Boolean).slice(0,6)};};});})();
+  const items=c.layers.filter(l=>l.kind!=="note").map(l=>({i:l.g?gl(l.g,l.c):"",n:cn(c,l.id),l:l.name,c:l.c||"#555",cnt:1})).filter(x=>x.n||c.layers.length===1);
+  if(F.useStated)items.forEach(x=>{if(x.cnt&&c.layers.length===1)x.n=F.stated});if(F.mins){items.push({i:"",n:F.hours,l:"Hours"},{i:"",n:F.mins,l:"Minutes"},{i:"",n:Math.round(F.mins/((F.useStated?F.stated:n)||1)),l:"Avg min"});}
+  const Y={};(window.ARCH||[]).forEach(r=>{if(r.cat===c.id&&!NK.has(r.layer)){const k=r.day.slice(0,4);(Y[k]=Y[k]||new Set()).add(r.day)}});
+  const AF=c.archFacts||{},yrs=c.years.map(k=>[k,k===cy?(c._live||0):(AF[k]&&AF[k].useStated?AF[k].stated:(Y[k]?Y[k].size:0))]),N=F.useStated?F.stated:n;
+  return {big:[N,c.unit.charAt(0).toUpperCase()+c.unit.slice(1),"from your "+y+" Keynote page"],items,yrs,
+   xt:[F.useStated?`Total from your page: <b>${F.stated}</b> (${n} icons on the grid)`:F.stated!=null&&F.stated!==n?`Your page says <b>${F.stated}</b>; ${n} land on real dates`:`Matches your page: <b>${n}</b>`,`Busiest month: <b>${MF[t]}</b> (${tn})`,`Longest run: <b>${r.b} day${r.b==1?"":"s"}</b> in a row`,`Most common day: <b>${WD[topOf(wd)[0]]}</b>`,c.start!=="0101"?`Tracking began <b>${nice(c.start).replace(/, \d{4}$/,"")}</b>`:"",`Read off your ${y} Keynote page`].filter(Boolean).slice(0,6)};};});})();
