@@ -206,6 +206,7 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-si
  I picked a starting choice for each one by how much a break would matter: travel, health, calendar and to-do feeds notify you, housekeeping and picture jobs show here only, and things not connected yet are ignored. Change any of them.</div><div id="probs"></div><div id="quiet"></div><div id="ttags" class="prob" hidden></div>
   <p class="hint"><b>About Off:</b> switching a source off stops it counting and stops it warning you. It cannot stop an app or your phone from sending data. Double-click a group header to roll it up. Tap the grey bubble on any row to add a note.</p>
   <div id="board"></div>
+  <div class="inst" id="noteBar" style="display:none;margin-top:12px"><h3 style="margin:0 0 4px">Notes waiting to be sent</h3><p class="cap" id="noteCap"></p><div class="row"><button class="go" id="noteGo" type="button">Send all notes to Claude</button><span class="cap" id="noteMsg" style="margin:0"></span></div></div>
   <div class="inst" id="inst"><h3>Leave an instruction</h3><p class="cap">Write what you want changed or checked on any automation. Submit sends it to Claude to fix.</p>
  <textarea id="instTxt" maxlength="2000" placeholder="For example: pause the Pinterest job, or tell me why Lyft is still stopped"></textarea>
  <div class="row"><button class="go" id="instGo" type="button">Submit</button><span class="cap" id="instMsg" style="margin:0"></span></div>
@@ -243,7 +244,7 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-si
  <div class="view classic" id="v-classic"><p class="cap" style="margin:0 0 8px">Your existing Automated Tracking page, kept as it is. <a class="mini" style="text-decoration:none" href="automated-tracking.html">Open it on its own ↗</a></p><iframe src="automated-tracking.html" title="Automated Tracking" style="width:100%;height:1400px;border:1px solid var(--line);border-radius:10px;background:#fff" loading="lazy"></iframe></div>
 </div></div>
 
-<footer><span>Project YOU · Automation Dashboard · status read live from your database</span><span>v1.17 · Dec 5, 2026</span></footer>
+<footer><span>Project YOU · Automation Dashboard · status read live from your database</span><span>v1.18 · Dec 5, 2026</span></footer>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -452,6 +453,22 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 setInterval(function(){if(!document.hidden&&TOK)loadInst()},60000);
 session().then(function(t){if(t)loadInst()});
 drawAll();session().then(function(t){if(!t){document.getElementById('gate').hidden=false;document.getElementById('chkat').textContent='Not signed in'}return loadAll()});
+
+/* v1.18: row notes need a Send button, plus a local backup so typed notes are never lost */
+var NBK='ad-notes-backup-2026';
+function noteKeys(){return Object.keys(st.cm).filter(hasCm)}
+function noteBar(){var ks=noteKeys(),bar=document.getElementById('noteBar');if(!bar)return;
+ try{if(ks.length){var o={};ks.forEach(function(k){o[k]=st.cm[k]});localStorage.setItem(NBK,JSON.stringify(o))}}catch(e){}
+ bar.style.display=ks.length?'':'none';
+ var c=document.getElementById('noteCap');if(c)c.textContent=ks.length+' note'+(ks.length>1?'s':'')+' typed on rows ('+ks.map(function(k){return nameOf(k)}).join(', ')+'). They are saved on this page but Claude has not seen them yet. '+(TOK?'Press Send to give them to Claude.':'Sign in on Todays Tasks first, then press Send.')}
+setInterval(noteBar,700);
+(function(){var t=setInterval(function(){if(!LOADED)return;clearInterval(t);try{var o=JSON.parse(localStorage.getItem(NBK)||'{}'),ch=false;Object.keys(o).forEach(function(k){if(S[k]&&!hasCm(k)&&o[k]&&o[k].trim()){st.cm[k]=o[k];ch=true}});if(ch){save();drawAll()}}catch(e){}},500)})();
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#noteGo');if(!b)return;var ks=noteKeys(),m=document.getElementById('noteMsg');
+ if(!ks.length)return;if(!TOK){m.textContent='Sign in on Todays Tasks first. Your notes are kept.';return}
+ b.disabled=true;m.textContent='Sending...';var ok=[];
+ ks.reduce(function(p,k){return p.then(function(){return api('automation_comments',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({body:'Note on '+nameOf(k)+': '+st.cm[k].trim()})}).then(function(){ok.push(k)})})},Promise.resolve())
+ .catch(function(){}).then(function(){ok.forEach(function(k){st.cm[k]='';st.cmo[k]=false});save();try{localStorage.removeItem(NBK)}catch(e){}drawAll();b.disabled=false;
+  m.textContent=ok.length===ks.length?'Sent '+ok.length+' to Claude. They show under Leave an instruction as Waiting.':'Sent '+ok.length+' of '+ks.length+'. The rest are kept, press Send again.';toast(m.textContent);loadInst()})});
 })();
 </script><div class="toast" id="toast"></div>
 <script src="nav-config.js"></script><script src="navpatch.js"></script>
