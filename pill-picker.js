@@ -1,4 +1,4 @@
-/* pill-picker.js v1.0, Dec 5, 2026. Shared by any Project YOU page that tags a to-do with
+/* pill-picker.js v1.1, Dec 5, 2026 (label colours, old-label mapping, Task Library lookup; used by Todays Tasks too). Was v1.0, Dec 5, 2026. Shared by any Project YOU page that tags a to-do with
    Type of todo > Label > Sub cat, plus a Project YOU category (PY CAT) that fills itself in.
    One place for: the lists, the PY rule, loading sub cats from the live Task Library, and adding a
    new label or sub cat as you go. First user: ai-assistant.html. Page must call PYPick.setup({supa, hdr}) first. */
@@ -31,7 +31,7 @@ function autoPy(ty,l,sb){
 function load(){
  var a=fetch(S.supa+'/rest/v1/task_library?select=id,parent_id,level,name,position,archived&archived=not.is.true&order=position.asc',{headers:S.hdr()}).then(function(r){return r.ok?r.json():[]}).then(function(d){LIB=d||[]}).catch(function(){LIB=[]});
  var b=fetch(S.supa+'/rest/v1/app_meta?select=value&key=eq.pick_labels',{headers:S.hdr()}).then(function(r){return r.ok?r.json():[]}).then(function(d){try{var v=JSON.parse(d[0].value);TYPES.forEach(function(t){CUSTOM[t]=Array.isArray(v[t])?v[t]:[]})}catch(e){}}).catch(function(){});
- return Promise.all([a,b])}
+ return Promise.all([a,b]).then(function(){LOADED=true})}
 function insertNode(parentName,level,name){var p=find(parentName);
  var row={parent_id:p?p.id:null,level:level,name:name,position:(LIB.reduce(function(m,n){return Math.max(m,n.position||0)},0))+1};
  return fetch(S.supa+'/rest/v1/task_library',{method:'POST',headers:S.hdr({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify(row)})
@@ -47,5 +47,28 @@ function addLabel(type,name){name=(name||'').trim();if(!name)return Promise.reso
  var save=fetch(S.supa+'/rest/v1/app_meta?on_conflict=key',{method:'POST',headers:S.hdr({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({key:'pick_labels',value:JSON.stringify(CUSTOM),updated_at:new Date().toISOString()})}).then(function(r){if(!r.ok)return Promise.reject(r.status)});
  var h=HOME[type];
  return save.then(function(){return find(name)?null:insertNode(h[0],h[1],name)}).then(function(){return name})}
-window.PYPick={version:'1.0',TYPES:TYPES,PYC:PYC,LT:LT,setup:function(o){S.supa=o.supa;S.hdr=o.hdr},load:load,labels:labels,subs:subs,autoPy:autoPy,addSub:addSub,addLabel:addLabel};
+
+/* v1.1: label pill colours, borrowed from the Today calendar chips (wash, edge, text) */
+var LC={'SER':['ebf2f9','c1d4ec','406290'],'Project You':['fbeaf1','f0cfdc','7a3a52'],'TreadWell':['f0f5ea','cddcb8','4d6532'],'Asa and Scott Tasks':['f0f5fb','d0dff1','406290'],'Carson College':['f8fafd','e7eff8','406290'],'DIY':['f4f4fa','dcdeef','535a89'],'Groceries':['f9fafa','edeff1','5a6477'],'Errands':['f4f4fa','dcdeef','535a89'],'Finances':['eff0f8','cecfe8','535a89'],'P&G':['fbeeda','f0cf9e','8a5410'],'Olympics':['fbeeda','f0cf9e','8a5410'],'Admin':['fbeeda','f0cf9e','8a5410']};
+var NEUT=['f4f5f7','dfe3ea','3c4761'];
+function labelColor(l){return LC[l]||NEUT}
+function pyColor(n){var p=LT[n];return p?p[1]:'9aa6b4'}
+function typeOfLabel(l){for(var i=0;i<TYPES.length;i++)if(labels(TYPES[i]).indexOf(l)>=0)return TYPES[i];return null}
+/* Scott, Dec 5: old Today labels map to the closest new one; anything unclear is left alone (returns null) */
+var OLD={'Asa':['Family','Asa and Scott Tasks'],'Max':['Family','Asa and Scott Tasks'],'💬 Asa topics':['Family','Asa and Scott Tasks'],
+ 'Carson':['Family','Carson College'],'🎓 Carson College':['Family','Carson College'],
+ 'Amazon':['Work','Admin'],'Work/Amazon':['Work','Admin'],'Personal':['Personal','SER'],
+ 'Social':['Personal','SER','Social'],'Social Well-Being':['Personal','SER','Social'],
+ 'Project You':['Personal','Project You'],'🎡 Project You Ideas':['Personal','Project You']};
+function fromSection(sec,task,subsec){sec=String(sec||'');var ty=typeOfLabel(sec),lb=sec,sb='';
+ if(!ty){var m=OLD[sec];
+  if(!m&&(sec==='Irvine'||sec==='6 Irvine'))m=['Family',/fix|paint|install|repair|build|replace|diy|hang|mount/i.test(task||'')?'DIY':'Errands'];
+  if(!m)return null;ty=m[0];lb=m[1];sb=m[2]||''}
+ if(!sb&&subsec&&subs(lb).indexOf(subsec)>=0)sb=subsec;
+ return {type:ty,label:lb,sub:sb,py:autoPy(ty,lb,sb),pyset:false,sec:sec,mapped:true}}
+/* The Task Library place for a label and sub cat: the sub cat's node first, then the label's own node */
+function libPlace(places,l,sb){var by=function(n){return (places||[]).filter(function(p){return p.name===n})[0]};
+ return (sb&&by(sb))||by(NODE[l]||l)||null}
+var LOADED=false;
+window.PYPick={version:'1.1',loaded:function(){return LOADED},LC:LC,labelColor:labelColor,pyColor:pyColor,typeOfLabel:typeOfLabel,fromSection:fromSection,libPlace:libPlace,TYPES:TYPES,PYC:PYC,LT:LT,setup:function(o){S.supa=o.supa;S.hdr=o.hdr},load:load,labels:labels,subs:subs,autoPy:autoPy,addSub:addSub,addLabel:addLabel};
 })();
