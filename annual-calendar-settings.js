@@ -85,10 +85,10 @@ var CATS=[
  {id:"med",live:1,legend:{bd:"plain",yr:"line"},name:"Meditation",section:"Emotional Health",type:"Habit",g:"@lotus",field:"grey",start:"0815",source:"Master Habit Tracker",unit:"meditations",
   layers:[{id:"med",name:"Meditation",g:"@lotus",c:"#7a7a7a",kind:"icon"}],build(c){c.mins=D.medmins;S(D.med).forEach(k=>add(c,k,"med"));}},
  {id:"stab",live:1,legend:{bd:"plain",yr:"cols"},name:"Stability",section:"Physical Health",type:"Habit",g:"@stab",field:"grey",start:"0904",source:"Master Habit Tracker",unit:"stability days",
-  layers:[{id:"stretch",name:"Stretching",g:"@stab",c:"#7a7a7a",kind:"icon"},{id:"bal",name:"Balance",g:"@stab!",c:"#4a90c2",kind:"icon"}],
+  layers:[{id:"stretch",name:"Stretching",g:"@stab",c:"#7a7a7a",kind:"icon"},{id:"bal",name:"Balance",g:"@stab!",c:"#4a90c2",kind:"icon"},{id:"stretchg",name:"Stability exercise",g:"@stabg",c:"#777",kind:"icon"}],
   build(c){S(D.stretch).forEach(k=>add(c,k,"stretch"));S(D.bal).forEach(k=>add(c,k,"bal"));}},
  {id:"learn",live:1,legend:{bd:"plain",yr:"cols"},name:"Learning",section:"Mental Fitness",type:"Log",g:"@learn",field:"white",start:"0810",source:"Learning Log and Micro Learning ticks",unit:"learning days",
-  layers:[{id:"lesson",name:"Learning Log",g:"@learn",c:"#9a9a9a",kind:"label"},{id:"micro",name:"Micro Learning",g:"@micro",c:"#7a7a7a",kind:"icon"}],
+  layers:[{id:"lesson",name:"Learning Log",g:"@learn",c:"#9a9a9a",kind:"label"},{id:"micro",name:"Micro Learning",g:"@micro",c:"#7a7a7a",kind:"icon"},{id:"head",name:"Micro moment",g:"@learnhead",c:"#777",kind:"icon"},{id:"wheelf",name:"Micro learning, full",g:"@wheelf",c:"#555",kind:"icon"},{id:"wheelp",name:"Micro learning, part",g:"@wheelp",c:"#555",kind:"icon"},{id:"wheell",name:"Micro learning, light",g:"@wheell",c:"#888",kind:"icon"},{id:"confb",name:"Conference",c:"#8ccff6",kind:"bar"},{id:"confo",name:"Conference",c:"#fcd089",kind:"bar"}],
   build(c){const lg=new Set();X.learn.filter(m=>m[0]<=TODAY).forEach(([k,t,mi])=>{lg.add(k);add(c,k,"lesson",{t});});S(D.lq).forEach(k=>{if(!lg.has(k))add(c,k,"micro");});}},
  {id:"cue",live:1,legend:{bd:"bars",yr:"plain"},name:"Cue Cards",section:"Mental Fitness",type:"Habit",g:"sq",field:"white",start:"0810",source:"Cue Cards visits",unit:"days on the Cue Cards",crowd:"pips",nopdf:1,
   cards:{"AI Workout":"ai","Atomic Habits":"ah","Things Worth Knowing":"twk","Takeaways":"take","Wait, Really?!":"wr","Repeat After Me":"ram","Photo Booth":"pb","SparkBoard":"spark"},
@@ -158,15 +158,18 @@ var XT={
 
 /* v2.2 past years from the Keynote pages (cal_archive). Page facts are what the page itself prints. */
 var ARCHCFG={
- cardio:{only:["walkb","runb","fivek","tenk","bikeb","skib","paddleb","rest","note"],years:["2024","2025"],start:{"2024":"0101","2025":"0101"},facts:{"2025":{stated:175},"2024":{stated:220}}},
+ cardio:{only:["walkb","runb","fivek","tenk","bikeb","skib","paddleb","rest","note"],years:["2024","2025"],start:{"2024":"0101","2025":"0101"},facts:{}},
+ stab:{only:["stretchg"],map:{stretch:"stretchg"},years:["2024","2025"],start:{"2024":"0101","2025":"0101"},facts:{}},
+ learn:{only:["head","wheelf","wheelp","wheell","confb","confo"],field:{"2024":"grey","2025":"grey"},years:["2024","2025"],start:{"2024":"1025","2025":"0101"},facts:{}},
  med:{years:["2023","2024","2025"],start:{"2023":"0701","2024":"0101","2025":"0101"},facts:{"2025":{stated:148,hours:19.5,mins:1170},"2024":{stated:117,hours:19.5,mins:1170},"2023":{stated:153,hours:25.5,mins:1530,useStated:1}}}
 };
 (function(){CATS.forEach(c=>{const A=ARCHCFG[c.id];if(!A)return;const b0=c.build,cy=String(YEAR);
   c.years=A.years.concat([cy]);c.yearStart=Object.assign({},A.start);c.archFacts=A.facts;c.arch=1;
   c.allLayers=c.allLayers||c.layers.slice();c.layers=c.allLayers.filter(l=>!(A.only||[]).includes(l.id));
-  c.build=function(c){const y=window.ACY&&ACY!=="All"?ACY:cy;c.layers=y===cy?c.allLayers.filter(l=>!(A.only||[]).includes(l.id)):c.allLayers.slice();if(y===cy){b0(c);c._live=new Set(Object.keys(c.marks).filter(k=>c.marks[k]&&c.marks[k].length)).size;return;}
-   (window.ARCH||[]).filter(r=>r.cat===c.id&&r.day.slice(0,4)===y).forEach(r=>{const k=r.day.slice(5,7)+r.day.slice(8,10);
-    if(r.end_day)c.spans.push({l:r.layer,from:k,to:r.end_day.slice(5,7)+r.end_day.slice(8,10),label:r.label||""});else add(c,k,r.layer,r.label?{t:r.label}:null);});};});})();
+  if(c.field0==null)c.field0=c.field;c.build=function(c){const y=window.ACY&&ACY!=="All"?ACY:cy;c.field=(A.field||{})[y]||c.field0;c.layers=y===cy?c.allLayers.filter(l=>!(A.only||[]).includes(l.id)):c.allLayers.slice();if(y===cy){b0(c);c._live=new Set(Object.keys(c.marks).filter(k=>c.marks[k]&&c.marks[k].length)).size;return;}
+   const M=A.map||{},used=new Set();(window.ARCH||[]).filter(r=>r.cat===c.id&&r.day.slice(0,4)===y).forEach(r=>{const k=r.day.slice(5,7)+r.day.slice(8,10),L=M[r.layer]||r.layer;used.add(L);
+    if(r.end_day)c.spans.push({l:L,from:k,to:r.end_day.slice(5,7)+r.end_day.slice(8,10),label:r.label||""});else add(c,k,L,r.label?{t:r.label}:null);});
+   c.layers=c.allLayers.filter(l=>used.has(l.id));};});})();
 var LEG={
  cardio(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),r=runs(d,k=>hasAny(c,k)),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
   const wd=Array(7).fill(0);on.forEach(k=>wd[wday(k)]++);const both=on.filter(k=>{const m=marks(c,k).map(x=>x.l);return m.includes("walk")&&m.includes("ride");}).length,rb=runs(d,k=>marks(c,k).some(x=>x.l==="ride"));
@@ -259,7 +262,9 @@ Object.assign(LEG,{
 });
 
 /* v2.2 legend for a past year */
-(function(){Object.keys(ARCHCFG).forEach(id=>{const L0=LEG[id];if(!L0)return;LEG[id]=function(c){const cy=String(YEAR);if(!c.arch||ACY===cy||ACY==="All")return L0(c);
+(function(){Object.keys(ARCHCFG).forEach(id=>{const L0=LEG[id];if(!L0)return;LEG[id]=function(c){const cy=String(YEAR);if(!c.arch||ACY==="All")return L0(c);
+  if(ACY===cy){const o=L0(c),AF=c.archFacts||{},NK0=new Set(c.allLayers?c.allLayers.filter(l=>l.kind==="note").map(l=>l.id):[]),Y0={};(window.ARCH||[]).forEach(r=>{if(r.cat===c.id&&!NK0.has(r.layer)){const k=r.day.slice(0,4);(Y0[k]=Y0[k]||new Set()).add(r.day)}});
+   const cur=(o.yrs||[]).find(x=>x[0]===cy);o.yrs=c.years.map(k=>[k,k===cy?(cur?cur[1]:(c._live||0)):(AF[k]&&AF[k].useStated?AF[k].stated:(Y0[k]?Y0[k].size:0))]);return o;}
   const y=ACY,F=(c.archFacts||{})[y]||{},NK=new Set(c.layers.filter(l=>l.kind==="note").map(l=>l.id)),has=k=>(c.marks[k]||[]).some(m=>!NK.has(m.l)),d=span(c.start,TODAY),on=d.filter(has),n=on.length,r=runs(d,has),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
   const wd=Array(7).fill(0);on.forEach(k=>wd[wday(k)]++);
   const items=c.layers.filter(l=>l.kind!=="note").map(l=>({i:l.g?gl(l.g,l.c):"",n:cn(c,l.id),l:l.name,c:l.c||"#555",cnt:1})).filter(x=>x.n||c.layers.length===1);
@@ -267,4 +272,4 @@ Object.assign(LEG,{
   const Y={};(window.ARCH||[]).forEach(r=>{if(r.cat===c.id&&!NK.has(r.layer)){const k=r.day.slice(0,4);(Y[k]=Y[k]||new Set()).add(r.day)}});
   const AF=c.archFacts||{},yrs=c.years.map(k=>[k,k===cy?(c._live||0):(AF[k]&&AF[k].useStated?AF[k].stated:(Y[k]?Y[k].size:0))]),N=F.useStated?F.stated:n;
   return {big:[N,c.unit.charAt(0).toUpperCase()+c.unit.slice(1),"from your "+y+" Keynote page"],items,yrs,
-   xt:[F.useStated?`Total from your page: <b>${F.stated}</b> (${n} icons on the grid)`:F.stated!=null&&F.stated!==n?`Your page says <b>${F.stated}</b>; ${n} land on real dates`:`Matches your page: <b>${n}</b>`,`Busiest month: <b>${MF[t]}</b> (${tn})`,`Longest run: <b>${r.b} day${r.b==1?"":"s"}</b> in a row`,`Most common day: <b>${WD[topOf(wd)[0]]}</b>`,c.start!=="0101"?`Tracking began <b>${nice(c.start).replace(/, \d{4}$/,"")}</b>`:"",`Read off your ${y} Keynote page`].filter(Boolean).slice(0,6)};};});})();
+   xt:[F.useStated?`Total from your page: <b>${F.stated}</b> (${n} icons on the grid)`:F.stated==null?`Counted from the icons on your page: <b>${n}</b>`:F.stated!==n?`Your page says <b>${F.stated}</b>; ${n} land on real dates`:`Matches your page: <b>${n}</b>`,`Busiest month: <b>${MF[t]}</b> (${tn})`,`Longest run: <b>${r.b} day${r.b==1?"":"s"}</b> in a row`,`Most common day: <b>${WD[topOf(wd)[0]]}</b>`,c.start!=="0101"?`Tracking began <b>${nice(c.start).replace(/, \d{4}$/,"")}</b>`:"",`Read off your ${y} Keynote page`].filter(Boolean).slice(0,6)};};});})();
