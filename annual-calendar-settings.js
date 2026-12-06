@@ -40,7 +40,7 @@ var acLoad=async function(sb,YEAR){const mmdd=d=>d.slice(5,7)+d.slice(8,10);
 var CATS=[
  {id:"cardio",live:1,legend:{bd:"cols",yr:"line"},name:"Cardio",section:"Physical Health",type:"Habit",g:"@heart",field:"grey",start:"0621",source:"Strava",unit:"cardio days",
   combo:{pair:["walk","ride"],g:"@combo!",c:"#2b3137",name:"Walk and bike"},
-  layers:[{id:"walk",name:"Walk",g:"@walk!",c:"#8a93a1",kind:"icon"},{id:"ruck",name:"Ruck",g:"@ruck!",c:"#2f78c4",kind:"icon"},{id:"run",name:"Run",g:"@run!",c:"#e0975a",kind:"icon"},{id:"ride",name:"Bike",g:"@bike!",c:"#1e8e5a",kind:"icon"},{id:"ski",name:"Ski",g:"@ski!",c:"#2b3137",kind:"icon"},{id:"paddle",name:"Paddle",g:"@paddle!",c:"#2b3137",kind:"icon"},{id:"walkb",name:"Walk",g:"@walkb",c:"#111",kind:"icon"},{id:"runb",name:"Run",g:"@runb",c:"#111",kind:"icon"},{id:"fivek",name:"5k steps",g:"@fivek",c:"#111",kind:"icon"},{id:"tenk",name:"10k steps",g:"@tenk",c:"#111",kind:"icon"},{id:"bikeb",name:"Bike",g:"@bikeb",c:"#111",kind:"icon"},{id:"skib",name:"Ski",g:"@skib",c:"#111",kind:"icon"},{id:"paddleb",name:"Paddle board",g:"@paddleb",c:"#111",kind:"icon"},{id:"rest",name:"Rest day",c:"#b9b9b9",kind:"note"},{id:"note",name:"Notes",c:"#777",kind:"note"}],
+  layers:[{id:"walk",name:"Walk",g:"@walk!",c:"#8a93a1",kind:"icon"},{id:"ruck",name:"Ruck",g:"@ruck!",c:"#2f78c4",kind:"icon"},{id:"run",name:"Run",g:"@run!",c:"#e0975a",kind:"icon"},{id:"ride",name:"Bike",g:"@bike!",c:"#1e8e5a",kind:"icon"},{id:"ski",name:"Ski",g:"@ski!",c:"#2b3137",kind:"icon"},{id:"paddle",name:"Paddle",g:"@paddle!",c:"#2b3137",kind:"icon"},{id:"walkb",name:"Walk",g:"@walkb",c:"#111",kind:"icon"},{id:"runb",name:"Run",g:"@runb",c:"#111",kind:"icon"},{id:"fivek",name:"5k steps",g:"@fivek!",c:"#8a93a1",kind:"icon"},{id:"tenk",name:"10k steps",g:"@tenk!",c:"#8a93a1",kind:"icon"},{id:"bikeb",name:"Bike",g:"@bikeb",c:"#111",kind:"icon"},{id:"skib",name:"Ski",g:"@skib",c:"#111",kind:"icon"},{id:"paddleb",name:"Paddle board",g:"@paddleb",c:"#111",kind:"icon"},{id:"rest",name:"Rest day",c:"#b9b9b9",kind:"note"},{id:"note",name:"Notes",c:"#777",kind:"note"}],
   build(c){["walk","ride","run"].forEach(l=>S(D[l]).forEach(k=>add(c,k,l)));}},
  {id:"sober",live:1,legend:{bd:"tiles",yr:"stack"},name:"Sober Curious",section:"Physical Health",type:"Log",g:"@vice",field:"white",start:"0101",source:"Drinks record",unit:"dry days",big:"dry",
   views:["Year grid","List"],years:["2023","2024","2025","2026"],yearAll:true,yearStart:{"2023":"0702"},
@@ -161,7 +161,7 @@ var XT={
 
 /* v2.2 past years from the Keynote pages (cal_archive). Page facts are what the page itself prints. */
 var ARCHCFG={
- cardio:{only:["walkb","runb","fivek","tenk","bikeb","skib","paddleb","rest","note"],years:["2024","2025"],start:{"2024":"0101","2025":"0101"},facts:{}},
+ cardio:{only:["walkb","runb","fivek","tenk","bikeb","skib","paddleb","rest","note"],map:{walkb:"walk",runb:"run",bikeb:"ride",skib:"ski",paddleb:"paddle"},years:["2024","2025"],start:{"2024":"0101","2025":"0101"},facts:{}},
  stab:{only:["stretchg"],map:{stretch:"stretchg"},years:["2024","2025"],start:{"2024":"0101","2025":"0101"},facts:{}},
  learn:{only:["head","wheelf","wheelp","wheell","confb","confo"],field:{"2024":"grey","2025":"grey"},years:["2024","2025"],start:{"2024":"1025","2025":"0101"},facts:{}},
  safari:{only:["nyc25","west25","trip25","isl25","fam25","work25","vol25","ferry"],years:["2025"],start:{"2025":"0101"},facts:{"2025":{stated:104,useStated:1,what:"nights away"}}},
