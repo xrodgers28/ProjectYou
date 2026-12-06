@@ -118,7 +118,8 @@ var CATS=[
   build(c){X.movies.filter(m=>m[0]<=TODAY).forEach(([k,t,l])=>add(c,k,l,{t}));}},
  {id:"purpose",live:1,legend:{bd:"bars",yr:"plain"},name:"Sense of Purpose",section:"Sense of Purpose",type:"Log",g:"@bolt",field:"white",start:"1003",source:"What gave me energy notes",unit:"days that gave me energy",
   layers:[{id:"energy",name:"Days that gave me energy",g:"@bolt",c:"#111",kind:"icon"},{id:"maker",name:"Maker",c:"#eed7f0",kind:"bar"},{id:"pilot",name:"Pilots",c:"#f5ea92",kind:"bar"},{id:"oppie",name:"Op Manual / Future Casting",g:"@oppie",c:"#f3b98a",kind:"icon"},{id:"opline",name:"Op Manual work",c:"#ffd8ac",kind:"thread"},{id:"cr",name:"Creative retreat",c:"#c5ebff",kind:"bar"},{id:"cr2",name:"Creative retreat, West",c:"#ffd8a9",kind:"bar"},{id:"vol",name:"Volunteering",c:"#e5e0a1",kind:"bar"},{id:"trad",name:"Traditions",c:"#5bc980",kind:"bar"},{id:"drawing",name:"Drawing",g:"@drawing",c:"#111",kind:"icon"},{id:"photog",name:"Photography",g:"@photog",c:"#111",kind:"icon"}],
-  build(c){const by={};X.energy.forEach(([k,t])=>{if(k<=TODAY)(by[k]=by[k]||[]).push(t);});c.notes=by;Object.keys(by).forEach(k=>add(c,k,"energy"));}}
+  build(c){const by={};X.energy.forEach(([k,t])=>{if(k<=TODAY)(by[k]=by[k]||[]).push(t);});c.notes=by;Object.keys(by).forEach(k=>add(c,k,"energy"));},
+  tip(c,k){const n=c.notes&&c.notes[k];if(!n||!n.length||ACY!==String(YEAR))return "";return `<small>What gave me energy</small><br>${n.map(t=>"&bull; "+esc(t)).join("<br>")}`;}}
 ];
 
 var INFO={
