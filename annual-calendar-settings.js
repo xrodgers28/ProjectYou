@@ -1,5 +1,5 @@
 /* Where each live category's records come from. Runs before the page starts. */
-var acLoad=async function(sb,YEAR){const mmdd=d=>d.slice(5,7)+d.slice(8,10);
+var acLoad=async function(sb,YEAR){const mmdd=d=>d.slice(5,7)+d.slice(8,10);window.ACSB=sb;
   const from=YEAR+"-01-01",to=YEAR+"-12-31";
   const [q,dr,cn,bd]=await Promise.all([
     sb.from("qs_log").select("tracker,date,minutes").in("tracker",["Walk","Ride","Run","Meditation","Stretching","Balance","Micro Learning","Learning"]).gte("date",from).lte("date",to).is("retired_at",null).limit(5000),
@@ -14,22 +14,24 @@ var acLoad=async function(sb,YEAR){const mmdd=d=>d.slice(5,7)+d.slice(8,10);
   const dn=await sb.from("drink_notes").select("day,note,approx_day").limit(5000);if(dn.error)throw dn.error;window.DNOTE={};dn.data.forEach(r=>{(DNOTE[r.day]=DNOTE[r.day]||[]).push(r.note+(r.approx_day?" (date approximate)":""));});
   window.SOC=cn.data.filter(r=>!r.planned&&!r.superseded).map(r=>[mmdd(r.happened_on),r.person,(r.social_group||"").replace("no group yet",""),r.channel||""]).sort((a,b)=>a[0]<b[0]?-1:1);
   const seen=new Set();window.BD=bd.data.filter(r=>r.bmonth&&r.bday&&!seen.has(r.bday_person)&&seen.add(r.bday_person)).map(r=>[String(r.bmonth).padStart(2,"0")+String(r.bday).padStart(2,"0"),r.bday_person]).sort((a,b)=>a[0]<b[0]?-1:1);
-  const [cu,tr,sl,ph,en,mv]=await Promise.all([
+  const [cu,tr,sl,ph,en,mv,gb]=await Promise.all([
     sb.from("v_cue_card_use").select("day,card").gte("day",from).lte("day",to).limit(5000),
     sb.from("tripit_trips").select("name,location,start_day,end_day").gte("end_day",from).lte("start_day",to).limit(500),
     sb.from("safari_log").select("kind,place,town,happened_on").gte("happened_on",from).lte("happened_on",to).limit(1000),
     sb.from("photo_shots").select("day,path").eq("series","wiwut").gte("day",from).lte("day",to).limit(1000),
     sb.from("energy_notes").select("day,text").gte("day",from).lte("day",to).limit(2000),
-    sb.from("movies").select("title,kind,watched_on").gte("watched_on",from).lte("watched_on",to).limit(1000)]);
+    sb.from("movies").select("title,kind,watched_on").gte("watched_on",from).lte("watched_on",to).limit(1000),
+    sb.from("giving_back").select("day,end_day,label,kind,note").gte("day",from).lte("day",to).limit(1000)]);
   const ar=await sb.from("cal_archive").select("cat,day,end_day,layer,label").order("day").limit(20000);if(ar.error)throw ar.error;window.ARCH=ar.data;
   const hl=await sb.from("health_log").select("day,end_day,kind,label").order("day").limit(5000);if(hl.error)throw hl.error;window.HL=hl.data;
   const ll=await sb.from("learning_log").select("happened_on,what,minutes,kind").gte("happened_on",from).lte("happened_on",to).limit(2000);if(ll.error)throw ll.error;
-  for(const r of [cu,tr,sl,ph,en,mv])if(r.error)throw r.error;
+  for(const r of [cu,tr,sl,ph,en,mv,gb])if(r.error)throw r.error;
   window.X={cue:cu.data.map(r=>[mmdd(r.day),r.card]),
     trips:tr.data.map(r=>({name:r.name||"",loc:r.location||"",from:r.start_day<from?"0101":mmdd(r.start_day),to:r.end_day>to?"1231":mmdd(r.end_day)})),
     safari:sl.data.map(r=>[mmdd(r.happened_on),r.place||r.town||"Safari",r.kind||""]),
     woke:ph.data.map(r=>[mmdd(r.day),r.path]),
     energy:en.data.map(r=>[mmdd(r.day),r.text||""]),
+    give:gb.data.map(r=>({k:mmdd(r.day),e:r.end_day?mmdd(r.end_day):"",l:r.label||"",kind:r.kind||"give back",note:r.note||""})),
     movies:mv.data.map(r=>[mmdd(r.watched_on),r.title||"",/game/i.test(r.kind||"")?"game":/tv|show|series/i.test(r.kind||"")?"show":"mov"]),
     learn:ll.data.map(r=>[mmdd(r.happened_on),r.what||r.kind||"Learning",+r.minutes||0])};
 };
@@ -90,6 +92,14 @@ var CATS=[
  {id:"learn",live:1,legend:{bd:"plain",yr:"cols"},name:"Learning",section:"Mental Fitness",type:"Log",g:"@learn",field:"white",start:"0810",source:"Learning Log and Micro Learning ticks",unit:"learning days",
   layers:[{id:"lesson",name:"Learning Log",g:"@learn",c:"#9a9a9a",kind:"label"},{id:"micro",name:"Micro Learning",g:"@micro",c:"#7a7a7a",kind:"icon"},{id:"head",name:"Micro moment",g:"@learnhead",c:"#777",kind:"icon"},{id:"wheelf",name:"Micro learning, full",g:"@wheelf",c:"#555",kind:"icon"},{id:"wheelp",name:"Micro learning, part",g:"@wheelp",c:"#555",kind:"icon"},{id:"wheell",name:"Micro learning, light",g:"@wheell",c:"#888",kind:"icon"},{id:"confb",name:"Conference",c:"#8ccff6",kind:"bar"},{id:"confo",name:"Conference",c:"#fcd089",kind:"bar"}],
   build(c){const lg=new Set();X.learn.filter(m=>m[0]<=TODAY).forEach(([k,t,mi])=>{lg.add(k);add(c,k,"lesson",{t});});S(D.lq).forEach(k=>{if(!lg.has(k))add(c,k,"micro");});}},
+ {id:"giveback",live:1,legend:{bd:"bars",yr:"plain"},spanDays:1,name:"Giving Back",section:"Sense of Purpose",type:"Log",g:"#🤝",field:"white",start:"0101",source:"Giving Back log: days you mentored, did community service or charity work",unit:"days given back",
+  layers:[{id:"give",name:"Give back day",g:"#🤝",c:"#cf9088",kind:"icon"},{id:"mentor",name:"Mentoring",g:"#🧑‍🏫",c:"#c05f7a",kind:"icon"},{id:"svc",name:"Service trip",c:"#e9c2bc",kind:"bar"}],
+  build(c){X.give.filter(r=>r.k<=TODAY).forEach(r=>{const t=r.l+(r.note&&r.note!==r.l?": "+r.note:"");if(r.e&&r.e>r.k)c.spans.push({l:"svc",from:r.k,to:r.e<TODAY?r.e:TODAY,label:r.l});else add(c,r.k,r.kind==="mentoring"?"mentor":"give",{t});});},
+  tip(c,k){const m=(c.marks[k]||[]).map(x=>esc(x.t||""));const sp=spansOn(c,k).map(s=>esc(s.label||""));const a=m.concat(sp).filter(Boolean);return a.length?`<small>Giving back</small><br>${a.map(t=>"&bull; "+t).join("<br>")}`:"";},
+  noteEdit:{get(c,k){const r=X.give.find(r=>r.k===k);return r?r.note:"";},
+   async put(c,k,text){const day=YEAR+"-"+k.slice(0,2)+"-"+k.slice(2),sb=window.ACSB;const f=await sb.from("giving_back").select("id").eq("day",day).limit(1);if(f.error)throw f.error;
+    const r=f.data&&f.data[0]?await sb.from("giving_back").update({note:text}).eq("id",f.data[0].id):await sb.from("giving_back").insert({day,label:"Give back",kind:"give back",note:text});if(r.error)throw r.error;
+    const x=X.give.find(q=>q.k===k);if(x)x.note=text;else X.give.push({k,e:"",l:"Give back",kind:"give back",note:text});}}},
  {id:"focus",live:1,legend:{bd:"plain",yr:"cols"},name:"Focus",section:"Mental Fitness",type:"Habit",g:"@focus",field:"grey",start:"0101",source:"No 2026 focus log yet",unit:"focus exercises",
   layers:[{id:"focusg",name:"Focus exercise",g:"@focusg!",c:"#777",kind:"icon"}],
   build(c){}},
@@ -116,7 +126,7 @@ var CATS=[
  {id:"rec",live:1,legend:{bd:"plain",yr:"plain"},name:"Recreation",section:"Recreational Health",type:"Log",g:"@puzzle",field:"white",start:"0101",source:"Movies list",unit:"movies, shows and games",
   layers:[{id:"mov",name:"Movies",g:"@popcorn",c:"#9a9a9a",kind:"label"},{id:"show",name:"Shows",g:"@popcorn",c:"#5d8fb8",kind:"label"},{id:"game",name:"Games",g:"@cards",c:"#333",kind:"label"},{id:"eight",name:"Pool",g:"@eightball",c:"#111",kind:"icon"},{id:"hitster",name:"Hitster",g:"@hitster",c:"#111",kind:"icon"},{id:"cah",name:"Cards Against Humanity",g:"@cah",c:"#111",kind:"icon"},{id:"gam25",name:"Gaming",g:"@gamepad",c:"#9a9a9a",kind:"label"},{id:"live25",name:"Live event",g:"@live",c:"#111",kind:"icon"},{id:"helmet",name:"Inspo safari",g:"@helmet",c:"#c9a46a",kind:"icon"},{id:"rnyc",name:"NYC",c:"#d0bcdc",kind:"bar"},{id:"rtrip",name:"Trips",c:"#c5ebff",kind:"bar"},{id:"rwest",name:"CA",c:"#ffd8a9",kind:"bar"}],
   build(c){X.movies.filter(m=>m[0]<=TODAY).forEach(([k,t,l])=>add(c,k,l,{t}));}},
- {id:"purpose",live:1,legend:{bd:"bars",yr:"plain"},name:"Sense of Purpose",section:"Sense of Purpose",type:"Log",g:"@bolt",field:"white",start:"1003",source:"What gave me energy notes",unit:"days that gave me energy",
+ {id:"purpose",live:1,legend:{bd:"bars",yr:"plain"},name:"Sense of Purpose",section:"Sense of Purpose",type:"Log",g:"@bolt",field:"white",start:"0101",source:"What gave me energy notes (Energy card plus your 2026 energy sheet)",unit:"days that gave me energy",
   layers:[{id:"energy",name:"Days that gave me energy",g:"@bolt",c:"#111",kind:"icon"},{id:"maker",name:"Maker",c:"#eed7f0",kind:"bar"},{id:"pilot",name:"Pilots",c:"#f5ea92",kind:"bar"},{id:"oppie",name:"Op Manual / Future Casting",g:"@oppie",c:"#f3b98a",kind:"icon"},{id:"opline",name:"Op Manual work",c:"#ffd8ac",kind:"thread"},{id:"cr",name:"Creative retreat",c:"#c5ebff",kind:"bar"},{id:"cr2",name:"Creative retreat, West",c:"#ffd8a9",kind:"bar"},{id:"vol",name:"Volunteering",c:"#e5e0a1",kind:"bar"},{id:"trad",name:"Traditions",c:"#5bc980",kind:"bar"},{id:"drawing",name:"Drawing",g:"@drawing",c:"#111",kind:"icon"},{id:"photog",name:"Photography",g:"@photog",c:"#111",kind:"icon"}],
   build(c){const by={};X.energy.forEach(([k,t])=>{if(k<=TODAY)(by[k]=by[k]||[]).push(t);});c.notes=by;Object.keys(by).forEach(k=>add(c,k,"energy"));},
   tip(c,k){const n=c.notes&&c.notes[k];if(!n||!n.length||ACY!==String(YEAR))return "";return `<small>What gave me energy</small><br>${n.map(t=>"&bull; "+esc(t)).join("<br>")}`;}}
@@ -179,6 +189,9 @@ var ARCHCFG={
     if(r.end_day){const k2=r.end_day.slice(5,7)+r.end_day.slice(8,10);c.spans.push({l:L,from:k,to:k2,label:r.label||""});if(!A.noBars&&(c.allLayers.find(l=>l.id===L)||{}).kind!=="thread")span(k,k2).forEach(x=>c._sd.add(x));}else add(c,k,L,r.label?{t:r.label}:null);});
    c.layers=c.allLayers.filter(l=>used.has(l.id));};});})();
 var LEG={
+ giveback(c){const days=new Set();Object.keys(c.marks).forEach(k=>{if(c.marks[k].length&&k<=TODAY)days.add(k);});c.spans.forEach(s=>span(s.from,s.to).forEach(k=>{if(k<=TODAY)days.add(k);}));
+  const g=cn(c,"give"),m=cn(c,"mentor"),t=c.spans.length;const by=Array(12).fill(0);[...days].forEach(k=>by[+k.slice(0,2)-1]++);const [tm,tn]=topOf(by);
+  return {big:[days.size,"Days given back","since "+nice(c.start).replace(/, \d{4}$/,"")],items:[{i:gl("#🤝","#cf9088"),n:g,l:"Give back days",c:"#cf9088",cnt:1},{i:gl("#🧑‍🏫","#c05f7a"),n:m,l:"Mentoring",c:"#c05f7a",cnt:1},{i:"",n:t,l:"Service trips"}],yrs:[["2026",days.size]],xt:[days.size?`Busiest month: <b>${MF[tm]}</b> (${tn})`:"",`Service trips: <b>${t}</b>`,"Click a day to add a note"].filter(Boolean)};},
  focus(c){const n=Object.keys(c.marks).filter(k=>c.marks[k].length).length;return {big:[n,"Focus exercises","no 2026 focus log yet"],items:[{i:gl("@focusg!","#777"),n,l:"Focus exercise",c:"#777",cnt:1}],yrs:[["2025",49],["2026",n]],xt:["Nothing logged for focus in 2026 yet","Tap 2025 to see your Keynote year"]};},
  cardio(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),r=runs(d,k=>hasAny(c,k)),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by);
   const wd=Array(7).fill(0);on.forEach(k=>wd[wday(k)]++);const both=on.filter(k=>{const m=marks(c,k).map(x=>x.l);return m.includes("walk")&&m.includes("ride");}).length,rb=runs(d,k=>marks(c,k).some(x=>x.l==="ride"));

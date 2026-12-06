@@ -188,6 +188,7 @@ table.lt tr.n td{font-size:19px;font-weight:300}table.lt tr.l td{font-size:10.5p
 .acyrs{display:inline-flex;gap:6px}
 .ndot{width:7px;height:7px;border-radius:50%;background:#9a9a9a;display:block}
 .addt{width:70%;height:70%;border:1.5px dashed #888;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#666;font-size:15px;font-weight:600;pointer-events:none}
+#card .nbx{width:100%;box-sizing:border-box;margin:6px 0;font:inherit;font-size:12.5px;border:1px solid #ddd;border-radius:6px;padding:6px}
 #actip{position:fixed;z-index:70;display:none;max-width:240px;background:#222;color:#fff;font-size:12.5px;line-height:1.4;padding:8px 10px;border-radius:8px;pointer-events:none}
 #actip small{color:#bbb}
 .card.ed{width:300px}
@@ -228,7 +229,7 @@ html.acemb .aclist tbody tr{cursor:default}
     <span class="arrows"><button class="ib" id="prev" aria-label="Previous category">‹</button><button class="ib" id="next" aria-label="Next category">›</button></span>
     <span class="tag" id="kind"></span>
     <span class="sp8"></span>
-    <span class="tag ver">v3.0</span>
+    <span class="tag ver">v3.1</span>
     <span class="fld" id="fld" title="Grey field or white boxes"><button data-f="grey" aria-label="Grey field"><i style="background:#d9d9d9"></i></button><button data-f="white" aria-label="White boxes"><i style="background:#fff;box-shadow:inset 0 0 0 1px #ccc"></i></button></span>
     <button class="ib" id="openSets">Settings</button>
   </div>
@@ -249,8 +250,8 @@ html.acemb .aclist tbody tr{cursor:default}
 <div class="card" id="card"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.PY_VERSION="v3.0";</script>
-<script src="annual-calendar-icons.js?v=v3.0"></script>
+<script>window.PY_VERSION="v3.1";</script>
+<script src="annual-calendar-icons.js?v=v3.1"></script>
 <script id="ac-main" type="text/plain">
 const S=a=>new Set(a.split(' '));
 
@@ -456,8 +457,9 @@ document.getElementById("grid").onclick=e=>{const er=e.target.closest("[data-e]"
   if(cat.edit&&!EMB&&ACY!=="All"&&!(ACY===String(YEAR)&&k>TODAY)){acEdit(cat,k,ACY,c);e.stopPropagation();return;}
   if(cat.tip&&ACY==="All"){card.innerHTML=`<h3>${nice(k)}</h3><div class="li">${cat.tip(cat,k)||"No drinks on this date in any year."}</div>`;acPlace(c);e.stopPropagation();return;}
   const items=spansOn(cat,k).map(s=>{const l=LY(cat,s.l);return `<div class="li"><i style="width:16px;height:${l.kind==="thread"?4:10}px;background:${l.c};flex:none"></i><span>${s.label||l.name}</span></div>`;}).concat(marks(cat,k).map(m=>{const l=LY(cat,m.l);return `<div class="li">${l.g?gl(l.g,m.c||l.c):""}<span>${m.t||(m.n!=null?m.n+" drinks":l.name)}</span></div>`;}));
-  card.innerHTML=`<h3>${nice(k)}</h3>`+(items.join("")||`<div class="li" style="color:#999">${k<cat.start?"Not tracked yet":"Nothing logged"}</div>`)+`<button class="fix" disabled>Fix this day: coming in the next step</button>`;
-  card.style.display="block";const r=c.getBoundingClientRect();card.style.left=Math.max(8,Math.min(window.innerWidth-272,r.left-110))+"px";const t=r.bottom+8;card.style.top=(t+card.offsetHeight>window.innerHeight?Math.max(8,r.top-card.offsetHeight-8):t)+"px";e.stopPropagation();};
+  card.innerHTML=`<h3>${nice(k)}</h3>`+(items.join("")||`<div class="li" style="color:#999">${k<cat.start?"Not tracked yet":"Nothing logged"}</div>`)+(cat.noteEdit&&k<=TODAY?`<textarea class="nbx" rows="3" placeholder="What did you do? (optional)">${esc(cat.noteEdit.get(cat,k))}</textarea><button class="fix nsv" style="cursor:pointer;background:#1f2a44;color:#fff">Save note</button><div class="edm"></div>`:`<button class="fix" disabled>Fix this day: coming in the next step</button>`);
+  card.style.display="block";
+  const nsv=card.querySelector(".nsv");if(nsv)nsv.onclick=async ev=>{ev.stopPropagation();const m=card.querySelector(".edm");m.textContent="Saving...";try{await cat.noteEdit.put(cat,k,card.querySelector(".nbx").value.trim());acRefresh(cat);m.textContent="Saved.";}catch(err){m.textContent="Could not save: "+(err.message||err);}};const r=c.getBoundingClientRect();card.style.left=Math.max(8,Math.min(window.innerWidth-272,r.left-110))+"px";const t=r.bottom+8;card.style.top=(t+card.offsetHeight>window.innerHeight?Math.max(8,r.top-card.offsetHeight-8):t)+"px";e.stopPropagation();};
 document.getElementById("xbar").onclick=e=>{const yb=e.target.closest("[data-y]");if(yb){acYear(yb.dataset.y);return;}const v=e.target.closest("[data-v]"),b=e.target.closest("[data-bd]");if(v&&v.dataset.v.includes("↗")){const u=(C().viewLinks||{})[v.dataset.v];if(u)location.href=u;}else if(v){st.view=v.dataset.v;draw();}if(b){st.bd=+b.dataset.bd;draw();}};
 document.getElementById("legend").onclick=e=>{const b=e.target.closest("[data-l]");if(!b||C().layers.length<2)return;if(C().filter){st.gf=st.gf===b.dataset.l?null:b.dataset.l;draw();return;}if(!st.legendSwitch)return;const x=C().id+":"+b.dataset.l;st.off[x]=!st.off[x];draw();};
 ["strip","rail","menu"].forEach(id=>document.getElementById(id).addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b)go(b.dataset.c);}));
@@ -520,7 +522,7 @@ const mmdd=d=>d.slice(5,7)+d.slice(8,10);
 async function acData(){await acLoad(sb,YEAR);
   const t=acToday();window.TODAY=t.slice(0,4)==String(YEAR)?mmdd(t):"1231";
 }
-function acRun(src){return new Promise((ok,no)=>{const e=document.createElement("script");if(src){e.src=src+"?v=v3.0";e.onload=ok;e.onerror=()=>no(new Error("could not load "+src));}else{e.textContent=document.getElementById("ac-main").textContent;}document.body.appendChild(e);if(!src)ok();});}
+function acRun(src){return new Promise((ok,no)=>{const e=document.createElement("script");if(src){e.src=src+"?v=v3.1";e.onload=ok;e.onerror=()=>no(new Error("could not load "+src));}else{e.textContent=document.getElementById("ac-main").textContent;}document.body.appendChild(e);if(!src)ok();});}
 async function acBoot(session){document.getElementById("login").style.display="none";document.getElementById("loading").style.display="";
   try{await acRun("annual-calendar-settings.js");await acData();await acRun();try{const q=new URLSearchParams(location.search).get("cat");if(q&&typeof go==="function"&&CATS.some(c=>c.id===q))go(q);const qy=new URLSearchParams(location.search).get("y");if(qy&&typeof acYear==="function"&&(C().years||[]).includes(qy))acYear(qy); /* v2.1: ?y=2025 opens that year */}catch(e){}document.getElementById("loading").style.display="none";document.getElementById("app").style.display="";}
   catch(e){document.getElementById("loading").textContent="Could not load your records: "+(e.message||e)+". Reload to try again.";}}
