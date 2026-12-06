@@ -85,7 +85,7 @@ var CATS=[
  {id:"med",live:1,legend:{bd:"plain",yr:"line"},name:"Meditation",section:"Emotional Health",type:"Habit",g:"@lotus",field:"grey",start:"0815",source:"Master Habit Tracker",unit:"meditations",
   layers:[{id:"med",name:"Meditation",g:"@lotus",c:"#7a7a7a",kind:"icon"}],build(c){c.mins=D.medmins;S(D.med).forEach(k=>add(c,k,"med"));}},
  {id:"stab",live:1,legend:{bd:"plain",yr:"cols"},name:"Stability",section:"Physical Health",type:"Habit",g:"@stab",field:"grey",start:"0904",source:"Master Habit Tracker",unit:"stability days",
-  layers:[{id:"stretch",name:"Stretching",g:"@stab",c:"#7a7a7a",kind:"icon"},{id:"bal",name:"Balance",g:"@stab!",c:"#4a90c2",kind:"icon"},{id:"stretchg",name:"Stability exercise",g:"@stabg",c:"#777",kind:"icon"}],
+  layers:[{id:"stretch",name:"Stretching",g:"@stabg",c:"#777",kind:"icon"},{id:"bal",name:"Balance",g:"@stabg!",c:"#4a90c2",kind:"icon"},{id:"stretchg",name:"Stability exercise",g:"@stabg",c:"#777",kind:"icon"}],
   build(c){S(D.stretch).forEach(k=>add(c,k,"stretch"));S(D.bal).forEach(k=>add(c,k,"bal"));}},
  {id:"learn",live:1,legend:{bd:"plain",yr:"cols"},name:"Learning",section:"Mental Fitness",type:"Log",g:"@learn",field:"white",start:"0810",source:"Learning Log and Micro Learning ticks",unit:"learning days",
   layers:[{id:"lesson",name:"Learning Log",g:"@learn",c:"#9a9a9a",kind:"label"},{id:"micro",name:"Micro Learning",g:"@micro",c:"#7a7a7a",kind:"icon"},{id:"head",name:"Micro moment",g:"@learnhead",c:"#777",kind:"icon"},{id:"wheelf",name:"Micro learning, full",g:"@wheelf",c:"#555",kind:"icon"},{id:"wheelp",name:"Micro learning, part",g:"@wheelp",c:"#555",kind:"icon"},{id:"wheell",name:"Micro learning, light",g:"@wheell",c:"#888",kind:"icon"},{id:"confb",name:"Conference",c:"#8ccff6",kind:"bar"},{id:"confo",name:"Conference",c:"#fcd089",kind:"bar"}],
@@ -187,7 +187,7 @@ var LEG={
    xt:[`Longest run: <b>${r.b} days</b> in a row`,`Busiest month: <b>${MF[t]}</b> (${tn} days)`,`<b>${Math.round(on.length/d.length*100)}%</b> of days since tracking began`,`Walk and bike on the same day: <b>${both}</b> times`,`Most active weekday: <b>${WD[topOf(wd)[0]]}</b>`,`Longest bike run: <b>${rb.b} days</b> in a row`]};},
  stab(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),r=runs(d,k=>hasAny(c,k)),st=cn(c,"stretch"),ba=cn(c,"bal"),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by),last=on[on.length-1];
   return {big:[on.length,"Stability days","stretching and balance"],
-   items:[{i:gl("@stab","#7a7a7a"),n:st,l:"Stretching",c:"#7a7a7a",cnt:1},{i:gl("@stab!","#4a90c2"),n:ba,l:"Balance",c:"#7a7a7a",cnt:1}],
+   items:[{i:gl("@stabg","#777"),n:st,l:"Stretching",c:"#7a7a7a",cnt:1},{i:gl("@stabg!","#4a90c2"),n:ba,l:"Balance",c:"#7a7a7a",cnt:1}],
    yrs:[["2024",91],["2025",46],["2026",on.length]],
    xt:[`Against 2025 (46): <b>${on.length>=46?(on.length-46)+" ahead":(46-on.length)+" behind"}</b>`,on.length?`Busiest month: <b>${MF[t]}</b> (${tn} day${tn==1?"":"s"})`:`<b>Nothing logged</b> yet this year`,`Longest run: <b>${r.b} day${r.b==1?"":"s"}</b> in a row`,last?`Last one: <b>${nice(last).replace(/, \d{4}$/,"")}</b>`:"",`Logged in the Master Habit Tracker`].filter(Boolean)};},
  learn(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),ls=cn(c,"lesson"),mi=cn(c,"micro"),mins=X.learn.reduce((a,m)=>a+m[2],0),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by),last=X.learn[X.learn.length-1];
