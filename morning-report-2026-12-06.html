@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morning Report — Dec 6, 2026</title>
+<style>
+  :root{
+    --bg:#f4f3ef; --panel:#ffffff; --ink:#23262b; --soft:#5d636c; --faint:#8a9099;
+    --line:#e2e0d9; --chip:#eceae3; --shadow:0 1px 3px rgba(20,22,26,.07);
+    --dot-green:#2f8f5b; --dot-amber:#c07f10; --dot-red:#c0493a;
+    --b-do:#3f6f8f; --b-more:#c07f10; --b-did:#2f8f5b; --b-read:#6f7b8a; --b-kill:#a8724a;
+    --btnbg:#f6f5f1; --btnink:#3a3f46; --copybg:#3f6f8f;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#17191d; --panel:#1f2228; --ink:#ececec; --soft:#b4b9c1; --faint:#848b94;
+      --line:#2e3238; --chip:#272b31; --shadow:0 1px 3px rgba(0,0,0,.4);
+      --dot-green:#4bbf83; --dot-amber:#e2a53a; --dot-red:#e0695a;
+      --b-do:#5a90b2; --b-more:#d9a23f; --b-did:#4bbf83; --b-read:#9aa6b4; --b-kill:#c89168;
+      --btnbg:#2a2e34; --btnink:#d7dbe0; --copybg:#5a90b2;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#17191d; --panel:#1f2228; --ink:#ececec; --soft:#b4b9c1; --faint:#848b94;
+    --line:#2e3238; --chip:#272b31; --shadow:0 1px 3px rgba(0,0,0,.4);
+    --dot-green:#4bbf83; --dot-amber:#e2a53a; --dot-red:#e0695a;
+    --b-do:#5a90b2; --b-more:#d9a23f; --b-did:#4bbf83; --b-read:#9aa6b4; --b-kill:#c89168;
+    --btnbg:#2a2e34; --btnink:#d7dbe0; --copybg:#5a90b2;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Arial, Helvetica, sans-serif;line-height:1.5;
+    -webkit-font-smoothing:antialiased;padding:0 0 60px;}
+  .wrap{max-width:780px;margin:0 auto;padding:22px 16px 0;}
+  header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:2px;}
+  h1{font-size:23px;margin:0;letter-spacing:-.2px;}
+  .chip{font-size:11px;font-weight:700;color:var(--soft);background:var(--chip);
+    border:1px solid var(--line);border-radius:999px;padding:2px 9px;}
+  .sub{color:var(--soft);font-size:13.5px;margin:4px 0 16px;}
+  .sub b{color:var(--ink);}
+
+  /* transport box */
+  .transport{position:sticky;top:0;z-index:20;background:var(--panel);
+    border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);
+    padding:12px 13px;margin-bottom:18px;}
+  .transport .tlabel{font-size:12px;font-weight:700;color:var(--soft);
+    display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
+  .transport textarea{width:100%;min-height:74px;resize:vertical;border:1px solid var(--line);
+    border-radius:8px;background:var(--bg);color:var(--ink);padding:9px 10px;
+    font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.45;}
+  .copybtn{border:0;border-radius:7px;background:var(--copybg);color:#fff;
+    font-weight:600;font-size:12px;padding:6px 12px;cursor:pointer;}
+  .hint{font-size:11.5px;color:var(--faint);margin-top:6px;}
+
+  /* button key */
+  .key{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    box-shadow:var(--shadow);padding:11px 13px;margin-bottom:20px;}
+  .key h2{font-size:12px;letter-spacing:.3px;text-transform:uppercase;color:var(--faint);
+    margin:0 0 8px;}
+  .keyrow{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:var(--soft);
+    margin:5px 0;}
+  .kdot{width:10px;height:10px;border-radius:3px;margin-top:4px;flex:0 0 auto;}
+  .keyrow b{color:var(--ink);}
+
+  /* rows */
+  .row{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--line);
+    border-radius:12px;box-shadow:var(--shadow);padding:14px 15px;margin-bottom:14px;
+    transition:border-color .15s, opacity .15s;}
+  .row.settled{opacity:.62;}
+  .rhead{display:flex;gap:10px;align-items:flex-start;}
+  .light{width:12px;height:12px;border-radius:50%;margin-top:5px;flex:0 0 auto;}
+  .g{background:var(--dot-green)} .a{background:var(--dot-amber)} .r{background:var(--dot-red)}
+  .rtitle{font-size:16px;font-weight:700;margin:0;}
+  .rbody{color:var(--soft);font-size:13.5px;margin:7px 0 2px;}
+  .next{font-size:13px;margin:9px 0 2px;}
+  .next b{color:var(--ink);}
+  .state{font-size:11.5px;font-weight:700;margin-top:8px;display:none;}
+
+  .btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px;}
+  .btns button{border:1px solid var(--line);background:var(--btnbg);color:var(--btnink);
+    font-family:Arial,Helvetica,sans-serif;font-size:12.5px;font-weight:600;
+    padding:7px 11px;border-radius:8px;cursor:pointer;transition:.12s;}
+  .btns button:hover{filter:brightness(.97)}
+  .btns button.sel{color:#fff;border-color:transparent;}
+  button[data-k="do"].sel{background:var(--b-do)}
+  button[data-k="more"].sel{background:var(--b-more)}
+  button[data-k="did"].sel{background:var(--b-did)}
+  button[data-k="read"].sel{background:var(--b-read)}
+  button[data-k="kill"].sel{background:var(--b-kill)}
+
+  .cmt{width:100%;margin-top:9px;border:1px solid var(--line);border-radius:8px;
+    background:var(--bg);color:var(--ink);padding:7px 9px;font-family:Arial,Helvetica,sans-serif;
+    font-size:12.5px;}
+  .cmt::placeholder{color:var(--faint)}
+
+  .tip{background:var(--panel);border:1px dashed var(--line);border-radius:12px;
+    padding:12px 14px;margin:6px 0 20px;font-size:13px;color:var(--soft);}
+  .tip b{color:var(--ink)}
+  .proof{font-size:11.5px;color:var(--faint);border-top:1px solid var(--line);
+    margin-top:22px;padding-top:12px;}
+  footer{color:var(--faint);font-size:12px;text-align:center;margin-top:14px;}
+  @media (max-width:520px){ h1{font-size:20px} .rtitle{font-size:15px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Good morning, Scott</h1>
+    <span class="chip">v1.0</span>
+  </header>
+  <p class="sub"><b>Sunday, Dec 6, 2026</b> · a two-campus road day. Six things want a tap, four are just for reading.</p>
+
+  <!-- TRANSPORT -->
+  <div class="transport">
+    <div class="tlabel"><span>Your answers (select all, copy, paste back into chat)</span>
+      <button class="copybtn" id="copy">Copy</button></div>
+    <textarea id="out" readonly aria-label="Your compiled answers">Tap a button on any card below and your answers build up here.</textarea>
+    <div class="hint">The copy button may be blocked inside the Cowork panel. If it does nothing, select the text above and copy it by hand. That text is how your answers get back to me.</div>
+  </div>
+
+  <!-- KEY -->
+  <div class="key">
+    <h2>What each button means</h2>
+    <div class="keyrow"><span class="kdot" style="background:var(--b-do)"></span><span><b>Do this</b> — go build it, run it, ship it. The card stays open until it is done.</span></div>
+    <div class="keyrow"><span class="kdot" style="background:var(--b-more)"></span><span><b>Tell me more</b> — you lean yes but want the cost or the reasoning first. Card stays open.</span></div>
+    <div class="keyrow"><span class="kdot" style="background:var(--b-did)"></span><span><b>I did it</b> — you handled it yourself. Card settles.</span></div>
+    <div class="keyrow"><span class="kdot" style="background:var(--b-read)"></span><span><b>I read this</b> — just noting it, nothing owed. Card settles.</span></div>
+    <div class="keyrow"><span class="kdot" style="background:var(--b-kill)"></span><span><b>Kill this task</b> — drop it, and it does not come back. Card settles.</span></div>
+  </div>
+
+  <div class="tip"><b>One habit nudge:</b> a routine only holds when its cue is impossible to miss. The nightly build went quiet because nothing shouts when it skips a night. The fix on card 1 is the two-minute version: give the skipped run a visible alarm so it can never fail in silence again.</div>
+
+  <div id="rows"></div>
+
+  <div class="proof" id="proof"></div>
+  <footer>Morning Report · built 5:00am ET · nothing on this page is saved until you paste your answers back.</footer>
+</div>
+
+<script>
+// ---- the cards ----
+const CARDS = [
+  { id:1, light:"r",
+    title:"Last night's build never started",
+    body:"The nightly run left no start record at all, and not one queued job was touched overnight. That is the \u201cnever clocked in\u201d case, not a run that died partway. The last clean nightly finished Dec 1; a separate newsletter job failed Dec 4 but that is unrelated. So there is nothing new from the queue to show you this morning.",
+    next:"Say the word and I will restart the nightly build tonight and give it a visible alarm for any night it skips.",
+    def:"do" },
+
+  { id:2, light:"a",
+    title:"Six comic strips are waiting for your yes or no",
+    body:"The scan offered six daily strips for The Wall yesterday: Hagar the Horrible, Blondie, Hi and Lois, Curtis, The Lockhorns, and Six Chix. Each posts a fresh panel every day, so they would keep the wall moving on their own. They sit in the \u201coffered\u201d pile until you decide.",
+    next:"Tap Do this to add all six, or drop the ones you want in the note and I will add just those.",
+    def:null },
+
+  { id:3, light:"a",
+    title:"TreadWell New York photos are still waiting on you",
+    body:"Finding photos for four New York activities has been queued since Dec 3 and is marked as needing your go. The rule you set is clear: start from each place's own website, and no children's faces. It has not moved because the nightly run has been quiet.",
+    next:"Tap Do this and I will pull the photo candidates into the Picker for your pick.",
+    def:null },
+
+  { id:4, light:"a",
+    title:"The safe-publish guardrail is queued and waiting",
+    body:"You asked for a guardrail so a page can never publish when the file is missing or empty, after the Nov 22 blank-page scare. It is approved and sitting in the queue. It is a small, self-contained job that only makes publishing safer.",
+    next:"Tap Do this to let me build it tonight with the restarted run.",
+    def:null },
+
+  { id:5, light:"a",
+    title:"The Time Tracker total is still skipping rows",
+    body:"The total-hours cell on your Project YOU time tracker does not add up every dated row, so the number at the bottom reads low. It is on your list as my job and has been queued since late November. A quick, contained fix.",
+    next:"Tap Do this and I will correct the total so it counts every dated row.",
+    def:null },
+
+  { id:6, light:"a",
+    title:"The reading scan is piling up",
+    body:"There are 88 saved items in the scan waiting for a keep or discard, 15 of them from this past week. Nothing is lost, but the pile grows faster than it clears. A five-minute sweep would bring it back under control.",
+    next:"Tap Do this and I will tee up a quick keep-or-discard pass you can rattle through.",
+    def:null },
+
+  { id:7, light:"g",
+    title:"Today is Princeton, then Johns Hopkins",
+    body:"Your day is a college road trip: Princeton from 9:30 to 12:45, Johns Hopkins from 2:30 to 7:15, then a 7:30 check-in at the Baltimore Marriott Waterfront. It is mostly driving between two campuses, so the thinking windows are in the car. Tomorrow swings back to your normal commute and a 3pm reminder call.",
+    next:"Nothing. Just so you know the shape of the day.",
+    def:"read" },
+
+  { id:8, light:"g",
+    title:"Your inbox needs no reply",
+    body:"The last few days of mail are receipts, shipping updates, school notices, and newsletters. Nothing is a real question waiting on your answer. A couple of bills and a family forward are there, but none is a reply someone is blocked on.",
+    next:"Nothing. I left the bills and personal mail for you to handle your own way.",
+    def:"read" },
+
+  { id:9, light:"g",
+    title:"Your document check came back clean",
+    body:"The reference reconciliation ran across all 30 of your tracked AI platforms and found none that had drifted or gone stale past the 60-day mark. Nothing is out of step with its source. One small leftover: a safety copy of a Nov 7 report is still parked from an old pipeline hiccup, harmless but worth clearing someday.",
+    next:"Nothing. Say the word if you want the old Nov 7 leftover cleared.",
+    def:"read" },
+
+  { id:10, light:"g",
+    title:"I cannot see your usage meter from here",
+    body:"Your weekly Claude usage limit is not something this brief can read, so I will not guess at a number. You can see exactly where you stand in the Claude app under your plan settings. Nothing in this morning's work was heavy enough to be a concern.",
+    next:"Nothing. Check the app if you want the live figure.",
+    def:"read" }
+];
+
+const LABELS = { do:"Do this", more:"Tell me more", did:"I did it", read:"I read this", kill:"Kill this task" };
+const SETTLES = { do:false, more:false, did:true, read:true, kill:true };
+const state = {};
+
+const rowsEl = document.getElementById('rows');
+CARDS.forEach(c=>{
+  const row = document.createElement('div');
+  row.className='row'; row.id='row'+c.id;
+  row.innerHTML =
+    '<div class="rhead"><span class="light '+c.light+'"></span>'+
+    '<div style="flex:1"><p class="rtitle">'+c.id+'. '+esc(c.title)+'</p>'+
+    '<p class="rbody">'+esc(c.body)+'</p>'+
+    '<p class="next"><b>Next:</b> '+esc(c.next)+'</p>'+
+    '<div class="state" id="st'+c.id+'"></div>'+
+    '<div class="btns">'+
+      btn(c.id,'do')+btn(c.id,'more')+btn(c.id,'did')+btn(c.id,'read')+btn(c.id,'kill')+
+    '</div>'+
+    '<input class="cmt" id="cmt'+c.id+'" placeholder="Add a note (optional)">'+
+    '</div></div>';
+  rowsEl.appendChild(row);
+});
+
+function btn(id,k){ return '<button data-id="'+id+'" data-k="'+k+'">'+LABELS[k]+'</button>'; }
+function esc(s){ return s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+
+document.querySelectorAll('.btns button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    const id=b.dataset.id, k=b.dataset.k;
+    state[id]=state[id]||{}; state[id].choice=k;
+    const row=document.getElementById('row'+id);
+    row.querySelectorAll('.btns button').forEach(x=>x.classList.remove('sel'));
+    b.classList.add('sel');
+    const colors={do:'--b-do',more:'--b-more',did:'--b-did',read:'--b-read',kill:'--b-kill'};
+    row.style.borderLeftColor='var('+colors[k]+')';
+    const st=document.getElementById('st'+id);
+    st.style.display='block';
+    if(SETTLES[k]){ row.classList.add('settled'); st.textContent='Settled · '+LABELS[k]; st.style.color='var(--faint)'; }
+    else { row.classList.remove('settled'); st.textContent='Open · work owed'; st.style.color='var(--b-'+k+')'; }
+    rebuild();
+  });
+});
+document.querySelectorAll('.cmt').forEach(i=>i.addEventListener('input',rebuild));
+
+function rebuild(){
+  const lines=["MORNING REPORT \u2014 Dec 6, 2026 \u2014 my answers",""];
+  let any=false;
+  CARDS.forEach(c=>{
+    const s=state[c.id]; const note=(document.getElementById('cmt'+c.id).value||'').trim();
+    if(s&&s.choice){ any=true;
+      lines.push(c.id+". "+shortTitle(c.title)+" \u2192 "+LABELS[s.choice]+(note?("  | note: "+note):""));
+    } else if(note){ any=true;
+      lines.push(c.id+". "+shortTitle(c.title)+" \u2192 (note only)  | note: "+note);
+    }
+  });
+  document.getElementById('out').value = any ? lines.join("\n")
+    : "Tap a button on any card below and your answers build up here.";
+}
+function shortTitle(t){ return t.length>46 ? t.slice(0,46)+"\u2026" : t; }
+
+document.getElementById('copy').addEventListener('click',()=>{
+  const out=document.getElementById('out'); out.removeAttribute('readonly');
+  out.select(); out.setSelectionRange(0,99999);
+  let ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+  if(navigator.clipboard){ navigator.clipboard.writeText(out.value).catch(()=>{}); }
+  out.setAttribute('readonly','');
+  const b=document.getElementById('copy'); const old=b.textContent;
+  b.textContent= ok?'Copied':'Select it'; setTimeout(()=>b.textContent=old,1400);
+});
+
+document.getElementById('proof').textContent =
+  "Technical line (ignore if you like): built from Supabase project arnjntspmrhigodlssbn. Overnight: run_log had no row in the last 30h and no queue_run item carried run_status \u2018overnight\u2019, so the 4am run never started. Scan counts: wall_candidates offered 6, news_queue new 88 (15 in 7d). recon_platforms 30 active, 0 stale past 60d.";
+</script>
+<script src="nav-config.js"></script><script src="navpatch.js"></script></body>
+</html>
