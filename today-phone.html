@@ -113,7 +113,7 @@ body{padding-bottom:calc(52px + env(safe-area-inset-bottom))}
 
 <script>
 (function(){
-var VERSION='v2.9', VDATE='Dec 7, 2026';
+var VERSION='v3.0', VDATE='Dec 7, 2026';
 var SB_URL='https://arnjntspmrhigodlssbn.supabase.co';
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM';
 var sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
@@ -371,16 +371,18 @@ document.addEventListener('pointercancel',function(){endDrag(true);});
 
 /* adds under the last task above the Today line, and moves the line down by one, like the big page */
 function add(){
-  var v=$('addIn').value.trim();if(!v)return;$('addIn').value='';
+  var v=$('addIn').value.trim();if(!v)return;$('addIn').value='';try{$('addIn').blur();}catch(x){}toast('Adding...');
   var rest=live().filter(function(t){return !t.star_color;}).sort(byPos);
-  var cut=Math.max(0,Math.min(MLINE,rest.length)),before=rest[cut-1],after=rest[cut],pos;
-  if(!rest.length)pos=1;else if(!before)pos=(after.position||1)-1;else if(!after)pos=(before.position||0)+1;else pos=((before.position||0)+(after.position||0))/2;
+  var cut=Math.max(0,Math.min(MLINE,rest.length)),pos;
+  /* new tasks go to the very top of Today, just below the star section */
+  if(!rest.length)pos=1;else pos=(rest[0].position||0)-1;
   var ins={section:'Core To-Dos',subsection:null,task:v,position:pos,bucket:'today',status:'todo',done:false};
   MLINE=cut+1;
   sb.from('board_meta').upsert({key:'master_line',val:MLINE},{onConflict:'key'}).then(function(){});
-  sb.from('todos').insert(ins).select().single().then(function(r){if(r.error){toast('Could not add. Nothing was saved.');load();return;}todos.push(r.data);render();});
+  sb.from('todos').insert(ins).select().single().then(function(r){if(r.error){toast('Could not add. Nothing was saved.');load();return;}todos.push(r.data);render();toast('Added to the top of Today');try{window.scrollTo(0,0);}catch(x){}});
 }
-$('addBt').onclick=add;$('addIn').addEventListener('keydown',function(e){if(e.key==='Enter')add();});
+$('addBt').onclick=add;$('addIn').addEventListener('keydown',function(e){if(e.key==='Enter'||e.keyCode===13){e.preventDefault();add();}});
+$('addIn').addEventListener('keyup',function(e){if(e.key==='Enter'||e.keyCode===13)add();});
 
 /* stays in step with the big page: live pushes, coming back to the app, and a slow check */
 var rt;function soon(){clearTimeout(rt);rt=setTimeout(function(){if(!editing())load();},400);}
