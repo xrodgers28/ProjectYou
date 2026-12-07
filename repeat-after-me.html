@@ -96,6 +96,7 @@
   .tfine{font-size:calc(var(--u)*11);color:#5b6573;text-align:center}.tfine a{color:#3d5a78}
   .mintotal{font-size:11.5px;color:#8a93a0;font-weight:700;text-align:center}
   .hint{text-align:center;font-size:11.5px;color:#9aa6b4;margin-top:8px}
+  .foot{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 0}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:wght@400;600&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -108,7 +109,7 @@
     <span class="pn-group"><span class="pn-label">Habit Modules</span><span class="pn-links"><a href="habit-modules.html" class="pn-link on">Cue Cards</a></span></span>
     <span class="pn-group"><span class="pn-label">Quantified Self</span><span class="pn-links"><a href="qs-dashboard.html" class="pn-link">QS Dashboard</a></span></span>
     <span class="pn-group"><span class="pn-label">Operating System</span><span class="pn-links"><a href="build.html" class="pn-link">Components</a><a href="automated-tracking.html" class="pn-link">Automated<br>Tracking</a><span class="pn-drop"><span class="pn-link pn-dropbtn" tabindex="0">Maps &#9662;</span><span class="pn-menu"><a href="maps.html" class="pn-link">Overview</a><a href="dfd.html" class="pn-link">Data Flow Diagram</a><a href="blueprint.html" class="pn-link">Knowledge Graph</a><a href="knowledge-graph.html" class="pn-link">Interactive Knowledge Graph</a><a href="architecture-map.html" class="pn-link">Architecture Map</a></span></span><a href="mission.html" class="pn-link">Mission<br>Control</a><a href="library.html" class="pn-link">Docs<br>Library</a></span></span>
-    <span class="pn-ver">v1.8</span>
+    <span class="pn-ver">v1.9</span>
     <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
   </div>
 
@@ -116,8 +117,15 @@
     <div class="now"><span class="cuetimer" id="cueTimerBadge" title="Timing this card"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="rgba(63,111,143,.45)" stroke-width="1.4"/><line class="cuehand" x1="12" y1="12" x2="12" y2="5" stroke="#3f6f8f" stroke-width="2" stroke-linecap="round"/></svg></span><div class="nm" id="nowNm">Repeat After Me</div><div class="kd" id="nowKd">One belief a day</div></div>
     <div class="sub">Build habits that reinforce the person you want to become.</div>
     <div class="lockline" id="lockline"></div>
-    <div class="deck"><div class="tile" id="card"></div></div>
-    <div class="hint">One card a day. Pick your minutes, then Done.</div>
+    <div class="deck"><div class="tile" id="card"></div>
+      <div class="foot">
+        <button class="back" id="btnBack" onclick="location.href='habit-modules.html'">Back</button>
+        <input class="minin" id="mins" type="number" min="1" max="180" placeholder="min" title="How long did that take?">
+        <div class="mintotal hidden" id="minTotal"></div>
+        <button class="next" id="btnNext">Finish</button>
+      </div>
+    </div>
+    <div class="hint">One card a day. Tap your minutes below, then Finish.</div>
     <a class="bkboard" href="habit-modules.html">&larr; Back to the Cue Cards board</a>
     <div class="stamp" id="stamp"></div>
   </div>
@@ -134,6 +142,7 @@
   <div class="toast" id="toast"></div>
 
 <script>
+/* v1.9 (Dec 7, 2026), Scott: the "How long did that take?" strip now sits below the card with Back and Finish, like the Mindset Training cards. Nothing about minutes is inside the card any more. */
 /* v1.8 (Dec 3, 2026): card 12 added, Small Experiments (Dyson 5,127 prototypes quote, worksheet row 125). */
 /* v1.7 (Nov 14, 2026): Social logo 12% smaller, right cup solid white. */
 /* v1.6 (Nov 14, 2026): Social logo enlarged to match other section logos. */
@@ -161,7 +170,7 @@ const SUPABASE_URL="https://arnjntspmrhigodlssbn.supabase.co";
 const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM";
 var sb=null;
 try{ if(window.supabase&&window.supabase.createClient) sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e){ sb=null; }
-const HABIT="Repeat After Me", DECK="repeat-after-me", VER="v1.8";
+const HABIT="Repeat After Me", DECK="repeat-after-me", VER="v1.9";
 /* Cue card clock v2 (Sep 29, 2026). The start time is saved in this browser, so a reload or coming back from another page no longer restarts the clock. After 2+ hours with no touch, Done asks how many minutes instead of guessing. */
 var __CUE_IDLE=2*3600*1000, __CUE_STALE=12*3600*1000, __cueAway=false, __cueSt=null, __cueKey='', __cueLastW=0;
 function __cueSave(force){ var n=Date.now(); if(!force&&n-__cueLastW<8000) return; __cueLastW=n; try{ localStorage.setItem(__cueKey,JSON.stringify(__cueSt)); }catch(e){} }
@@ -183,7 +192,7 @@ function __cueAskIfIdle(){
   if(!(typed>0&&typed<=180)&&__cueAway&&el){
     var m=document.getElementById('cueAskMsg');
     if(!m){ m=document.createElement('div'); m.id='cueAskMsg'; m.setAttribute('role','status'); m.style.cssText='flex-basis:100%;width:100%;margin:8px 0 0;font-size:13.5px;font-weight:600;color:#b45309;line-height:1.4'; var host=el.closest('label')||el.parentNode; host.insertAdjacentElement('afterend',m); }
-    m.textContent='It has been a while since you touched this card, so the clock cannot be trusted. How many minutes did you spend? Type it in the Minutes box, then tap done again.';
+    m.textContent='It has been a while since you touched this card, so the clock cannot be trusted. How many minutes did you spend? Tap the minutes below (or 10+ to type them), then tap Finish.';
     try{ el.focus(); }catch(e){}
     return true;
   }
@@ -233,17 +242,8 @@ function show(){
     +(why?'<div class="tblk"><div class="lbl">Why this matters</div><p>'+esc(why)+'</p></div>':'')
     +(out?'<div class="tblk'+(why?' nr':'')+'"><div class="lbl out">Outcome</div><div class="tout">'+esc(out)+'</div></div>':'')
     +'<div class="tspace"></div>'
-    +'<div class="tbot"><div class="chips">'+[5,10,15,20].map(function(n){return '<button class="chip" data-m="'+n+'">'+n+'</button>';}).join('')+'<button class="chip oth" id="chipOther">Other</button></div>'
-    +'<div class="otherrow hidden" id="otherRow"><label>Minutes <input class="minin" id="mins" type="number" min="1" max="180" inputmode="numeric" placeholder="auto"></label></div>'
-    +'<button class="tdone" id="btnNext">Done, minutes &check;</button><span class="mintotal hidden" id="minTotal"></span>'
-    +'<div class="tfine">Source: <a href="habit-worksheets.html">Habit Worksheets</a>, row '+c.row+'</div></div></div>';
+    +'<div class="tbot"><div class="tfine">Source: <a href="habit-worksheets.html">Habit Worksheets</a>, row '+c.row+'</div></div></div>';
   card.innerHTML=h; MINSEL=null;
-  var chips=card.querySelectorAll('.chip[data-m]'), mins=$('#mins'), done=$('#btnNext');
-  function paint(){chips.forEach(function(b){b.classList.toggle('on',MINSEL!==null&&+b.dataset.m===MINSEL);});$('#chipOther').classList.toggle('on',MINSEL==='o');done.innerHTML=(typeof MINSEL==='number')?'Done, '+MINSEL+' min &check;':'Done, minutes &check;';}
-  chips.forEach(function(b){b.onclick=function(){var n=+b.dataset.m; MINSEL=(MINSEL===n)?null:n; mins.value=(MINSEL===null)?'':MINSEL; $('#otherRow').classList.add('hidden'); paint();};});
-  $('#chipOther').onclick=function(){MINSEL='o'; $('#otherRow').classList.remove('hidden'); mins.value=''; paint(); try{mins.focus({preventScroll:true});}catch(e){}};
-  mins.oninput=function(){MINSEL='o';paint();};
-  done.onclick=finish;
 }
 
 /* ---- the deck: one card a day, every card once, then round again ---- */
@@ -312,6 +312,7 @@ async function signIn(){
 function freeMode(msg){ FREE=true;SERVED={};$('#gate').classList.add('hidden');$('#stage').classList.remove('hidden'); CUR=Math.floor(Math.random()*CARDS.length); show(); if(msg)$('#lockline').textContent=msg; }
 async function boot(){
   card=$('#card');
+  $('#btnNext').onclick=finish;
   var f=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric'}).format(new Date());
   $('#stamp').textContent='Repeat After Me '+VER+' · '+CARDS.length+' beliefs, read live from the Habit Worksheets · as of '+f+' · all times EST';
   if(!sb){freeMode('Could not reach the database. Browsing the cards, nothing recorded. Reload to try again.');return;}
