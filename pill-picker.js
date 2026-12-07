@@ -1,11 +1,11 @@
-/* pill-picker.js v1.1, Dec 5, 2026 (label colours, old-label mapping, Task Library lookup; used by Todays Tasks too). Was v1.0, Dec 5, 2026. Shared by any Project YOU page that tags a to-do with
+/* pill-picker.js v1.2, Dec 7, 2026 (AMZN label added for the Amazon box). Was v1.1, Dec 5, 2026 (label colours, old-label mapping, Task Library lookup; used by Todays Tasks too). Was v1.0, Dec 5, 2026. Shared by any Project YOU page that tags a to-do with
    Type of todo > Label > Sub cat, plus a Project YOU category (PY CAT) that fills itself in.
    One place for: the lists, the PY rule, loading sub cats from the live Task Library, and adding a
    new label or sub cat as you go. First user: ai-assistant.html. Page must call PYPick.setup({supa, hdr}) first. */
 (function(){
 var S={supa:'',hdr:function(x){return x||{}}},LIB=[],CUSTOM={Personal:[],Family:[],Work:[]};
 var TYPES=['Personal','Family','Work'];
-var BASE={Personal:['SER','Project You','TreadWell'],Family:['Asa and Scott Tasks','Carson College','DIY','Groceries','Errands','Finances'],Work:['P&G','Olympics','Admin']};
+var BASE={Personal:['SER','Project You','TreadWell'],Family:['Asa and Scott Tasks','Carson College','DIY','Groceries','Errands','Finances'],Work:['AMZN','P&G','Olympics','Admin']};
 /* Which Task Library node holds a label's sub cats (default: a node with the label's own name) */
 var NODE={'SER':'Social','Project You':'Project YOU','Carson College':'Carson'};
 /* Where a brand new label is filed in the Library: [parent node name, level] */
@@ -49,7 +49,7 @@ function addLabel(type,name){name=(name||'').trim();if(!name)return Promise.reso
  return save.then(function(){return find(name)?null:insertNode(h[0],h[1],name)}).then(function(){return name})}
 
 /* v1.1: label pill colours, borrowed from the Today calendar chips (wash, edge, text) */
-var LC={'SER':['ebf2f9','c1d4ec','406290'],'Project You':['fbeaf1','f0cfdc','7a3a52'],'TreadWell':['f0f5ea','cddcb8','4d6532'],'Asa and Scott Tasks':['f0f5fb','d0dff1','406290'],'Carson College':['f8fafd','e7eff8','406290'],'DIY':['f4f4fa','dcdeef','535a89'],'Groceries':['f9fafa','edeff1','5a6477'],'Errands':['f4f4fa','dcdeef','535a89'],'Finances':['eff0f8','cecfe8','535a89'],'P&G':['fbeeda','f0cf9e','8a5410'],'Olympics':['fbeeda','f0cf9e','8a5410'],'Admin':['fbeeda','f0cf9e','8a5410']};
+var LC={'SER':['ebf2f9','c1d4ec','406290'],'Project You':['fbeaf1','f0cfdc','7a3a52'],'TreadWell':['f0f5ea','cddcb8','4d6532'],'Asa and Scott Tasks':['f0f5fb','d0dff1','406290'],'Carson College':['f8fafd','e7eff8','406290'],'DIY':['f4f4fa','dcdeef','535a89'],'Groceries':['f9fafa','edeff1','5a6477'],'Errands':['f4f4fa','dcdeef','535a89'],'Finances':['eff0f8','cecfe8','535a89'],'P&G':['fbeeda','f0cf9e','8a5410'],'Olympics':['fbeeda','f0cf9e','8a5410'],'Admin':['fbeeda','f0cf9e','8a5410'],'AMZN':['fbeeda','f0cf9e','8a5410']};
 var NEUT=['f4f5f7','dfe3ea','3c4761'];
 function labelColor(l){return LC[l]||NEUT}
 function pyColor(n){var p=LT[n];return p?p[1]:'9aa6b4'}
@@ -70,5 +70,5 @@ function fromSection(sec,task,subsec){sec=String(sec||'');var ty=typeOfLabel(sec
 function libPlace(places,l,sb){var by=function(n){return (places||[]).filter(function(p){return p.name===n})[0]};
  return (sb&&by(sb))||by(NODE[l]||l)||null}
 var LOADED=false;
-window.PYPick={version:'1.1',loaded:function(){return LOADED},LC:LC,labelColor:labelColor,pyColor:pyColor,typeOfLabel:typeOfLabel,fromSection:fromSection,libPlace:libPlace,TYPES:TYPES,PYC:PYC,LT:LT,setup:function(o){S.supa=o.supa;S.hdr=o.hdr},load:load,labels:labels,subs:subs,autoPy:autoPy,addSub:addSub,addLabel:addLabel};
+window.PYPick={version:'1.2',loaded:function(){return LOADED},LC:LC,labelColor:labelColor,pyColor:pyColor,typeOfLabel:typeOfLabel,fromSection:fromSection,libPlace:libPlace,TYPES:TYPES,PYC:PYC,LT:LT,setup:function(o){S.supa=o.supa;S.hdr=o.hdr},load:load,labels:labels,subs:subs,autoPy:autoPy,addSub:addSub,addLabel:addLabel};
 })();
