@@ -90,6 +90,7 @@ footer{font-size:10px;padding:14px 14px 4px;line-height:1.4}
 .bar button{font-size:16px;width:40px}
 body{padding-bottom:calc(52px + env(safe-area-inset-bottom))}
 .toast{bottom:calc(56px + env(safe-area-inset-bottom));font-size:12px;padding:8px 12px}
+.stat{margin:0 14px 2px;font-size:11px;color:var(--mut)}.stat.bad{color:#c0392b;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -98,6 +99,7 @@ body{padding-bottom:calc(52px + env(safe-area-inset-bottom))}
   <h1 id="ttl">Today</h1>
   <div class="sub" id="dt"></div>
 </header>
+<div class="stat" id="stat"></div>
 <main id="main"><div class="empty">Loading your list...</div></main>
 <footer id="foot"></footer>
 
@@ -111,7 +113,7 @@ body{padding-bottom:calc(52px + env(safe-area-inset-bottom))}
 
 <script>
 (function(){
-var VERSION='v2.8', VDATE='Dec 3, 2026';
+var VERSION='v2.9', VDATE='Dec 7, 2026';
 var SB_URL='https://arnjntspmrhigodlssbn.supabase.co';
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM';
 var sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
@@ -149,13 +151,20 @@ function foldHidden(list){var hide=new Array(list.length).fill(false),cut=-1;
     if(folded['ind:'+list[i].id]&&kidsBelow(list,i)>0)cut=lvl;}
   return hide;}
 
-function load(){
+function setStat(ok,msg){var s=$('stat');if(!s)return;s.className='stat'+(ok?'':' bad');s.textContent=msg;}
+function needSignIn(){setStat(false,'Signed out. Sign in to refresh.');$('gate').hidden=false;}
+function loadFailed(retry){
+  if(!sb)return;
+  if(!retry){sb.auth.refreshSession().then(function(x){if(x&&x.data&&x.data.session){try{sb.realtime.setAuth(x.data.session.access_token);}catch(e){}load(true);}else needSignIn();}).catch(needSignIn);return;}
+  setStat(false,'Could not refresh'+(lastSync?'. Showing the list from '+timeET(lastSync):'')+'. Tap to retry.');
+}
+function load(retry){
   if(!sb){$('main').innerHTML='<div class="empty">Cannot reach your list. Check your connection.</div>';return;}
   Promise.all([
     sb.from('todos').select(COLS).eq('archived',false).eq('staged',false).neq('bucket','library').or('done.is.null,done.eq.false').order('position',{ascending:true}).limit(5000),
     sb.from('board_meta').select('key,val').in('key',['master_line','block_titles','block_colors','block_rows'])
   ]).then(function(r){
-    if(r[0].error){ if(!todos.length)$('main').innerHTML='<div class="empty">Could not load. Tap the title to retry.</div>'; return; }
+    if(r[0].error){ if(!todos.length)$('main').innerHTML='<div class="empty">Could not load. Tap the title to retry.</div>'; loadFailed(retry); return; }
     todos=r[0].data||[];
     (r[1].data||[]).forEach(function(m){
       if(m.key==='master_line'){var n=(typeof m.val==='number')?m.val:parseInt(m.val,10);if(isFinite(n)&&n>=0)MLINE=n;}
@@ -164,8 +173,9 @@ function load(){
       else if(m.key==='block_rows'&&Array.isArray(m.val)&&m.val.length)blocks=m.val;
     });
     lastSync=new Date();
+    setStat(true,'Updated '+timeET(lastSync));
     if(!editing())render();
-  });
+  }).catch(function(){loadFailed(retry);});
 }
 
 function rowHTML(t,kids,star){
@@ -374,9 +384,12 @@ $('addBt').onclick=add;$('addIn').addEventListener('keydown',function(e){if(e.ke
 
 /* stays in step with the big page: live pushes, coming back to the app, and a slow check */
 var rt;function soon(){clearTimeout(rt);rt=setTimeout(function(){if(!editing())load();},400);}
+$('stat').onclick=function(){load();};
+window.addEventListener('online',function(){if($('gate').hidden)load();});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&$('gate').hidden)load();});
 setInterval(function(){if(!document.hidden&&$('gate').hidden&&!editing())load();},30000);
-function start(){load();try{sb.auth.getSession().then(function(x){if(x.data.session)sb.realtime.setAuth(x.data.session.access_token);
+var started=false;
+function start(){load();if(started)return;started=true;try{sb.auth.getSession().then(function(x){if(x.data.session)sb.realtime.setAuth(x.data.session.access_token);
   sb.channel('today-phone-v2').on('postgres_changes',{event:'*',schema:'public',table:'todos'},soon).on('postgres_changes',{event:'*',schema:'public',table:'board_meta'},soon).subscribe();});}catch(e){}}
 $('gateForm').addEventListener('submit',function(e){e.preventDefault();sb.auth.signInWithPassword({email:$('gEmail').value.trim(),password:$('gPass').value}).then(function(r){if(r.error){$('gErr').textContent=r.error.message;return;}$('gate').hidden=true;start();});});
 if(!sb){$('main').innerHTML='<div class="empty">Cannot reach your list. Check your connection.</div>';}
