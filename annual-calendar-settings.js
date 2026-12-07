@@ -19,7 +19,7 @@ var acLoad=async function(sb,YEAR){const mmdd=d=>d.slice(5,7)+d.slice(8,10);wind
     sb.from("tripit_trips").select("name,location,start_day,end_day").gte("end_day",from).lte("start_day",to).limit(500),
     sb.from("safari_log").select("kind,place,town,happened_on").gte("happened_on",from).lte("happened_on",to).limit(1000),
     sb.from("photo_shots").select("day,path").eq("series","wiwut").gte("day",from).lte("day",to).limit(1000),
-    sb.from("energy_notes").select("day,text").gte("day",from).lte("day",to).limit(2000),
+    sb.from("energy_notes").select("day,text").is("deleted_at",null).gte("day",from).lte("day",to).limit(2000),
     sb.from("movies").select("title,kind,watched_on").gte("watched_on",from).lte("watched_on",to).limit(1000),
     sb.from("giving_back").select("day,end_day,label,kind,note").gte("day",from).lte("day",to).limit(1000)]);
   const ar=await sb.from("cal_archive").select("cat,day,end_day,layer,label").order("day").limit(20000);if(ar.error)throw ar.error;window.ARCH=ar.data;
