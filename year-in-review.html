@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Year In Review · ProjectYou</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
-<!-- year-in-review.html v5.6 (Dec 7, 2026), Scott: Cue Cards and Mindset: the duplicate Sparkboard row at the bottom is merged into the one Sparkboard row; tiny light grey dates (every Monday, no borders) added along the top. Nothing else changed.
+<!-- year-in-review.html v5.7 (Dec 7, 2026), Scott: Cue Cards and Mindset gets a Parking lot: tap the small arrow by a card name to park it, and its row leaves the main view. The lot is a window shade at the bottom of the module, closed until opened; tap a parked card (or Bring all back) to return it. Saved on this device. Nothing else changed.
+     was: year-in-review.html v5.6 (Dec 7, 2026), Scott: Cue Cards and Mindset: the duplicate Sparkboard row at the bottom is merged into the one Sparkboard row; tiny light grey dates (every Monday, no borders) added along the top. Nothing else changed.
      was: year-in-review.html v5.5 (Dec 2, 2026), Scott: the 2026 Safaris Log gets a second tab, "Safaris 2025", showing his 2025 Safaris page from the YIR Compendium Keynote (page 7, as an image). Nothing else changed.
      was: year-in-review.html v5.4 (Dec 2, 2026), Scott: Sober curious tab "This year" renamed "2026" and now shows only the day-by-day calendar (the Annual Calendar Sober Curious grid). The old stats and chart are kept hidden so the cover tiles still read them. Nothing else changed.
      was: year-in-review.html v5.3 (Dec 2, 2026), Scott: Talking to family milestones: tick drafts, tap Save to put them on the chart; saved ones leave the drafts and appear in a table (Date, Milestone, Who, From, Remove) behind the "Milestone List" link. Nothing else changed.
@@ -904,6 +905,18 @@ whenSeen($('safaris'),function(){if(!sb)return;Promise.all([
   .hgrids .n{font-size:30px;font-weight:900;color:#2f4a3a;line-height:1;margin-top:8px}.hgrids .n span{font-size:12.5px;font-weight:500;color:var(--muted)}
   .strip i.nt{background:repeating-linear-gradient(135deg,#eef1f5 0 3px,#e2e7ee 3px 5px)}
   .strip i.fu{background:#f7f9fb}
+  .ribr .nmw{position:relative;min-width:0}.ribr .nmw .nm{display:block;padding-right:20px}
+  .pkb{position:absolute;right:0;top:50%;transform:translateY(-50%);width:20px;height:20px;border:0;background:none;color:#c3cbd6;font-size:13px;line-height:1;cursor:pointer;padding:0;border-radius:4px}
+  .pkb:hover,.pkb:focus-visible{color:var(--accent)}
+  .ribr.parked .strip{opacity:.55}
+  .plot{margin-top:14px;border-top:1px solid var(--line)}
+  .plotb{font:inherit;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9aa6b4;background:none;border:0;width:100%;display:flex;align-items:center;gap:8px;padding:10px 0;cursor:pointer;text-align:left;min-height:40px}
+  .plotb small{font-size:11px;background:#eef1f5;border-radius:999px;padding:1px 7px;color:#7d8b9a}
+  .plotb .plc{margin-left:auto;transition:transform .2s}.plot:not(.open) .plotb .plc{transform:rotate(-90deg)}
+  .plotb:hover{color:var(--accent)}
+  .plotbody{display:grid;gap:5px;padding:4px 0 6px}.plotbody[hidden]{display:none}
+  .plempty{font-size:12.5px;color:var(--muted);padding:4px 0}
+  .pkall{font:inherit;font-size:12px;font-weight:700;color:var(--accent);background:none;border:0;cursor:pointer;justify-self:start;padding:6px 0}
   .ribt{display:grid;grid-template-columns:150px minmax(0,1fr) 44px;gap:10px;margin-bottom:3px}
   .ribt div{position:relative;height:11px}.ribt div span{position:absolute;top:0;transform:translateX(-50%);font-size:9px;line-height:11px;color:#c3cbd6;border:0;background:none;padding:0}
   .ribx{display:grid;grid-template-columns:150px minmax(0,1fr) 44px;gap:10px;margin-top:4px}
@@ -970,12 +983,23 @@ function cues(rows,streak,freezes){CARGS=[rows,streak,freezes];document.querySel
  if(faded.length)s+='Faded after a strong start: '+faded.map(function(c){return esc(NAME[c]||c)}).join(', ')+'. ';
  s+='Goal to act on: bring one faded card back for a week in December and see if it earns its place.';
  $('c-find').innerHTML=s;
- var rowsH=cards.map(function(c){var n=Object.keys(by[c]).length;return '<div class="ribr"><span class="nm" title="'+esc(NAME[c]||c)+'">'+esc(NAME[c]||c)+'</span><div class="strip" style="--c:'+(COL[c]||'#9aa6b4')+'">'+vis.map(function(d){return cell(d,by[c][d]?'<i class="on" title="'+esc(pretty(d))+'"></i>':'<i></i>')}).join('')+'</div><span class="n">'+n+'</span></div>'}).join('');
- var any='<div class="ribr"><span class="nm" style="color:var(--muted)">Any card</span><div class="strip" style="--c:#1f2a44">'+vis.map(function(d){return cell(d,days[d]?'<i class="on"></i>':fz[d]?'<i class="fz" title="Streak freeze"></i>':'<i></i>')}).join('')+'</div><span class="n">'+used+'</span></div>';
+ var PK=[];try{PK=JSON.parse(localStorage.getItem('yir-cue-parked')||'[]')}catch(e){}
+ function savePK(){try{localStorage.setItem('yir-cue-parked',JSON.stringify(PK))}catch(e){}}
+ function rowH(c,parked){var n=Object.keys(by[c]).length,nm=NAME[c]||c;return '<div class="ribr'+(parked?' parked':'')+'"><div class="nmw"><span class="nm" title="'+esc(nm)+'">'+esc(nm)+'</span><button type="button" class="pkb" data-pk="'+esc(c)+'" data-act="'+(parked?'back':'park')+'" aria-label="'+(parked?'Bring back ':'Park ')+esc(nm)+'" title="'+(parked?'Bring back to the main view':'Park this card')+'">'+(parked?'&#8613;':'&#8615;')+'</button></div><div class="strip" style="--c:'+(COL[c]||'#9aa6b4')+'">'+vis.map(function(d){return cell(d,by[c][d]?'<i class="on" title="'+esc(pretty(d))+'"></i>':'<i></i>')}).join('')+'</div><span class="n">'+n+'</span></div>'}
+ PK=PK.filter(function(c){return by[c]});
+ var rowsH=cards.filter(function(c){return PK.indexOf(c)<0}).map(function(c){return rowH(c,false)}).join('');
+ var lotOpen=false;try{lotOpen=localStorage.getItem('yir-cue-lot')==='1'}catch(e){}
+ var lotRows=PK.length?PK.map(function(c){return rowH(c,true)}).join('')+(PK.length>1?'<button type="button" class="pkall" data-act="all">Bring all back</button>':''):'<div class="plempty">Nothing parked. Tap the small arrow next to a card name to park it here.</div>';
+ var lot='<div class="plot'+(lotOpen?' open':'')+'"><button type="button" class="plotb" data-act="lot" aria-expanded="'+lotOpen+'">Parking lot'+(PK.length?' <small>'+PK.length+'</small>':'')+'<span class="plc">&#9662;</span></button><div class="plotbody"'+(lotOpen?'':' hidden')+'>'+lotRows+'</div></div>';
+ var any='<div class="ribr"><div class="nmw"><span class="nm" style="color:var(--muted)">Any card</span></div><div class="strip" style="--c:#1f2a44">'+vis.map(function(d){return cell(d,days[d]?'<i class="on"></i>':fz[d]?'<i class="fz" title="Streak freeze"></i>':'<i></i>')}).join('')+'</div><span class="n">'+used+'</span></div>';
  var marks=[];vis.forEach(function(d,i){if(d.slice(8)==='01'||i===0)marks.push('<span style="left:'+(i/vis.length*100).toFixed(1)+'%">'+MO[d2(d).getMonth()]+'</span>')});
  var tops=[];vis.forEach(function(d,i){if(d2(d).getDay()===1)tops.push('<span style="left:'+((i+.5)/vis.length*100).toFixed(2)+'%">'+d2(d).getDate()+'</span>')});
- $('c-view').innerHTML='<div class="ribt"><span></span><div>'+tops.join('')+'</div><span></span></div><div class="rib">'+any+rowsH+'</div><div class="ribx"><span></span><div>'+marks.join('')+'</div><span></span></div><div class="skey"><span>Each thin bar is a day; coloured means I used that card</span><span><i style="background:#bfe3f0"></i>Streak freeze</span>'+(CR==='year'?'<span><i style="background:repeating-linear-gradient(135deg,#eef1f5 0 3px,#e2e7ee 3px 5px)"></i>Not tracked yet</span>':'')+'</div>'}
-document.addEventListener('click',function(e){var b=e.target.closest('[data-cr]');if(!b)return;CR=b.getAttribute('data-cr');try{localStorage.setItem('yir-cue-range',CR)}catch(x){}if(CARGS)cues.apply(null,CARGS)});
+ $('c-view').innerHTML='<div class="ribt"><span></span><div>'+tops.join('')+'</div><span></span></div><div class="rib">'+any+rowsH+'</div><div class="ribx"><span></span><div>'+marks.join('')+'</div><span></span></div><div class="skey"><span>Each thin bar is a day; coloured means I used that card</span><span><i style="background:#bfe3f0"></i>Streak freeze</span>'+(CR==='year'?'<span><i style="background:repeating-linear-gradient(135deg,#eef1f5 0 3px,#e2e7ee 3px 5px)"></i>Not tracked yet</span>':'')+'</div>'+lot}
+document.addEventListener('click',function(e){var q=e.target.closest('#c-view [data-act]');if(q&&CARGS){var a=q.getAttribute('data-act'),c=q.getAttribute('data-pk'),L=[];try{L=JSON.parse(localStorage.getItem('yir-cue-parked')||'[]')}catch(x){}
+ if(a==='park'&&L.indexOf(c)<0)L.push(c);if(a==='back')L=L.filter(function(z){return z!==c});if(a==='all')L=[];
+ if(a==='lot'){try{localStorage.setItem('yir-cue-lot',q.getAttribute('aria-expanded')==='true'?'0':'1')}catch(x){}}else{try{localStorage.setItem('yir-cue-parked',JSON.stringify(L))}catch(x){}}
+ cues.apply(null,CARGS);return}
+ var b=e.target.closest('[data-cr]');if(!b)return;CR=b.getAttribute('data-cr');try{localStorage.setItem('yir-cue-range',CR)}catch(x){}if(CARGS)cues.apply(null,CARGS)});
 whenSeen($('cues'),function(){if(!sb)return;Promise.all([
   sb.from('v_cue_card_use').select('day,card').gte('day',YEAR+'-01-01').order('day'),
   sb.from('v_cue_streak').select('*'),
