@@ -1,10 +1,12 @@
-/* What I made this week, habits dashboard banner. v2.6 (Nov 30, 2026).
+/* What I made this week, habits dashboard banner. v2.7 (Dec 6, 2026).
    Scott's weekly highlight reel. The window shade suggests what he made that week, he taps the
    ones worth showing off (or types his own and tags it with a label), presses "Take screenshots
    and build banner", and the closed strip becomes a contact sheet of real screenshots of those
    pages. Once built, only a tiny grey Edit at the bottom right opens it again.
    Picks live in made_items, labels in made_labels, pictures in made_shots. A picked page with no
    picture yet asks for one (a made_shots row with no image) and the overnight job takes it.
+   v2.7, Scott: tapping the banner (title or empty space) drops the window shade down again to pick other projects for the week. The
+   Edit link is now a clear 'Change picks' button. Tapping a picture that links to a page still opens the page.
    v2.6, Scott: suggestions Claude added from its notes (Aug to mid Sep, chats it cannot search) carry a
    small amber "From Claude's notes, check this" line so he can confirm or x them.
    v2.5, Scott: the week arrows moved up to sit on the right of the "Tap the ones worth showing off" line,
@@ -71,14 +73,14 @@ var CSS=".wrap{font-family:Roboto,Arial,sans-serif;color:#1f2a44;position:relati
 +".ttl span{display:block;margin-top:6px;font-size:10.5px;color:#9aa6b4;letter-spacing:.5px;text-transform:uppercase}"
 +".reel{flex:1;display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:9px;min-width:0}"
 +".tile{min-width:0;height:98px;border:1px solid #e3e7ee;border-radius:7px;overflow:hidden;position:relative;background:#f7f9fb;display:block;text-decoration:none;color:inherit}"
-+".tile:hover{border-color:#c6d0dc}"+".reel.many{gap:6px}"+".reel.many .cap{font-size:9.5px;padding:3px 5px;line-height:1.25}"
++".tile:hover{border-color:#c6d0dc}"+".strip.tap{cursor:pointer}"+".ttl em{display:block;margin-top:6px;font-style:normal;font-size:11px;color:#3f6f8f}"+".reel.many{gap:6px}"+".reel.many .cap{font-size:9.5px;padding:3px 5px;line-height:1.25}"
 +".tile img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}"
 +".note{width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 8px 26px;font-size:10.5px;color:#5b6472;line-height:1.35}"
 +".cap{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);border-top:1px solid rgba(31,42,68,.07);font-size:10.5px;line-height:1.3;padding:4px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
 +".pip{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.92)}"
 +".empty{flex:1;height:98px;border:1px dashed #d4dbe4;border-radius:7px;display:flex;align-items:center;justify-content:center;gap:12px;color:#9aa6b4;font-size:12.5px}"
-+".edit{position:absolute;right:0;bottom:-2px;font:inherit;font-size:11px;color:#a9afb8;background:none;border:0;padding:2px 3px;cursor:pointer}"
-+".edit:hover{color:#5b6472}"+".edit.up{top:4px;bottom:auto}"
++".edit{position:absolute;right:0;bottom:-6px;font:inherit;font-size:12px;color:#3f6f8f;background:#fff;border:1px solid #c6d0dc;border-radius:999px;padding:4px 12px;cursor:pointer}"
++".edit:hover{color:#1f2a44;border-color:#3f6f8f}"+".edit.up{top:4px;bottom:auto}"
 +".shade{border-top:1px solid #e3e7ee;padding:12px 0 4px}"
 +".ltop{display:flex;align-items:center;gap:10px;margin:0 0 9px}.ltop .lead{margin:0;flex:1}.ltop .wk{margin:0 0 0 auto;flex:none}"+".lead{margin:0 0 9px;font-size:12px;color:#5b6472}"
 +".grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:7px}"
@@ -133,7 +135,7 @@ function mount(host){
   return href?'<a class="tile"'+tip+' href="'+esc(href)+'">'+body+'</a>':'<div class="tile"'+tip+'>'+body+'</div>'}
 
  function stripHTML(){
-  var ps=picks(),h='<div class="strip"><div class="ttl"><b>What I made<br>'+(isNow()?'this':'that')+' week</b><span>'+esc(pretty(week))+' to '+esc(pretty(wkEnd))+'</span></div>';
+  var ps=picks(),h='<div class="strip tap" data-a="open" title="Tap to choose what to show"><div class="ttl" data-a="open"><b>What I made<br>'+(isNow()?'this':'that')+' week</b><span>'+esc(pretty(week))+' to '+esc(pretty(wkEnd))+'</span>'+(open?'':'<em>&#9662; Tap to change</em>')+'</div>';
   var n=ps.length;
   h+=n?'<div class="reel'+(n>5?' many':'')+'" style="--cols:'+Math.max(n,1)+'">'+ps.map(tileHTML).join('')+'</div>'
    :'<div class="empty"><span>'+(ready?'Nothing picked yet. Open it and choose what to show off.':'Looking up what you made...')+'</span>'+(ready?'<button class="b" type="button" data-a="open">Open</button>':'')+'</div>';
@@ -194,7 +196,7 @@ function mount(host){
    return sb.from('todos').select('claude_status,claude_updated').eq('id',w.scan_todo).maybeSingle().then(function(t){
     var d=t&&t.data;scan={id:w.scan_todo,at:w.scan_asked_at,status:d?(d.claude_status||'review'):'review',done:d&&d.claude_updated}})},function(){})}
  function render(){
-  root.innerHTML='<style>'+CSS+'</style><div class="wrap">'+stripHTML()+(open?shadeHTML():'')+((picks().length||open)?'<button class="edit'+(open?' up':'')+'" type="button" data-a="open">'+(open?'Close':'Edit')+'</button>':'')+'</div>';
+  root.innerHTML='<style>'+CSS+'</style><div class="wrap">'+stripHTML()+(open?shadeHTML():'')+((picks().length||open)?'<button class="edit'+(open?' up':'')+'" type="button" data-a="open">'+(open?'Close':'Change picks &#9662;')+'</button>':'')+'</div>';
   if(open){var ed=$('#ed');if(ed){ed.focus();ed.setSelectionRange(ed.value.length,ed.value.length)}else{var o=$('#own');if(o&&draft)o.setSelectionRange(draft.length,draft.length)}}}
 
  root.addEventListener('input',function(e){if(e.target&&e.target.id==='own')draft=e.target.value});
@@ -229,6 +231,7 @@ function mount(host){
   if(e.target.id==='own'){e.preventDefault();addOwn()}
   else if(e.target.id==='nl'){e.preventDefault();saveLabel(e.target.value)}});
  root.addEventListener('click',function(e){
+  if(e.target.closest&&e.target.closest('a.tile'))return;
   var el=e.target.closest?e.target.closest('[data-a]'):null;if(!el)return;
   var a=el.getAttribute('data-a');
   if(a!=='open'||!el.classList.contains('tile'))e.preventDefault();
