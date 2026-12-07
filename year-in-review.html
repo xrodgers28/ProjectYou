@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Year In Review · ProjectYou</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
-<!-- year-in-review.html v5.16 (Dec 7, 2026), Scott: the Social Well-Being coffee cups icon now shows as the real Style Guide icon in its own colours on the white tile, like the pith helmet, and no longer turns into a white shape on a blue square when selected. Nothing else changed.
+<!-- year-in-review.html v5.17 (Dec 7, 2026), Scott: the left rail sections can be dragged up or down to change their order (saved); The funnel and Out of every 100 days now sit under Sober Curious as tabs instead of their own rail entries; Talking to family moved into Social Well-Being Data. Nothing else changed.
+     was: year-in-review.html v5.16 (Dec 7, 2026), Scott: the Social Well-Being coffee cups icon now shows as the real Style Guide icon in its own colours on the white tile, like the pith helmet, and no longer turns into a white shape on a blue square when selected. Nothing else changed.
      was: year-in-review.html v5.15 (Dec 7, 2026), Scott: Overdue, People, Birthdays, Night Sky and Set rings leave the Social Well-Being list and now live together on one page, "Social Well-Being Data", with a tab bar across the top for each of them. Nothing else changed.
      was: year-in-review.html v5.14 (Dec 7, 2026), Scott: the Social Well-Being icon in the left rail is now the coffee cups icon (it was the tribes icon, which belongs on the Habit Worksheets). Nothing else changed.
      was: year-in-review.html v5.13 (Dec 7, 2026), Scott: new Travel Insights module under Environmental Health. Was v5.12: the Modes of Transport chart inside this page now always loads its latest copy, so edits to it show up right away. Nothing else changed.
@@ -1688,7 +1689,7 @@ var CATS=[
 var E={
 cardio:{n:'Cardio',v:[{m:'cardio'}]},
 sleep:{n:'Sleep',v:[{m:'sleep',all:1}]},
-sober:{n:'Sober Curious',v:[{m:'ysober'}]},
+sober:{n:'Sober Curious',v:[{m:'ysober',l:'Year grid'},{m:'sober',p:'funnel',l:'The funnel'},{m:'sober',p:'hundred',l:'Out of every 100 days'}]},
 stab:{n:'Stability',v:[{m:'ystab'}]},
 prev:{n:'Preventative Health',v:[{m:'yprev'}]},
 trips:{n:'Safaris',v:[{m:'ysafari',l:'Year grid'},{m:'safaris',l:'Passport'}]},
@@ -1751,7 +1752,12 @@ var holdT=null;document.addEventListener('touchstart',function(e){var el=e.targe
 document.addEventListener('click',function(e){if(e.target.isContentEditable)e.stopPropagation()},true);
 function esc(s){return String(s).replace(/[&<>"]/g,'')}
 function mobile(){return window.innerWidth<=700}
-var PM={sober:{after:'sober',skip:'main'},people:{after:'social',group:{id:'p_people_data',n:'Social Well-Being Data',tab:'people,c-over',panes:['c-over','c-people','c-bdays','c-sky','c-rings']}},cues:{after:'cue'}},PE={};
+/* v5.17: drag the section headers to reorder them. Saved to yir_settings key rail_order, cached in this browser. */
+function applyOrder(a){if(!a||!a.length)return;var pos={};a.forEach(function(k,i){pos[k]=i});CATS.sort(function(x,y){return(pos[x.id]==null?99:pos[x.id])-(pos[y.id]==null?99:pos[y.id])})}
+function saveOrder(){var a=CATS.map(function(c){return c.id});try{localStorage.setItem('yir-rail-order',JSON.stringify(a))}catch(x){}
+  if(sbn)sbn.from('yir_settings').upsert({key:'rail_order',value:{order:a},updated_at:new Date().toISOString()}).then(function(){})}
+try{applyOrder(JSON.parse(localStorage.getItem('yir-rail-order')||'null'))}catch(x){}
+var PM={people:{after:'social',group:{id:'p_people_data',n:'Social Well-Being Data',tab:'people,c-over',panes:['c-over','family','c-people','c-bdays','c-sky','c-rings']}},cues:{after:'cue'}},PE={};
 function buildPaneEntries(){Object.keys(PM).forEach(function(m){var cfg=PM[m],ids=[];PE[m]={};
   var g=cfg.group,gv=[];
   panesOf(m,cfg.skip).forEach(function(x){if(g&&g.panes.indexOf(x.p)>-1){gv.push({m:m,p:x.p,l:x.t});PE[m][x.p]=g.id;return}var id='p_'+m+'_'+x.p;E[id]={n:x.t,pane:{m:m,p:x.p},v:[{m:m,p:x.p,l:x.t}]};PE[m][x.p]=id;ids.push(id);T[m]=id});
@@ -1777,7 +1783,7 @@ function draw(){
   var curE=entryOf(cur);
   CATS.forEach(function(c){
     var o=!!acc[c.id],cc=catOf(cur),on=cc&&cc.id==c.id;
-    h+='<div class="grp '+(o?'o':'')+'" style="--c:'+c.c+'"><button class="rr '+(on?'on':'')+'" data-cat="'+c.id+'" title="'+c.n+'" aria-expanded="'+o+'">'+ic(c.id,c.c,c.ico)+'<span class="lbl" data-nk="s:'+c.id+'">'+esc(NM['s:'+c.id]||c.n)+'</span><span class="chev">▶</span></button><div class="kw"><div><div class="kids">';
+    h+='<div class="grp '+(o?'o':'')+'" style="--c:'+c.c+'"><button class="rr '+(on?'on':'')+'" data-cat="'+c.id+'" draggable="true" title="'+c.n+'" aria-expanded="'+o+'">'+ic(c.id,c.c,c.ico)+'<span class="lbl" data-nk="s:'+c.id+'">'+esc(NM['s:'+c.id]||c.n)+'</span><span class="chev">▶</span></button><div class="kw"><div><div class="kids">';
     c.m.forEach(function(eid){
       var e=E[eid],here=curE==eid;
       h+='<button class="ch '+(here?'on':'')+'" '+(e.pane?'data-tab="'+e.pane.m+','+e.pane.p+'"':e.tab?'data-tab="'+e.tab+'"':'data-go="'+e.v[0].m+'"')+' data-e="'+eid+'" title="Double-click to rename">'+esc(ename(eid))+'</button>';
@@ -1835,6 +1841,20 @@ function init(){
     if(d.go){if(d.go==cur&&b.classList.contains('ch'))return;show(d.go);if(mobile())toggle(false);return}
     if(d.tab){var p=d.tab.split(',');if(b.classList.contains('ch')&&cur==p[0]&&selPane(p[0])==p[1])return;if(cur!=p[0])show(p[0],true,true);var t=document.querySelector('.vtabs[data-mod="'+p[0]+'"] [data-pane="'+p[1]+'"]');if(t)t.click();setTimeout(draw,30);if(mobile())toggle(false)}
   });
+  /* v5.17: drag a section header up or down to reorder the sections */
+  var st=document.createElement('style');st.textContent='#yirR .grp>.rr[data-cat]{cursor:grab}#yirR .grp.gdrag{opacity:.35}#yirR .grp.gbefore{box-shadow:0 -3px 0 var(--c,#1f2a44)}#yirR .grp.gafter{box-shadow:0 3px 0 var(--c,#1f2a44)}';document.head.appendChild(st);
+  var dragId=null;
+  function gClear(){[].forEach.call(R.querySelectorAll('.grp'),function(g){g.classList.remove('gdrag','gbefore','gafter')})}
+  function gAfter(e,g){var r=g.getBoundingClientRect();return e.clientY>r.top+r.height/2}
+  R.addEventListener('dragstart',function(e){var b=e.target.closest&&e.target.closest('button[data-cat]');if(!b||editing)return;dragId=b.dataset.cat;var g=b.closest('.grp');
+    try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragId);e.dataTransfer.setDragImage(g,24,24)}catch(x){}setTimeout(function(){g.classList.add('gdrag')},0)});
+  R.addEventListener('dragover',function(e){if(!dragId)return;var g=e.target.closest('.grp');if(!g)return;e.preventDefault();
+    [].forEach.call(R.querySelectorAll('.gbefore,.gafter'),function(x){x.classList.remove('gbefore','gafter')});
+    if(g.querySelector('[data-cat]').dataset.cat!==dragId)g.classList.add(gAfter(e,g)?'gafter':'gbefore')});
+  R.addEventListener('drop',function(e){if(!dragId)return;e.preventDefault();var g=e.target.closest('.grp'),tid=g&&g.querySelector('[data-cat]').dataset.cat;
+    if(g&&tid!==dragId){var after=gAfter(e,g),fi=CATS.map(function(c){return c.id}).indexOf(dragId),it=CATS.splice(fi,1)[0],ti=CATS.map(function(c){return c.id}).indexOf(tid);CATS.splice(after?ti+1:ti,0,it);saveOrder()}
+    dragId=null;gClear();draw()});
+  R.addEventListener('dragend',function(){dragId=null;gClear()});
   /* in-module tabs keep the rail's nested tabs in step */
   document.addEventListener('click',function(e){if(e.target.closest('.vtabs'))setTimeout(draw,40)});
   /* cover tiles and any #module link jump here first */
@@ -1846,6 +1866,7 @@ function init(){
   var open=false;try{open=localStorage.getItem('yir-rail')=='1'}catch(e){}
   if(open&&!mobile())R.classList.add('open');
   show(start,true);
+  if(sbn)sbn.from('yir_settings').select('value').eq('key','rail_order').maybeSingle().then(function(r){var v=r&&r.data&&r.data.value&&r.data.value.order;if(v){applyOrder(v);try{localStorage.setItem('yir-rail-order',JSON.stringify(v))}catch(x){}draw()}});
   if(sbn)sbn.from('yir_settings').select('value').eq('key','rail_names').maybeSingle().then(function(r){var v=r&&r.data&&r.data.value;if(v){NM=v;try{localStorage.setItem('yir-names',JSON.stringify(NM))}catch(x){}}draw()});
 }
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',init);else init();
