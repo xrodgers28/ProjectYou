@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Travel Insights | Project YOU</title>
+<!-- travel-insights.html v1.0 (Dec 7, 2026), Scott: new Travel Insights page, Departure Board look, one card per tile. Flights only, already flown, from TripIt plus four legs found in Gmail. -->
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0d10;color:#e8e6e1;font:15px/1.45 -apple-system,"Segoe UI",sans-serif;padding:18px}
+body.embed{padding:8px;background:transparent}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#9aa0aa;margin:0 0 14px}
+.note{background:#1e2430;border:1px solid #2a2e36;border-radius:10px;padding:10px 12px;margin:0 0 16px;color:#9db4d6;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.card{background:#101216;border:1px solid #2a2e36;border-radius:12px;padding:14px}
+.card h3{margin:0 0 2px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#9aa0aa;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.board{margin:10px 0 6px;white-space:nowrap;overflow:hidden}
+.f{display:inline-block;width:21px;height:32px;background:linear-gradient(#2c3039 50%,#22252c 50%);border-radius:3px;color:#f2b84b;font:700 21px/32px "IBM Plex Mono",ui-monospace,monospace;text-align:center;position:relative;margin-right:3px}
+.f::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#0b0d10}
+.f.s{width:12px;background:none;color:#9aa0aa}.f.s::after{display:none}
+.chip{font:600 10px/1 ui-monospace,monospace;padding:4px 7px;border-radius:5px;letter-spacing:.06em;white-space:nowrap}
+.ok{background:#173326;color:#7fd3a0}.dl{background:#3a2c12;color:#f2b84b}.nt{background:#1e2430;color:#9db4d6}
+.card p{margin:4px 0 0;font-size:13px;color:#c9c6bf}.card small{color:#8a909a;display:block;margin-top:6px;font-size:11.5px}
+a{color:#f2b84b}table{width:100%;border-collapse:collapse;font:12px ui-monospace,monospace;margin-top:8px}td{padding:3px 4px;border-top:1px solid #1d2026;color:#c9c6bf}
+details{margin-top:18px}summary{cursor:pointer;color:#f2b84b}
+@media(prefers-reduced-motion:no-preference){.f{transition:transform .2s}}
+</style></head><body>
+<h1>Travel Insights</h1><p class="sub">Flights you have already flown in 2026, as of Dec 7, 2026.</p>
+<div class="note" id="note"></div>
+<div class="grid" id="grid"></div>
+<details><summary>Every flight counted</summary><table id="tbl"></table></details>
+<script>
+if(/embed=1/.test(location.search))document.body.classList.add('embed');
+var AP={JFK:[40.6413,-73.7781,'New York'],LGA:[40.7769,-73.874,'New York'],EWR:[40.6895,-74.1745,'Newark'],BOS:[42.3656,-71.0096,'Boston'],LAX:[33.9416,-118.4085,'Los Angeles'],SAN:[32.7338,-117.1933,'San Diego'],DEN:[39.8561,-104.6737,'Denver'],SLC:[40.7899,-111.9791,'Salt Lake City'],MDW:[41.7868,-87.7522,'Chicago'],STL:[38.7487,-90.37,'St. Louis'],CVG:[39.0488,-84.6678,'Cincinnati'],PIT:[40.4915,-80.2329,'Pittsburgh']};
+var F=[['Feb 11','LGA','DEN','WN 2361','T'],['Feb 11','DEN','SLC','WN 1639','T'],['Feb 11','SLC','MDW','WN 4050','T'],['Feb 11','MDW','LGA','WN 2706','T'],
+['Apr 13','JFK','LAX','DL 771','T'],['Apr 13','LAX','JFK','DL 960','T'],['Apr 19','JFK','LAX','DL 771','T'],['Apr 19','LAX','JFK','DL 939','T'],['Apr 23','JFK','LAX','DL 747','T'],['Apr 23','LAX','JFK','DL 939','T'],
+['May 3','LAX','JFK','DL 938','T'],['May 17','JFK','DEN','DL 532','T'],['May 17','DEN','LGA','DL 751','T'],['May 27','LGA','STL','DL 4935','T'],['May 27','STL','LGA','DL 4905','T'],
+['Jun 14','LGA','CVG','DL 4999','T'],['Jun 14','CVG','LGA','DL 5075','T'],['Jul 25','JFK','SAN','DL 709','T'],['Jul 25','SAN','BOS','WN 4930','T'],['Jul 25','SAN','EWR','UA 1827','T'],
+['Aug 17','JFK','LAX','B6 1123','T'],['Aug 17','LAX','JFK','B6 924','T'],['Sep 25','LGA','PIT','AA 4579','G'],['Sep 26','PIT','LGA','AA 4396','G'],['Oct 29','JFK','LAX','B6 1023','G'],['Nov 1','LAX','EWR','AS 264','G']];
+function hv(a,b){var R=3958.8,r=Math.PI/180,p=AP[a],q=AP[b],dl=(q[0]-p[0])*r,dg=(q[1]-p[1])*r;var x=Math.sin(dl/2)**2+Math.cos(p[0]*r)*Math.cos(q[0]*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+var D=F.map(function(f){return hv(f[1],f[2])}),mi=D.reduce(function(a,b){return a+b},0),n=F.length;
+var li=D.indexOf(Math.max.apply(0,D)),hrs=mi/500+n*0.5;
+var visited={};F.forEach(function(f){visited[f[1]]=(visited[f[1]]||0)+1;visited[f[2]]=(visited[f[2]]||0)+1});
+var airports=Object.keys(visited),back=airports.filter(function(k){return visited[k]>2}).length;
+var co2=mi*0.2,trees=co2/21;
+function fmt(x){return Math.round(x).toLocaleString('en-US')}
+function flaps(s){return String(s).split('').map(function(c){return c==','||c=='.'||c==' '||c=='%'?'<span class="f s">'+c+'</span>':'<span class="f">'+c+'</span>'}).join('')}
+var C=[
+['Circumnavigator','OK',flaps(((mi/24901)).toFixed(2)),'times around the Earth','Earth is about 24,901 miles around. You flew '+fmt(mi)+' miles.'],
+['Moon Lander','OK',flaps((mi/238855*100).toFixed(1)+'%'),'of the way to the Moon','The Moon is about 238,855 miles away.'],
+['Cosmic Explorer','OK',flaps((mi/93e6*100).toFixed(4)+'%'),'of the way to the Sun','The Sun is about 93 million miles away.'],
+['Up in the Air','ESTIMATE',flaps(hrs.toFixed(0)+'H'),'hours aloft, about '+(hrs/24).toFixed(1)+' days','Estimate: distance at about 500 mph plus about half an hour per flight. Real times need airline records.'],
+['Takeoffs and Landings','OK',flaps(n),'takeoffs, and the same number of landings','Flights already flown, counted from TripIt and Gmail.'],
+['Longest Haul','OK',flaps(fmt(D[li])),'miles, '+F[li][1]+' to '+F[li][2],'Longest single flight, '+F[li][0]+', '+F[li][3]+'.'],
+['Longest Journey','ESTIMATE',flaps(fmt(D[li])),'miles in one go','Needs start and end times to count a whole journey with stops. Showing the longest single flight until times are available.'],
+['Destination Unknown','OK',flaps(airports.length),'airports visited',airports.sort().join(', ')],
+['Returns','OK',flaps(back),'airports you passed through 3 or more times',airports.filter(function(k){return visited[k]>2}).sort().map(function(k){return k+' ('+visited[k]+')'}).join(', ')],
+['Stamp Collector','OK',flaps(1),'country by air','Every flight counted so far stayed in the United States.'],
+['Time in Layovers','NEEDS TIMES',flaps('--H'),'layover time','TripIt has no flight times yet. Fills in once times are added.'],
+['Nights Away','LINK','<p style="margin:12px 0 0"><a href="year-in-review.html#away">See Days away</a></p>','','Counted once, on the Days away card, so the number is never repeated here.'],
+['Forest','ESTIMATE',flaps(fmt(trees)),'trees to soak up one year of these flights','Estimate: about 0.2 kg of CO2 per passenger mile, and about 21 kg absorbed per tree per year. About '+fmt(co2/1000)+' tonnes of CO2.']
+];
+var cls={OK:'ok',ESTIMATE:'dl','NEEDS TIMES':'dl',LINK:'nt'};
+var lab={OK:'FLOWN'};
+document.getElementById('grid').innerHTML=C.map(function(c){return '<div class="card"><h3><span>'+c[0]+'</span><span class="chip '+cls[c[1]]+'">'+(lab[c[1]]||c[1])+'</span></h3><div class="board">'+c[2]+'</div><p>'+c[3]+'</p><small>'+c[4]+'</small></div>'}).join('');
+var g=F.filter(function(f){return f[4]=='G'}).length;
+document.getElementById('note').textContent='Data check: '+n+' flights counted ('+(n-g)+' from TripIt, '+g+' found in Gmail). TripIt is missing some outbound and return legs and has no flight times, so these totals are a floor, not the final count. Only flights already flown are included.';
+document.getElementById('tbl').innerHTML=F.map(function(f,i){return '<tr><td>'+f[0]+', 2026</td><td>'+f[1]+' to '+f[2]+'</td><td>'+f[3]+'</td><td>'+fmt(D[i])+' mi</td><td>'+(f[4]=='T'?'TripIt':'Gmail')+'</td></tr>'}).join('');
+</script><script src="nav-config.js"></script><script src="navpatch.js"></script></body></html>
