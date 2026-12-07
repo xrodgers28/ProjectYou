@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Photo Booth · Project YOU</title>
-<!-- photo-booth.html v1.3 (Dec 7, 2026), Scott: inside Year In Review the line "Every morning, the same five frames..." is hidden. On its own page it still shows. Nothing else changed.
+<!-- photo-booth.html v1.4 (Dec 7, 2026), Scott: year-so-far ticks for What I woke up to and Train platform now come from the habit tracker and photos together (view habit_photo_days). Tick-only days show a check. v1.3 (Dec 7, 2026), Scott: inside Year In Review the line "Every morning, the same five frames..." is hidden. On its own page it still shows. Nothing else changed.
      was: photo-booth.html v1.2 (Dec 7, 2026), Scott: the page now also shows inside Year In Review under Environmental Health. Adding ?embed=1 hides the top bar so it fits inside. Opened on its own it looks the same. Nothing else changed.
      was: v1.1 -->
 <style>
@@ -94,7 +94,7 @@
   footer{font-size:11px;color:var(--ink3);border-top:1px solid var(--line);padding-top:12px;line-height:1.8}
 .slico{height:13px;width:auto;vertical-align:-2px;margin-right:5px}
   body.emb .pynav,body.emb footer,body.emb .pagehead .sub{display:none}body.emb .wrap{padding-top:8px}
-</style>
+.pc.tick{display:flex;align-items:center;justify-content:center;color:#2f7d4f;font-size:13px;font-weight:700;background:#e8f3ec;border-radius:6px}</style>
 </head>
 <body>
 <script>if(/[?&]embed=1/.test(location.search))document.body.className+=" emb";</script>
@@ -114,7 +114,7 @@
       <h1>Photo <span class="em">Booth</span></h1>
       <p class="sub">Every morning, the same five frames. The year as it fills in, a month at a time. Tap any photo to see it properly.</p>
     </div>
-    <span class="vb" id="vb">v1.3</span>
+    <span class="vb" id="vb">v1.4</span>
   </div>
 
   <div class="totals" id="totals"></div>
@@ -134,7 +134,7 @@
     <div id="month"></div>
   </div>
 
-  <footer id="foot">PROJECT YOU · PHOTO BOOTH · v1.3</footer>
+  <footer id="foot">PROJECT YOU · PHOTO BOOTH · v1.4</footer>
 </div>
 
 <div class="lb" id="lb" hidden>
@@ -163,7 +163,7 @@
     return w[d.getUTCDay()]+" "+MSHORT[d.getUTCMonth()]+" "+d.getUTCDate()+", "+d.getUTCFullYear();}
 
   var TODAY=todayNY(), YEAR=+TODAY.slice(0,4);
-  var shots={}, month=+TODAY.slice(5,7)-1;
+  var shots={}, ticks={}, month=+TODAY.slice(5,7)-1;
 
   function key(s,d){return s+"|"+d;}
 
@@ -171,8 +171,16 @@
     return fetch(URL_BASE+"/rest/v1/photo_shots?select=path,series,day,place&status=eq.done&day=gte."+YEAR+"-01-01&order=day.asc&limit=5000",
       {headers:{apikey:KEY,Authorization:"Bearer "+KEY}})
       .then(function(r){return r.ok?r.json():[];})
-      .then(function(rows){ (rows||[]).forEach(function(r){ if(r.series&&r.day) shots[key(r.series,r.day)]=r; }); });
+      .then(function(rows){ (rows||[]).forEach(function(r){ if(r.series&&r.day) shots[key(r.series,r.day)]=r; }); })
+      .then(function(){
+        /* one record for woke-up and platform: the habit tracker tick and the photo together */
+        return fetch(URL_BASE+"/rest/v1/habit_photo_days?select=series,day,has_tick,has_photo&day=gte."+YEAR+"-01-01&limit=5000",
+          {headers:{apikey:KEY,Authorization:"Bearer "+KEY}})
+          .then(function(r){return r.ok?r.json():[];})
+          .then(function(rows){ (rows||[]).forEach(function(r){ ticks[key(r.series,r.day)]=r; }); });
+      });
   }
+  function done(s,day){ return !!(shots[key(s,day)]||ticks[key(s,day)]); }
 
   function expected(s,day){ return !(WEEKONLY[s] && (dowOf(day)===0||dowOf(day)===6)); }
 
@@ -180,7 +188,7 @@
     var h="";
     SERIES.forEach(function(s){
       var n=0,last="";
-      Object.keys(shots).forEach(function(k){ if(k.indexOf(s+"|")===0){n++; if(shots[k].day>last)last=shots[k].day;} });
+      var seen={}; Object.keys(shots).concat(Object.keys(ticks)).forEach(function(k){ if(seen[k])return; seen[k]=1; if(k.indexOf(s+"|")===0){n++; var dy=k.split("|")[1]; if(dy>last)last=dy;} });
       h+='<div class="tot"><b>'+n+'</b><span>'+lab(s)+'</span><i>'+(last?"last "+MSHORT[+last.slice(5,7)-1]+" "+(+last.slice(8,10)):"nothing yet")+'</i></div>';
     });
     document.getElementById("totals").innerHTML=h;
@@ -196,7 +204,7 @@
     SERIES.forEach(function(s){
       h+='<span class="yrlab">'+lab(s)+'</span><span class="yrticks">';
       days.forEach(function(day){
-        var cls = shots[key(s,day)] ? "on" : (expected(s,day) ? "" : "na");
+        var cls = done(s,day) ? "on" : (expected(s,day) ? "" : "na");
         h+='<i class="'+cls+'" title="'+day+'"></i>';
       });
       h+="</span>";
@@ -224,7 +232,7 @@
 
     var host=document.getElementById("month");
     var any=false;
-    for(var i=1;i<=n;i++){ var dd=iso(YEAR,month,i); if(SERIES.some(function(s){return shots[key(s,dd)];})){any=true;break;} }
+    for(var i=1;i<=n;i++){ var dd=iso(YEAR,month,i); if(SERIES.some(function(s){return done(s,dd);})){any=true;break;} }
 
     var h='<div class="mgrid" style="grid-template-columns:96px repeat('+n+',minmax(30px,1fr))"><div class="ms lab"></div>';
     for(var d=1;d<=n;d++){
@@ -237,6 +245,7 @@
         var day=iso(YEAR,month,d), w=dowOf(day), wk=(w===0||w===6), r=shots[key(s,day)];
         h+='<div class="ms'+(wk?" wknd":"")+'">';
         if(r) h+='<button class="pc got" data-p="'+r.path+'" data-s="'+s+'" data-d="'+day+'" data-pl="'+(r.place||"")+'" aria-label="open photo"><img loading="lazy" alt="" src="'+pub(r.path)+'"></button>';
+        else if(ticks[key(s,day)]) h+='<span class="pc tick" title="ticked in the habit tracker, no photo saved">&#10003;</span>';
         else if(!expected(s,day)) h+='<span class="pc na"></span>';
         else if(day>TODAY) h+='<span class="pc later"></span>';
         else h+='<span class="pc gap"></span>';
@@ -262,7 +271,7 @@
   document.getElementById("prev").addEventListener("click",function(){if(month>0){month--;drawMonth();}});
   document.getElementById("next").addEventListener("click",function(){if(month<11){month++;drawMonth();}});
 
-  document.getElementById("foot").textContent="PROJECT YOU · PHOTO BOOTH · v1.3 · reads the photo_shots record, newest first · "+
+  document.getElementById("foot").textContent="PROJECT YOU · PHOTO BOOTH · v1.4 · habit tracker + photos together · "+
     new Date().toLocaleString("en-US",{timeZone:"America/New_York",month:"short",day:"numeric",year:"numeric"});
 
   load().then(function(){ drawTotals(); drawYear(); drawMonth(); })
