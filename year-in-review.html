@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Year In Review · ProjectYou</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
-<!-- year-in-review.html v5.14 (Dec 7, 2026), Scott: the Social Well-Being icon in the left rail is now the coffee cups icon (it was the tribes icon, which belongs on the Habit Worksheets). Nothing else changed.
+<!-- year-in-review.html v5.15 (Dec 7, 2026), Scott: Overdue, People, Birthdays, Night Sky and Set rings leave the Social Well-Being list and now live together on one page, "Social Well-Being Data", with a tab bar across the top for each of them. Nothing else changed.
+     was: year-in-review.html v5.14 (Dec 7, 2026), Scott: the Social Well-Being icon in the left rail is now the coffee cups icon (it was the tribes icon, which belongs on the Habit Worksheets). Nothing else changed.
      was: year-in-review.html v5.13 (Dec 7, 2026), Scott: new Travel Insights module under Environmental Health. Was v5.12: the Modes of Transport chart inside this page now always loads its latest copy, so edits to it show up right away. Nothing else changed.
      was: year-in-review.html v5.11 (Dec 7, 2026), Scott: the four Cue Cards tweaks that were only on the desktop copy (tap a row to open the card, parking lot, each card's own colour, Monday date strip) are back on the live page, together with Photo Booth. Nothing else changed.
      was: year-in-review.html v5.10 (Dec 7, 2026), Scott: Photo Booth moved into Year In Review, nested under Environmental Health (after Where I woke up). It shows the live Photo Booth page inside; change it there and this updates. Nothing else changed.
@@ -1748,16 +1749,18 @@ var holdT=null;document.addEventListener('touchstart',function(e){var el=e.targe
 document.addEventListener('click',function(e){if(e.target.isContentEditable)e.stopPropagation()},true);
 function esc(s){return String(s).replace(/[&<>"]/g,'')}
 function mobile(){return window.innerWidth<=700}
-var PM={sober:{after:'sober',skip:'main'},people:{after:'social'},cues:{after:'cue'}},PE={};
+var PM={sober:{after:'sober',skip:'main'},people:{after:'social',group:{id:'p_people_data',n:'Social Well-Being Data',tab:'people,c-over',panes:['c-over','c-people','c-bdays','c-sky','c-rings']}},cues:{after:'cue'}},PE={};
 function buildPaneEntries(){Object.keys(PM).forEach(function(m){var cfg=PM[m],ids=[];PE[m]={};
-  panesOf(m,cfg.skip).forEach(function(x){var id='p_'+m+'_'+x.p;E[id]={n:x.t,pane:{m:m,p:x.p},v:[{m:m,p:x.p,l:x.t}]};PE[m][x.p]=id;ids.push(id);T[m]=id});
+  var g=cfg.group,gv=[];
+  panesOf(m,cfg.skip).forEach(function(x){if(g&&g.panes.indexOf(x.p)>-1){gv.push({m:m,p:x.p,l:x.t});PE[m][x.p]=g.id;return}var id='p_'+m+'_'+x.p;E[id]={n:x.t,pane:{m:m,p:x.p},v:[{m:m,p:x.p,l:x.t}]};PE[m][x.p]=id;ids.push(id);T[m]=id});
+  if(g&&gv.length){E[g.id]={n:g.n,tab:g.tab,v:gv};ids.push(g.id);T[m]=g.id}
   CATS.forEach(function(c){var i=c.m.indexOf(cfg.after);if(i>-1)c.m.splice.apply(c.m,[i+1,0].concat(ids))})})}
 function entryOf(m){return PE[m]?(PE[m][selPane(m)]||T[m]):T[m]}
 function paneText(pn){var b=document.querySelector('.vtabs[data-mod="'+pn.m+'"] [data-pane="'+pn.p+'"]');return b?b.textContent:''}
 function catOf(m){var e=entryOf(m);if(!e)return null;for(var i=0;i<CATS.length;i++)if(CATS[i].m.indexOf(e)>-1)return CATS[i];return null}
 function barOf(m){return document.querySelector('.vtabs[data-mod="'+m+'"]')}
 function panesOf(m,skip){var b=barOf(m);if(!b)return[];return [].map.call(b.querySelectorAll('[data-pane]'),function(x){return{p:x.getAttribute('data-pane'),t:x.textContent,on:x.getAttribute('aria-selected')=='true'}}).filter(function(x){return x.p!=skip})}
-function viewsOf(eid){var out=[];E[eid].v.forEach(function(v){if(v.all)panesOf(v.m,v.skip).forEach(function(x){out.push({m:v.m,p:x.p,l:x.t})});else out.push({m:v.m,l:(vkey(v)&&NM[vkey(v)])||v.l,k:vkey(v)})});return out}
+function viewsOf(eid){var out=[];E[eid].v.forEach(function(v){if(v.all)panesOf(v.m,v.skip).forEach(function(x){out.push({m:v.m,p:x.p,l:x.t})});else out.push({m:v.m,p:v.p,l:(vkey(v)&&NM[vkey(v)])||v.l,k:vkey(v)})});return out}
 function selPane(m){var b=barOf(m),s=b&&b.querySelector('[aria-selected="true"]');return s?s.getAttribute('data-pane'):null}
 function isOn(v){return cur==v.m&&(!v.p||selPane(v.m)==v.p)}
 function yearsOf(m){var b=barOf(m);return(b&&b.dataset.h)?panesOf(m):[]}
@@ -1775,7 +1778,7 @@ function draw(){
     h+='<div class="grp '+(o?'o':'')+'" style="--c:'+c.c+'"><button class="rr '+(on?'on':'')+'" data-cat="'+c.id+'" title="'+c.n+'" aria-expanded="'+o+'">'+ic(c.id,c.c,c.ico)+'<span class="lbl" data-nk="s:'+c.id+'">'+esc(NM['s:'+c.id]||c.n)+'</span><span class="chev">▶</span></button><div class="kw"><div><div class="kids">';
     c.m.forEach(function(eid){
       var e=E[eid],here=curE==eid;
-      h+='<button class="ch '+(here?'on':'')+'" '+(e.pane?'data-tab="'+e.pane.m+','+e.pane.p+'"':'data-go="'+e.v[0].m+'"')+' data-e="'+eid+'" title="Double-click to rename">'+esc(ename(eid))+'</button>';
+      h+='<button class="ch '+(here?'on':'')+'" '+(e.pane?'data-tab="'+e.pane.m+','+e.pane.p+'"':e.tab?'data-tab="'+e.tab+'"':'data-go="'+e.v[0].m+'"')+' data-e="'+eid+'" title="Double-click to rename">'+esc(ename(eid))+'</button>';
       if(here){
         var vs=viewsOf(eid);
         if(vs.length>1)h+='<div class="tb">'+vs.map(function(v){return viewBtn(v,isOn(v))}).join('')+'</div>';
@@ -1791,7 +1794,7 @@ function draw(){
 window.yirRedraw=function(){if(R)draw()};
 function drawBar(){
   if(!B)return;var eid=entryOf(cur),need=false,h='';
-  if(eid){var vs=viewsOf(eid),mods={};vs.forEach(function(v){mods[v.m]=1});need=Object.keys(mods).length>1;
+  if(eid){var vs=viewsOf(eid),mods={};vs.forEach(function(v){mods[v.m]=1});need=Object.keys(mods).length>1||!!E[eid].tab;
     if(need)h='<div class="ybt" role="tablist" aria-label="'+esc(ename(eid))+' views">'+vs.map(function(v){return '<button type="button" role="tab" aria-selected="'+isOn(v)+'" data-ym="'+v.m+'"'+(v.p?' data-yp="'+v.p+'"':'')+(v.k?' data-k="'+v.k+'"':'')+'>'+esc(v.l)+'</button>'}).join('')+'</div>'}
   B.innerHTML=h;B.classList.toggle('yhide',!need);
 }
