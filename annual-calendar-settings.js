@@ -232,11 +232,11 @@ var LEG={
   const B=`<svg width="14" height="22" viewBox="0 0 14 24"><path d="M5 0h4v6c3 1 5 3 5 6v12H0V12c0-3 2-5 5-6z" fill="#111"/></svg>`,yrs=Object.keys(Y).sort().map(y=>[y,+Y[y].t.toFixed(1)]);
   const live=[`Dry days in a row: <b>${dry}</b>${lastD?` (last drink ${fd(lastD)})`:""}`,`Nights in ${cy}: <b>${yc.n}</b> (${+yc.t.toFixed(1)} drinks)`,`Nights on record: <b>${nights.length}</b> since Jul 2, 2023`];
   if(all){const H=window.HEAT||{},hk=Object.keys(H),hm=hk.filter(k=>H[k].length>1).length;let top=hk[0];hk.forEach(k=>{if(H[k].length>H[top].length)top=k;});const bm=Array(12).fill(0);hk.forEach(k=>bm[+k.slice(0,2)-1]+=H[k].length);const [t,tn]=topOf(bm);
-    return {big:[glasses,"Drinks","on "+nights.length+" nights since Jul 2, 2023"],
+    return {big:[nights.length,"Days drinking",glasses+" drinks total, since Jul 2, 2023"],
      items:[{i:B,n:nights.length,l:"Nights drinking",c:"#111",cnt:1},{i:"",n:hk.length,l:"Dates ever"},{i:"",n:hm,l:"Dates in 2+ years"},{i:"",n:nights.length?(glasses/nights.length).toFixed(1):0,l:"Avg per night"}],
      yrs,xt:live.concat([`Most repeated date: <b>${top?nice(top):"none"}</b>${top?` (${H[top].length} years)`:""}`,`Busiest month across years: <b>${MF[t]}</b>`,`Darker red = more years drinking that date`])};}
   const byM=Array(12).fill(0);on.forEach(k=>byM[+k.slice(0,2)-1]++);const [t,tn]=topOf(byM),wd=Array(7).fill(0);on.forEach(k=>wd[wday(k)]++);
-  return {big:[tot,"Drinks","on "+on.length+" nights"+(c.start!=="0101"?" from "+nice(c.start).replace(/, \d{4}$/,""):"")],
+  return {big:[on.length,"Days drinking",tot+" drinks total"+(c.start!=="0101"?", from "+nice(c.start).replace(/, \d{4}$/,""):"")],
    items:[{i:B,n:on.length,l:"Days drinking",c:"#111",cnt:1},{i:"",n:d.length-on.length,l:"Days not"},{i:"",n:r0.b,l:"Longest break"},{i:"",n:on.length?(tot/on.length).toFixed(1):0,l:"Avg per night"},{i:"",n:mx?nice(mx).replace(/, \d{4}$/,""):"none",l:"Most boozey"}],
    yrs,xt:live.concat([`Longest break this year: <b>${r0.b} days</b>`,on.length?`Busiest month: <b>${MF[t]}</b> (${tn} nights)`:`<b>No drinking nights</b> this year`,on.length?`Most common night: <b>${WD[topOf(wd)[0]]}</b>`:""]).filter(Boolean)};},
  social(c){const d=span(c.start,TODAY),all=[];d.forEach(k=>(c.marks[k]||[]).forEach(m=>{if(LY(c,m.l).kind==="block")all.push([k,m]);}));
