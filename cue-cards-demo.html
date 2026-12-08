@@ -8,7 +8,11 @@
   var mem={};var ls={getItem:function(k){return Object.prototype.hasOwnProperty.call(mem,k)?mem[k]:null;},setItem:function(k,v){mem[k]=String(v);},removeItem:function(k){delete mem[k];},clear:function(){mem={};},key:function(i){return Object.keys(mem)[i]||null;},get length(){return Object.keys(mem).length;}};
   try{Object.defineProperty(window,'localStorage',{value:ls,configurable:true});}catch(e){}
   try{Object.defineProperty(window,'sessionStorage',{value:ls,configurable:true});}catch(e){}
-  var of=window.fetch;
+  var of=window.fetch; window.__realFetch=of;
+  /* v1.3 (Dec 7, 2026): the demo's parking is saved online in its own place (page "cue-cards-demo"), never in Scott's real settings */
+  window.__DK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM'; window.__DU='https://arnjntspmrhigodlssbn.supabase.co/rest/v1/page_prefs';
+  window.__demoKept=of(window.__DU+'?page=eq.cue-cards-demo&key=eq.state&select=value',{headers:{apikey:window.__DK,Authorization:'Bearer '+window.__DK},cache:'no-store'})
+    .then(function(r){return r.ok?r.json():[];}).then(function(a){return (a&&a[0]&&a[0].value)||null;}).catch(function(){return null;});
   window.fetch=function(u,o){var s=String(u&&u.url||u);if(s.indexOf('supabase.co')>=0&&s.indexOf('/storage/v1/object/public/')<0){return Promise.resolve(new Response('[]',{status:200,headers:{'Content-Type':'application/json'}}));}return of.apply(this,arguments);};
 })();
 </script>
@@ -1040,13 +1044,18 @@ window.PYSocial={open:function(o){try{o.onSaved&&o.onSaved({date:o.when,connecti
     Q.csv=function(){return this;};
     /* v1.2 (Dec 7, 2026): parking on the demo is remembered in this browser (cards and counters), nothing else is */
     var ex=Q.exec, KEEP=['page_prefs','app_meta'];
-    Q.exec=function(){var r=ex.call(this);if(this.op!=='select'&&KEEP.indexOf(this.t)>=0&&!window.__demoSeeding){try{var o={};KEEP.forEach(function(t){o[t]=from.call(c,t).select('*').exec().data;});window.__realLS.setItem('pydemo-cc-v1',JSON.stringify(o));}catch(e){}}return r;};
-    c.from=function(t){if(!seeded){seeded=true;try{seed(c,from);}catch(e){console.warn('demo seed',e);}}return from.call(c,t);};
+    Q.exec=function(){var r=ex.call(this);if(this.op!=='select'&&KEEP.indexOf(this.t)>=0&&!window.__demoSeeding){try{var o={};KEEP.forEach(function(t){o[t]=from.call(c,t).select('*').exec().data;});var js=JSON.stringify(o);
+      try{window.__realLS.setItem('pydemo-cc-v1',js);}catch(e){}
+      window.__realFetch(window.__DU+'?on_conflict=page,key',{method:'POST',headers:{apikey:window.__DK,Authorization:'Bearer '+window.__DK,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({page:'cue-cards-demo',key:'state',value:o,updated_at:new Date().toISOString()})}).catch(function(){});
+    }catch(e){}}return r;};
+    /* every database answer waits for the saved demo state, so the board opens already parked the way it was left */
+    var th=Q.then; Q.then=function(a,b){var self=this;return (window.__demoKept||Promise.resolve(null)).then(function(k){if(k&&!window.__demoKeptVal)window.__demoKeptVal=k;if(!seeded){seeded=true;try{seed(c,from);}catch(e){console.warn('demo seed',e);}}return th.call(self,a,b);});};
+    c.from=function(t){return from.call(c,t);};
     return c;
   };
   function seed(c,from){
     var day=PY.today(), now=new Date(); window.__demoSeeding=true;
-    var kept=null;try{kept=JSON.parse(window.__realLS.getItem('pydemo-cc-v1')||'null');}catch(e){}
+    var kept=window.__demoKeptVal||null;if(!kept){try{kept=JSON.parse(window.__realLS.getItem('pydemo-cc-v1')||'null');}catch(e){}}
     function ins(t,r){var rows=Array.isArray(r)?r:[r];rows.forEach(function(x){from.call(c,t).insert(x).exec();});}
     function back(n){var t=new Date(day+'T12:00:00Z');t.setUTCDate(t.getUTCDate()-n);return t.toISOString().slice(0,10);}
     function at(h,dd){var t=new Date((dd||day)+'T00:00:00-05:00');t.setHours(t.getHours()+h);return t.toISOString();}
