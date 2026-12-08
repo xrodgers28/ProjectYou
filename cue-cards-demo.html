@@ -4,6 +4,7 @@
 /* DEMO MODE (presentation copy of Cue Cards, Dec 7, 2026). Nothing here reads or writes Scott's real data:
    storage is in memory, the database is fake, and any stray call to the real database is answered locally. */
 (function(){
+  try{window.__realLS=window.localStorage;}catch(e){}
   var mem={};var ls={getItem:function(k){return Object.prototype.hasOwnProperty.call(mem,k)?mem[k]:null;},setItem:function(k,v){mem[k]=String(v);},removeItem:function(k){delete mem[k];},clear:function(){mem={};},key:function(i){return Object.keys(mem)[i]||null;},get length(){return Object.keys(mem).length;}};
   try{Object.defineProperty(window,'localStorage',{value:ls,configurable:true});}catch(e){}
   try{Object.defineProperty(window,'sessionStorage',{value:ls,configurable:true});}catch(e){}
@@ -1037,11 +1038,15 @@ window.PYSocial={open:function(o){try{o.onSaved&&o.onSaved({date:o.when,connecti
     Q.not=function(col,op,v){this.f.push(['notis',col,v]);return this;};
     ['or','ilike','like','range','contains','overlaps','textSearch','match','filter'].forEach(function(k){Q[k]=function(){return this;};});
     Q.csv=function(){return this;};
+    /* v1.2 (Dec 7, 2026): parking on the demo is remembered in this browser (cards and counters), nothing else is */
+    var ex=Q.exec, KEEP=['page_prefs','app_meta'];
+    Q.exec=function(){var r=ex.call(this);if(this.op!=='select'&&KEEP.indexOf(this.t)>=0&&!window.__demoSeeding){try{var o={};KEEP.forEach(function(t){o[t]=from.call(c,t).select('*').exec().data;});window.__realLS.setItem('pydemo-cc-v1',JSON.stringify(o));}catch(e){}}return r;};
     c.from=function(t){if(!seeded){seeded=true;try{seed(c,from);}catch(e){console.warn('demo seed',e);}}return from.call(c,t);};
     return c;
   };
   function seed(c,from){
-    var day=PY.today(), now=new Date();
+    var day=PY.today(), now=new Date(); window.__demoSeeding=true;
+    var kept=null;try{kept=JSON.parse(window.__realLS.getItem('pydemo-cc-v1')||'null');}catch(e){}
     function ins(t,r){var rows=Array.isArray(r)?r:[r];rows.forEach(function(x){from.call(c,t).insert(x).exec();});}
     function back(n){var t=new Date(day+'T12:00:00Z');t.setUTCDate(t.getUTCDate()-n);return t.toISOString().slice(0,10);}
     function at(h,dd){var t=new Date((dd||day)+'T00:00:00-05:00');t.setHours(t.getHours()+h);return t.toISOString();}
@@ -1053,6 +1058,8 @@ window.PYSocial={open:function(o){try{o.onSaved&&o.onSaved({date:o.when,connecti
       {id:43,habit:'Human Moment',area:'Social Well-Being',icon:'barista',minutes:1,cadence:'Daily',tile_pos:3,tile_label:null,tile_rule:'social-log',tile_who:false,tile_tip:'A short exchange with someone while you are out.',qs_tracker:'Human Moment',is_active:true,retired:false}
     ]);
     ins('weekly_items',{id:2,text:'Meet Someone',tracker_label:'Meet Someone',section:'Social Well-Being',done:false,position:1});
+    if(kept){ (kept.page_prefs||[]).forEach(function(r){ins('page_prefs',r);}); }
+    if(kept&&kept.app_meta&&kept.app_meta.length){ kept.app_meta.forEach(function(r){ins('app_meta',r);}); } else
     ins('app_meta',[{key:'habit_rail_order',value:'["mental","physical","photo","environmental","coffee","diet","water","minihabits","exercise","plan","relationship","monthly","weekly","vices","social"]'},
                     {key:'habit_rail_parked',value:'["plan","relationship","weekly","vices","social"]'}]);
     ins('meal_presets',[
@@ -1085,6 +1092,7 @@ window.PYSocial={open:function(o){try{o.onSaved&&o.onSaved({date:o.when,connecti
       for(var n=1;n<=22;n++){ if((i+n)%2===0||i<2) ins('qs_log',{date:back(n),tracker:m.qs,source:'habit-bandit',status:'done',minutes:m.est||10}); }
       if(d) ins('qs_log',{date:day,tracker:m.qs,source:'habit-bandit',status:'done',minutes:m.est||10});
     });
+    window.__demoSeeding=false;
   }
 })();
 </script>
