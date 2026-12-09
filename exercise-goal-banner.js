@@ -1,3 +1,4 @@
+/* v1.6 (Dec 8, 2026, Scott): refresh button moved to the banner's upper right corner. */
 /* v1.5 (Dec 8, 2026, Scott): tiny refresh button under the Weekly exercise goal title; re-reads Apple Health and spins while it works. */
 /* v1.4 (Dec 5, 2026, Scott): week labels lighter grey and lighter weight, placed directly above the date; dates not bold. */
 /* v1.3 (Dec 5, 2026, Scott): brisk row sub-label adds 'estimated by Claude' (ring minutes minus logged workout minutes is an estimate). */
@@ -25,9 +26,9 @@ var KM=0.621371;
 var CSS=':host{display:block;margin:9px 0;font-family:Arial,Helvetica,sans-serif;color:'+INK+'}'
 +'*{box-sizing:border-box}button{font-family:inherit}'
 +'.card{background:#fff;border-radius:16px;box-shadow:0 8px 22px rgba(31,42,68,.07);overflow:hidden}'
-+'.bar{display:flex;align-items:center;gap:14px;min-height:110px;padding:8px 4px 8px 20px}'
++'.bar{position:relative;display:flex;align-items:center;gap:14px;min-height:110px;padding:8px 4px 8px 20px}'
 +'.hd{width:150px;flex:none;font-size:21px;font-weight:700;line-height:1.15}'
-+'.rf{display:block;margin-top:5px;width:18px;height:18px;padding:0;border:0;background:none;color:#9aa0a6;cursor:pointer;opacity:.7}.rf:hover{opacity:1;color:#444}.rf svg{width:14px;height:14px;display:block}.rf.spin svg{animation:rfspin .8s linear infinite}@keyframes rfspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.rf.spin svg{animation:none;opacity:.4}}'
++'.rf{position:absolute;top:6px;right:8px;z-index:2;width:18px;height:18px;padding:0;border:0;background:none;color:#9aa0a6;cursor:pointer;opacity:.7}.rf:hover{opacity:1;color:#444}.rf svg{width:14px;height:14px;display:block}.rf.spin svg{animation:rfspin .8s linear infinite}@keyframes rfspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.rf.spin svg{animation:none;opacity:.4}}'
 +'.mid{flex:1;min-width:0;position:relative}'
 +'.ln{display:flex;align-items:center;height:22px}.trk{width:85%;flex:none;position:relative;height:22px}'
 +'.thin{position:absolute;left:0;right:0;height:6px;border-radius:3px;background:'+LINE+';overflow:hidden}'
@@ -145,7 +146,7 @@ function bannerHTML(S,open){
   +'<div class="pole" tabindex="0" style="pointer-events:auto;left:'+(G*100).toFixed(1)+'%;height:'+ph+'px"><span class="l"></span><span class="tip">Black line is the weekly goal, past it is bonus</span>'
   +'<span class="gl">Weekly goal: '+hmTxtPlain(GOAL_MIN)+' + '+Math.round(S.goalMi)+' mi + '+(GOAL_STEPS/1000)+'k steps'+'<br><span style="color:'+SLATE+'">Guideline: '+hmTxtPlain(GUIDE_MIN)+' + '+Math.round(GUIDE_STEPS/S.spm)+' mi + '+(GUIDE_STEPS/1000)+'k steps &middot; you aim higher</span></span></div></div></div>';
  var dots='<div class="dots">'+S.days.map(function(d,i){return '<span class="dt">'+DL[i]+pie(d,i,S.td)+'</span>'}).join('')+'</div>';
- return '<div class="bar"><div class="hd">Weekly<br>exercise goal<button class="rf'+(window.__exgSpin?' spin':'')+'" id="rf" type="button" title="Refresh: pull the latest exercise data" aria-label="Refresh the weekly exercise goal"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.7-4"/><path d="M13 2v3h-3"/></svg></button></div><div class="mid"><div style="position:relative">'+S.lines.map(lineHTML).join('')+pole+dots+'</div></div>'
+ return '<div class="bar"><button class="rf'+(window.__exgSpin?' spin':'')+'" id="rf" type="button" title="Refresh: pull the latest exercise data" aria-label="Refresh the weekly exercise goal"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.7-4"/><path d="M13 2v3h-3"/></svg></button><div class="hd">Weekly<br>exercise goal</div><div class="mid"><div style="position:relative">'+S.lines.map(lineHTML).join('')+pole+dots+'</div></div>'
   +summary(S)+'<button class="tg" id="tg" aria-expanded="'+open+'" aria-label="'+(open?'Pull the shade up to close the week':'Pull the shade down to open the week')+'"><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="'+INK+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate('+(open?180:0)+'deg)"><path d="M3 5l4 4 4-4"/></svg></span></button></div>'}
 function bsize(m){return m<=0?6:Math.round(Math.min(62,22+m*0.4))}
 function shadeHTML(S,sel,view){
