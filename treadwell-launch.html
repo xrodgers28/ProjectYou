@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TreadWell Launch &middot; ProjectYou</title>
+<script src="py-day.js"></script>
+<style>
+  :root{--ink:#1f2a44;--muted:#5b6472;--line:#e3e7ee;--bg:#eef1f6;--card:#fff;--key:#c2c8d1;--accent:#3f6f8f;--acc:#1f6f54}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  a{color:inherit}
+  .pynav{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid #e3e7ee;display:flex;align-items:center;flex-wrap:nowrap;overflow-x:auto;padding:6px 12px;gap:1px}
+  .pynav::-webkit-scrollbar{height:0}
+  .pn-logo{display:flex;align-items:center;margin-right:5px;flex:none}
+  .pn-logo img{height:28px;width:auto;display:block}
+  .pn-group{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;padding:2px 7px;margin:2px 0;border-left:1px solid #edf0f4;flex:none}
+  .pn-group.first{border-left:none}
+  .pn-label{font-size:8px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#aab2bd;white-space:nowrap;padding-left:3px}
+  .pn-links{display:flex;gap:1px;align-items:stretch}
+  .pn-link{font-size:11.5px;font-weight:700;color:#5b6472;text-decoration:none;padding:3px 6px;border-radius:7px;white-space:normal;text-align:center;line-height:1.08;display:inline-flex;align-items:center;flex:none}
+  .pn-link:hover{background:#eef2f8;color:#3f6f8f}.pn-link.on{background:#3f6f8f;color:#fff}
+  .pn-ver{margin-left:auto;font-size:10.5px;font-weight:700;color:#9aa6b4;font-variant-numeric:tabular-nums;padding:0 6px;flex:none}
+  .pn-user{display:flex;align-items:center;gap:8px;background:#f4f6f9;border:1px solid #e3e7ee;border-radius:999px;padding:3px 11px 3px 3px;margin-left:6px;flex:none}
+  .pn-ava{width:30px;height:30px;border-radius:50%;overflow:hidden;border:2px solid #4cc07a;flex:none;background:#dfe7f0}
+  .pn-ava img{width:100%;height:100%;object-fit:cover;display:block}
+  .pn-uinfo{display:flex;flex-direction:column;line-height:1.05}
+  .pn-uname{font-size:12px;font-weight:800;color:#1f2a44}
+  .pn-usub{font-size:8px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#2f8f5b}
+  .pn-dot{width:9px;height:9px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 2px #d7f0e0}
+  .pn-drop{position:relative;display:inline-flex;align-items:stretch}.pn-dropbtn{cursor:pointer;user-select:none}
+  .pn-menu{position:fixed;background:#fff;border:1px solid #e3e7ee;border-radius:9px;box-shadow:0 10px 28px rgba(31,42,68,.16);padding:5px;display:none;flex-direction:column;min-width:200px;z-index:60}
+  .pn-menu.open{display:flex}.pn-menu .pn-link{white-space:nowrap;text-align:left;justify-content:flex-start;padding:6px 9px}
+
+  .stage{max-width:640px;margin:0 auto;padding:20px 16px 70px}
+  .now{text-align:center;margin:2px 0 8px;position:relative}
+  .now .nm{font-size:14.5px;font-weight:800;color:var(--ink)}
+  .now .kd{font-size:8px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#8a93a0;margin-top:1px}
+  .now .cuetimer{position:absolute;left:4px;top:2px;width:22px;height:22px;border-radius:50%;background:#eef2f8;display:flex;align-items:center;justify-content:center}
+  .now .cuetimer svg{width:100%;height:100%;display:block}
+  .now .cuehand{transform-origin:12px 12px}
+  .lockline{text-align:center;font-size:11px;color:var(--muted);margin:0 0 8px}
+  .card{background:#fff;border:1px solid var(--key);border-top:3px solid var(--acc);border-radius:16px;box-shadow:0 12px 34px rgba(31,42,68,.10);padding:52px 20px 20px;min-height:430px;display:flex;flex-direction:column}
+  #cardwrap{position:relative}
+  /* The Keep star and its neighbours come from the shared cue-fav control,
+     which pins itself to the bottom left of the window. On this card they
+     belong in the card's own top right corner, so the bar is moved into
+     #cardwrap and re-anchored here. Only its placement is overridden, never
+     its display, which the shared script toggles itself. */
+  #cardwrap #cuefav{position:absolute;top:11px;right:12px;left:auto;bottom:auto;z-index:6;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 24px)}
+  #cardwrap #cuefav button{font-size:11px;height:25px;padding:0 9px;border-radius:13px;box-shadow:none}
+  #cardwrap #cuefav a{font-size:10.5px;padding:6px 9px;border-radius:13px;box-shadow:none}
+  #cardwrap #cuefav .tst{left:auto;right:0;bottom:auto;top:32px}
+  .tag{display:inline-block;align-self:flex-start;background:#e7f1ec;color:var(--acc);font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+  .tag.caution{background:#fbe9e2;color:#a4441c}
+  .card h2{font-size:21px;line-height:1.22;margin-top:10px}
+  .blk{margin-top:13px}
+  .blk .lb{font-size:9.5px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:#8a93a0;margin-bottom:3px}
+  .blk p{font-size:14.5px;color:#46516a;line-height:1.4}
+  .idea{background:#e7f1ec;border-radius:12px;padding:12px 14px;margin-top:14px}
+  .idea .lb{color:var(--acc)}
+  .idea p{color:#2d4a3e}
+  ul.adv{list-style:none;margin:0;padding:0}
+  ul.adv li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid rgba(31,111,84,.14)}
+  ul.adv li:last-child{border-bottom:none}
+  ul.adv .at{flex:1;font-size:14.5px;color:#2d4a3e;line-height:1.4}
+  ul.adv .at:before{content:"\2022";color:var(--acc);font-weight:bold;margin-right:7px}
+  button.send{flex:none;border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+  button.send:active{background:#dceae3}
+  button.send.done{background:var(--acc);color:#fff;cursor:default}
+  .vlink{display:inline-block;margin-top:14px;font-size:13px;font-weight:800;color:var(--accent);text-decoration:none}
+  .caps{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap}
+  .cap{flex:1;min-width:150px;max-width:100%;border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:10px;padding:10px 8px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
+  .cap:active{background:#e7f1ec}
+  .cap.done{background:var(--acc);color:#fff;border-color:var(--acc)}
+  .copywrap{margin-top:13px}
+  .copywrap .lb{font-size:9.5px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:#8a93a0;margin-bottom:3px}
+  textarea{width:100%;min-height:62px;border:1px solid var(--line);border-radius:10px;padding:9px;font-family:inherit;font-size:12.5px;resize:vertical;background:#fcfdff;color:var(--ink)}
+  .fin{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .minin{width:62px;padding:8px 9px;border:1px solid var(--line);border-radius:9px;font-size:13px;font-family:inherit;text-align:center}
+  .minlb{font-size:12px;font-weight:700;color:var(--muted)}
+  .next{font-size:13px;font-weight:800;color:#fff;background:var(--accent);border-radius:10px;padding:10px 20px;cursor:pointer;border:none;font-family:inherit;margin-left:auto}
+  .next:disabled{background:#b9c3cf;cursor:default}
+  .mintotal{font-size:11.5px;color:#8a93a0;font-weight:700;margin-top:6px}
+  .mintotal.hidden{display:none}
+  .dots{display:flex;gap:5px;flex-wrap:wrap;margin-top:16px;justify-content:center}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--line);border:none;padding:0}
+  .dot.on{background:var(--acc)}
+  .dot.seen{background:#b9d6c8}
+  .bkboard{display:block;text-align:center;font-size:12.5px;font-weight:800;color:var(--accent);text-decoration:none;margin-top:18px}
+  .stamp{text-align:center;font-size:11px;color:#b0b8c4;margin-top:8px;font-style:italic}
+  .rback{width:100%;margin-top:14px;padding:10px;border:none;border-radius:999px;background:var(--acc);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
+  .gate{max-width:360px;margin:60px auto;background:#fff;border:1px solid var(--key);border-radius:16px;padding:22px}
+  .gate h2{font-size:19px}.gate p{font-size:13.5px;color:var(--muted);margin:8px 0 14px}
+  .gate input{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font-size:14px;font-family:inherit;margin-bottom:9px}
+  .gate button{width:100%;padding:11px;border:none;border-radius:9px;background:var(--accent);color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
+  .err{color:#b3445c;font-size:12.5px;margin-top:8px}
+  .hidden{display:none}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1f2a44;color:#fff;font-size:13px;font-weight:700;padding:10px 16px;border-radius:999px;z-index:80;opacity:0;transition:opacity .2s}
+  .toast.on{opacity:1}
+</style>
+<style>
+.beats{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.beat{flex:1;min-width:70px;font-size:11px;font-weight:700;color:#8a93a0;border:1px solid #dfe5ec;border-radius:10px;padding:5px 7px;line-height:1.25}
+.beat b{display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;border-radius:50%;background:#eef1f5;margin-right:3px}
+.beat span{display:block;font-weight:600;font-size:10px}
+.beat.on{color:var(--acc);border-color:var(--acc);background:#eef6f2}.beat.on b{background:var(--acc);color:#fff}
+.beat.past b{background:#b9d6c8}
+.chs{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.ch{border:1px solid #cfd8e0;background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;font-family:inherit;color:inherit;cursor:pointer;text-align:left}
+.ch.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.lightbar{font-size:12px;color:#6b7684;margin-top:10px}.lightbar a{color:var(--acc);font-weight:700}
+.seen{display:inline-block;font-size:11px;font-weight:700;color:#8a6d1a;background:#fbf3d9;border-radius:8px;padding:2px 8px;margin:2px 0 6px}
+.srcl{font-size:11.5px;color:#8a93a0}
+button.back{border:1px solid #cfd8e0;background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.dotted{border-style:dotted}
+</style>
+</head>
+<body>
+  <div class="pynav">
+    <a href="mission.html" class="pn-logo"><img src="project-you-logo.png" alt="Project YOU"></a>
+    <span class="pn-group first"><span class="pn-label">To Do List</span><span class="pn-links"><a href="index.html" class="pn-link">Todays<br>Tasks</a><a href="all-todos.html" class="pn-link">All<br>ToDos</a><a href="staging-area.html" class="pn-link">Staging<br>Area</a></span></span>
+    <span class="pn-group"><span class="pn-label">Habit Modules</span><span class="pn-links"><a href="habit-modules.html" class="pn-link on">Cue Cards</a></span></span>
+    <span class="pn-group"><span class="pn-label">Quantified Self</span><span class="pn-links"><a href="qs-dashboard.html" class="pn-link">QS Dashboard</a></span></span>
+    <span class="pn-group"><span class="pn-label">Operating System</span><span class="pn-links"><a href="build.html" class="pn-link">Components</a><a href="automated-tracking.html" class="pn-link">Automated<br>Tracking</a><span class="pn-drop"><span class="pn-link pn-dropbtn" tabindex="0">Maps &#9662;</span><span class="pn-menu"><a href="maps.html" class="pn-link">Overview</a><a href="dfd.html" class="pn-link">Data Flow Diagram</a><a href="blueprint.html" class="pn-link">Knowledge Graph</a><a href="knowledge-graph.html" class="pn-link">Interactive Knowledge Graph</a><a href="architecture-map.html" class="pn-link">Architecture Map</a></span></span><a href="mission.html" class="pn-link">Mission<br>Control</a><a href="library.html" class="pn-link">Docs<br>Library</a></span></span>
+    <span class="pn-ver">v1.12</span>
+    <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
+  </div>
+
+  <div class="stage hidden" id="stage">
+    <div class="now"><span class="cuetimer" id="cueTimerBadge" title="Timing this card"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="rgba(63,111,143,.45)" stroke-width="1.4"/><line class="cuehand" x1="12" y1="12" x2="12" y2="5" stroke="#3f6f8f" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="1.4" fill="#3f6f8f"/></svg></span><div class="nm" id="nowNm">TreadWell Launch</div><div class="kd" id="nowKd">Ten minutes toward the Jan 31 soft launch</div></div>
+    <div class="lockline" id="lockline"></div>
+    <div id="cardwrap"><div class="card" id="card"></div></div>
+    <div class="dots" id="dots"></div>
+    <a class="bkboard" href="habit-modules.html">&larr; Back to the Cue Cards board</a>
+    <div class="stamp" id="stamp"></div>
+  </div>
+
+  <div class="gate hidden" id="gate">
+    <h2>Sign in</h2>
+    <p>Your answers are saved to your account and the tick has to reach the wheel, so this page needs it.</p>
+    <input id="email" type="email" placeholder="Email" autocomplete="username">
+    <input id="pass" type="password" placeholder="Password" autocomplete="current-password">
+    <button onclick="signIn()">Sign in</button>
+    <div class="err" id="gateErr"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="cue-visits.js"></script>
+<script>
+/* TreadWell Launch, v1.0, Dec 9, 2026.
+   One card a day, about ten minutes, four beats: feeling check, yesterday check,
+   today's launch moves, when and pact. Built from the Indistractable method
+   (internal triggers, traction vs distraction, timeboxing, pacts) and the
+   TreadWell Launch Playbook (soft launch Jan 31, 2027). It merges the Oct 10
+   "TreadWell Next Steps" idea: its six tile types are in the deck of moves.
+   Built on the TreadWell Recon page: same nav, sign-in, card clock, todos tick.
+   Answers live in ONE place: board_meta key 'treadwell_launch' (days, settings).
+   deck_progress deck 'treadwell-launch' = which move was dealt on which day.
+   The habit name is "TreadWell Launch" here, in MODS in habit-modules.html,
+   in cue-visits.js, todos.task and qs_log.tracker. Rename one, rename all.
+   Nothing on this card sends anything. Notes are drafted to copy. */
+
+const SUPABASE_URL="https://arnjntspmrhigodlssbn.supabase.co";
+const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM";
+var sb=null;
+try{ if(window.supabase&&window.supabase.createClient) sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e){ sb=null; }
+const HABIT="TreadWell Launch", QS="TreadWell Launch", DECK="treadwell-launch", BOARD_KEY="treadwell_launch", LAUNCH_DAY="2027-01-31";
+
+/* Cue card clock v2, same as the other cue cards. */
+var __CUE_IDLE=2*3600*1000, __CUE_STALE=12*3600*1000, __cueAway=false, __cueSt=null, __cueKey='', __cueLastW=0;
+function __cueSave(force){ var n=Date.now(); if(!force&&n-__cueLastW<8000) return; __cueLastW=n; try{ localStorage.setItem(__cueKey,JSON.stringify(__cueSt)); }catch(e){} }
+function __cueClockInit(){
+  var now=Date.now(), st=null;
+  __cueKey='cueclock:'+(location.pathname.split('/').pop()||'card');
+  try{ st=JSON.parse(localStorage.getItem(__cueKey)||'null'); }catch(e){ st=null; }
+  if(!st||st.fin||!(st.s>0)||st.s>now||(now-(st.l||st.s))>__CUE_STALE) st={s:now,l:now};
+  if(!(st.l>0)) st.l=now;
+  if(now-st.l>__CUE_IDLE) __cueAway=true;
+  __cueSt=st; __cueSave(true);
+  function touch(){ var n=Date.now(); if(n-__cueSt.l>__CUE_IDLE) __cueAway=true; __cueSt.l=n; __cueSave(false); }
+  ['pointerdown','touchstart','keydown','click','scroll'].forEach(function(ev){ try{ window.addEventListener(ev,touch,{capture:true,passive:true}); }catch(e){} });
+  return st.s;
+}
+function __cueAskIfIdle(){
+  var el=document.getElementById('mins');
+  var typed=(el&&String(el.value).trim()!=='')?parseInt(el.value,10):NaN;
+  if(!(typed>0&&typed<=180)&&__cueAway&&el){
+    var m=document.getElementById('cueAskMsg');
+    if(!m){ m=document.createElement('div'); m.id='cueAskMsg'; m.setAttribute('role','status'); m.style.cssText='flex-basis:100%;width:100%;margin:8px 0 0;font-size:13.5px;font-weight:600;color:#b45309;line-height:1.4'; el.parentNode.insertAdjacentElement('afterend',m); }
+    m.textContent='It has been a while since you touched this card, so the clock cannot be trusted. How many minutes did you spend? Type it in the Minutes box, then tap Done again.';
+    try{ el.focus(); }catch(e){}
+    return true;
+  }
+  if(__cueSt){ __cueSt.fin=Date.now(); __cueSave(true); }
+  return false;
+}
+var __cueStart=__cueClockInit();
+function __cueHandTick(){
+  var h=document.getElementById('cueTimerBadge'); if(!h) return;
+  var line=h.querySelector('.cuehand'); if(!line) return;
+  line.style.transform='rotate('+(((Date.now()-__cueStart)%60000)/60000*360)+'deg)';
+}
+var __cueTickId=setInterval(__cueHandTick,250);
+
+/* ===== The plan: phases by date ===== */
+var PHASES=[
+ {id:'clear',   name:'Clear the blockers',     from:'2026-12-09', to:'2026-12-21'},
+ {id:'trip',    name:'Antigua trip, light mode',from:'2026-12-22', to:'2026-12-27'},
+ {id:'listings',name:'Pilot into listings',    from:'2026-12-28', to:'2027-01-10'},
+ {id:'testers', name:'Five people try it',     from:'2027-01-11', to:'2027-01-24'},
+ {id:'freeze',  name:'Freeze and invite',      from:'2027-01-25', to:'2027-01-31'},
+ {id:'after',   name:'After the soft launch',  from:'2027-02-01', to:'2099-12-31'}
+];
+var PH_ORDER=['clear','listings','testers','freeze','after'];
+function phaseOf(day){
+  if(day<PHASES[0].from) return PHASES[0];
+  for(var i=0;i<PHASES.length;i++){ if(day>=PHASES[i].from&&day<=PHASES[i].to) return PHASES[i]; }
+  return PHASES[PHASES.length-1];
+}
+/* light mode is the default for Antigua and the holiday stretch, Dec 22 to Jan 1 */
+function lightDefault(day){ return day>='2026-12-22' && day<='2027-01-01'; }
+function movePhase(day){ var p=phaseOf(day).id; return p==='trip'?'clear':p; }
+
+/* ===== The deck of launch moves. Each is prepared, so nothing needs research inside the ten minutes. ===== */
+function tester(i){
+  return {id:'tester-'+i, ph:'testers', ord:100+i*2, tag:'Send-ready note', mins:3, title:'Ask tester '+i+' of 5',
+    ask:'Pick one person and copy this note. You send it yourself.',
+    why:'5 real people trying the finder is a launch-ready item. Asking is the hardest part, so the note is written for you.',
+    src:'TreadWell Launch Playbook, the launch-ready bar',
+    draft:'Hi [name], I am about to open TreadWell, a site of vetted ways to do something good for the places you travel. Would you try it for 10 minutes and tell me where you got stuck? [link to the site]',
+    opts:['I will send this myself','Already sent','Skip, pick someone else']};
+}
+function feedback(i){
+  return {id:'feedback-'+i, ph:'testers', ord:101+i*2, tag:'Tester feedback', mins:3, title:'What did tester '+i+' say?',
+    ask:'Pick the closest, then add a line in their words if you have one. Only what already happened.',
+    why:'Feedback is how the soft launch gets better. Their words beat your guess about them.',
+    src:'Your conversation with the tester',
+    opts:['Found something and liked it','Got stuck finding anything','Confused by the standard or the points','Liked it, wanted more places','Have not tried it yet'], text:'What they said, in their words'};
+}
+var MOVES=[
+ /* Clear the blockers */
+ {id:'ny-review', ph:'clear', ord:1, tag:'One decision', mins:2, title:'Open the New York Decision Review',
+  ask:'How far did you get with its 7 questions?',
+  why:'New York activities cannot go live until you answer, and the launch-ready bar needs 3 destinations with 6 activities each. It has been waiting since Dec 3, 2026.',
+  src:'TreadWell to-dos.xlsx, Dec 3, 2026', opts:['Not opened yet','Answered some','Answered all']},
+ {id:'bar-confirm', ph:'clear', ord:2, tag:'One decision', mins:2, title:'Confirm the launch-ready bar',
+  ask:'The proposed bar is 3 destinations with 6 or more vetted activities each, 5 testers and 10 to 15 invitees. Keep it?',
+  why:'Everything in the plan is counted against this bar, so it needs to be yours.',
+  src:'TreadWell Launch Playbook, The launch-ready bar', opts:['Keep as proposed','Raise it','Lower it']},
+ {id:'contact-terms', ph:'clear', ord:3, tag:'Gate check', mins:2, title:'Contact address and terms',
+  ask:'Does the live site show a contact address and a short terms and privacy note?',
+  why:'Invited people will ask who is behind it and what happens to what they type. Both can be a few lines.',
+  src:'Playbook launch-ready bar, marked to check', opts:['Both','Only one','Neither','Not sure']},
+ {id:'sail', ph:'clear', ord:4, tag:'Send-ready note', mins:3, title:'Antigua: National Sailing Academy',
+  ask:'One blocking question: will they share accounts showing lesson income funds the free schools programme? Copy this note and send it yourself.',
+  why:'Antigua is the first live test of the method. A candidate with an answer can be listed before the Dec 22 trip.',
+  src:'TreadWell Antigua Sourcing Round 2, Nov 10, 2026',
+  draft:'Hello [name], I am Scott, building TreadWell, a site that lists vetted ways to do something good in the place you are visiting. I will be in English Harbour from Dec 22 to 27. Could we arrange a lesson, and could you share how lesson income supports the free schools programme? Thank you, Scott',
+  opts:['I will send this myself','Skip this one','Already asked']},
+ {id:'gard', ph:'clear', ord:5, tag:'Send-ready note', mins:3, title:'Antigua: GARD Center',
+  ask:'One blocking question: can a visiting family arrange a walk or a farm morning at the Agro-Nature Park, and for what fee?',
+  why:'Rated 4 for originality and 4 for impact, it is one of the strongest Antigua leads.',
+  src:'TreadWell Antigua Sourcing Round 2, Nov 10, 2026',
+  draft:'Hello [name], I am Scott, building TreadWell, a site that lists vetted ways to do something good in the place you are visiting. My family will be in Antigua Dec 22 to 27. Could we arrange a walk or a farm morning at the Agro-Nature Park, and what would the fee be? Thank you, Scott',
+  opts:['I will send this myself','Skip this one','Already asked']},
+ {id:'anublue', ph:'clear', ord:6, tag:'Gate check', mins:2, title:'Antigua: AnuBlue',
+  ask:'Who leads AnuBlue, and are they Antiguan or Barbudan?',
+  why:'Local leadership is the first money gate. This one cannot be ruled on without it.',
+  src:'TreadWell Antigua Sourcing Round 2, Nov 10, 2026', opts:['Antiguan or Barbudan','Not local','Do not know yet, need to ask']},
+ {id:'eag', ph:'clear', ord:7, tag:'Send-ready note', mins:3, title:'Antigua: offshore islands trip',
+  ask:'Is there a public date and price for the Environmental Awareness Group offshore islands trip? Copy this note and send it yourself.',
+  why:'Rated 5 for originality and 5 for impact. Without a date and price it cannot be listed.',
+  src:'TreadWell Antigua Sourcing Round 2, Nov 10, 2026',
+  draft:'Hello [name], I am Scott, building TreadWell, a site that lists vetted ways to do something good in the place you are visiting. Is there a public date and price for the offshore islands trip? I will be in Antigua Dec 22 to 27. Thank you, Scott',
+  opts:['I will send this myself','Skip this one','Already asked']},
+ {id:'names', ph:'clear', ord:8, tag:'One decision', mins:2, title:'Names for the soft launch',
+  ask:'Keep the working names for the point name, the member word and the give-away button copy for the soft launch?',
+  why:'Names can change after feedback. Deciding now only matters if the invited group will see them.',
+  src:'TreadWell to-dos, open decisions', opts:['Keep the working names for now','Decide them before Jan 31','Decide later, after feedback']},
+ {id:'outreach', ph:'clear', ord:9, tag:'Gate check', mins:2, title:'Partner leads, where things stand',
+  ask:'Have any of the 11 partner leads been contacted since August?',
+  why:'The soft launch is stronger with one or two named partners. Start from what is true today.',
+  src:'TreadWell to-dos.xlsx, Outreach section, Aug 2026', opts:['None','Some','Not sure']},
+ /* Pilot into listings */
+ {id:'antigua-did', ph:'listings', ord:20, tag:'Footprint back-fill', mins:2, title:'What did you actually do in Antigua?',
+  ask:'Tap everything you really did. Only things that happened.',
+  why:'These become footprints and tell you which candidates now have first-hand notes.',
+  src:'Antigua Sourcing Round 2 candidate list', multi:true,
+  opts:['National Sailing Academy','GARD Center','Humane Society donkey sanctuary','Museum and Betty\'s Hope','Beekeepers Cooperative','Green Castle Hill hike','AnuBlue coral dive','Offshore islands trip','Nicole\'s Table','None of these']},
+ {id:'method-strain', ph:'listings', ord:21, tag:'One decision', mins:2, title:'Where did the method strain on a small island?',
+  ask:'Tap what applies.', multi:true,
+  why:'The pilot is also a test of the vetting method. This is the note the next small destination needs.',
+  src:'TreadWell Antigua Pilot Prompt v3, outcome 3', opts:['Few published accounts','Hard to confirm local ownership','Access and timing','Fees unclear','It held up fine']},
+ {id:'rule-humane', ph:'listings', ord:22, tag:'Approve, Hold or Reject', mins:3, title:'Humane Society donkey sanctuary',
+  ask:'Blocking question: are the audited accounts available to the public? Your ruling today?',
+  why:'Each ruling moves a candidate from Hold toward the 6-per-destination bar.',
+  src:'TreadWell Antigua Sourcing Round 2, Nov 10, 2026', opts:['Approve','Hold','Reject','Need to check first']},
+ {id:'rule-has', ph:'listings', ord:23, tag:'Approve, Hold or Reject', mins:3, title:'Museum of Antigua and Barbuda, Betty\'s Hope',
+  ask:'Blocking question: will they share accounts and say who receives the Betty\'s Hope fee? Your ruling today?',
+  why:'A government heritage body can pass the recipient gate by being the recipient, if the reasoning is written down.',
+  src:'TreadWell Antigua Pilot Prompt v3, ruling 4', opts:['Approve','Hold','Reject','Need to check first']},
+ {id:'rule-rasta', ph:'listings', ord:24, tag:'Approve, Hold or Reject', mins:3, title:'Green Castle Hill hike',
+  ask:'Blocking question: does any fee fund Green Castle Hill preservation or a community fund, in writing? Your ruling today?',
+  why:'Rated 5 for originality but 2 for impact. It only passes if the money trail is real.',
+  src:'TreadWell Antigua Sourcing Round 2, Nov 10, 2026', opts:['Approve','Hold','Reject','Need to check first']},
+ {id:'ny-act', ph:'listings', ord:25, tag:'Approve, Hold or Reject', mins:3, title:'Next New York activity waiting',
+  ask:'Open the Back Room, look at the next New York activity and rule on it.',
+  why:'New York is one of the 3 destinations the launch-ready bar needs.',
+  src:'TreadWell New York Back Room v1.0, Dec 3, 2026', opts:['Approve','Hold','Reject','Skip for now']},
+ {id:'mv-ready', ph:'listings', ord:26, tag:'Gate check', mins:2, title:'Martha\'s Vineyard',
+  ask:'Is Martha\'s Vineyard ready to show the invited group?',
+  why:'It is built (listings and Back Room, Nov 24). The question is whether it is ready for strangers.',
+  src:'TreadWell Martha\'s Vineyard Review v1.0, Nov 24, 2026', opts:['Ready','Needs photos','Needs vetting','Not sure']},
+ {id:'africa', ph:'listings', ord:27, tag:'Gate check', mins:4, title:'!Khwa ttu, South Africa',
+  ask:'Tap each money gate you can confirm today.', multi:true,
+  why:'Africa has no listings, the top gap. One passing lead is a story for the launch.',
+  src:'TreadWell Project Brief, Aug 8, 2026', opts:['Local leadership','A separate accountable recipient for the money','Traceable regional reinvestment','I cannot confirm any yet']},
+ {id:'invite-1', ph:'listings', ord:28, tag:'Build the invite list', mins:3, title:'First names for the invite list',
+  ask:'Type up to five names. They stay in your own log.',
+  why:'The bar needs 10 to 15 invitees. Five names today makes the list real.',
+  src:'TreadWell Launch Playbook', text:'Names, one per line', textOnly:true},
+ {id:'line-pick', ph:'listings', ord:29, tag:'Pick the line', mins:3, title:'The sentence that opens your invitation',
+  ask:'Choose one. It is shared by the site, the invitation and the tester note.',
+  why:'One sentence said the same way everywhere is easier to pass on.',
+  src:'The first is TreadWell\'s core statement', opts:['Turn any trip into a positive footprint.','Find a few hours of real good inside the trip you are already taking.','Vetted ways to leave a place better, in the time you have.']},
+ {id:'footprint-fill', ph:'listings', ord:30, tag:'Footprint back-fill', mins:3, title:'One past footprint',
+  ask:'From your own Swarm check-ins, add one trip: place, what you did, one line.',
+  why:'The footprint map needs real entries. Only things that already happened.',
+  src:'Your Swarm check-ins', text:'Place, what you did, one line', textOnly:true},
+ {id:'gstc', ph:'listings', ord:31, tag:'One decision', mins:2, title:'GSTC wording',
+  ask:'Contact GSTC, or say GSTC-informed in public and stop implying more?',
+  why:'The soft launch is the first time outsiders read the wording.',
+  src:'TreadWell to-dos.xlsx, decisions, Aug 2, 2026', opts:['Contact GSTC (criteria@gstcouncil.org)','Say GSTC-informed, no contact','Decide later']},
+ /* Five people try it */
+ tester(1), tester(2), feedback(1), tester(3), feedback(2), tester(4), feedback(3), tester(5), feedback(4), feedback(5),
+ {id:'top-fix', ph:'testers', ord:120, tag:'One decision', mins:4, title:'The one fix that helps most',
+  ask:'Pick the one fix to make before launch. Everything else is parked.',
+  why:'The Dec 4 research named few live places and no keyword search as the main gaps. Testers will say which matters most.',
+  src:'TreadWell Research Findings, Dec 4, 2026', opts:['Keyword search','More photos','A clearer explanation of the standard','Faster pages','Something else'], text:'If something else, say what'},
+ {id:'invite-2', ph:'testers', ord:121, tag:'Build the invite list', mins:3, title:'More names for the invite list',
+  ask:'Add up to five more names. Aim for 10 to 15 in all.',
+  why:'This is the list the invitations go to on Jan 31.',
+  src:'TreadWell Launch Playbook', text:'Names, one per line', textOnly:true},
+ {id:'terms-note', ph:'testers', ord:122, tag:'Write it', mins:4, title:'Three lines of terms and privacy',
+  ask:'Write three plain lines: who you are, what you collect, how to reach you. Nothing legal, just honest.',
+  why:'Invited people will ask. Three honest lines now beat a scramble on Jan 30.',
+  src:'Playbook launch-ready bar', text:'Your three lines', textOnly:true},
+ /* Freeze and invite */
+ {id:'freeze', ph:'freeze', ord:140, tag:'Gate check', mins:2, title:'Freeze the site',
+  ask:'From today, no new features, only fixes. Is it frozen?',
+  why:'A frozen site is the only way the invited group sees the same thing you tested.',
+  src:'TreadWell Launch Playbook, phase plan', opts:['Frozen','Two more days','Not frozen']},
+ {id:'invite-send', ph:'freeze', ord:141, tag:'Send-ready note', mins:3, title:'The invitation',
+  ask:'Copy this and send it yourself, to a few people each day, not all on Jan 31.',
+  why:'Spreading invitations means you can fix a problem before everyone sees it.',
+  src:'TreadWell Launch Playbook',
+  draft:'Hi [name], TreadWell soft launches on Jan 31. It lists vetted ways to do something good while you travel, a few hours at a time. I would love you to be one of the first to try it: [link to the site]. Tell me what is confusing.',
+  opts:['I will send these myself','Not yet','Changing the date']},
+ {id:'measure', ph:'freeze', ord:142, tag:'One decision', mins:2, title:'What counts as it worked?',
+  ask:'After the first week, which one thing tells you it worked?',
+  why:'Choosing now means you cannot move the goalposts later. Track only what happened.',
+  src:'TreadWell Launch Playbook', opts:['Invitees who opened it','Activities members tapped','Feedback messages received','Something else']},
+ /* After */
+ {id:'after-1', ph:'after', ord:160, tag:'Look back', mins:3, title:'What happened with the soft launch?',
+  ask:'In your own words. Only what happened.', why:'The public launch decision starts here.', src:'Your own log', text:'What happened', textOnly:true},
+ {id:'after-2', ph:'after', ord:161, tag:'One decision', mins:2, title:'The next step',
+  ask:'What comes next?', why:'Revenue is parked on purpose. Decide only when you have feedback.', src:'TreadWell Launch Playbook',
+  opts:['Fix and invite more people','Hold while I fix what testers named','Plan the public launch']}
+];
+var READY=[
+ ['r1','3 destinations live, each with 6 or more vetted activities'],
+ ['r2','Every live activity shows its evidence and passes the three money gates'],
+ ['r3','The 9 Antigua candidates ruled on'],
+ ['r4','New York Decision Review answered and its approved activities live'],
+ ['r5','Point name, member word and give-away copy decided, or working names knowingly kept'],
+ ['r6','5 real people have tried the finder and their feedback is written down'],
+ ['r7','A list of 10 to 15 invitees, with a date each one is asked'],
+ ['r8','One free place to collect feedback'],
+ ['r9','A contact address and a short terms and privacy note on the site'],
+ ['r10','Revenue stays parked and nothing is charged']
+];
+var FEELS=[
+ {k:'judged',  t:'Fear of being judged',   ctx:'Common before a first invite list. Today\'s move is small on purpose: one person, one note.'},
+ {k:'perfect', t:'Wanting it perfect',      ctx:'A soft launch exists so it can be imperfect. Fix only what a tester names.'},
+ {k:'bored',   t:'Boredom',                 ctx:'Often means the move is too vague. Beat 4 will make it concrete.'},
+ {k:'over',    t:'Overwhelm',               ctx:'Do only the first move today. Skip the second without guilt.'},
+ {k:'clear',   t:'Nothing, I am clear',     ctx:'Good. Use the clear head on the harder move first.'}
+];
+var TRIGS=[
+ {k:'phone', t:'Phone alerts',            fix:'Turn on a Focus mode on iPhone and Mac for your launch block.'},
+ {k:'email', t:'Email',                   fix:'Check email at two set times only today.'},
+ {k:'ideas', t:'New ideas and new chats', fix:'Send the idea to the capture inbox. A new chat is only for sitting down to work on something.'},
+ {k:'tinker',t:'Prototype tinkering',     fix:'The outward move first. The prototype waits until it is done.'},
+ {k:'none',  t:'None today',              fix:'Good. Protect the quiet.'}
+];
+var PACTS=[
+ {k:'effort',  name:'Effort pact',   t:'No new prototype version until the day\'s outward move is done. Close the prototype file before you start.'},
+ {k:'identity',name:'Identity pact', t:'Say it before the day\'s move: I am someone who ships to real people.'},
+ {k:'price',   name:'Price pact',    t:'If today\'s move is skipped, send a small fixed donation to a vetted TreadWell partner organization. You set the amount.'}
+];
+var TIMES=['7:00 am','9:00 am','12:00 pm','3:00 pm','6:00 pm','8:00 pm'];
+var DAYS7=[['Mon',1],['Tue',2],['Wed',3],['Thu',4],['Fri',5],['Sat',6],['Sun',0]];
+var BLOCK_TIMES=['8:00 am','10:00 am','1:00 pm','4:00 pm'];
+
+/* ===== helpers ===== */
+var LOG={days:{},settings:{}}, CUR_STEP=0, STEPS=[], signedIn=false, ticked=false, habitRow=null, TODAY_MOVES=[], MOVE_I=0, LIGHT=false, SERVED={};
+function $(s){return document.querySelector(s);}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function todayKey(){ try{ if(window.PY&&PY.today) return PY.today(); }catch(e){}
+  var d=new Date(Date.now()-2*3600*1000);
+  return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(d); }
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function nice(k){ var p=String(k).split('-'); return MON[+p[1]-1]+' '+(+p[2])+', '+p[0]; }
+function dow(k){ var p=String(k).split('-'); return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay(); }
+function dayNum(k){ var p=String(k).split('-'); return Date.UTC(+p[0],+p[1]-1,+p[2])/864e5; }
+function toast(t){ var el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast._x); toast._x=setTimeout(function(){el.classList.remove('on');},2600); }
+function T(){ var k=todayKey(); if(!LOG.days[k]) LOG.days[k]={moves:{}}; if(!LOG.days[k].moves) LOG.days[k].moves={}; return LOG.days[k]; }
+
+/* ===== the one place answers live ===== */
+function localLoad(){ try{ var v=JSON.parse(localStorage.getItem('twlaunch')||'null'); if(v&&v.days) return v; }catch(e){} return null; }
+function localSave(){ try{ localStorage.setItem('twlaunch',JSON.stringify(LOG)); }catch(e){} }
+var saveChain=Promise.resolve();
+function save(){
+  localSave();
+  if(!sb||!signedIn) return;
+  saveChain=saveChain.then(async function(){
+    try{
+      var g=await sb.from('board_meta').select('val').eq('key',BOARD_KEY).maybeSingle();
+      var remote=(g&&g.data&&g.data.val)||{days:{},settings:{}};
+      /* newest wins per day, then settings merge, so another device is never wiped */
+      var days=remote.days||{}; Object.keys(LOG.days).forEach(function(k){
+        var a=days[k], b=LOG.days[k];
+        if(!a||(b.t||0)>=(a.t||0)) days[k]=b;
+      });
+      var set=Object.assign({},remote.settings||{},LOG.settings||{});
+      var out={days:days,settings:set,saved:new Date().toISOString()};
+      var p=await sb.from('board_meta').upsert({key:BOARD_KEY,val:out,updated_at:new Date().toISOString()},{onConflict:'key'});
+      if(p&&p.error) toast('Did not save: '+p.error.message);
+    }catch(e){ toast('Did not save, kept on this device.'); }
+  });
+}
+function touchDay(){ T().t=Date.now(); }
+async function loadLog(){
+  var local=localLoad(); if(local) LOG=local;
+  if(sb&&signedIn){
+    try{
+      var g=await sb.from('board_meta').select('val').eq('key',BOARD_KEY).maybeSingle();
+      var remote=g&&g.data&&g.data.val;
+      if(remote&&remote.days){
+        Object.keys(LOG.days).forEach(function(k){ var a=remote.days[k],b=LOG.days[k]; if(!a||(b.t||0)>(a.t||0)) remote.days[k]=b; });
+        LOG={days:remote.days,settings:Object.assign({},remote.settings||{},LOG.settings||{})};
+      }
+    }catch(e){}
+  }
+  if(!LOG.settings) LOG.settings={};
+}
+async function loadServed(){
+  SERVED={};
+  try{
+    var r=await sb.from('deck_progress').select('tile_key,served_on').eq('deck',DECK);
+    (r.data||[]).forEach(function(x){ SERVED[x.tile_key]=x.served_on; });
+  }catch(e){}
+}
+async function loadHabit(){
+  try{
+    var r=await sb.from('todos').select('id,task,done,actual_minutes,for_date').eq('is_habit',true).eq('task',HABIT).order('for_date',{ascending:false}).limit(1);
+    habitRow=(r.data&&r.data[0])||null;
+    ticked=!!(habitRow&&habitRow.done&&habitRow.for_date===todayKey());
+  }catch(e){}
+}
+async function ensureRow(){
+  if(habitRow)return habitRow;
+  var ins=await sb.from('todos').insert({
+    task:HABIT, section:'Core To-Dos', subsection:'HABIT BANDIT', category:'HABIT BANDIT',
+    tracker:QS, qs_group:'Sense of Purpose',
+    is_habit:true, bucket:'today', est_minutes:10, position:21.75,
+    for_date:todayKey(), done:false, status:'todo'
+  }).select().single();
+  if(ins.error){toast('Could not create the habit row: '+ins.error.message);return null;}
+  habitRow=ins.data;return habitRow;
+}
+
+/* ===== choosing today's moves ===== */
+function answeredIds(){
+  var a={}; Object.keys(LOG.days).forEach(function(k){ var m=LOG.days[k].moves||{}; Object.keys(m).forEach(function(id){ if(m[id]&&!m[id].skipped&&(m[id].ans&&m[id].ans.length||m[id].text)) a[id]=k; }); }); return a;
+}
+function skipCount(id){ var n=0,last=''; Object.keys(LOG.days).forEach(function(k){ var m=(LOG.days[k].moves||{})[id]; if(m&&m.skipped){ n++; last=k; } }); return {n:n,last:last}; }
+function readyMove(day){
+  return {id:'ready-'+day, ph:'any', tag:'Weekly check', mins:3, title:'Which launch-ready items are true now?',
+    ask:'Tap only what is already true today. Each tick is saved with the date.', multi:true, ready:true,
+    why:'Sundays check the whole bar against Jan 31. Only things that have happened.', src:'TreadWell Launch Playbook, the launch-ready bar'};
+}
+function chooseMoves(){
+  var day=todayKey(), t=T();
+  if(t.moveIds){ return t.moveIds.map(function(id){ return findMove(id,day); }).filter(Boolean); }
+  var ph=movePhase(day), pi=PH_ORDER.indexOf(ph), done=answeredIds(), list=[];
+  var pool=MOVES.filter(function(m){ return !done[m.id] && PH_ORDER.indexOf(m.ph)<=pi; });
+  pool.sort(function(a,b){
+    var sa=skipCount(a.id).n, sb2=skipCount(b.id).n;
+    return (sa-sb2)||(PH_ORDER.indexOf(a.ph)-PH_ORDER.indexOf(b.ph))||((a.ord||0)-(b.ord||0));
+  });
+  var budget=5;
+  if(dow(day)===0){ list.push(readyMove(day)); budget-=3; }
+  for(var i=0;i<pool.length&&list.length<2&&budget>0;i++){
+    if(pool[i].mins<=budget||list.length===0){ list.push(pool[i]); budget-=pool[i].mins; }
+  }
+  t.moveIds=list.map(function(m){return m.id;}); touchDay(); save();
+  return list;
+}
+function findMove(id,day){
+  if(id.indexOf('ready-')===0) return readyMove(id.slice(6));
+  for(var i=0;i<MOVES.length;i++){ if(MOVES[i].id===id) return MOVES[i]; }
+  return null;
+}
+async function serveMoves(list){
+  var day=todayKey();
+  for(var i=0;i<list.length;i++){
+    if(list[i].ready) continue;
+    try{ await sb.from('deck_progress').upsert({deck:DECK,tile_key:list[i].id,served_on:day,retired_at:null,retired_by:null},{onConflict:'deck,tile_key'}); SERVED[list[i].id]=day; }catch(e){}
+  }
+}
+
+/* ===== steps ===== */
+function buildSteps(){
+  var day=todayKey(), t=T();
+  LIGHT=(t.light!=null)?!!t.light:lightDefault(day);
+  STEPS=LIGHT?['feel','capture']:['feel','yday','moves','plan'];
+}
+function setLight(v){ T().light=v; touchDay(); save(); CUR_STEP=0; MOVE_I=0; buildSteps(); render(); }
+function prevPlanDay(){
+  var today=todayKey(), best=null;
+  Object.keys(LOG.days).forEach(function(k){ if(k<today&&LOG.days[k].plan&&LOG.days[k].plan.action&&(!best||k>best)) best=k; });
+  return best;
+}
+
+function beatsStrip(){
+  var names=LIGHT?['Feeling','Capture']:['Feeling','Yesterday','Moves','Plan'], mins=LIGHT?['1','2']:['1','2','5','2'], h='<div class="beats">';
+  names.forEach(function(n,i){ h+='<div class="beat'+(i===CUR_STEP?' on':(i<CUR_STEP?' past':''))+'"><b>'+(i+1)+'</b> '+n+'<span>'+mins[i]+' min</span></div>'; });
+  return h+'</div>';
+}
+function chips(name,opts,sel,multi){
+  var h='<div class="chs">';
+  opts.forEach(function(o,i){
+    var on=multi?(sel&&sel.indexOf(o)>=0):(sel===o);
+    h+='<button class="ch'+(on?' on':'')+'" data-g="'+name+'" data-i="'+i+'">'+esc(o)+'</button>';
+  });
+  return h+'</div>';
+}
+
+function render(){
+  var day=todayKey(), ph=phaseOf(day), left=dayNum(LAUNCH_DAY)-dayNum(day), t=T();
+  $('#lockline').textContent=(left>0?left+' days to the Jan 31, 2027 soft launch':(left===0?'Soft launch day':'Soft launch was Jan 31, 2027'))+' · '+ph.name+' · '+nice(day);
+  var body='';
+  var lightbar='<div class="lightbar">'+(LIGHT?'Light mode, about 3 minutes. <a href="#" id="lightOff">Do the full card</a>':'Full card, about 10 minutes. <a href="#" id="lightOn">Switch to light mode</a>')+'</div>';
+  var step=STEPS[CUR_STEP];
+  if(step==='feel') body=feelHtml(t);
+  else if(step==='yday') body=ydayHtml(t);
+  else if(step==='moves') body=movesHtml(t);
+  else if(step==='plan') body=planHtml(t);
+  else if(step==='capture') body=captureHtml(t);
+  var last=(CUR_STEP===STEPS.length-1);
+  var nav='<div class="fin">'+(CUR_STEP>0?'<button class="back" id="btnBack">Back</button>':'')+
+    (last?'<span class="minlb">Minutes</span><input class="minin" id="mins" inputmode="numeric" placeholder="10"><button class="next" id="btnNext">Done</button>'
+         :'<button class="next" id="btnNext">Next</button>')+'</div><div class="mintotal hidden" id="minTotal"></div>';
+  $('#card').innerHTML=beatsStrip()+body+lightbar+nav;
+  $('#stamp').textContent='TreadWell Launch v1.0 · built Dec 9, 2026 from the TreadWell Launch Playbook';
+  renderDots();
+  if(ticked&&last){ var n=$('#btnNext'); if(n){ n.disabled=true; n.textContent='Ticked today'; } }
+}
+function renderDots(){
+  var box=$('#dots'); box.innerHTML='';
+  STEPS.forEach(function(s,i){ var b=document.createElement('span'); b.className='dot'+(i===CUR_STEP?' on':(i<CUR_STEP?' seen':'')); box.appendChild(b); });
+}
+
+/* Beat 1 */
+function feelHtml(t){
+  var f=null; FEELS.forEach(function(x){ if(x.k===t.feel) f=x; });
+  var h='<span class="tag">Beat 1 · Feeling check</span><h2>What is pulling you away from TreadWell right now?</h2>'+
+   '<div class="blk"><div class="lb">Why this is first</div><p>Indistractable\'s point: the urge to drift is a feeling to look at, not an enemy. Name it in one tap and it loses some of its pull.</p></div>'+
+   chips('feel',FEELS.map(function(x){return x.t;}),f?f.t:null,false);
+  if(f){
+    h+='<div class="idea blk"><div class="lb">What that usually means</div><p>'+esc(f.ctx)+'</p></div>';
+    if(f.k!=='clear') h+='<div class="blk"><div class="lb">Ride it out, 10 minutes</div><p>Stay with the card, notice the urge rise and fall, then carry on. <button class="send" id="ride">'+(RIDE?'Stop':'Start a 10 minute ride')+'</button> <span id="rideT"></span></p></div>';
+  }
+  return h;
+}
+var RIDE=null, RIDE_END=0;
+function rideTick(){ var el=$('#rideT'); if(!el||!RIDE) return; var s=Math.max(0,Math.round((RIDE_END-Date.now())/1000)); el.textContent=Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); if(s<=0){ clearInterval(RIDE); RIDE=null; toast('Ten minutes passed. Still pulling? Carry on anyway.'); render(); } }
+
+/* Beat 2 */
+function ydayHtml(t){
+  var pk=prevPlanDay(), h='<span class="tag">Beat 2 · Yesterday check</span>';
+  if(!pk){
+    return h+'<h2>First day, nothing to check yet</h2><div class="blk"><p>Tomorrow this beat asks whether today\'s one move happened. It only counts things that already happened.</p></div>';
+  }
+  var pl=LOG.days[pk].plan, y=t.yday||{};
+  h+='<h2>Did yesterday\'s one move happen?</h2>'+
+   '<div class="blk"><div class="lb">What you planned on '+nice(pk)+'</div><p>'+esc(pl.action)+(pl.time?' at '+esc(pl.time):'')+'</p></div>'+
+   '<div class="blk"><div class="lb">Why this is here</div><p>Something is a distraction only if it pulled you from a plan. This separates a plan that was too big from a real distraction.</p></div>'+
+   chips('yres',['Yes','Partly','No'],y.res,false);
+  if(y.res&&y.res!=='Yes'){
+    h+='<div class="blk"><div class="lb">What got in the way?</div></div>'+chips('ywhy',['The plan was too big','A distraction pulled me away','Something real came up','I lost track'],y.why,false);
+    if(y.why==='The plan was too big') h+='<div class="idea blk"><p>That is a planning problem, not a willpower one. Today\'s move is sized to fit.</p></div>';
+    if(y.why==='A distraction pulled me away') h+='<div class="idea blk"><div class="lb">Name it</div><p>Beat 4 asks which trigger to hack back today.</p></div>';
+  }
+  return h;
+}
+
+/* Beat 3 */
+function movesHtml(t){
+  var list=TODAY_MOVES;
+  if(!list.length) return '<span class="tag">Beat 3 · Launch moves</span><h2>No moves left</h2><div class="blk"><p>Every prepared move for this phase has been answered. Use the time on the weekly block.</p></div>';
+  var m=list[Math.min(MOVE_I,list.length-1)], rec=(t.moves||{})[m.id]||{}, sk=skipCount(m.id);
+  var h='<span class="tag">Beat 3 · '+esc(m.tag)+' · about '+m.mins+' min</span>'+
+   '<h2>'+esc(m.title)+'</h2>';
+  if(sk.n) h+='<div class="seen">Seen before, '+nice(sk.last)+'</div>';
+  h+='<div class="blk"><div class="lb">Why this matters for Jan 31</div><p>'+esc(m.why)+'</p></div>'+
+     '<div class="blk"><div class="lb">The question</div><p>'+esc(m.ask)+'</p></div>';
+  if(m.ready){
+    var tick=(LOG.settings.ready)||{};
+    h+='<div class="chs">'; READY.forEach(function(r){ var on=!!tick[r[0]]; h+='<button class="ch'+(on?' on':'')+'" data-g="ready" data-id="'+r[0]+'">'+(on?'True since '+nice(tick[r[0]])+': ':'')+esc(r[1])+'</button>'; });
+    h+='</div><div class="mintotal">'+Object.keys(tick).length+' of '+READY.length+' true</div>';
+  } else {
+    if(m.draft) h+='<div class="copywrap"><div class="lb">Draft note, copy it. Nothing is sent from this card.</div><textarea id="draftBox" readonly>'+esc(m.draft)+'</textarea><button class="send" id="copyDraft">Copy the note</button></div>';
+    if(m.opts) h+=chips('mv',m.opts,m.multi?(rec.ans||[]):(rec.ans&&rec.ans[0]),m.multi);
+    if(m.text) h+='<div class="copywrap"><div class="lb">'+esc(m.text)+'</div><textarea id="mvText" placeholder="Type here">'+esc(rec.text||'')+'</textarea><button class="send" id="saveText">Save this</button></div>';
+  }
+  h+='<div class="blk srcl">Where this comes from: '+esc(m.src)+'</div>';
+  h+='<div class="caps"><button class="cap" id="mvSkip">Not today, show me again later</button>'+(list.length>1&&MOVE_I<list.length-1?'<button class="cap" id="mvNext">Next move</button>':'')+'</div>';
+  if(list.length>1) h+='<div class="mintotal">Move '+(Math.min(MOVE_I,list.length-1)+1)+' of '+list.length+'</div>';
+  return h;
+}
+
+/* Beat 4 */
+function packWeek(){ var n=Math.floor((dayNum(todayKey())-dayNum('2026-12-09'))/7); if(n<0)n=0; var i=n%3; if(i===2&&!LOG.settings.pricePact) i=0; return PACTS[i]; }
+function planHtml(t){
+  var list=TODAY_MOVES, prim=list.length?list[0].title:'the weekly block', p=t.plan||{};
+  var h='<span class="tag">Beat 4 · When, and the pact</span><h2>When will today\'s move happen?</h2>'+
+   '<div class="blk"><div class="lb">Today\'s one move</div><p>'+esc(prim)+'</p></div>'+
+   '<div class="blk"><div class="lb">Why a time</div><p>A named time turns an intention into a plan. The card writes it as a sentence you can say out loud.</p></div>'+
+   chips('ptime',TIMES,p.time,false);
+  if(p.time) h+='<div class="idea blk"><p>When it is '+esc(p.time)+', I will '+esc(prim.charAt(0).toLowerCase()+prim.slice(1))+'.</p></div>';
+  h+='<div class="blk"><div class="lb">One trigger to hack back today</div></div>'+chips('trig',TRIGS.map(function(x){return x.t;}),t.trigger,false);
+  TRIGS.forEach(function(x){ if(x.t===t.trigger) h+='<div class="idea blk"><p>'+esc(x.fix)+'</p></div>'; });
+  var pc=packWeek();
+  h+='<div class="blk"><div class="lb">This week\'s pact: '+esc(pc.name)+'</div><p>'+esc(pc.t)+'</p></div>'+chips('pact',['I am in','Not this week'],t.pact,false);
+  var b=LOG.settings.block, day=todayKey();
+  if(!b){
+    h+='<div class="blk"><div class="lb">Your weekly 90-minute launch block, set once</div><p>One protected block a week is where most of the real work happens. Pick a day and a time, then put it on your calendar.</p></div>'+
+       chips('bday',DAYS7.map(function(d){return d[0];}),LOG.settings._bd,false)+chips('btime',BLOCK_TIMES,LOG.settings._bt,false);
+  } else {
+    h+='<div class="blk"><div class="lb">Your weekly launch block</div><p>'+esc(b.dayName)+' at '+esc(b.time)+', 90 minutes.'+(dow(day)===b.dow?' <b>That is today.</b> Put it on your calendar now.':'')+'</p></div>';
+  }
+  if(dow(day)===0) h+='<div class="idea blk"><div class="lb">Sunday, 15 minutes</div><p>Weekly review: did this week\'s time match what matters in You, Relationships and Work?</p></div>';
+  return h;
+}
+
+/* Light mode */
+function captureHtml(t){
+  return '<span class="tag">Light mode · One thought</span><h2>One thing about TreadWell on your mind</h2>'+
+   '<div class="blk"><div class="lb">Why</div><p>Antigua and the holidays are Relationships time. Getting the thought out of your head and into your log is the whole job today. It does not need a new chat.</p></div>'+
+   '<div class="copywrap"><textarea id="capture" placeholder="One line, or leave it empty">'+esc(t.capture||'')+'</textarea></div>';
+}
+
+/* ===== events ===== */
+document.addEventListener('click',function(e){
+  var el=e.target.closest&&e.target.closest('button,a'); if(!el) return;
+  var t=T(), id=el.id;
+  if(el.classList.contains('ch')){ chipTap(el); return; }
+  if(id==='lightOn'){ e.preventDefault(); setLight(true); return; }
+  if(id==='lightOff'){ e.preventDefault(); setLight(false); return; }
+  if(id==='btnBack'){ CUR_STEP=Math.max(0,CUR_STEP-1); render(); return; }
+  if(id==='btnNext'&&!el.disabled){
+    if(CUR_STEP<STEPS.length-1){ if(STEPS[CUR_STEP]==='capture'||true){ grabText(); } CUR_STEP++; render(); } else { finish(); }
+    return;
+  }
+  if(id==='ride'){ if(RIDE){ clearInterval(RIDE); RIDE=null; } else { RIDE_END=Date.now()+600000; RIDE=setInterval(rideTick,1000); } render(); return; }
+  if(id==='copyDraft'){ var d=$('#draftBox'); if(d){ d.select(); try{ document.execCommand('copy'); }catch(x){} try{ navigator.clipboard&&navigator.clipboard.writeText(d.value); }catch(x){} toast('Copied. Send it yourself.'); } return; }
+  if(id==='saveText'){ var m=TODAY_MOVES[Math.min(MOVE_I,TODAY_MOVES.length-1)]; var v=($('#mvText')||{}).value||''; var r=(t.moves[m.id]=t.moves[m.id]||{}); r.text=v.trim(); r.skipped=false; r.at=Date.now(); touchDay(); save(); toast(v.trim()?'Saved to your log.':'Nothing to save.'); return; }
+  if(id==='mvSkip'){ var m2=TODAY_MOVES[Math.min(MOVE_I,TODAY_MOVES.length-1)]; if(!m2) return; var r2=(t.moves[m2.id]=t.moves[m2.id]||{}); if(!(r2.ans&&r2.ans.length)&&!r2.text){ r2.skipped=true; } r2.at=Date.now(); touchDay(); save(); toast('Skipped. It comes back later, tagged Seen before.'); if(MOVE_I<TODAY_MOVES.length-1){ MOVE_I++; render(); } return; }
+  if(id==='mvNext'){ MOVE_I++; render(); return; }
+});
+function grabText(){
+  var t=T(), c=$('#capture'); if(c){ t.capture=c.value.trim(); touchDay(); save(); }
+}
+function chipTap(el){
+  var g=el.getAttribute('data-g'), i=parseInt(el.getAttribute('data-i'),10), t=T();
+  if(g==='feel'){ t.feel=FEELS[i].t; touchDay(); save(); render(); return; }
+  if(g==='yres'){ t.yday=t.yday||{}; t.yday.res=['Yes','Partly','No'][i]; touchDay(); save(); render(); return; }
+  if(g==='ywhy'){ t.yday=t.yday||{}; t.yday.why=['The plan was too big','A distraction pulled me away','Something real came up','I lost track'][i]; touchDay(); save(); render(); return; }
+  if(g==='ptime'){ t.plan={time:TIMES[i],action:(TODAY_MOVES[0]?TODAY_MOVES[0].title:'the weekly block')}; touchDay(); save(); render(); return; }
+  if(g==='trig'){ t.trigger=TRIGS[i].t; touchDay(); save(); render(); return; }
+  if(g==='pact'){ t.pact=['I am in','Not this week'][i]; t.pactName=packWeek().k; touchDay(); save(); render(); return; }
+  if(g==='bday'){ LOG.settings._bd=DAYS7[i][0]; trySetBlock(); save(); render(); return; }
+  if(g==='btime'){ LOG.settings._bt=BLOCK_TIMES[i]; trySetBlock(); save(); render(); return; }
+  if(g==='ready'){ var id=el.getAttribute('data-id'); LOG.settings.ready=LOG.settings.ready||{}; if(LOG.settings.ready[id]) delete LOG.settings.ready[id]; else LOG.settings.ready[id]=todayKey(); var m0=TODAY_MOVES[Math.min(MOVE_I,TODAY_MOVES.length-1)]; var r0=(t.moves[m0.id]=t.moves[m0.id]||{}); r0.ans=['checked']; r0.at=Date.now(); touchDay(); save(); render(); return; }
+  if(g==='mv'){
+    var m=TODAY_MOVES[Math.min(MOVE_I,TODAY_MOVES.length-1)]; var r=(t.moves[m.id]=t.moves[m.id]||{});
+    var o=m.opts[i]; r.skipped=false; r.at=Date.now();
+    if(m.multi){ r.ans=r.ans||[]; var ix=r.ans.indexOf(o); if(ix>=0) r.ans.splice(ix,1); else r.ans.push(o); }
+    else r.ans=[o];
+    touchDay(); save(); render(); return;
+  }
+}
+function trySetBlock(){
+  var d=LOG.settings._bd,tm=LOG.settings._bt; if(!d||!tm) return;
+  var dv=null; DAYS7.forEach(function(x){ if(x[0]===d) dv=x[1]; });
+  LOG.settings.block={dayName:d,time:tm,dow:dv,set:todayKey()};
+}
+
+async function finish(){
+  if(!sb||!signedIn){toast('Sign in first so the tick reaches the wheel.');return;}
+  if(window.__cvFin)return;
+  grabText();
+  if(__cueAskIfIdle())return;
+  clearInterval(__cueTickId);
+  var el=$('#mins'),typed=(el&&el.value.trim()!=='')?parseInt(el.value,10):NaN;
+  var totMin=(typed>0&&typed<=180)?typed:Math.max(1,Math.round((Date.now()-__cueStart)/60000));
+  if(el){el.value=totMin;el.disabled=true;}
+  var totEl=$('#minTotal');if(totEl){totEl.textContent='Timer total: '+totMin+' min';totEl.classList.remove('hidden');}
+  var nx=$('#btnNext');if(nx)nx.disabled=true;
+  var t=T(); t.done=true; t.minutes=totMin; t.light=LIGHT; touchDay(); save();
+  var row=await ensureRow();if(!row)return;
+  var now=new Date().toISOString(),today=todayKey();
+  var res=await sb.from('todos').update({done:true,status:'done',done_at:now,actual_minutes:totMin,for_date:today,updated_at:now}).eq('id',row.id);
+  if(res.error){toast('Did not save: '+res.error.message);return;}
+  ticked=true;habitRow.done=true;habitRow.for_date=today;
+  toast('TreadWell Launch → wheel ✓, '+totMin+' min');
+  window.__cvFin=1;
+  if(window.CueVisits){CueVisits.finish({sb:sb,card:'treadwell-launch',minutes:totMin,url:'habit-modules.html?done=treadwell-launch'});}
+  else{setTimeout(function(){location.href='habit-modules.html?done=treadwell-launch';},3000);}
+}
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='mins'){e.preventDefault();finish();}});
+
+async function signIn(){
+  var email=$('#email').value.trim(),pass=$('#pass').value;
+  var r=await sb.auth.signInWithPassword({email:email,password:pass});
+  if(r.error){$('#gateErr').textContent=r.error.message;return;}
+  $('#gate').classList.add('hidden');$('#stage').classList.remove('hidden');
+  signedIn=true;await boot2();
+}
+async function boot2(){
+  await loadLog(); await loadHabit(); await loadServed();
+  TODAY_MOVES=chooseMoves(); MOVE_I=0;
+  buildSteps(); render();
+  serveMoves(TODAY_MOVES);
+}
+async function boot(){
+  if(!sb){ $('#gate').classList.remove('hidden'); $('#gateErr').textContent='Could not reach the database.'; return; }
+  var s=await sb.auth.getSession();
+  if(s.data.session){ signedIn=true; $('#gate').classList.add('hidden'); $('#stage').classList.remove('hidden'); await boot2(); }
+  else { $('#gate').classList.remove('hidden'); }
+}
+boot();
+</script>
+<script src="nav-config.js"></script><script src="navpatch.js"></script></body>
+</html>
