@@ -620,6 +620,12 @@
   .w2cap small{transition:opacity .15s}
   .w2t:not(.done):not(:hover):not(:focus-within) .w2cap small{opacity:0}
   .w2t.opened{opacity:.42;filter:grayscale(.8);transition:opacity .25s ease,filter .25s ease}
+
+  /* v2.43 (Dec 8, 2026): every picture you open goes quiet for the day, on every device; a tile goes quiet once all its pictures have been seen. Pointing at it brings it back. */
+  .zo.seen img,.spcell.seen .spart img{opacity:.3;filter:grayscale(.8);transition:opacity .25s ease,filter .25s ease}
+  .zo.seen:hover img{opacity:1;filter:none}
+  .w2t.seenall{opacity:.42;filter:grayscale(.8);transition:opacity .25s ease,filter .25s ease}
+  .w2t.seenall:hover,.w2t.seenall:focus-within,.w2t.seenall:has(.w2hit[aria-expanded="true"]){opacity:1;filter:none}
   .w2t.opened:hover,.w2t.opened:focus-within,.w2t.opened:has(.w2hit[aria-expanded="true"]){opacity:1;filter:none}
   @media (hover:hover) and (pointer:fine){
     .w2more{opacity:0;transition:opacity .15s,background .15s}
@@ -799,7 +805,7 @@
   <div class="head">
     <div>
       <div class="kick">External inspiration only</div>
-      <h1>Sparkboard <span class="ver">v2.42</span></h1>
+      <h1>Sparkboard <span class="ver">v2.43</span></h1>
       <div class="sub" id="sub">Loading this morning</div>
       <div class="daystep" id="daystep" hidden>
         <button class="daybtn" type="button" id="dayback" aria-label="Back a day">&#8249;</button>
@@ -1378,6 +1384,41 @@ function w2behOf(n){ var g=GROUPS[n]; return g ? w2beh(g.items[0].behavior) : nu
    Opened tiles: a tile you tap open today fades back so what is left is what you
    have not looked at. Remembered in this browser for the board's day. Pointing at
    a faded tile brings it back. It only fades; Done never waits on it. */
+
+/* ---- v2.43 (Dec 8, 2026): seen pictures. Opening a picture (big view) records it for the board's day,
+   here and in the database (wall_seen), so every device dims the same ones. ---- */
+var SEEN={};
+function seenKey(){ return "wallseen:"+(DAY||today()); }
+(function(){ try{ (JSON.parse(localStorage.getItem(seenKey())||"[]")||[]).forEach(function(i){ SEEN[i]=1; }); }catch(e){} })();
+function applySeen(){
+  Array.prototype.forEach.call(document.querySelectorAll("a.zo[data-open]"),function(a){
+    a.classList.toggle("seen", !!SEEN[a.getAttribute("data-open")]);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".spcell[data-sp]"),function(c){
+    c.classList.toggle("seen", !!SEEN[c.getAttribute("data-sp")]);
+  });
+  try{
+    (GROUPS||[]).forEach(function(g){
+      var t=document.querySelector('.w2t[data-k="'+g.key+'"]'); if(!t||!g.items||!g.items.length) return;
+      var all=g.items.every(function(it){ return SEEN[it.item_id]; });
+      t.classList.toggle("seenall", all && !t.classList.contains("done"));
+    });
+  }catch(e){}
+}
+function wallSeen(id){
+  if(!id||SEEN[id]) return;
+  SEEN[id]=1;
+  try{ localStorage.setItem(seenKey(),JSON.stringify(Object.keys(SEEN))); }catch(e){}
+  fetch(SB+"/rest/v1/rpc/wall_seen_mark",{method:"POST",keepalive:true,headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_item_id:id})}).catch(function(){});
+  setTimeout(applySeen,0);
+}
+function seenLoad(){
+  fetch(SB+"/rest/v1/rpc/wall_seen_today",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:"{}"})
+    .then(function(r){ return r.ok?r.json():[]; }).then(function(a){ (a||[]).forEach(function(i){ SEEN[i]=1; }); applySeen(); }).catch(function(){});
+}
+var seenT=null;
+try{ new MutationObserver(function(){ clearTimeout(seenT); seenT=setTimeout(applySeen,120); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+seenLoad();
 function openedKey(){ return "wallopen:"+(DAY||today()); }
 function openedList(){ try{ return JSON.parse(localStorage.getItem(openedKey())||"[]")||[]; }catch(e){ return []; } }
 function applyOpened(){
@@ -1929,6 +1970,7 @@ var VIEW=-1, TAPLOCK=0, VORDER=[];
 function vPaint(){
   var it=VORDER[VIEW];
   if(!it) return;
+  wallSeen(it.item_id);
   var fig=document.getElementById("vfig");
   var old=fig.querySelector("img");
   if(old) fig.removeChild(old);
