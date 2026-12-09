@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thumbs Up &middot; ProjectYou</title>
+<script src="py-day.js"></script>
+</head>
+<body>
+<div class="pynav"></div>
+<style>
+  :root{--ink:#1f2a44;--muted:#5b6472;--line:#e3e7ee;--bg:#eef1f6;--card:#fff;--accent:#3f6f8f;--shadow:0 8px 24px rgba(31,42,68,.10)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.5}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 14px 80px}
+  h1{font-size:26px;margin:6px 0 2px} h1 .ver{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
+  .sub{color:var(--muted);margin:0 0 14px}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+  .tools input{flex:1;min-width:200px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer;color:var(--ink)}
+  .chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .src{margin:26px 0 8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .src h2{font-size:18px;margin:0} .src small{color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .t{position:relative;background:var(--card);border-radius:10px;overflow:hidden;box-shadow:var(--shadow);aspect-ratio:1/1}
+  .t a{display:block;width:100%;height:100%}
+  .t img{width:100%;height:100%;object-fit:cover;display:block}
+  .t .c{position:absolute;left:0;right:0;bottom:0;padding:18px 7px 6px;font-size:11px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.72));display:none}
+  .t:hover .c,.t:focus-within .c{display:block}
+  .none{color:var(--muted);padding:30px 0}
+</style>
+<div class="wrap">
+  <h1>Thumbs up <span class="ver">v1.0</span></h1>
+  <p class="sub" id="sub">Loading</p>
+  <div class="tools"><input type="search" id="q" placeholder="Search your thumbs-up pictures" autocomplete="off"></div>
+  <div class="chips" id="chips"></div>
+  <div id="out"></div>
+</div>
+<script>
+var SB="https://arnjntspmrhigodlssbn.supabase.co";
+var KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM";
+function api(p){ return fetch(SB+"/rest/v1/"+p,{headers:{apikey:KEY,Authorization:"Bearer "+KEY}}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+var SRC=[], ITEMS=[], ONLY="", Q="";
+function render(){
+  var q=Q.toLowerCase(), n=0, h="";
+  SRC.forEach(function(s){
+    if(ONLY && ONLY!==s.key) return;
+    var its=ITEMS.filter(function(i){ return i.source_key===s.key && (!q || (i.title||"").toLowerCase().indexOf(q)>=0); });
+    if(!its.length) return;
+    n+=its.length;
+    h+='<div class="src"><h2>'+esc(s.name)+'</h2><small>'+its.length+' picture'+(its.length===1?'':'s')+'</small></div><div class="grid">'+
+      its.map(function(i){ return '<div class="t"><a href="'+esc(i.link)+'" target="_blank" rel="noopener noreferrer" title="'+esc(i.title)+'"><img loading="lazy" decoding="async" src="'+esc(i.img)+'" alt="'+esc(i.title)+'"><span class="c">'+esc(i.title)+'</span></a></div>'; }).join("")+'</div>';
+  });
+  document.getElementById("out").innerHTML=h||'<div class="none">Nothing matches.</div>';
+  document.getElementById("sub").textContent=n+" pictures from "+SRC.length+" sources you gave a thumbs up";
+}
+function chips(){
+  var h='<button class="chip" data-k="" aria-pressed="'+(ONLY===""?"true":"false")+'">All</button>';
+  SRC.forEach(function(s){ h+='<button class="chip" data-k="'+esc(s.key)+'" aria-pressed="'+(ONLY===s.key?"true":"false")+'">'+esc(s.name)+'</button>'; });
+  document.getElementById("chips").innerHTML=h;
+}
+document.getElementById("chips").addEventListener("click",function(e){ var b=e.target.closest("[data-k]"); if(!b) return; ONLY=b.getAttribute("data-k"); chips(); render(); });
+document.getElementById("q").addEventListener("input",function(e){ Q=e.target.value; render(); });
+api("wall_sources?select=key,name&key=like.kept-*&active=eq.true&order=name.asc").then(function(s){
+  SRC=s; chips();
+  var ks=s.map(function(x){return x.key;}).join(",");
+  return api("wall_items?select=id,source_key,title,link,img&source_key=in.("+ks+")&order=id.desc&limit=3000");
+}).then(function(it){ ITEMS=it; render(); }).catch(function(){ document.getElementById("sub").textContent="That did not load. Refresh to try again."; });
+</script>
+<script src="nav-config.js"></script><script src="navpatch.js"></script></body>
+</html>
