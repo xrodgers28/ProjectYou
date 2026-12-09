@@ -1,4 +1,4 @@
-/* hony-card.js v1.1 (Dec 9, 2026): the Humans of New York book card for the Cue Cards board.
+/* hony-card.js v1.2 (Dec 9, 2026): the Humans of New York book card for the Cue Cards board.
    Tap the tile: the cover swings open like a book. Left page = the day's portrait (a cropped frame of the
    original Instagram post). Right page = the story (the same post's own text, cropped to the caption).
    Only links are stored (table hony_posts: code, ord, posted_on). Nothing from the post is copied.
@@ -11,10 +11,11 @@
   +'.hy-x{position:absolute;top:14px;right:16px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#1f2a44;font-size:24px;line-height:1;cursor:pointer;z-index:3}'
   +'.hy-fit{position:relative}'
   +'.hy-stage{position:absolute;left:0;top:0;width:750px;height:350px;transform-origin:top left;perspective:1800px;font-family:Arial,Helvetica,sans-serif;color:#1f2a44}'
-  +'.hy-book{position:absolute;inset:0;transition:transform .8s cubic-bezier(.4,.1,.2,1);transform:translateX(125px)}'
+  +'.hy-book{position:absolute;inset:0;transition:transform .8s cubic-bezier(.4,.1,.2,1);transform:translateX(0)}'
+  +'.hy-book.flip{transform:translateX(250px)}'
   +'.hy-book.open{transform:translateX(0)}'
   +'.hy-cover{position:absolute;left:250px;top:0;width:250px;height:350px;transform-origin:left center;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.4,.1,.2,1);z-index:5}'
-  +'.hy-book.open .hy-cover{transform:rotateY(-180deg)}'
+  +'.hy-book.flip .hy-cover,.hy-book.open .hy-cover{transform:rotateY(-180deg)}'
   +'.hy-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;overflow:hidden}'
   +'.hy-front{background:#fff;border:1px solid #c2c8d1;border-top:3px solid #b4533c;box-shadow:0 8px 22px rgba(31,42,68,.2);display:flex;flex-direction:column;align-items:center;text-align:center;padding:34px 12px 12px}'
   +'.hy-badge{width:48px;height:48px;border-radius:13px;background:#b4533c;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(31,42,68,.16)}'
@@ -28,7 +29,7 @@
   +'.hy-photo iframe{position:absolute;left:-50px;top:-54px;width:350px;height:760px;border:0;pointer-events:none;background:#fff}'
   +'.hy-lab{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 12px;background:linear-gradient(180deg,rgba(11,9,8,0),rgba(11,9,8,.9) 52%);color:#fff;text-align:left;z-index:2}'
   +'.hy-lab .hy-kick{color:#f2c9b9}.hy-lab .hy-h{font-size:10.5px;font-weight:800;color:#e9dccf;margin-top:3px}'
-  +'.hy-idx{position:absolute;left:250px;top:0;width:500px;height:350px;border-radius:16px;background:#fffef9;border:1px solid #c2c8d1;border-top:3px solid #b4533c;box-shadow:0 8px 22px rgba(31,42,68,.2);clip-path:inset(0 125px 0 0 round 16px);transition:clip-path .8s cubic-bezier(.4,.1,.2,1);z-index:1;display:flex;flex-direction:column}'
+  +'.hy-idx{position:absolute;left:250px;top:0;width:500px;height:350px;border-radius:16px;background:#fffef9;border:1px solid #c2c8d1;border-top:3px solid #b4533c;box-shadow:0 8px 22px rgba(31,42,68,.2);clip-path:inset(0 500px 0 0 round 16px);transition:clip-path .8s cubic-bezier(.4,.1,.2,1);z-index:1;display:flex;flex-direction:column}'
   +'.hy-book.open .hy-idx{clip-path:inset(0 0 0 0 round 16px)}'
   +'.hy-idxh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px 20px;border-bottom:1px solid #e9b9aa;flex:none}'
   +'.hy-chk{width:22px;height:22px;border-radius:50%;border:2px solid #d3d9e2;background:#fff;cursor:pointer;flex:none;transition:transform .12s}'
@@ -61,7 +62,7 @@
   function close(){
     if(!OPEN) return; var o=OPEN; OPEN=null;
     window.removeEventListener('message',o.onMsg); window.removeEventListener('resize',o.rs); document.removeEventListener('keydown',o.onKey);
-    o.book.classList.remove('open'); o.ov.classList.remove('on');
+    o.book.classList.remove('open'); o.book.classList.remove('flip'); o.ov.classList.remove('on');
     setTimeout(function(){ if(o.ov.parentNode) o.ov.parentNode.removeChild(o.ov); },700);
   }
 
@@ -80,8 +81,8 @@
     var cover=el('div','hy-cover');
     var front=el('div','hy-face hy-front','<div class="hy-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/></svg></div><div class="hy-kick" style="margin-top:14px">One person, one story</div><div class="hy-nm">Humans of New York</div><div class="hy-ds">One portrait a day and the story behind it, from the HONY feed.</div><div class="hy-play">Open ›</div>');
     var back=el('div','hy-face hy-back'); var photo=el('div','hy-photo'); back.appendChild(photo);
-    var lab=el('div','hy-lab','<div class="hy-kick">Humans of New York</div><div class="hy-h">Tap the photo to close</div>'); back.appendChild(lab);
-    back.onclick=close;
+    var lab=el('div','hy-lab','<div class="hy-kick">Humans of New York</div><div class="hy-h">Tap the photo to read the story</div>'); back.appendChild(lab);
+    back.onclick=function(e){ e.stopPropagation(); if(book.classList.contains('open')){ close(); } else { book.classList.add('open'); var h=lab.querySelector('.hy-h'); if(h) h.textContent='Tap the photo to close'; } };
     cover.appendChild(front); cover.appendChild(back);
     book.appendChild(idx); book.appendChild(cover); stage.appendChild(book); fit.appendChild(stage); ov.appendChild(fit); ov.appendChild(x);
     var hint=el('div','hy-hint','Turn your phone sideways for a bigger book'); ov.appendChild(hint);
@@ -98,7 +99,7 @@
     window.addEventListener('resize',scale);
 
     var state={ov:ov,book:book,onMsg:null,rs:scale,onKey:onKey}; OPEN=state;
-    requestAnimationFrame(function(){ ov.classList.add('on'); setTimeout(function(){ if(OPEN===state) book.classList.add('open'); },260); });
+    requestAnimationFrame(function(){ ov.classList.add('on'); setTimeout(function(){ if(OPEN===state) book.classList.add('flip'); },260); });
 
     loadRows(opts.supa).then(function(rows){
       if(OPEN!==state) return;
