@@ -1,4 +1,4 @@
-/* hony-card.js v1.0 (Dec 9, 2026): the Humans of New York book card for the Cue Cards board.
+/* hony-card.js v1.1 (Dec 9, 2026): the Humans of New York book card for the Cue Cards board.
    Tap the tile: the cover swings open like a book. Left page = the day's portrait (a cropped frame of the
    original Instagram post). Right page = the story (the same post's own text, cropped to the caption).
    Only links are stored (table hony_posts: code, ord, posted_on). Nothing from the post is copied.
@@ -116,7 +116,7 @@
         var d=e.data; try{ if(typeof d==='string') d=JSON.parse(d); }catch(er){ return; }
         if(!d||d.type!=='MEASURE'||!d.details||!d.details.height) return;
         shown=true; clearTimeout(giveUp);
-        var off=Math.max(0,d.details.height-34);   /* calibrated Dec 9, 2026: start just under the name line */
+        var off=Math.max(0,d.details.height-4);   /* calibrated live Dec 9, 2026: story starts just under the name and likes lines */
         var fc=el('iframe'); fc.src=base+'embed/captioned/'; fc.setAttribute('scrolling','no'); fc.title='Story'; fc.style.top=(-off)+'px';
         win.insertBefore(fc,msg); msg.style.display='none';
         if(fm.parentNode) fm.parentNode.removeChild(fm);
