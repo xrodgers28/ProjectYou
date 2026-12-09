@@ -1,3 +1,4 @@
+/* v1.7 (Dec 8, 2026, Scott): RULE brisk minutes include workouts, never extra. The 'Watch-counted brisk minutes (no workout started)' row is gone from the day list; a note says the brisk minutes include the walks and rides listed. */
 /* v1.6 (Dec 8, 2026, Scott): refresh button moved to the banner's upper right corner. */
 /* v1.5 (Dec 8, 2026, Scott): tiny refresh button under the Weekly exercise goal title; re-reads Apple Health and spins while it works. */
 /* v1.4 (Dec 5, 2026, Scott): week labels lighter grey and lighter weight, placed directly above the date; dates not bold. */
@@ -186,7 +187,7 @@ function shadeHTML(S,sel,view){
   return arow(K.ic,esc(w.name||K.name),clockET(w.start),'<b style="color:'+INK+'">'+hmTxt(w.minutes)+'</b>'+(w.mi>0?' &middot; '+mi(w.mi)+' &middot; '+(w.mi/(w.minutes/60)).toFixed(1)+' mph':''))}).join('');
  if(!rows)rows='<div class="sm" style="padding:12px 0">'+(sd.has?'No walks, rides or runs logged as workouts this day. Exercise minutes still count.':'No Apple Health data for this day yet.')+'</div>';
  var wsum=sd.w.reduce(function(a,w){return a+w.minutes},0), other=Math.round(sd.min-wsum);
- if(sd.has&&other>=1)rows+=arow('walk','Watch-counted brisk minutes','no workout started, estimated by Claude','<b style="color:'+INK+'">'+hmTxt(other)+'</b>');
+ if(sd.has&&sd.w.length&&sd.min>0)rows+='<div class="sm" style="padding:10px 0 2px">The '+hmTxt(sd.min)+' of brisk time above already includes these walks and rides. It is not on top of them.</div>';
  var slow=Math.round(wsum-sd.min);
  if(sd.has&&slow>=1&&sd.w.length)rows+='<div class="sm" style="padding:10px 0 2px">'+hmTxt(slow)+' of these walks was at an easy pace, so Apple does not count it in the exercise ring.</div>';
  var acts='<div class="acts"><div class="ah"><div><div style="font-size:15px;font-weight:800">Activities</div><div class="sm">'+DN[di]+', '+lab(sd.iso,true)+'</div></div><div class="num" style="font-size:12.5px;font-weight:700;text-align:right">'+hmTxt(sd.min)+' exercise<br><span style="font-weight:400;color:'+MUTED+'">'+comma(sd.steps)+' steps</span></div></div><div style="max-height:330px;overflow-y:auto;padding:4px 16px 8px">'+rows+'</div></div>';
