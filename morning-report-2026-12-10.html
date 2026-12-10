@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morning Report, Dec 10, 2026</title>
+<style>
+  :root{
+    --bg:#f4f1ea; --panel:#ffffff; --ink:#23262b; --soft:#5c636e; --faint:#8a929d;
+    --line:#e2ddd2; --chip:#ece5d7; --chipink:#6b6250;
+    --do:#3f6f8f; --tell:#c07f10; --did:#2f8f5b; --read:#6f7b8a; --kill:#a8724a;
+    --green:#2f8f5b; --amber:#c07f10; --red:#b84a3c;
+    --shadow:0 1px 3px rgba(0,0,0,.06), 0 6px 18px rgba(0,0,0,.04);
+  }
+  :root:not([data-theme="light"]){ }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#17191d; --panel:#21242a; --ink:#e9ebee; --soft:#aeb5bf; --faint:#7f8894;
+      --line:#2f343c; --chip:#2b2f36; --chipink:#c3b58f;
+      --do:#6fa8c9; --tell:#e0a63a; --did:#5bbd86; --read:#9aa6b4; --kill:#cf9a72;
+      --green:#5bbd86; --amber:#e0a63a; --red:#e07a6b;
+      --shadow:0 1px 3px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.3);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#17191d; --panel:#21242a; --ink:#e9ebee; --soft:#aeb5bf; --faint:#7f8894;
+    --line:#2f343c; --chip:#2b2f36; --chipink:#c3b58f;
+    --do:#6fa8c9; --tell:#e0a63a; --did:#5bbd86; --read:#9aa6b4; --kill:#cf9a72;
+    --green:#5bbd86; --amber:#e0a63a; --red:#e07a6b;
+    --shadow:0 1px 3px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.3);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:Arial, Helvetica, sans-serif; line-height:1.5;
+    padding:22px 16px 60px;
+  }
+  .wrap{max-width:760px; margin:0 auto}
+  .head{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:4px}
+  h1{font-size:25px; margin:0; letter-spacing:.2px}
+  .ver{font-size:12px; font-weight:bold; color:var(--chipink); background:var(--chip);
+    border:1px solid var(--line); border-radius:999px; padding:2px 9px}
+  .sub{color:var(--soft); font-size:14px; margin:2px 0 16px}
+  .atomic{font-size:13px; color:var(--soft); background:var(--chip); border:1px solid var(--line);
+    border-radius:10px; padding:10px 13px; margin:0 0 18px}
+  .atomic b{color:var(--ink)}
+
+  .key{background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:13px 15px; box-shadow:var(--shadow); margin-bottom:16px}
+  .key h2{font-size:13px; margin:0 0 9px; text-transform:uppercase; letter-spacing:.6px; color:var(--faint)}
+  .keyrow{display:flex; gap:8px; align-items:flex-start; font-size:13px; margin:5px 0; color:var(--soft)}
+  .kb{flex:none; font-weight:bold; color:#fff; border-radius:6px; padding:2px 8px; font-size:12px}
+
+  .transport{background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:13px 15px; box-shadow:var(--shadow); margin-bottom:22px; position:sticky; top:8px; z-index:20}
+  .transport h2{font-size:13px; margin:0 0 8px; text-transform:uppercase; letter-spacing:.6px; color:var(--faint)}
+  .transport .hint{font-size:12px; color:var(--faint); margin:0 0 8px}
+  textarea#out{width:100%; min-height:92px; resize:vertical; font-family:Arial, Helvetica, sans-serif;
+    font-size:13px; color:var(--ink); background:var(--bg); border:1px solid var(--line);
+    border-radius:8px; padding:9px 11px}
+  .copy{margin-top:8px; background:var(--do); color:#fff; border:none; border-radius:8px;
+    padding:8px 14px; font-size:13px; font-weight:bold; cursor:pointer}
+  .copy:active{opacity:.8}
+
+  .count{font-size:13px; color:var(--soft); margin:0 0 14px}
+  .count b{color:var(--ink)}
+
+  .row{background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--line);
+    border-radius:12px; padding:15px 16px; box-shadow:var(--shadow); margin-bottom:14px; transition:border-color .15s}
+  .row.settled{opacity:.62}
+  .row.settled .headline{text-decoration:line-through; text-decoration-color:var(--faint)}
+  .rtop{display:flex; gap:10px; align-items:flex-start}
+  .dot{flex:none; width:13px; height:13px; border-radius:50%; margin-top:5px}
+  .dot.green{background:var(--green)} .dot.amber{background:var(--amber)} .dot.red{background:var(--red)}
+  .headline{font-size:16px; font-weight:bold; margin:0}
+  .body{font-size:14px; color:var(--soft); margin:7px 0 0}
+  .next{font-size:13px; margin:9px 0 0}
+  .next .lab{font-weight:bold; color:var(--ink)}
+  .next .val{color:var(--soft)}
+  .tag{display:none; font-size:11px; font-weight:bold; text-transform:uppercase; letter-spacing:.5px;
+    margin-top:8px; color:var(--faint)}
+  .row.marked .tag{display:block}
+
+  .btns{display:flex; flex-wrap:wrap; gap:7px; margin:12px 0 0}
+  .btn{border:none; border-radius:7px; color:#fff; padding:8px 13px; font-size:13px; font-weight:bold;
+    cursor:pointer; font-family:Arial, Helvetica, sans-serif}
+  .btn:active{opacity:.82}
+  .btn.sel{outline:2px solid var(--ink); outline-offset:1px}
+  .b-do{background:var(--do)} .b-tell{background:var(--tell)} .b-did{background:var(--did)}
+  .b-read{background:var(--read)} .b-kill{background:var(--kill)}
+  .cmt{width:100%; margin-top:10px; font-family:Arial, Helvetica, sans-serif; font-size:13px;
+    color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 10px}
+
+  .tech{font-size:12px; color:var(--faint); border-top:1px solid var(--line); margin-top:26px; padding-top:14px}
+  .tech b{color:var(--soft)}
+  a{color:var(--do)}
+  @media (max-width:560px){ h1{font-size:22px} .transport{position:static} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <h1>Morning Report</h1>
+    <span class="ver">v1.0</span>
+  </div>
+  <div class="sub">Wednesday, Dec 10, 2026 &middot; 5:00am EST &middot; SER CoWork Operating System</div>
+
+  <div class="atomic">
+    <b>Atomic Habits nudge.</b> A habit only sticks when its cue stays obvious. Your overnight automation quietly stopped, and nothing flagged it for days. The fix is not more willpower, it is a visible cue: one daily check that the run clocked in, so a silent failure can never pass as success again.
+  </div>
+
+  <div class="key">
+    <h2>What each button means</h2>
+    <div class="keyrow"><span class="kb" style="background:var(--do)">Do this</span><span>Go build it, run it, ship it. This is an instruction, not an answer. The item stays open until the work is done.</span></div>
+    <div class="keyrow"><span class="kb" style="background:var(--tell)">Tell me more</span><span>You lean yes, but want the cost, risk or reasoning first. Put your question in the comment box. Stays open.</span></div>
+    <div class="keyrow"><span class="kb" style="background:var(--did)">I did it</span><span>You handled it yourself. The item closes.</span></div>
+    <div class="keyrow"><span class="kb" style="background:var(--read)">I read this</span><span>Just noting you saw it. Nothing is owed. The item closes.</span></div>
+    <div class="keyrow"><span class="kb" style="background:var(--kill)">Kill this task</span><span>Dead, and it never comes back as a question. The item closes.</span></div>
+  </div>
+
+  <div class="transport">
+    <h2>Your answers</h2>
+    <p class="hint">This box fills in as you tap. Select the text and paste it back into the chat. The copy button is a shortcut, not the only way, since copy can be blocked inside the panel.</p>
+    <textarea id="out" readonly placeholder="Tap a button on any item below and your choice shows up here."></textarea>
+    <button class="copy" onclick="copyOut()">Copy my answers</button>
+  </div>
+
+  <p class="count">Today: <b>5 items</b> want a decision from you, and <b>3</b> are just for your awareness. Nothing is on your calendar today. Tomorrow night you fly back to New York.</p>
+
+  <!-- rows injected -->
+  <div id="rows"></div>
+
+  <div class="tech">
+    <b>Proof and method (ignore unless curious).</b><br>
+    Data read live at 5:00am EST Dec 10, 2026 from the operating-system database and Google Calendar. Desktop was offline, so the project folder under SER FILES was unreachable and all project state came from the database, not the files. Overnight-run claim checked against the run-log table directly: newest row is Dec 4, 2026 (status failed), newest success Dec 1, 2026, and zero rows for the Dec 9 to Dec 10 window, with zero items queued at overnight status, so there was no run output to verify. Morning-report gap confirmed by the published pages list: newest before today was Dec 8, 2026. Security note is the database advisor flagging row-level security off on fn_backup_20261208, ic_daily_backup_20261208, nov8_fix_backup_20261208. Page published to the pages table at path morning-report-2026-12-10.html.
+  </div>
+
+</div>
+
+<script>
+// ---- data ----
+const items = [
+ {id:1, dot:"red",
+  headline:"Your overnight automation went quiet, and nothing told you",
+  body:"The Midnight Run has not actually run in about a week. The newest run on record is Dec 4, 2026 and it failed; the last clean run was Dec 1, 2026. Last night it never clocked in at all, and nothing was queued for it to do. Because the same engine builds this brief, yesterday had no morning report either (Dec 8 was the last before today).",
+  next:"Say the word and I will find out why the overnight job stopped firing, get it running again, and add a daily check that warns you the moment it goes silent."},
+
+ {id:2, dot:"amber",
+  headline:"TreadWell is waiting on you for two things",
+  body:"From the Dec 3 New York work, two items are still open. One needs your input: picking photos for four Manhattan activities in the Photo Picker (starting from each organization's own site, no children's faces). The other is done and ready to read: the research on second options for the empty Manhattan categories. Soft launch is still aimed at Jan 31, 2027.",
+  next:"Open the Photo Picker to approve the four, and tap Do this if you want me to walk you through the second-option research first."},
+
+ {id:3, dot:"amber",
+  headline:"149 scan items are stacked up for keep or discard",
+  body:"Your community and AI scan has 39 AI-tool cards from the last few days plus 110 brain-food and community items (Worth Knowing, Fun Facts and the like) sitting unsorted. Nothing new landed last night because the run was down, so this is backlog, not a fresh drop. Today's AI deck does have eight cards ready, including two new tools, Tool.Video and Songscription AI.",
+  next:"Do a quick keep-or-discard pass when you have five minutes, or tap Do this and I will pre-sort the obvious ones and leave only the close calls for you."},
+
+ {id:4, dot:"amber",
+  headline:"A security setting is open on three old backup tables",
+  body:"Three leftover backup tables from Dec 8 have their row-level security turned off. In plain terms, anyone who had your site's public key could read those three tables. They are only old backups, not your live data, so this is low risk, but it is worth closing. The database itself flagged it this morning.",
+  next:"Tap Do this and I will lock the three tables down, or Kill this task if you would rather leave the backups open on purpose."},
+
+ {id:5, dot:"amber",
+  headline:"This morning job still lists projects you do not have",
+  body:"The brief's own instructions tell me to report on CrushingIt, Clever Phrases, AI Intelligence and a 2026 Calendar as separate projects. Your live project list is only three: Project YOU, TreadWell and Elevator Pitch. Clever Phrases and AI Intelligence are features inside Project YOU, and the 2026 Calendar is just another name for it, so the job is chasing projects that are not real.",
+  next:"Tap Do this and I will rewrite the morning job so it reports on your three real projects and stops looking for the others."},
+
+ {id:6, dot:"green",
+  headline:"Projects at a glance",
+  body:"Project YOU is the busy one: a large open list across the operating system, nothing on fire, mostly steady upkeep and the paused overnight queue above. TreadWell is covered two items up (Jan 31 soft launch). Elevator Pitch is quiet right now with nothing open. I could not open your project folders because the desktop was offline, so this is from the database only.",
+  next:"Nothing. This is your map for the morning."},
+
+ {id:7, dot:"green",
+  headline:"Your Claude weekly usage cannot be read from here",
+  body:"The morning job has no way to see your plan's weekly usage meter from inside this run, so I cannot give you a number this morning. You can check it in the Claude app under your account. If you want, I can look into whether there is a reliable way to surface it in future briefs.",
+  next:"Nothing, unless you want me to investigate a way to show it."},
+
+ {id:8, dot:"green",
+  headline:"Your inbox is almost all automated today",
+  body:"81 unread messages came in over the last two days, and nearly every one is a receipt, statement, newsletter or promotion, nothing that needs your reply. Two are family threads where you are only copied, not the person being asked: a note about a hearing, and a message about finding an appointment time. Neither is waiting on you.",
+  next:"Nothing is owed by you. Flag any you want me to handle."}
+];
+
+// ---- render ----
+const rowsEl = document.getElementById('rows');
+const state = {}; // id -> {choice, comment}
+
+function esc(s){return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+
+items.forEach(it=>{
+  state[it.id] = {choice:null, comment:''};
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.id = 'row'+it.id;
+  row.innerHTML = `
+    <div class="rtop">
+      <span class="dot ${it.dot}"></span>
+      <div style="flex:1">
+        <p class="headline">${esc(it.headline)}</p>
+        <p class="body">${esc(it.body)}</p>
+        <p class="next"><span class="lab">What you do next:</span> <span class="val">${esc(it.next)}</span></p>
+        <p class="tag" id="tag${it.id}"></p>
+      </div>
+    </div>
+    <div class="btns">
+      <button class="btn b-do"   onclick="pick(${it.id},'Do this',false)">Do this</button>
+      <button class="btn b-tell" onclick="pick(${it.id},'Tell me more',false)">Tell me more</button>
+      <button class="btn b-did"  onclick="pick(${it.id},'I did it',true)">I did it</button>
+      <button class="btn b-read" onclick="pick(${it.id},'I read this',true)">I read this</button>
+      <button class="btn b-kill" onclick="pick(${it.id},'Kill this task',true)">Kill this task</button>
+    </div>
+    <input class="cmt" id="cmt${it.id}" placeholder="Add a comment (optional). For Tell me more, put your question here." oninput="setComment(${it.id}, this.value)">
+  `;
+  rowsEl.appendChild(row);
+});
+
+const COLOR = {'Do this':'var(--do)','Tell me more':'var(--tell)','I did it':'var(--did)','I read this':'var(--read)','Kill this task':'var(--kill)'};
+
+function pick(id, choice, settles){
+  state[id].choice = choice;
+  const row = document.getElementById('row'+id);
+  row.style.borderLeftColor = COLOR[choice];
+  row.classList.add('marked');
+  row.classList.toggle('settled', !!settles); // Do this / Tell me more never settle
+  // button selection highlight
+  row.querySelectorAll('.btn').forEach(b=>b.classList.toggle('sel', b.textContent===choice));
+  const tag = document.getElementById('tag'+id);
+  tag.textContent = settles ? ('Closed: '+choice) : (choice+' (still open, work owed)');
+  if(choice==='Tell me more'){ document.getElementById('cmt'+id).focus(); }
+  compile();
+}
+function setComment(id, v){ state[id].comment = v; compile(); }
+
+function compile(){
+  const lines = [];
+  lines.push('Morning Report answers, Dec 10, 2026');
+  lines.push('');
+  items.forEach(it=>{
+    const s = state[it.id];
+    if(!s.choice && !s.comment) return;
+    let line = it.id + '. ' + it.headline;
+    if(s.choice) line += '  ->  ' + s.choice.toUpperCase();
+    lines.push(line);
+    if(s.comment) lines.push('   note: ' + s.comment);
+  });
+  if(lines.length===2){ lines.push('(no taps yet)'); }
+  document.getElementById('out').value = lines.join('\n');
+}
+
+function copyOut(){
+  const t = document.getElementById('out');
+  t.removeAttribute('readonly'); t.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  try{ if(navigator.clipboard) navigator.clipboard.writeText(t.value); }catch(e){}
+  t.setAttribute('readonly','');
+  const b = document.querySelector('.copy'); const old=b.textContent;
+  b.textContent='Copied, check it pasted'; setTimeout(()=>b.textContent=old,1800);
+}
+compile();
+</script>
+<script src="nav-config.js"></script><script src="navpatch.js"></script></body>
+</html>
