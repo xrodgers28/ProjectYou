@@ -1,4 +1,4 @@
-/* hony-card.js v1.2 (Dec 9, 2026): the Humans of New York book card for the Cue Cards board.
+/* hony-card.js v1.4 (Dec 9, 2026): the Humans of New York book card for the Cue Cards board.
    Tap the tile: the cover swings open like a book. Left page = the day's portrait (a cropped frame of the
    original Instagram post). Right page = the story (the same post's own text, cropped to the caption).
    Only links are stored (table hony_posts: code, ord, posted_on). Nothing from the post is copied.
@@ -41,6 +41,8 @@
   +'.hy-fade{position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(180deg,rgba(255,254,249,0),#fffef9 85%);pointer-events:none}'
   +'.hy-foot{flex:none;display:flex;justify-content:space-between;align-items:center;padding:6px 20px 12px}'
   +'.hy-foot a{font-size:12.5px;font-weight:800;color:#b4533c;text-decoration:none;white-space:nowrap}'
+  +'.hy-more{border:0;background:#b4533c;color:#fff;font:800 12px Arial,sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}'
+  +'.hy-more:hover{background:#9a4330}'
   +'.hy-foot span{font-size:10.5px;font-weight:800;color:#9aa6b4;white-space:nowrap}'
   +'.hy-msg{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:13px;color:#5b6472;padding:0 30px}'
   +'.hy-hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#fff;font:700 12px Arial,sans-serif;display:none}'
@@ -55,13 +57,13 @@
     return supa.from('hony_posts').select('code,ord').order('ord',{ascending:true}).then(function(r){ ROWS=(r&&r.data)||[]; return ROWS; });
   }
   function dayNumber(day){ var p=String(day).split('-'); return Math.floor(Date.UTC(+p[0],+p[1]-1,+p[2])/86400000); }
-  function pick(rows,day){ if(!rows.length) return null; return rows[((dayNumber(day)%rows.length)+rows.length)%rows.length]; }
+  function pick(rows,day,shift){ if(!rows.length) return null; return rows[((dayNumber(day)+(shift||0))%rows.length+rows.length)%rows.length]; }
   function el(tag,cls,html){ var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; }
 
   var OPEN=null;
   function close(){
     if(!OPEN) return; var o=OPEN; OPEN=null;
-    window.removeEventListener('message',o.onMsg); window.removeEventListener('resize',o.rs); document.removeEventListener('keydown',o.onKey);
+    if(o.onMsg) window.removeEventListener('message',o.onMsg); window.removeEventListener('resize',o.rs); document.removeEventListener('keydown',o.onKey);
     o.book.classList.remove('open'); o.book.classList.remove('flip'); o.ov.classList.remove('on');
     setTimeout(function(){ if(o.ov.parentNode) o.ov.parentNode.removeChild(o.ov); },700);
   }
@@ -73,24 +75,26 @@
     var x=el('button','hy-x','&times;'); x.setAttribute('aria-label','Close'); x.onclick=close;
     /* right page: the story */
     var idx=el('div','hy-idx');
-    var head=el('div','hy-idxh','<span class="hy-kick">Humans of New York</span>'); var chk=el('span','hy-chk'); chk.setAttribute('role','button'); chk.title='Tick when you have read it'; head.appendChild(chk);
+    var kick=el('span','hy-kick','Humans of New York'); var head=el('div','hy-idxh'); head.appendChild(kick); var chk=el('span','hy-chk'); chk.setAttribute('role','button'); chk.title='Tick when you have read it'; head.appendChild(chk);
     var win=el('div','hy-win'); var msg=el('div','hy-msg','Loading today’s story…'); win.appendChild(msg); win.appendChild(el('div','hy-fade'));
-    var foot=el('div','hy-foot'); var link=el('a',null,'Open on Instagram ›'); link.target='_blank'; link.rel='noopener'; link.href='https://www.instagram.com/humansofny/'; foot.appendChild(link); foot.appendChild(el('span',null,'Tap the photo to close'));
+    var foot=el('div','hy-foot'); var link=el('a',null,'Open on Instagram ›'); link.target='_blank'; link.rel='noopener'; link.href='https://www.instagram.com/humansofny/'; foot.appendChild(link); var more=el('button','hy-more','Another story \u203A'); more.type='button'; foot.appendChild(more);
     idx.appendChild(head); idx.appendChild(win); idx.appendChild(foot);
     /* cover: front = the tile, back = the photo page */
     var cover=el('div','hy-cover');
     var front=el('div','hy-face hy-front','<div class="hy-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/></svg></div><div class="hy-kick" style="margin-top:14px">One person, one story</div><div class="hy-nm">Humans of New York</div><div class="hy-ds">One portrait a day and the story behind it, from the HONY feed.</div><div class="hy-play">Open ›</div>');
     var back=el('div','hy-face hy-back'); var photo=el('div','hy-photo'); back.appendChild(photo);
     var lab=el('div','hy-lab','<div class="hy-kick">Humans of New York</div><div class="hy-h">Tap the photo to read the story</div>'); back.appendChild(lab);
-    back.onclick=function(e){ e.stopPropagation(); if(book.classList.contains('open')){ close(); } else { book.classList.add('open'); var h=lab.querySelector('.hy-h'); if(h) h.textContent='Tap the photo to close'; } };
+    back.onclick=function(e){ e.stopPropagation(); if(book.classList.contains('open')){ markRead(); close(); } else { book.classList.add('open'); var h=lab.querySelector('.hy-h'); if(h) h.textContent='Tap the photo to close'; } };
     cover.appendChild(front); cover.appendChild(back);
     book.appendChild(idx); book.appendChild(cover); stage.appendChild(book); fit.appendChild(stage); ov.appendChild(fit); ov.appendChild(x);
     var hint=el('div','hy-hint','Turn your phone sideways for a bigger book'); ov.appendChild(hint);
     ov.addEventListener('click',function(e){ if(e.target===ov||e.target===fit) close(); });
+    idx.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('.hy-chk')) return; if(e.target.tagName==='A') { markRead(); return; } markRead(); close(); });
     document.body.appendChild(ov);
 
     function scale(){ var k=Math.min(1,(window.innerWidth-16)/750,(window.innerHeight-70)/350); stage.style.transform='scale('+k+')'; fit.style.width=(750*k)+'px'; fit.style.height=(350*k)+'px'; hint.style.display=(window.innerWidth<560&&window.innerHeight>window.innerWidth)?'block':'none'; }
     scale();
+    function markRead(){ var d=false; try{d=!!opts.getDone();}catch(e){} if(!d){ try{ opts.onTick&&opts.onTick(); }catch(er){} } }
     function paintDone(){ var d=false; try{d=!!opts.getDone();}catch(e){} chk.classList.toggle('done',d); idx.classList.toggle('done',d); }
     paintDone();
     chk.onclick=function(e){ e.stopPropagation(); try{ opts.onTick&&opts.onTick(); }catch(er){} var n=0,t=setInterval(function(){ paintDone(); if(++n>12)clearInterval(t); },350); };
@@ -101,17 +105,24 @@
     var state={ov:ov,book:book,onMsg:null,rs:scale,onKey:onKey}; OPEN=state;
     requestAnimationFrame(function(){ ov.classList.add('on'); setTimeout(function(){ if(OPEN===state) book.classList.add('flip'); },260); });
 
-    loadRows(opts.supa).then(function(rows){
+    var shift=0, ROW=null;
+    function showStory(rows){
       if(OPEN!==state) return;
-      var row=pick(rows,day);
+      var row=pick(rows,day,shift);
       if(!row){ msg.textContent='No stories saved yet.'; return; }
       var base='https://www.instagram.com/p/'+row.code+'/';
       link.href=base;
-      /* photo page: the post’s own frame, cropped to the picture */
+      kick.textContent=shift?('Humans of New York \u00B7 story '+(shift+1)):'Humans of New York';
+      /* clear the previous story */
+      photo.innerHTML=''; var old=win.querySelector('iframe'); if(old) win.removeChild(old);
+      if(state.fm&&state.fm.parentNode) state.fm.parentNode.removeChild(state.fm);
+      if(state.onMsg) window.removeEventListener('message',state.onMsg);
+      msg.style.display=''; msg.textContent='Loading the story\u2026';
+      /* photo page: the post\u2019s own frame, cropped to the picture */
       var fp=el('iframe'); fp.src=base+'embed/'; fp.setAttribute('scrolling','no'); fp.setAttribute('loading','eager'); fp.title='Photo'; photo.appendChild(fp);
       /* measuring frame: its height tells us where the story starts in the captioned frame */
-      var fm=el('iframe'); fm.src=base+'embed/'; fm.style.cssText='position:absolute;left:-9999px;top:0;width:500px;height:900px;border:0;visibility:hidden'; fm.setAttribute('aria-hidden','true'); ov.appendChild(fm);
-      var shown=false, giveUp=setTimeout(function(){ if(!shown) msg.innerHTML='The story would not load here.<br>Tap “Open on Instagram” to read it.'; },9000);
+      var fm=el('iframe'); fm.src=base+'embed/'; fm.style.cssText='position:absolute;left:-9999px;top:0;width:500px;height:900px;border:0;visibility:hidden'; fm.setAttribute('aria-hidden','true'); ov.appendChild(fm); state.fm=fm;
+      var shown=false, giveUp=setTimeout(function(){ if(!shown) msg.innerHTML='The story would not load here.<br>Tap \u201COpen on Instagram\u201D to read it.'; },9000);
       state.onMsg=function(e){
         if(shown||!fm.contentWindow||e.source!==fm.contentWindow) return;
         var d=e.data; try{ if(typeof d==='string') d=JSON.parse(d); }catch(er){ return; }
@@ -123,7 +134,9 @@
         if(fm.parentNode) fm.parentNode.removeChild(fm);
       };
       window.addEventListener('message',state.onMsg);
-    }).catch(function(){ msg.textContent='Could not load today’s story.'; });
+    }
+    more.onclick=function(e){ e.stopPropagation(); markRead(); paintDone(); shift++; if(ROW) showStory(ROW); };
+    loadRows(opts.supa).then(function(rows){ ROW=rows; showStory(rows); }).catch(function(){ msg.textContent='Could not load today\u2019s story.'; });
   }
   window.HONY={open:open,close:close,_pick:pick,_day:dayNumber};
 })();
