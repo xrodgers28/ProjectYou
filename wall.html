@@ -622,6 +622,7 @@
   .w2t:not(.done):not(:hover):not(:focus-within) .w2cap small{opacity:0}
   .w2t.opened{opacity:.42;filter:grayscale(.8);transition:opacity .25s ease,filter .25s ease}
 
+  /* v2.45 (Dec 11, 2026): the Daily door picture and the three Today's idea samples now open full screen like every other tile. */
   /* v2.44 (Dec 11, 2026): full screen shows the real picture, not the small tile copy, and every picture fills the screen. Design Boom, Dezeen, Cool Hunting, Ignant, FlowingData, Atlas Obscura, Creative Boom, Feature Shoot and Kuriositas fixed. */
   /* v2.43 (Dec 8, 2026): every picture you open goes quiet for the day, on every device; a tile goes quiet once all its pictures have been seen. Pointing at it brings it back. */
   .zo.seen img,.spcell.seen .spart img{opacity:.3;filter:grayscale(.8);transition:opacity .25s ease,filter .25s ease}
@@ -807,7 +808,7 @@
   <div class="head">
     <div>
       <div class="kick">External inspiration only</div>
-      <h1>Sparkboard <span class="ver">v2.44</span></h1>
+      <h1>Sparkboard <span class="ver">v2.45</span></h1>
       <div class="sub" id="sub">Loading this morning</div>
       <div class="daystep" id="daystep" hidden>
         <button class="daybtn" type="button" id="dayback" aria-label="Back a day">&#8249;</button>
@@ -1290,7 +1291,7 @@ function fillTray(n){
   } else if(b==="door"){
     g.items.forEach(function(it){
       h+='<div class="w2read w2door"><div class="hero">'+starBtn(it)+
-         '<a href="'+esc(it.link)+'" target="_blank" rel="noopener noreferrer" aria-label="Open '+esc(it.title)+'"><img src="'+esc(it.img)+'" alt="" decoding="async"></a></div>'+
+         zo(it,'<img src="'+esc(it.img)+'" alt="" decoding="async">')+'</div>'+
          '<div class="tx"><span class="k">'+esc(it.source)+'</span><h3>'+esc(it.title)+'</h3>'+(it.blurb?'<p>'+esc(it.blurb)+'</p>':'')+
          '<div class="acts"><a class="w2btn pri" href="'+esc(it.link)+'" target="_blank" rel="noopener noreferrer">Open it</a>'+
          '<button class="w2btn" type="button" data-w2swap="'+esc(g.key)+'">Swap it</button>'+
@@ -1919,8 +1920,8 @@ function ideaPaint(){
     st.insertBefore(row,st.firstChild);
   }
   var d=document.createElement("div"); d.className="w2idea"; d.id="ideaDoor";
-  var smp=(IDEA.samples||[]).map(function(x){
-    return '<a href="'+esc(x.link)+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(x.img)+'" alt="" loading="lazy"><span>'+esc(x.t)+'</span></a>';
+  var smp=(IDEA.samples||[]).map(function(x,i){
+    return '<a href="'+esc(x.link)+'" data-isamp="'+i+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(x.img)+'" alt="" loading="lazy"><span>'+esc(x.t)+'</span></a>';
   }).join("");
   d.innerHTML='<button class="ibtn" type="button" data-idea="open"><span style="font-size:22px">\u{1F4A1}</span><span><b>Today\u2019s idea: '+esc(IDEA.name)+'</b><small>Tap to see three samples</small></span></button>'+
     '<div class="ipanel" hidden><div>'+esc(IDEA.pitch)+'</div>'+(IDEA.why?'<div class="inote">'+esc(IDEA.why)+'</div>':'')+
@@ -2025,7 +2026,7 @@ function vPaint(){
   document.getElementById("vopen").href=it.link||"#";
   /* v2.35: Pinterest pictures open here on black with the arrows. Save goes to Pinterest's own board picker; the star is hidden for them. */
   var vsv=document.getElementById("vsave"), vkp=document.getElementById("vkeep");
-  vsv.hidden=!it.pin; vkp.style.display=it.pin?"none":"";
+  vsv.hidden=!it.pin; vkp.style.display=(it.pin||it.nostar)?"none":"";
   document.getElementById("vopen").hidden=false;
   document.getElementById("vopen").textContent=it.pin?"Open on Pinterest":"Open the original";
   if(it.pin){
@@ -2168,14 +2169,14 @@ document.getElementById("vclose").onclick=vClose;
 document.getElementById("vcap").onclick=function(){ this.classList.toggle("open"); };
 document.getElementById("vprev").onclick=function(){ vGo(-1); };
 document.getElementById("vnext").onclick=function(){ vGo(1); };
-document.getElementById("vkeep").onclick=function(){ if(VORDER[VIEW]&&!VORDER[VIEW].pin) toggle(VORDER[VIEW]); };
+document.getElementById("vkeep").onclick=function(){ if(VORDER[VIEW]&&!VORDER[VIEW].pin&&!VORDER[VIEW].nostar) toggle(VORDER[VIEW]); };
 
 document.addEventListener("keydown",function(e){
   if(VIEW<0) return;
   if(e.key==="ArrowRight"){ e.preventDefault(); vGo(1); }
   else if(e.key==="ArrowLeft"){ e.preventDefault(); vGo(-1); }
   else if(e.key==="Escape"){ e.preventDefault(); vClose(); }
-  else if(e.key==="s"||e.key==="S"){ e.preventDefault(); if(VORDER[VIEW]&&!VORDER[VIEW].pin) toggle(VORDER[VIEW]); }
+  else if(e.key==="s"||e.key==="S"){ e.preventDefault(); if(VORDER[VIEW]&&!VORDER[VIEW].pin&&!VORDER[VIEW].nostar) toggle(VORDER[VIEW]); }
 });
 
 (function(){
@@ -3007,6 +3008,14 @@ function sparkMarkOpened(pid){
   }
 }
 document.addEventListener("click",function(e){
+  var isa=e.target.closest?e.target.closest("[data-isamp]"):null;
+  if(isa&&IDEA&&IDEA.samples){
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+    e.preventDefault();
+    var il=IDEA.samples.map(function(x){ return {item_id:0,title:x.t,img:x.img,link:x.link,source:IDEA.name,saved:false,nostar:true}; });
+    vOpenList(il,+isa.getAttribute("data-isamp")||0);
+    return;
+  }
   var pa=e.target.closest?e.target.closest("[data-sp] .spart"):null;
   if(pa&&SPARKS){
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
