@@ -1,4 +1,5 @@
-/* components-data.js v1.24, Nov 29, 2026
+/* components-data.js v1.25, Dec 12, 2026
+   v1.25: the old Antigua trip site was deleted (found Dec 12, 2026). Itinerary Planner is being rebuilt: Itinerary is live again (PLN link), the other pages are marked to rebuild. Photo Picker v2.1 can now save picks for everyone and is used by the trip planner.
    v1.24: added Start a trip (the new-trip wizard).
    v1.23: the outer frame (index.html) is now a shell: one shared file plus index-settings-antigua.js per trip, with a blank index-settings-newtrip.js. Activities and Trip Calendar move to live. Blank New Trip settings exist for every page.
    v1.22: Trip Calendar corrected to baked (the live tab runs the copy inside the frame); blank New Trip settings files now exist for every page.
@@ -12,7 +13,8 @@
    img:'shot' = a screenshot kept in components-thumbs.json under the same id (retaken nightly); svg: a drawn picture used when there is no screenshot. */
 (function(){
 var TW='https://claude.ai/artifact/EhPkzn9RfYKRnNE4fzaCFx';           // TreadWell component library (live artifact)
-var ANT='https://claude.ai/artifact/VvLHvzV5q7brFDDhVdEtTc';          // Antigua Dec 2026 family trip site (live artifact)
+var ANT='https://claude.ai/artifact/VvLHvzV5q7brFDDhVdEtTc';          // OLD Antigua Dec 2026 trip site: DELETED (found Dec 12, 2026), this link no longer works
+var PLN='https://claude.ai/artifact/11H9PuCC698wVHRFNKziFY';          // Rebuilt Antigua trip planner (Dec 12, 2026), page 1 Itinerary
 var C='#2f8f7a',B='#3f6f8f',P='#a04a6a';
 function S(bg,fg,inner){return '<svg viewBox="0 0 560 350" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="560" height="350" fill="'+bg+'"/>'+inner+'</svg>';}
 function rows(fg,n,x,y,w,gap,h){var s='';for(var i=0;i<n;i++){s+='<rect x="'+x+'" y="'+(y+i*gap)+'" width="'+(w-(i%3)*38)+'" height="'+h+'" rx="'+(h/2)+'" fill="'+fg+'" opacity="'+(0.35+i*0.1)+'"/>';}return s;}
@@ -50,10 +52,10 @@ window.COMPONENTS=[
   files:'TreadWell-Vendor-Outreach-Template-v2.3 + settings per place',
   newplace:'Copy the settings file, change the organizations, dates, asks and map. Needs Gmail connected.'},
  {id:'photos',type:'component',group:'TreadWell',name:'Photo Picker',kick:'Pick the pictures',
-  what:'Use this to review a WHOLE SET of listings (to swap a single picture on a page, use Photo Selector). One hero plus extras, pan and zoom, remove, add your own, credits. The crop frame always equals the member card photo shape.',
-  status:'live',ver:'v2.0',date:'Nov 24, 2026',img:'shot',link:TW,
-  used:[["Martha's Vineyard",'done'],['Antigua','uses Photo Selector instead (different job)'],['Boston','live, 0 real photos yet']],
-  files:'TreadWell-Photo-Picker-Template-v2.0 (script and look file) + settings per place',
+  what:'Use this to review a WHOLE SET of listings (to swap a single picture on a page, use Photo Selector). One hero plus extras, pan and zoom, remove, add your own, credits. The crop frame always equals the card photo shape. v2.1 (Dec 12, 2026): a page can save picks for everyone instead of only in this browser; pasted photos are saved for Claude too. Without that setting it works exactly as v2.0.',
+  status:'live',ver:'v2.1',date:'Dec 12, 2026',img:'shot',link:TW,
+  used:[['Antigua trip planner (photo picks)','live, v2.1, saves for everyone'],["Martha's Vineyard",'done, still on v2.0'],['TreadWell Antigua','uses Photo Selector instead (different job)'],['Boston','live, 0 real photos yet']],
+  files:'photo-picker.js v2.1 + photo-picker.css (shared) + photo-picker-settings-<place>.js per place. Master copy: Project YOU folder, _backups-2026-12-12-itinerary-mock',
   newplace:'Add one small settings file listing the activities and photo search words.'},
  {id:'backroom',type:'component',group:'TreadWell',name:'Back Room frame',kick:'Header and tabs',
   what:'The header, tab bar and tab order of every Back Room. Change a title or move a tab once, here, and it applies to every place.',
@@ -91,38 +93,38 @@ window.COMPONENTS=[
 
  {id:'planner',type:'template',group:'Family Planning',name:'Itinerary Planner',kick:'The whole trip site',
   what:'The whole multi-page trip planner, built first for Antigua Dec 2026: itinerary, calendar, stay, activities, restaurants, map, inspo, sources and settings. Meant to be copied for any new trip. The pages listed inside are each one shell of it.',
-  status:'design',ver:'v0.1 registered',date:'Nov 29, 2026',img:'',svg:svg.planner,link:ANT,
-  used:[['Antigua Dec 2026','live']],
-  files:'Antigua Dec 2026 artifact. Shared today: itinerary.html, photo-selector.js, color-pane-template.js. Per-place settings today: itinerary-settings-antigua.js, photo-selector-settings-*.js, calpane-settings-antigua.js, color-pane-settings-antigua.js.',
+  status:'design',ver:'v0.2 rebuilding',date:'Dec 12, 2026',img:'',svg:svg.planner,link:PLN,
+  used:[['Antigua Dec 2026','rebuilding: the old site was deleted Dec 12, 2026. Itinerary is live again; the other pages are being rebuilt']],
+  files:'Rebuilt planner artifact (Dec 12, 2026): index.html (Itinerary) + itinerary-settings-antigua.js, photos.html + Photo Picker v2.1 + photo-picker-settings-antigua.js. Before the deletion it held: itinerary.html, photo-selector.js, color-pane-template.js. Per-place settings today: itinerary-settings-antigua.js, photo-selector-settings-*.js, calpane-settings-antigua.js, color-pane-settings-antigua.js.',
   newplace:'Not one-step yet. Each page inside still has Antigua words and data baked in. The plan is to convert them one page at a time, each checked against the live Antigua site.'},
  {id:'pl-wizard',parent:'planner',type:'template',group:'Family Planning',name:'Start a trip',kick:'New trip wizard',
   what:'Five short screens (where and when, stay, flights and car, interests, done) that save a new trip to the trips table. A trip page is then built from the saved answers: the shared pages plus one filled settings file per trip. Round A: typed boxes and a built page; suggestions and paste-in bookings come in Round B.',status:'live',files:'new-trip.html (Start a trip artifact) + trips table (planner, wizard_answers columns) + build.js',plug:'',link:'https://claude.ai/artifact/Tr49tU3Xyunmcvsq4Yi2wP'},
  {id:'pl-itin',parent:'planner',type:'template',group:'Family Planning',name:'Itinerary',kick:'Trip timeline',
-  what:'Flights, stay and car as dashboard cards and a vertical timeline with a picture on every event. A new trip copies the settings file and changes only its contents.',status:'live',files:'itinerary.html (shared) + itinerary-settings-antigua.js (one per trip)',plug:'Photo Selector',link:ANT},
+  what:'Rebuilt Dec 12, 2026 (v2.2). Flights, stay and car as cards, then a day-by-day timeline marked Booked, Planned, Idea or Check, with your own photos on dinners and the stay. Tick Calendar on any item to send it to the Trip Calendar; ticks save for everyone. Pick photos opens the Photo Picker. A new trip copies the settings file and changes only its contents.',status:'live',files:'index.html (shared) + itinerary-settings-antigua.js (one per trip) + photos.html with photo-picker-settings-antigua.js',plug:'Photo Picker',link:PLN},
  {id:'pl-cal',parent:'planner',type:'template',group:'Family Planning',name:'Trip Calendar',kick:'Day-by-day calendar',
-  what:'Drag activities and bookings onto the days, with layers and undo. Runs inside the frame and reads its days, hours, notes and planner list from the trip settings file. (calendar.html is an older unused copy.)',status:'live',files:'index.html (shared frame) + index-settings-antigua.js (one per trip)',plug:'Calendar edit pane',link:ANT},
+  what:'LOST Dec 12, 2026 with the old Antigua site; to rebuild. Was: Drag activities and bookings onto the days, with layers and undo. Runs inside the frame and reads its days, hours, notes and planner list from the trip settings file. (calendar.html is an older unused copy.)',status:'tobuild',files:'index.html (shared frame) + index-settings-antigua.js (one per trip)',plug:'Calendar edit pane',link:''},
  {id:'pl-stay',parent:'planner',type:'template',group:'Family Planning',name:'Accommodation',kick:'Where you stay',
-  what:'The stay, rooms, photos and details. A true template: the shared page holds layout and code, one settings file per trip holds the stay, photos, sleeping plans, nearby places and map.',status:'live',files:'accommodation.html + accommodation-settings-antigua.js (one per trip)',plug:'',link:ANT},
+  what:'LOST Dec 12, 2026 with the old Antigua site; to rebuild. Was: The stay, rooms, photos and details. A true template: the shared page holds layout and code, one settings file per trip holds the stay, photos, sleeping plans, nearby places and map.',status:'tobuild',files:'accommodation.html + accommodation-settings-antigua.js (one per trip)',plug:'',link:''},
  {id:'pl-act',parent:'planner',type:'template',group:'Family Planning',name:'Activities',kick:'Things to do',
-  what:'The activity list with photos, cost and details. The host page index.html is the outer frame: titles, hero, notes, activity data and Trip Calendar all come from one settings file per trip, so a new trip copies index-settings-newtrip.js and fills it in.',status:'live',files:'index.html (shared frame) + index-settings-antigua.js (one per trip)',plug:'Photo Selector',link:ANT},
+  what:'LOST Dec 12, 2026 with the old Antigua site; to rebuild. Was: The activity list with photos, cost and details. The host page index.html is the outer frame: titles, hero, notes, activity data and Trip Calendar all come from one settings file per trip, so a new trip copies index-settings-newtrip.js and fills it in.',status:'tobuild',files:'index.html (shared frame) + index-settings-antigua.js (one per trip)',plug:'Photo Selector',link:''},
  {id:'pl-hike',parent:'planner',type:'template',group:'Family Planning',name:'Hike Research',kick:'Trails',
-  what:'Trail cards with AllTrails ratings and photos. Trails, wording and storage names live in one settings file per trip.',status:'live',files:'hikes.html + hikes-settings-antigua.js (one per trip)',plug:'',link:ANT},
+  what:'LOST Dec 12, 2026 with the old Antigua site; to rebuild. Was: Trail cards with AllTrails ratings and photos. Trails, wording and storage names live in one settings file per trip.',status:'tobuild',files:'hikes.html + hikes-settings-antigua.js (one per trip)',plug:'',link:''},
  {id:'pl-photos',parent:'planner',type:'template',group:'Family Planning',name:'Photos',kick:'Picture library',
-  what:'All trip pictures in one place. Photo list, credits and the activities that need a photo live in settings files per trip.',status:'live',files:'photos.html + photos-settings-antigua.js + photolib.js (shared) + photolib-settings-antigua.js (one per trip)',plug:'',link:ANT},
+  what:'LOST Dec 12, 2026 with the old Antigua site; to rebuild. Was: All trip pictures in one place. Photo list, credits and the activities that need a photo live in settings files per trip.',status:'tobuild',files:'photos.html + photos-settings-antigua.js + photolib.js (shared) + photolib-settings-antigua.js (one per trip)',plug:'',link:''},
  {id:'pl-short',parent:'planner',type:'template',group:'Family Planning',name:'Restaurant Shortlist',kick:'Where to eat',
-  what:'Shortlisted restaurants with notes and photos. A true template: the shared page holds the layout and code, and one settings file per trip holds the restaurants, ratings, reservations, review panels, island map and trip wording. Still to tidy: a few Antigua words inside old unused code and the Antigua storage key.',status:'live',files:'shortlist.html + shortlist-settings-antigua.js (one per trip)',plug:'Photo Selector',link:ANT},
+  what:'LOST Dec 12, 2026 with the old Antigua site; to rebuild. Was: Shortlisted restaurants with notes and photos. A true template: the shared page holds the layout and code, and one settings file per trip holds the restaurants, ratings, reservations, review panels, island map and trip wording. Still to tidy: a few Antigua words inside old unused code and the Antigua storage key.',status:'tobuild',files:'shortlist.html + shortlist-settings-antigua.js (one per trip)',plug:'Photo Selector',link:''},
  {id:'pl-res',parent:'planner',type:'template',group:'Family Planning',name:'Restaurant Research and Email',kick:'Ask for a table',
-  what:'Research shade per restaurant plus the reservation email. The shared page holds the code; one settings file per trip holds the page content, restaurant data, email addresses and greetings, and storage names. Still to tidy: some Antigua wording and picture names inside the shared code, and the restaurant/trip words inside long email text.',status:'live',files:'research.html + research-settings-antigua.js (one per trip)',plug:'Restaurant research shade, Reservation email',link:ANT},
+  what:'LOST Dec 12, 2026 with the old Antigua site; to rebuild. Was: Research shade per restaurant plus the reservation email. The shared page holds the code; one settings file per trip holds the page content, restaurant data, email addresses and greetings, and storage names. Still to tidy: some Antigua wording and picture names inside the shared code, and the restaurant/trip words inside long email text.',status:'tobuild',files:'research.html + research-settings-antigua.js (one per trip)',plug:'Restaurant research shade, Reservation email',link:''},
  {id:'pl-inspo',parent:'planner',type:'template',group:'Family Planning',name:'Destination Inspo',kick:'Little notes and unique places',
-  what:'Culture, food, birds, music and the year-round events calendar. Page content and photo storage name live in one settings file per trip.',status:'live',files:'scrapbook.html + scrapbook-settings-antigua.js (one per trip)',plug:'',link:ANT},
+  what:'LOST Dec 12, 2026 with the old Antigua site; to rebuild. Was: Culture, food, birds, music and the year-round events calendar. Page content and photo storage name live in one settings file per trip.',status:'tobuild',files:'scrapbook.html + scrapbook-settings-antigua.js (one per trip)',plug:'',link:''},
  {id:'pl-map',parent:'planner',type:'template',group:'Family Planning',name:'Map',kick:'Trip map',
-  what:'Toggleable layers for restaurants, activities, forts and trails on free map tiles. Places, towns, photos, credits, drive times and map pictures live in one settings file per trip.',status:'live',files:'map.html + map-settings-antigua.js (one per trip)',plug:'',link:ANT},
+  what:'LOST Dec 12, 2026 with the old Antigua site; to rebuild. Was: Toggleable layers for restaurants, activities, forts and trails on free map tiles. Places, towns, photos, credits, drive times and map pictures live in one settings file per trip.',status:'tobuild',files:'map.html + map-settings-antigua.js (one per trip)',plug:'',link:''},
  {id:'pl-src',parent:'planner',type:'template',group:'Family Planning',name:'Sources',kick:'Where facts came from',
-  what:'The trust ladder and the list of websites behind each card.',status:'live',files:'sources.html + sources-settings-antigua.js (one per trip). sources-registry.js (the shared website list) is still Antigua specific',plug:'',link:ANT},
+  what:'LOST Dec 12, 2026 with the old Antigua site; to rebuild. Was: The trust ladder and the list of websites behind each card.',status:'tobuild',files:'sources.html + sources-settings-antigua.js (one per trip). sources-registry.js (the shared website list) is still Antigua specific',plug:'',link:''},
  {id:'pl-set',parent:'planner',type:'template',group:'Family Planning',name:'Settings',kick:'Trip settings',
-  what:'Calendar start and stop times. Nothing Antigua specific inside.',status:'live',files:'built into index.html',plug:'',link:ANT},
+  what:'LOST Dec 12, 2026 with the old Antigua site; to rebuild. Was: Calendar start and stop times. Nothing Antigua specific inside.',status:'tobuild',files:'built into index.html',plug:'',link:''},
  {id:'pl-tw',parent:'planner',type:'template',group:'Family Planning',name:'TreadWell: Antigua',kick:'Purposeful travel pages',
-  what:'Explore Activities, Activities Table and Vendor Outreach for Antigua. Already registered under TreadWell.',status:'live',files:'tw/ pages in the Antigua artifact',plug:'',link:ANT},
+  what:'LOST Dec 12, 2026 with the old Antigua site; to rebuild. Was: Explore Activities, Activities Table and Vendor Outreach for Antigua. Already registered under TreadWell.',status:'tobuild',files:'tw/ pages in the Antigua artifact',plug:'',link:''},
  {id:'photosel',type:'component',group:'Family Planning',name:'Photo Selector',kick:'Swap any picture',
   what:'Use this to swap ONE picture on a page (to review a whole set of listings, use TreadWell Photo Picker). Tap any picture to swap it: paste, choose a file, drop one in, or pick from photos already on the page. Zoom and drag to frame it, and each picture can go back to the original.',
   status:'live',ver:'v1.2',date:'Nov 29, 2026',img:'shot',svg:svg.photosel,link:ANT,
@@ -151,5 +153,5 @@ window.COMPONENTS=[
   used:[['Antigua research and email page','live']],
   files:'Antigua Dec 2026 artifact, research.html',newplace:''}
 ];
-window.COMPONENTS_META={version:'v1.13',updated:'Nov 29, 2026'};
+window.COMPONENTS_META={version:'v1.14',updated:'Dec 12, 2026'};
 })();
