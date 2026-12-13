@@ -346,7 +346,7 @@ window.PAGE_VERSIONS = {
   "social-orbit.html": "v1.1",
   "social-rings.html": "v1.0",
   "social-sky.html": "v1.0",
-  "qs-health.html": "v0.1",
+  "qs-health.html": "v0.2",
   "tracker.html": "v1.0",
   "midnight-run.html": "v3.0",
 

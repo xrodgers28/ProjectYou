@@ -5,35 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QS Data Health · ProjectYou</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="projectyou.css">
 <style>
-  :root{--ink:#1f2a44;--muted:#5b6472;--line:#e3e7ee;--bg:#eef1f6;--card:#fff;--accent:#3f6f8f;
-        --fresh:#1e8e5a;--warn:#c99a1e;--stale:#c0453b}
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
   .wrap{max-width:900px;margin:0 auto;padding:34px 22px 80px}
   h1{font-size:26px}
   .sub{color:var(--muted);font-size:14px;margin-top:6px;max-width:640px}
   .summary{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 6px}
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px 16px;min-width:130px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);padding:13px 16px;min-width:130px}
   .stat .n{font-size:24px;font-weight:800}
   .stat .l{font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin-top:2px}
-  .stat.ok .n{color:var(--fresh)} .stat.warn .n{color:var(--warn)} .stat.bad .n{color:var(--stale)}
-  .asof{font-size:12px;color:#9aa6b4;margin:2px 0 16px}
+  .stat.ok .n{color:var(--good)} .stat.warn .n{color:var(--gold)} .stat.bad .n{color:var(--bad)}
+  .asof{font-size:12px;color:var(--faint);margin:2px 0 16px}
   .grp{margin-top:18px}
-  .grph{font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--accent);border-bottom:2px solid #e7ecf3;padding-bottom:4px;margin-bottom:8px}
-  .row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 13px;margin-bottom:7px}
-  .dot{width:11px;height:11px;border-radius:50%;flex:none}
-  .dot.fresh{background:var(--fresh)} .dot.warn{background:var(--warn)} .dot.stale{background:var(--stale)}
+  .grph{font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--accent);border-bottom:2px solid var(--line);padding-bottom:4px;margin-bottom:8px}
+  .row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);padding:10px 13px;margin-bottom:7px}
+  .dot{width:11px;height:11px;border-radius:var(--radius-dot);flex:none}
+  .dot.fresh{background:var(--good)} .dot.warn{background:var(--gold)} .dot.stale{background:var(--bad)}
   .rname{font-weight:800;font-size:14px;flex:1 1 auto}
-  .rsrc{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);background:#eef2f8;border-radius:999px;padding:2px 8px}
+  .rsrc{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);background:var(--chip);border-radius:var(--radius-lozenge);padding:2px 8px}
   .rwhen{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:120px;text-align:right}
-  .rwhen b.stale{color:var(--stale)} .rwhen b.warn{color:var(--warn)} .rwhen b.fresh{color:var(--fresh)}
-  #login{max-width:340px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 14px 40px rgba(31,42,68,.16)}
+  .rwhen b.stale{color:var(--bad)} .rwhen b.warn{color:var(--gold)} .rwhen b.fresh{color:var(--good)}
+  #login{max-width:340px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-xl);padding:22px;box-shadow:var(--shadow-floating)}
   #login h1{font-size:18px;color:var(--accent);margin-bottom:4px}#login p{font-size:12.5px;color:var(--muted);margin-bottom:14px}
-  #login input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-bottom:9px;font-size:14px;font-family:inherit}
-  .btn{font-family:inherit;font-weight:700;border:none;border-radius:10px;padding:11px;cursor:pointer;font-size:14px;background:var(--accent);color:#fff;width:100%}
-  #login .err{color:var(--stale);font-size:12.5px;min-height:16px}
-  .note{font-size:12px;color:#9aa6b4;margin-top:22px;line-height:1.6}
+  #login input{width:100%;padding:11px;border:1px solid var(--line);border-radius:var(--radius-md);margin-bottom:9px;font-size:14px;font-family:inherit}
+  .btn{font-family:inherit;font-weight:700;border:none;border-radius:var(--radius-md);padding:11px;cursor:pointer;font-size:14px;background:var(--accent);color:var(--card);width:100%}
+  #login .err{color:var(--bad);font-size:12.5px;min-height:16px}
+  .note{font-size:12px;color:var(--faint);margin-top:22px;line-height:1.6}
   .hidden{display:none}
 </style>
 </head>
@@ -101,7 +100,7 @@ async function load(){
         '<span class="rsrc">'+esc(i.source||'?')+'</span>'+
         '<span class="rwhen"><b class="'+i.t+'">'+lbl+'</b> · '+fmt(i.last)+'</span></div>';
     }).join('')+'</div>').join('');
-  document.getElementById('note').innerHTML='Draft v0.1 for review. Next step options: (a) surface this as a strip on the QS pages, (b) a daily scheduled check that pushes you an alert when a tracker goes stale, or (c) both. Also needs per-tracker expected cadence (daily vs weekly) so "stale" is judged correctly.';
+  document.getElementById('note').innerHTML='Draft v0.2 for review. Next step options: (a) surface this as a strip on the QS pages, (b) a daily scheduled check that pushes you an alert when a tracker goes stale, or (c) both. Also needs per-tracker expected cadence (daily vs weekly) so "stale" is judged correctly.';
 }
 boot();
 </script>
