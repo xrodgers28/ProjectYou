@@ -1,4 +1,5 @@
-/* components-data.js v1.30, Dec 13, 2026
+/* components-data.js v1.31, Dec 13, 2026
+   v1.31 (Dec 13, 2026): Trip Planner Phase 4 and 5 in the living map: Today, Before you go, Trip pack, Family votes, Notes to Claude, Vendor Outreach, TreadWell, What to know, one photo store (trip/photos), Plan check (trip-plan.js), Map v2.1 files.
    v1.30 (Dec 13, 2026): Trip Planner Phase 1 to 3: one places file, one planner style, one Edit pencil and one Tell Claude button on every page, phone cards, Start a trip v1.6, and the living "How the Trip Planner fits together" map (window.TRIP_FITS).
    v1.29 (Dec 13, 2026): Hike Research, Photo selector, Destination Inspo, Map, Sources and Settings are now live in the Antigua planner.
    v1.28 (Dec 13, 2026): the Itinerary Planner card now opens the rebuilt Antigua planner; its pages show what is live and what is still coming, and Pet pickup is no longer part of it.
@@ -158,24 +159,31 @@ window.COMPONENTS=[
   used:[['Antigua research and email page','live']],
   files:'Antigua Dec 2026 artifact, research.html',newplace:''}
 ];
-window.COMPONENTS_META={version:'v1.30',updated:'Dec 13, 2026'};
+window.COMPONENTS_META={version:'v1.31',updated:'Dec 13, 2026'};
 /* How the Trip Planner fits together (living map, v1.0, Dec 13, 2026). Update this list whenever a page, shared file or
    settings file changes; components.html draws the map from it. shared: files every page loads; each page lists the
    per-trip settings it reads and the shared saved data it writes. */
 window.TRIP_FITS={checked:'Dec 13, 2026',example:PLN,
  flow:[['Start a trip','You answer a few screens; the answers and the build list save to the trips table.'],['Claude builds','Copies the shared files and page shells once, writes the trip\'s settings files.'],['The planner','One frame with a tab per page. Every page shares the same style, Edit pencil and Tell Claude button.'],['Saved for everyone','Picks, ticks, looks and notes save to the planner\'s shared storage, so the family sees the same thing.']],
- shared:[['claude-bridge.js','Loads first on every page and brings in the rest'],['settings/trip.js','The trip: key, place, dates, people, time zone'],['settings/places.js','Every spot and drive time, in one file'],['trip-core.js','Status words and marks, messages, the inbox'],['planner-kit.js','Tell Claude button, Edit pencil, photo chooser'],['trip-pages.css','The planner style: fonts, colors, version badge'],['Color coding Edit pane','color-pane-template.js + settings/looks.js']],
+ shared:[['claude-bridge.js','Loads first on every page and brings in the rest'],['settings/trip.js','The trip: key, place, dates, people, time zone'],['settings/places.js','Every spot and drive time, in one file'],['trip-core.js','Status words and marks, messages, the inbox'],['planner-kit.js','Tell Claude button, Edit pencil, photo chooser (tap any photo)'],['trip-plan.js','Plan check, drive and Leave by times, fill-the-gap ideas (Today, Itinerary, Before you go, Trip pack, Family)'],['trip-pages.css','The planner style: fonts, colors, version badge'],['Color coding Edit pane','color-pane-template.js + settings/looks.js']],
  pages:[
-  ['Itinerary','itinerary.html',['itinerary-settings'],['places'],['itin_done','inbox','trip/looks']],
+  ['Itinerary','itinerary.html',['itinerary-settings'],['places','trip-plan'],['itin_done','inbox','trip/looks','trip/photos']],
+  ['Today','today.html',['itinerary-settings','settings/hikes.js','settings/shortlist.js'],['places','trip-plan'],['events','trip/votes']],
   ['Trip Calendar','calendar.html',['settings/calendar.js','pet pickup settings','settings/activities.js','settings/hikes.js'],['places'],['events','trip/pet','trip/palette','inbox']],
   ['Accommodation','accommodation.html',['settings/stay.js'],[],['trip/stay','inbox']],
-  ['Activities','activities.html',['settings/activities.js'],['places','star map'],['trip/activities','trip/looks','events','inbox']],
+  ['Activities','activities.html',['settings/activities.js','settings/shade.js'],['places','star map'],['trip/activities','trip/looks','trip/photos','events','inbox']],
+  ['Vendor Outreach','outreach.html',['settings/outreach.js'],[],['trip/outreach']],
   ['Hike Research','activities.html?list=hikes',['settings/hikes.js'],['places','star map'],['trip/hikes','trip/looks','events','inbox']],
-  ['Photo selector','photos.html',['settings/photos.js','settings/activities.js','settings/hikes.js'],[],['photos/picks-activities','trip/photos','inbox']],
+  ['Photo selector (the one photo tool)','photos.html',['settings/photos.js','settings/activities.js','settings/hikes.js','itinerary-settings','settings/research-content.js'],[],['photos/picks-activities','trip/photos','inbox']],
   ['Restaurant Shortlist','shortlist.html',['settings/shortlist.js','settings/research.js','settings/research-content.js'],['places'],['trip/shortlist','trip/looks','inbox']],
   ['Research, Compare, Email','research.html',['settings/research.js','settings/research-content.js'],['places'],['trip/looks','inbox']],
   ['Destination Inspo','inspo.html',['settings/inspo.js'],[],['trip/inspo','inbox']],
-  ['Map','map.html',['settings/map.js'],['places'],['inbox']],
+  ['Map','map.html',['settings/map.js','settings/basemap.json','img/map/terrain.jpg','img/map/satellite.jpg'],['places'],['inbox']],
+  ['Family votes','votes.html',['itinerary-settings'],['trip-plan'],['trip/votes']],
+  ['Notes to Claude','inbox.html',[],[],['inbox']],
+  ['TreadWell Antigua','treadwell.html',['settings/treadwell.js'],[],['trip/votes']],
+  ['Before you go','checklist.html',['settings/checklist.js','itinerary-settings'],['trip-plan'],['trip/checklist']],
+  ['Trip pack','pack.html',['settings/pack.js','itinerary-settings'],['places','trip-plan'],[]],
   ['Sources','sources.html',['settings/sources.js'],[],['inbox']],
   ['Settings','settings.html',['settings/settings.js'],[],['trip/settings','inbox']]
  ]};
