@@ -116,6 +116,8 @@ window.NAV_CONFIG = {
   "Travel": [
     { "label": "Travel", "href": "travel.html", "children": [
       { "label": "Where I've Been", "href": "where-ive-been.html" },
+      /* Dec 13 2026, Scott: Country Board (Mission 193), one tile per UN country, sits next to Where I've Been and reads the same list. */
+      { "label": "Country Board", "href": "country-board.html" },
       /* Nov 14 2026, Scott: Modes of Transport (was "Moving through 2026" under Maps) is the second page in Travel. */
       { "label": "Modes of Transport", "href": "modes-of-transport.html" },
       { "label": "Future Travel", "href": "future-travel.html" },
@@ -283,6 +285,7 @@ window.TRAVEL_NAV = {
     /* Nov 12 2026, Scott: tab order is Where I've Been, Future Travel, Safari Log, Travel Log. The first tab is the one
        the Travel button in the top bar opens (and the one it lights up on), so the button points at it too. */
     { "label": "Where I've Been", "href": "where-ive-been.html" },
+    { "label": "Country Board", "href": "country-board.html" },
     { "label": "Modes of Transport", "href": "modes-of-transport.html" },
     { "label": "Future Travel", "href": "future-travel.html" },
     { "label": "Safari Log", "href": "safari-log.html" },

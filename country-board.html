@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="weak-connection.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Country Board &middot; Project YOU</title>
+<script src="py-day.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{--ink:#1f2a44;--muted:#5b6472;--line:#e3e7ee;--bg:#eef1f6;--card:#fff;--soft:#f6f8fb;--accent:#3f6f8f;--accent2:#2f5a74;--accentbg:#e9f0f5;
+    --good:#1e7a4f;--goodbg:#e3f3ea;--amber:#9a6a0c;--amberbg:#fdf6e6;--hard:#a65a1c;--hardbg:#fbeee2;--win:#575c8c;--winbg:#ebecf5;--hot:#c0453b}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ink:#e6ebf3;--muted:#9aa6b6;--line:#2c3644;--bg:#12171f;--card:#1a212c;--soft:#202936;--accent:#7fb0d0;--accent2:#9cc4de;--accentbg:#1f2e3b;
+    --good:#7cc79d;--goodbg:#1b2c23;--amber:#e0ab52;--amberbg:#33291a;--hard:#e5a26a;--hardbg:#33241a;--win:#b3b7e3;--winbg:#25273a;--hot:#e0776d}}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;font-size:14px;overflow-x:clip}
+  .hidden{display:none!important}
+  .loginbox{max-width:340px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 14px 40px rgba(31,42,68,.16)}
+  .loginbox h1{font-size:18px;color:var(--accent);margin-bottom:4px}.loginbox p{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+  .loginbox input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-bottom:9px;font-size:16px;font-family:inherit;background:var(--card);color:var(--ink)}
+  .loginbox .err{color:var(--hot);font-size:12.5px;min-height:16px}
+  .btn{font-family:inherit;font-weight:700;border:1px solid var(--accent);border-radius:10px;padding:0 16px;min-height:44px;cursor:pointer;font-size:14px;background:var(--accent);color:#fff}
+  .btn.ghost{background:transparent;color:var(--accent);border-color:var(--line)}
+  .btn.wide{width:100%}
+  .btn:focus-visible,.chip:focus-visible,.tile:focus-visible,.nubtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .secbar-wrap{max-width:1180px;margin:0 auto;padding:12px 20px 0}
+  .secbar{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
+  .secbar h1{font-size:20px}
+  .secbar .ver{font-size:11px;font-weight:800;color:var(--accent);background:var(--accentbg);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+  .secbar .date{font-size:11.5px;color:#9aa6b4;font-weight:700;margin-left:auto}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 34px 70px}
+  @media(max-width:600px){.wrap{padding:0 16px 60px}}
+  .sub{font-size:14px;color:var(--muted);margin-top:10px;max-width:780px}
+  .headline{font-size:clamp(22px,3.4vw,30px);font-weight:800;line-height:1.15;margin:16px 0 4px;max-width:900px}
+
+  .boxes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+  @media(max-width:760px){.boxes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 14px;box-shadow:0 4px 12px rgba(31,42,68,.05)}
+  .box .num{font-size:28px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+  .box .lbl{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .track{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--line);margin:12px 0 5px}
+  .track i{display:block;height:100%}
+  .cap{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted)}
+  .cap span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+
+  .twin{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;margin-top:14px}
+  @media(max-width:760px){.twin{grid-template-columns:minmax(0,1fr)}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px 16px}
+  .panel h2{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .nu{display:flex;flex-wrap:wrap;gap:8px}
+  .nucard{flex:1 1 220px;border:1.5px solid var(--accent);border-radius:11px;padding:10px 12px;background:var(--accentbg);cursor:pointer;text-align:left;font-family:inherit;color:var(--ink)}
+  .nucard b{font-size:15px}.nucard span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+  .empty{font-size:13.5px;color:var(--muted)}
+  .pace{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end}
+  .pace .big{font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+  .pace .sm{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .meter{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 4px}.meter i{display:block;height:100%;background:var(--good)}
+  .fine{font-size:12px;color:var(--muted);margin-top:6px}
+
+  .tools{position:sticky;top:44px;z-index:20;background:var(--bg);padding:10px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:1px solid var(--line);margin:16px 0 6px}
+  .chip{font-family:inherit;font-size:13.5px;font-weight:700;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+  .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .search{flex:1 1 170px;min-height:44px;font:16px Arial,Helvetica,sans-serif;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+  @media(max-width:700px){.tools{position:static}}
+
+  .st{font-size:19px;font-weight:800;margin:22px 0 2px}
+  .stsub{font-size:13.5px;color:var(--muted);margin-bottom:10px;max-width:760px}
+  .group{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 14px 14px;margin-bottom:10px;box-shadow:0 4px 12px rgba(31,42,68,.04)}
+  .group.isnext{border-color:var(--accent);box-shadow:0 0 0 2px var(--accentbg)}
+  .gh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-bottom:4px}
+  .gh h3{font-size:16px}
+  .gid{font-size:11.5px;font-weight:800;color:#9aa6b4}
+  .tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px}
+  .k-hard{background:var(--hardbg);color:var(--hard)}.k-easy{background:var(--accentbg);color:var(--accent)}.k-window{background:var(--winbg);color:var(--win)}.k-been{background:var(--goodbg);color:var(--good)}
+  .gc{font-size:12.5px;font-weight:800;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+  .nubtn{font-family:inherit;font-size:12.5px;font-weight:700;min-height:36px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--muted);cursor:pointer}
+  .nubtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .gn{font-size:13px;color:var(--muted);margin-bottom:8px}
+  .mini{height:5px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:8px}.mini i{display:block;height:100%;background:var(--good)}
+  .leg{margin-top:8px}
+  .leg .lh{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:5px}
+  .tiles{display:flex;flex-wrap:wrap;gap:6px}
+  .tile{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 11px;border-radius:9px;font:700 13.5px/1.2 Arial,Helvetica,sans-serif;cursor:pointer;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+  .tile .ic{font-size:12px}
+  .t-been{background:var(--goodbg);border-color:var(--good)}.t-been .ic{color:var(--good)}
+  .t-check{background:var(--card);border:1.5px dashed var(--amber)}.t-check .ic{color:var(--amber)}
+  .t-hard .ic{color:var(--hard)}
+  .t-window{background:var(--winbg);border-color:transparent;color:var(--muted)}
+  .t-no{background:var(--card);border-style:dotted}
+  .tile.sel{outline:3px solid var(--accent);outline-offset:1px}
+  .star{color:var(--amber)}
+  .detail{position:relative;margin-top:10px;padding:12px 14px;border:1.5px solid var(--accent);border-radius:11px;background:var(--soft)}
+  .detail h4{font-size:18px;margin-bottom:6px;padding-right:44px}
+  .detail .x{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:24px;cursor:pointer}
+  .rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;font-size:13.5px;margin:6px 0}
+  .rows dt{color:var(--muted)}.rows dd{margin:0}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .note{font-size:12px;color:var(--muted);margin-top:8px}
+  .bonus .tile{cursor:default}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50}.toast.show{opacity:1}
+  @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+  .stamp{font-style:italic;font-size:10pt;color:#808080;margin-top:30px}
+  .pynav{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid #e3e7ee;display:flex;align-items:center;flex-wrap:nowrap;overflow-x:auto;padding:6px 12px;gap:1px}
+  .pynav::-webkit-scrollbar{height:0}
+  .pn-logo{display:flex;align-items:center;margin-right:5px;flex:none}
+  .pn-logo img{height:28px;width:auto;display:block}
+  .pn-group{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;padding:2px 7px;margin:2px 0;border-left:1px solid #edf0f4;flex:none}
+  .pn-group.first{border-left:none}
+  .pn-label{font-size:8px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#aab2bd;white-space:nowrap;padding-left:3px}
+  a.pn-label{text-decoration:none;cursor:pointer}a.pn-label:hover{color:var(--accent)}a.pn-label.on{color:var(--accent)}
+  .pn-links{display:flex;gap:1px;align-items:stretch}
+  .pn-link{font-size:11.5px;font-weight:700;color:#5b6472;text-decoration:none;padding:3px 6px;border-radius:7px;white-space:normal;text-align:center;line-height:1.08;display:inline-flex;align-items:center;flex:none}
+  .pn-link:hover{background:#eef2f8;color:#3f6f8f}.pn-link.on{background:#3f6f8f;color:#fff}.pn-link.pn-solo{min-height:31px}
+  .pn-ver{margin-left:auto;font-size:10.5px;font-weight:700;color:#9aa6b4;font-variant-numeric:tabular-nums;padding:0 6px;flex:none}
+  .pn-user{display:flex;align-items:center;gap:8px;background:#f4f6f9;border:1px solid #e3e7ee;border-radius:999px;padding:3px 11px 3px 3px;margin-left:6px;flex:none}
+  .pn-ava{width:30px;height:30px;border-radius:50%;overflow:hidden;border:2px solid #4cc07a;flex:none;background:#dfe7f0}
+  .pn-ava img{width:100%;height:100%;object-fit:cover;display:block}
+  .pn-uinfo{display:flex;flex-direction:column;line-height:1.05}
+  .pn-uname{font-size:12px;font-weight:800;color:#1f2a44}
+  .pn-usub{font-size:8px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#2f8f5b}
+  .pn-dot{width:9px;height:9px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 2px #d7f0e0}
+  .pn-drop{position:relative;display:inline-flex;align-items:stretch}.pn-dropbtn{cursor:pointer;user-select:none}
+  .pn-menu{position:fixed;background:#fff;border:1px solid #e3e7ee;border-radius:9px;box-shadow:0 10px 28px rgba(31,42,68,.16);padding:5px;display:none;flex-direction:column;min-width:200px;z-index:60}
+  .pn-menu.open{display:flex}.pn-menu .pn-link{white-space:nowrap;text-align:left;justify-content:flex-start;padding:6px 9px}
+</style>
+</head>
+
+<body>
+<div id="login" class="loginbox">
+  <h1>Country Board</h1><p>Sign in to your ProjectYou account.</p>
+  <input id="email" type="email" placeholder="email" autocomplete="username"><input id="pass" type="password" placeholder="password" autocomplete="current-password">
+  <button class="btn wide" id="signin">Sign in</button><div class="err" id="loginErr"></div>
+</div>
+<div id="app" class="hidden">
+<div class="pynav"><a href="mission.html" class="pn-logo"><img src="project-you-logo.png" alt="Project YOU"></a><span class="pn-group first"><span class="pn-label">To Do List</span><span class="pn-links"><a href="index.html" class="pn-link">Todays<br>Tasks</a><a href="all-todos.html" class="pn-link">All<br>ToDos</a><a href="index.html#wheel" class="pn-link">Time Bandit<br>Wheel</a></span></span><span class="pn-group"><span class="pn-label">Habit Modules</span><span class="pn-links"><a href="habit-modules.html" class="pn-link">Cue Cards</a><a href="habit-worksheets.html" class="pn-link">Habit<br>Worksheets</a></span></span><span class="pn-group"><span class="pn-label">Quantified Self</span><span class="pn-links"><a href="qs-log.html" class="pn-link">Habits<br>Tracker</a><a href="qs-wheel.html" class="pn-link">Clarity<br>Compass</a><a href="life-snapshot.html" class="pn-link">Life<br>Snapshot</a></span></span><span class="pn-group"><span class="pn-label">Editors</span><span class="pn-links"><a href="daily-template.html" class="pn-link">Daily<br>Habits</a><a href="style-guide.html" class="pn-link">Style<br>Guide</a></span></span><span class="pn-group"><span class="pn-label">Operating System</span><span class="pn-links"><a href="build.html" class="pn-link">Components</a><a href="automated-tracking.html" class="pn-link">Automated<br>Tracking</a><span class="pn-drop"><span class="pn-link pn-dropbtn" tabindex="0">Maps &#9662;</span><span class="pn-menu"><a href="dfd.html" class="pn-link">Data Flow Diagram</a><a href="blueprint.html" class="pn-link">Knowledge Graph</a><a href="knowledge-graph.html" class="pn-link">Interactive Knowledge Graph</a><a href="architecture-map.html" class="pn-link">Architecture Map</a></span></span><a href="mission.html" class="pn-link">Mission<br>Control</a></span></span><span class="pn-group"><span class="pn-label">Parking Lot</span><span class="pn-links"><a href="future-travel.html" class="pn-link">Future<br>Travel</a><a href="connections.html" class="pn-link">Social</a><a href="movies.html" class="pn-link">Movies</a><a href="cheat-sheet.html" class="pn-link">Cheat<br>Sheet</a><a href="ai-tools.html" class="pn-link">AI<br>Tools</a></span></span><span class="pn-ver">v1.0</span><div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div><span id="who" style="display:none"></span></div>
+<div class="secbar-wrap"><div class="secbar"><h1>Country Board <span class="ver">v1.0</span> <span class="date" id="today"></span></h1></div></div>
+<div class="wrap">
+  <p class="headline" id="headline">Loading your countries&hellip;</p>
+  <p class="sub">One tile for every UN country, grouped into the trip-sized clusters of the every-country plan. It reads the same list as Where I&rsquo;ve Been, so a country turns green here the moment it turns up there. Tap a tile to open its details below it.</p>
+  <div class="boxes" id="boxes"></div>
+  <div class="track" id="track" aria-hidden="true"></div>
+  <div class="cap" id="cap"></div>
+
+  <div class="twin">
+    <div class="panel"><h2>Next up</h2><div id="nextup"></div></div>
+    <div class="panel"><h2>Pace</h2><div id="pace"></div></div>
+  </div>
+
+  <div class="tools" role="toolbar" aria-label="Filter the board">
+    <button class="chip" data-f="all" aria-pressed="true">All 193</button>
+    <button class="chip" data-f="been">Been there</button>
+    <button class="chip" data-f="check">Check me</button>
+    <button class="chip" data-f="hard">Hard on the body</button>
+    <button class="chip" data-f="easy">Easier</button>
+    <button class="chip" data-f="window">Waiting on a window</button>
+    <input class="search" id="q" type="search" placeholder="Find a country" aria-label="Find a country">
+  </div>
+  <div id="board"><p class="empty">Loading&hellip;</p></div>
+
+  <h2 class="st">Bonus territories</h2>
+  <p class="stsub">Places on Where I&rsquo;ve Been that are not UN countries. Kept for the record, never counted toward 193.</p>
+  <div class="group bonus"><div class="tiles" id="bonus"></div></div>
+  <p class="note">Trip sizes are my estimate from the number of countries in each leg, until a real trip is planned. Entry rules and advisories are never shown from memory: a tile says &ldquo;Not checked yet&rdquo; until a real check fills it in with a source and a date.</p>
+  <div class="stamp">As of December 13th</div>
+</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const SUPABASE_URL="https://arnjntspmrhigodlssbn.supabase.co";
+const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM";
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtDay=d=>{if(!d)return '';const p=String(d).slice(0,10).split('-');return MON[+p[1]-1]+' '+(+p[2])+', '+p[0];};
+const today=()=>(window.PY&&PY.today)?PY.today():new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+const SRC={'swarm':'Swarm check-ins','tripit-flights':'TripIt flights','family-journal':'Family journal','treadwell-import':'Old TreadWell import, never checked','manual':'Added by hand'};
+/* Regions the visited list leaves blank. Display only. */
+const REGFIX={'Honduras':'Americas','Nicaragua':'Americas','Jamaica':'Americas','Denmark':'Europe','Lebanon':'Asia'};
+const REGIONS=['Americas','Europe','Asia','Oceania','Africa'];
+const KIND={hard:['Hard on the body','k-hard'],easy:['Easier','k-easy'],window:['Waiting on a window','k-window']};
+const size=n=>n<=2?'about 1 week':n<=4?'about 2 weeks':'about 3 weeks';
+
+let S={clusters:[],countries:[],visited:{},checks:{},wish:new Set(),bonus:[],settings:{}};
+let f='all',q='',sel=null;
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600);}
+
+/* The status of one country, worked out the same way everywhere on the page. */
+function status(c){
+  const v=S.visited[c.country], ck=S.checks[c.country];
+  if(v&&v.source==='treadwell-import'){ if(!ck) return 'check'; return ck.answer==='yes'?'been':'no'; }
+  if(v) return 'been';
+  const cl=c.cluster_id&&S.byId[c.cluster_id];
+  if(cl&&cl.kind==='window') return 'window';
+  return 'todo';
+}
+const counts=st=>S.countries.filter(c=>status(c)===st).length;
+
+async function load(){
+  const [cl,co,vc,ck,ft,se]=await Promise.all([
+    sb.from('country_board_clusters').select('*').is('retired_at',null).order('sort'),
+    sb.from('country_board_countries').select('*').is('retired_at',null).order('sort'),
+    sb.from('visited_countries').select('country,region,first_visited,last_visited,visits,source'),
+    sb.from('country_board_checks').select('*'),
+    sb.from('future_travel').select('country'),
+    sb.from('country_board_settings').select('*')
+  ]);
+  const err=[cl,co,vc,ck,se].find(r=>r.error);
+  if(err){$('board').innerHTML='<p class="empty">Could not read the board: '+esc(err.error.message)+'</p>';$('headline').textContent='The board could not load.';return;}
+  S.clusters=cl.data;S.countries=co.data;S.byId={};S.clusters.forEach(x=>S.byId[x.id]=x);
+  const onBoard=new Set(S.countries.map(c=>c.country));
+  S.visited={};S.bonus=[];
+  (vc.data||[]).forEach(v=>{ if(onBoard.has(v.country)) S.visited[v.country]=v; else S.bonus.push(v.country); });
+  S.checks={};(ck.data||[]).forEach(x=>S.checks[x.country]=x);
+  S.wish=new Set(((ft&&ft.data)||[]).map(x=>x.country).filter(Boolean));
+  S.settings={};(se.data||[]).forEach(x=>S.settings[x.key]=x.value);
+  renderTop();render();
+  $('bonus').innerHTML=S.bonus.sort().map(b=>'<span class="tile">'+esc(b)+'</span>').join('')||'<p class="empty">None.</p>';
+}
+
+function renderTop(){
+  const been=counts('been'),chk=counts('check'),win=counts('window'),todo=counts('todo')+counts('no');
+  const yours=been+chk;
+  $('headline').textContent=yours+' countries are yours. '+todo+' are within reach, '+win+' wait on world events.';
+  $('boxes').innerHTML=[[yours,'of 193 UN countries'],[chk,'to check (old import)'],[todo,'within reach'],[win,'waiting on a window']]
+    .map(([n,l])=>'<div class="box"><div class="num">'+n+'</div><div class="lbl">'+l+'</div></div>').join('');
+  const seg=[[been,'var(--good)','Been there'],[chk,'var(--amber)','Been there, to check'],[todo,'var(--accent)','Within reach'],[win,'var(--win)','Waiting on a window']];
+  $('track').innerHTML=seg.map(([v,c])=>'<i style="width:'+(v/193*100)+'%;background:'+c+'"></i>').join('');
+  $('cap').innerHTML=seg.map(([v,c,l])=>'<span style="--c:'+c+'">'+l+': '+v+'</span>').join('');
+  /* Next up */
+  const nu=(S.settings.next_up||[]).filter(id=>S.byId[id]);
+  $('nextup').innerHTML=nu.length?'<div class="nu">'+nu.map(id=>{const g=S.byId[id];const cs=S.countries.filter(c=>c.cluster_id===id);const d=cs.filter(c=>status(c)==='been').length;
+      return '<button class="nucard" data-go="'+esc(id)+'"><b>'+esc(g.name)+'</b><span>'+KIND[g.kind][0]+' &middot; '+d+' of '+cs.length+' done</span></button>';}).join('')+'</div><p class="fine">The scout will watch these first. Tap Next up on any cluster to change them.</p>'
+    :'<p class="empty">Not picked yet. Your first hard cluster waits on how many vacation days you get a year. Tap <b>Next up</b> on any cluster below to put it here (two at most).</p>';
+  /* Pace */
+  const start=String(S.settings.plan_start||'2028-09-01'),finish=String(S.settings.plan_finish||'2036-09-01');
+  const t=today(),from=t>start?t:start;
+  const yrs=Math.max(0.25,(Date.parse(finish)-Date.parse(from))/(365.25*864e5));
+  const left=193-yours, need=(left/yrs);
+  const yr=t.slice(0,4);
+  const thisYear=Object.values(S.visited).filter(v=>v.source!=='treadwell-import'&&String(v.first_visited||'').slice(0,4)===yr).length;
+  const target=Math.round(need);
+  $('pace').innerHTML='<div class="pace"><div><div class="big">'+need.toFixed(1)+'</div><div class="sm">needed a year, '+fmtDay(start)+' to '+fmtDay(finish)+'</div></div>'
+    +'<div><div class="big">'+thisYear+'</div><div class="sm">new countries in '+yr+'</div></div></div>'
+    +'<div class="meter" aria-hidden="true"><i style="width:'+Math.min(100,thisYear/Math.max(1,target)*100)+'%"></i></div>'
+    +'<p class="fine">'+left+' to go. Countries you add before '+fmtDay(start)+' bring the yearly number down. '+counts('window')+' of them wait on world events, so within reach alone is about '+((left-counts('window'))/yrs).toFixed(1)+' a year.</p>';
+}
+
+function show(c){
+  if(q&&!c.country.toLowerCase().includes(q))return false;
+  const st=status(c),cl=c.cluster_id&&S.byId[c.cluster_id];
+  if(f==='all')return true;
+  if(f==='been')return st==='been'||st==='check';
+  if(f==='check')return st==='check'||(S.visited[c.country]&&S.visited[c.country].source==='treadwell-import');
+  if(f==='window')return st==='window';
+  if(f==='hard')return !!cl&&cl.kind==='hard';
+  if(f==='easy')return !!cl&&cl.kind==='easy';
+  return true;
+}
+const ICON={been:'✓',check:'?',window:'◷',no:'↩'};
+const LABEL={been:'been there',check:'been there, needs your check',window:'waiting on a window',no:'off your list, you said no',todo:'to do'};
+function tile(c){
+  const st=status(c);const ic=ICON[st]||(c.hard?'▲':'');
+  return '<button class="tile t-'+st+(c.hard&&st==='todo'?' t-hard':'')+(c.country===sel?' sel':'')+'" data-c="'+esc(c.country)+'" aria-expanded="'+(c.country===sel)+'" aria-label="'+esc(c.country)+', '+LABEL[st]+(c.hard?', hard on the body':'')+'">'
+    +(ic?'<span class="ic" aria-hidden="true">'+ic+'</span>':'')+esc(c.country)+(S.wish.has(c.country)?' <span class="star" aria-hidden="true">★</span>':'')+'</button>';
+}
+function detail(name){
+  const c=S.countries.find(x=>x.country===name);if(!c)return '';
+  const st=status(c),v=S.visited[name],cl=c.cluster_id&&S.byId[c.cluster_id];let rows=[],extra='';
+  if(v){
+    const yrs=v.first_visited?(v.last_visited&&String(v.last_visited).slice(0,4)!==String(v.first_visited).slice(0,4)?String(v.first_visited).slice(0,4)+' to '+String(v.last_visited).slice(0,4):String(v.first_visited).slice(0,4)):'No dates on record';
+    rows.push(['Status',st==='check'?'Been there, needs your check':st==='no'?'Off your list: you said you did not go':'Been there'],['When',yrs],['Source',SRC[v.source]||v.source||'Unknown'],['Region',v.region||REGFIX[name]||'Not set']);
+    if(v.source==='treadwell-import'){
+      const ck=S.checks[name];
+      extra='<p>'+(ck?'You answered '+(ck.answer==='yes'?'yes':'no')+' on '+fmtDay(ck.answered_at)+'. Change it if that was wrong.':'Did you visit '+esc(name)+'?')+'</p>'
+        +'<div class="btns"><button class="btn" data-a="yes"'+(ck&&ck.answer==='yes'?' aria-pressed="true"':'')+'>Yes, I went</button><button class="btn ghost" data-a="no"'+(ck&&ck.answer==='no'?' aria-pressed="true"':'')+'>No, I did not</button></div>'
+        +'<p class="note">A No only moves the tile on this board, to &ldquo;Back on the list&rdquo;. Nothing is deleted, and Where I&rsquo;ve Been keeps listing it until you say to take it off there too.</p>';
+    }
+  }
+  if(cl){
+    rows.unshift(['Cluster',cl.id+', '+cl.name]);
+    if(!v||st==='no') rows.push(['Status',st==='window'?'Waiting on a window':'To do']);
+    if(c.leg){const n=S.countries.filter(x=>x.cluster_id===cl.id&&x.leg===c.leg).length;rows.push(['Trip leg','Leg '+c.leg+', '+n+(n===1?' country':' countries')+', '+size(n)+' (my estimate)']);}
+    rows.push(['Body',c.hard?'Hard part of the cluster':'Not flagged hard']);
+    if(st!=='been'){rows.push(['Entry rules','Not checked yet'],['Scout finds','None yet, the scout is not built'],['TreadWell','No lead yet']);}
+    if(st==='window')rows.push(['Next check','Once a year, not booked yet']);
+  }
+  if(S.wish.has(name))rows.push(['Future Travel','On your Future Travel list']);
+  return '<div class="detail" id="det"><button class="x" data-close aria-label="Close">&times;</button><h4>'+esc(name)+'</h4><dl class="rows">'+rows.map(([a,b])=>'<dt>'+a+'</dt><dd>'+esc(b)+'</dd>').join('')+'</dl>'+extra+'</div>';
+}
+const withDetail=list=>list.some(c=>c.country===sel)?detail(sel):'';
+
+function render(){
+  let h='';
+  /* Been there, by region: countries on Where I've Been that are not in a cluster. */
+  const visitedLoose=S.countries.filter(c=>!c.cluster_id&&status(c)!=='no'&&show(c));
+  if(visitedLoose.length){
+    h+='<h2 class="st">Been there</h2><p class="stsub">From Where I&rsquo;ve Been. Dashed tiles came from the old TreadWell import and have never been checked: tap one to say yes or no.</p>';
+    REGIONS.forEach(r=>{
+      const all=S.countries.filter(c=>!c.cluster_id&&status(c)!=='no'&&((S.visited[c.country]||{}).region||REGFIX[c.country])===r);
+      const ts=all.filter(show);
+      if(!ts.length&&f!=='all'&&f!=='been')return;
+      h+='<div class="group"><div class="gh"><h3>'+r+'</h3><span class="tag k-been">'+all.length+' been</span></div>'
+        +(ts.length?'<div class="tiles">'+ts.map(tile).join('')+'</div>':'<p class="empty">'+(r==='Africa'?'None yet. Africa is the empty column.':'None match this filter.')+'</p>')+withDetail(ts)+'</div>';
+    });
+  }
+  /* Countries you said no to, waiting for a cluster. */
+  const back=S.countries.filter(c=>!c.cluster_id&&status(c)==='no'&&show(c));
+  if(back.length){
+    h+='<h2 class="st">Back on the list</h2><p class="stsub">You said you did not go. They count as to do, and get a cluster when the plan is next reviewed.</p><div class="group"><div class="tiles">'+back.map(tile).join('')+'</div>'+withDetail(back)+'</div>';
+  }
+  ['hard','easy','window'].forEach(kind=>{
+    const groups=S.clusters.filter(g=>g.kind===kind);
+    const rows=groups.map(g=>[g,S.countries.filter(c=>c.cluster_id===g.id)]).map(([g,cs])=>[g,cs,cs.filter(show)]).filter(x=>x[2].length);
+    if(!rows.length)return;
+    const total=groups.reduce((a,g)=>a+S.countries.filter(c=>c.cluster_id===g.id).length,0);
+    h+='<h2 class="st">'+KIND[kind][0]+': '+groups.length+' clusters, '+total+' countries</h2><p class="stsub">'
+      +(kind==='hard'?'Do these early. ▲ marks the 13 countries that are the hard part; their neighbours can ride along or wait.':kind==='easy'?'Good for short vacation windows, at any age. Big clusters are split into legs you can do one at a time.':'A watch list, not a plan. Checked once a year, never planned around.')+'</p>';
+    const nu=S.settings.next_up||[];
+    rows.forEach(([g,cs,vis])=>{
+      const done=cs.filter(c=>status(c)==='been').length;
+      const isNu=nu.includes(g.id);
+      h+='<div class="group'+(isNu?' isnext':'')+'" id="cl-'+esc(g.id)+'"><div class="gh"><span class="gid">'+esc(g.id)+'</span><h3>'+esc(g.name)+'</h3><span class="tag '+KIND[kind][1]+'">'+KIND[kind][0]+'</span>'
+        +(kind!=='window'?'<button class="nubtn" data-nu="'+esc(g.id)+'" aria-pressed="'+isNu+'">'+(isNu?'Next up ✓':'Next up')+'</button>':'')
+        +'<span class="gc">'+done+' of '+cs.length+'</span></div>'
+        +(g.note?'<p class="gn">'+esc(g.note)+'</p>':'')
+        +'<div class="mini"><i style="width:'+(done/cs.length*100)+'%"></i></div>';
+      if(kind==='window'){ h+='<div class="tiles">'+vis.map(tile).join('')+'</div>'; }
+      else{
+        const legs=[...new Set(cs.map(c=>c.leg))].sort();
+        legs.forEach(l=>{const lc=cs.filter(c=>c.leg===l),lv=lc.filter(show);if(!lv.length)return;
+          h+='<div class="leg">'+(legs.length>1||true?'<div class="lh">'+(legs.length>1?'Leg '+l+' &middot; ':'')+lc.length+(lc.length===1?' country':' countries')+' &middot; '+size(lc.length)+' (my estimate)</div>':'')+'<div class="tiles">'+lv.map(tile).join('')+'</div></div>';});
+      }
+      h+=withDetail(vis)+'</div>';
+    });
+  });
+  $('board').innerHTML=h||'<p class="empty">No country matches &ldquo;'+esc(q)+'&rdquo;.</p>';
+}
+
+async function answer(name,a){
+  const prev=S.checks[name];
+  S.checks[name]={country:name,answer:a,answered_at:new Date().toISOString()};renderTop();render();
+  const {error}=await sb.from('country_board_checks').upsert({country:name,answer:a,answered_at:new Date().toISOString()});
+  if(error){ if(prev)S.checks[name]=prev; else delete S.checks[name]; renderTop();render(); toast('Not saved: '+error.message); return; }
+  toast(a==='yes'?name+' confirmed.':name+' moved to Back on the list.');
+}
+async function toggleNext(id){
+  let nu=(S.settings.next_up||[]).slice();
+  if(nu.includes(id)) nu=nu.filter(x=>x!==id);
+  else{ if(nu.length>=2){toast('Next up holds two. Take one off first.');return;} nu.push(id); }
+  const prev=S.settings.next_up; S.settings.next_up=nu; renderTop(); render();
+  const {error}=await sb.from('country_board_settings').upsert({key:'next_up',value:nu,updated_at:new Date().toISOString()});
+  if(error){S.settings.next_up=prev;renderTop();render();toast('Not saved: '+error.message);}
+}
+function focusTile(n){const b=document.querySelector('.tile[data-c="'+CSS.escape(n)+'"]');if(b)b.focus({preventScroll:true});}
+$('board').addEventListener('click',e=>{
+  const nb=e.target.closest('[data-nu]'); if(nb){toggleNext(nb.dataset.nu);return;}
+  if(e.target.closest('[data-close]')){const c=sel;sel=null;render();focusTile(c);return;}
+  const ab=e.target.closest('[data-a]'); if(ab&&sel){answer(sel,ab.dataset.a);return;}
+  const b=e.target.closest('.tile[data-c]'); if(!b)return;
+  const n=b.dataset.c; sel=(sel===n)?null:n; render(); focusTile(n);
+  const d=$('det'); if(d) d.scrollIntoView({block:'nearest'});
+});
+$('nextup').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;f='all';q='';$('q').value='';document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='all'));render();const g=$('cl-'+b.dataset.go);if(g)g.scrollIntoView({block:'start',behavior:'smooth'});});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel){const c=sel;sel=null;render();focusTile(c);}});
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{f=b.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));render();}));
+$('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render();});
+$('today').textContent=fmtDay(today());
+
+let STARTED=false;
+function onLogin(){if(STARTED)return;STARTED=true;$('login').classList.add('hidden');$('app').classList.remove('hidden');load();}
+async function signIn(){const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});if(error){$('loginErr').textContent=error.message;return;}onLogin();}
+$('signin').addEventListener('click',signIn);
+$('pass').addEventListener('keydown',e=>{if(e.key==='Enter')signIn();});
+sb.auth.onAuthStateChange((_e,s)=>{if(!s){STARTED=false;$('app').classList.add('hidden');$('login').classList.remove('hidden');}});
+(async()=>{const {data:{session}}=await sb.auth.getSession();if(session)onLogin();})();
+}
+</script>
+<script src="nav-config.js"></script><script src="navpatch.js"></script></body>
+</html>
