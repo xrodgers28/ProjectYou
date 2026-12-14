@@ -1,4 +1,4 @@
-/* hony-card.js v1.5 (Dec 13, 2026): the Humans of New York book card for the Cue Cards board. v1.5: both pages are playing-card shape (5:7), photo fits whole and swipes through the carousel, story page scrolls.
+/* hony-card.js v1.6 (Dec 13, 2026): the Humans of New York book card for the Cue Cards board. v1.5/1.6: both pages are playing-card shape (5:7), photo fits whole and swipes through the carousel, story page scrolls.
    Tap the tile: the cover swings open like a book. Left page = the day's portrait (a cropped frame of the
    original Instagram post). Right page = the story (the same post's own text, cropped to the caption).
    Only links are stored (table hony_posts: code, ord, posted_on). Nothing from the post is copied.
@@ -30,7 +30,7 @@
   +'.hy-pw iframe{position:absolute;left:0;top:0;width:326px;border:0;background:#fff;transform-origin:top left}'
   +'.hy-pm{color:#e9dccf;font:700 12px Arial,sans-serif;text-align:center;padding:0 24px}'
   +'.hy-lab{position:absolute;left:0;right:0;bottom:0;height:30px;padding:0 14px;background:#14110f;border-top:1px solid #2e2823;color:#fff;display:flex;align-items:center;justify-content:space-between;z-index:2;pointer-events:none}'
-  +'.hy-lab .hy-kick{color:#f2c9b9}.hy-lab .hy-h{font-size:10.5px;font-weight:800;color:#e9dccf}'
+  +'.hy-lab .hy-kick{color:#f2c9b9;white-space:nowrap}.hy-lab .hy-h{white-space:nowrap}.hy-lab .hy-h{font-size:10.5px;font-weight:800;color:#e9dccf}'
   +'.hy-idx{position:absolute;left:250px;top:0;width:250px;height:350px;border-radius:16px;background:#fffef9;border:1px solid #c2c8d1;border-top:3px solid #b4533c;box-shadow:0 8px 22px rgba(31,42,68,.2);clip-path:inset(0 250px 0 0 round 16px);transition:clip-path .8s cubic-bezier(.4,.1,.2,1);z-index:1;display:flex;flex-direction:column}'
   +'.hy-book.open .hy-idx{clip-path:inset(0 0 0 0 round 16px)}'
   +'.hy-idxh{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px 16px;border-bottom:1px solid #e9b9aa;flex:none}'
@@ -86,7 +86,7 @@
     var cover=el('div','hy-cover');
     var front=el('div','hy-face hy-front','<div class="hy-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/></svg></div><div class="hy-kick" style="margin-top:14px">One person, one story</div><div class="hy-nm">Humans of New York</div><div class="hy-ds">One portrait a day and the story behind it, from the HONY feed.</div><div class="hy-play">Open ›</div>');
     var back=el('div','hy-face hy-back'); var photo=el('div','hy-photo'); back.appendChild(photo);
-    var lab=el('div','hy-lab','<div class="hy-kick">Humans of New York</div><div class="hy-h">Swipe for more photos \u203A</div>'); back.appendChild(lab);
+    var lab=el('div','hy-lab','<div class="hy-kick">Humans of NY</div><div class="hy-h">Swipe for more \u203A</div>'); back.appendChild(lab);
     back.onclick=function(e){ e.stopPropagation(); if(!book.classList.contains('open')) book.classList.add('open'); };
     cover.appendChild(front); cover.appendChild(back);
     book.appendChild(idx); book.appendChild(cover); stage.appendChild(book); fit.appendChild(stage); ov.appendChild(fit); ov.appendChild(x);
@@ -141,11 +141,11 @@
         if(!shown&&fm.contentWindow&&e.source===fm.contentWindow){
           shown=true; clearTimeout(giveUp);
           var off=Math.max(0,d.details.height-4); state.soff=off;   /* story starts just under the name and likes lines */
-          var sw=el('div','hy-sw'); var fc=el('iframe'); fc.src=base+'embed/captioned/'; fc.setAttribute('scrolling','no'); fc.title='Story'; fc.style.height='3000px'; fc.style.transform='scale('+K+')'; fc.style.top=(-off*K)+'px'; sw.style.height=(2600*K-off*K+6)+'px'; sw.appendChild(fc);
+          var KS=Math.min(K,((win.clientWidth||235)-1)/326); state.ks=KS; var sw=el('div','hy-sw'); sw.style.width=(326*KS)+'px'; var fc=el('iframe'); fc.src=base+'embed/captioned/'; fc.setAttribute('scrolling','no'); fc.title='Story'; fc.style.height='3000px'; fc.style.transform='scale('+KS+')'; fc.style.top=(-off*KS)+'px'; sw.style.height=(2600*KS-off*KS+6)+'px'; sw.appendChild(fc);
           win.insertBefore(sw,msg); msg.style.display='none'; win.scrollTop=0;
           if(fm.parentNode) fm.parentNode.removeChild(fm);
         }
-        var fcw=win.querySelector('.hy-sw iframe'); if(fcw&&e.source===fcw.contentWindow){ var sw2=win.querySelector('.hy-sw'); sw2.style.height=Math.max(60,(d.details.height-state.soff)*K+8)+'px'; }
+        var fcw=win.querySelector('.hy-sw iframe'); if(fcw&&e.source===fcw.contentWindow){ var sw2=win.querySelector('.hy-sw'); sw2.style.height=Math.max(60,(d.details.height-state.soff)*state.ks+8)+'px'; }
       };
       window.addEventListener('message',state.onMsg);
     }
