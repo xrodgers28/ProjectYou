@@ -1,4 +1,4 @@
-/* hony-card.js v1.6 (Dec 13, 2026): the Humans of New York book card for the Cue Cards board. v1.5/1.6: both pages are playing-card shape (5:7), photo fits whole and swipes through the carousel, story page scrolls.
+/* hony-card.js v1.7 (Dec 13, 2026): the Humans of New York book card for the Cue Cards board. v1.5/1.6: both pages are playing-card shape (5:7), photo fits whole and swipes through the carousel, story page scrolls.
    Tap the tile: the cover swings open like a book. Left page = the day's portrait (a cropped frame of the
    original Instagram post). Right page = the story (the same post's own text, cropped to the caption).
    Only links are stored (table hony_posts: code, ord, posted_on). Nothing from the post is copied.
@@ -141,7 +141,7 @@
         if(!shown&&fm.contentWindow&&e.source===fm.contentWindow){
           shown=true; clearTimeout(giveUp);
           var off=Math.max(0,d.details.height-4); state.soff=off;   /* story starts just under the name and likes lines */
-          var KS=Math.min(K,((win.clientWidth||235)-1)/326); state.ks=KS; var sw=el('div','hy-sw'); sw.style.width=(326*KS)+'px'; var fc=el('iframe'); fc.src=base+'embed/captioned/'; fc.setAttribute('scrolling','no'); fc.title='Story'; fc.style.height='3000px'; fc.style.transform='scale('+KS+')'; fc.style.top=(-off*KS)+'px'; sw.style.height=(2600*KS-off*KS+6)+'px'; sw.appendChild(fc);
+          var KS=Math.min(1,((win.clientWidth||235)-1)/350); state.ks=KS; var sw=el('div','hy-sw'); sw.style.width=(350*KS)+'px'; var fc=el('iframe'); fc.src=base+'embed/captioned/'; fc.setAttribute('scrolling','no'); fc.title='Story'; fc.style.height='3000px'; fc.style.width='350px'; fc.style.transform='scale('+KS+')'; fc.style.top=(-off*KS)+'px'; sw.style.height=(2600*KS-off*KS+6)+'px'; sw.appendChild(fc);
           win.insertBefore(sw,msg); msg.style.display='none'; win.scrollTop=0;
           if(fm.parentNode) fm.parentNode.removeChild(fm);
         }
