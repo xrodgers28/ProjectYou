@@ -1,4 +1,4 @@
-/* mindset-tile.js v1.7 (Nov 26, 2026): footnote tiles show a 30% larger picture, cropped at the sides. v1.6 (Nov 26, 2026): text and picture centred between header and footnote on footnote tiles. v1.5 (Nov 26, 2026): more room above the text on footnote tiles. v1.4 (Nov 26, 2026): tiles with a footnote get extra room above the text. v1.3 (Nov 26, 2026): a text line that starts with '~ ' is drawn as a small light-grey footnote under the picture, at the bottom of the tile. Everything else unchanged.
+/* mindset-tile.js v1.8 (Dec 15, 2026): a tile with order 'full' is a finished card picture shown edge to edge, no header, text or caption (used for the Social Interactions card). Everything else unchanged. v1.7 (Nov 26, 2026): footnote tiles show a 30% larger picture, cropped at the sides. v1.6 (Nov 26, 2026): text and picture centred between header and footnote on footnote tiles. v1.5 (Nov 26, 2026): more room above the text on footnote tiles. v1.4 (Nov 26, 2026): tiles with a footnote get extra room above the text. v1.3 (Nov 26, 2026): a text line that starts with '~ ' is drawn as a small light-grey footnote under the picture, at the bottom of the tile. Everything else unchanged.
    v1.1 (Oct 21, 2026): adds '> ' lead-quote lines (larger, bold) and [text](https://...) links. Old cards unchanged.
    v1.0 (Oct 20, 2026)
    ONE definition of how a Mindset Training tile is drawn from saved words and
@@ -40,6 +40,7 @@ function head(card){
 function tile(card,i){
   injectCss();
   var t=(card.tiles||[])[i]; if(!t) return '';
+  if(t.order==='full'&&t.picture)return '<div class="mtile"><img src="'+esc((window.MT_PICS&&window.MT_PICS[t.picture])||t.picture)+'" alt="'+esc(card.name||'')+'" style="display:block;width:100%;height:100%;object-fit:cover"></div>';
   var foot=[];t=Object.assign({},t,{text:String(t.text||'').split('\n').filter(function(l){var m=/^\s*~\s+(.*)$/.exec(l);if(m){foot.push(m[1]);return false;}return true;}).join('\n')});
   var size=card.picture_size||card.pictureSize||86;
   /* words-first tiles share the space with their picture, so the picture is capped to what is left */
