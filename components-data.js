@@ -101,12 +101,12 @@ window.COMPONENTS=[
   files:'_Global Assets/Session-Summary-Page-Template.html',newplace:''},
 
 
- {id:'map',type:'template',group:'Shared',name:'Map',kick:'Interactive map of one place',
-  what:'Every place on one interactive map: Street, Terrain, Satellite and Plain views, a numbered pin with its own icon for each spot, area buttons, filters, a key, a searchable list with photos and drive times from where you stay. Our own drawn map, no online map tiles. Lifted out of the Antigua Trip Planner on Dec 19, 2026 so any page or project can use it.',
-  status:'live',ver:'v1.1',date:'Dec 19, 2026',svg:svg.map,link:'https://claude.ai/artifact/P1iLjZAeQjDXcGN1Z5nMLz',
-  used:[['Antigua example','live','https://claude.ai/artifact/P1iLjZAeQjDXcGN1Z5nMLz'],['Greenwich, CT (first new place, test)','live','https://claude.ai/artifact/P1iLjZAeQjDXcGN1Z5nMLz#greenwich'],['Antigua Trip Planner, Map tab','own copy v2.1; moves onto this template after the trip (after Dec 27, 2026)','https://claude.ai/artifact/D9nrtDdg5SZ5Uzk3WB7a7c'],['TreadWell destinations','not yet']],
-  files:'Map Template artifact: index.html (shared, never edited per place) + map-settings.js (one per place) + that place\'s base map: basemap.json (OpenStreetMap roads, water, green areas, names), img/map/terrain.jpg (open elevation), img/map/satellite.jpg (Sentinel-2). Each place lives in places/<place>/ and opens with #<place>. Base map maker: Map-Template-BaseMap-Builder (build.py, img.py), run on the Mac because the cloud cannot reach OpenStreetMap. Dated copies: CoWork / _Global Assets / Templates (Map-Template-*).',
-  newplace:'Copy map-settings.js and change only its contents: title, the pins (name, kind, spot, photo, lines), towns for the area buttons, the outline and the star. Then Claude makes that place\'s base map files. Leave a file out and its view simply hides.'},
+ {id:'map',type:'template',group:'Shared',name:'Map Builder',kick:'One master map engine; every map is just data',
+  what:'Anyone picks a place, then the map styles they want, and gets a map with every style to switch between, 18 real starter places to tick, and a list beside the map grouped by Places, Types of Places and Locations. Add places by search, by tapping the map, or by pasting a list. ONE master engine (map-engine-vX.js) runs every map, so changing it changes every map. Maps are saved to the database with short share links. Owner back room: styles, starter places, kinds, health lights, every map, and Release (preview on Antigua and Greenwich, then send live, with roll back). Replaces the Dec 19 Map Template (one engine, not two).',
+  status:'live',ver:'v1.0',date:'Dec 20, 2026',svg:svg.map,link:'https://xrodgers28.github.io/ProjectYou/map-builder.html',
+  used:[['Antigua, Dec 2026 (preview map)','live','https://xrodgers28.github.io/ProjectYou/map-builder.html#m=antigua'],['Greenwich (preview map)','live','https://xrodgers28.github.io/ProjectYou/map-builder.html#m=greenwich'],['Back room (owner)','live','https://xrodgers28.github.io/ProjectYou/map-room.html'],['Antigua Trip Planner, Map tab','own copy v2.1; moves onto Map Builder after the trip (after Dec 27, 2026)','https://claude.ai/artifact/D9nrtDdg5SZ5Uzk3WB7a7c'],['Old Map Template artifact','retired Dec 20, 2026, kept for reference','https://claude.ai/artifact/P1iLjZAeQjDXcGN1Z5nMLz']],
+  files:'Site files: map-builder.html (tiny shell: reads back-room settings, loads the live engine; ?engine=next previews), map-engine-v1.0.js (the one master), mb-thumbs.js, mb-style-indigo.json, mb-style-charted.json, map-room.html (back room). Database: mb_maps (each map, data only, with a version number the engine upgrades on open), mb_settings (styles, starters, kinds, release). Free services: OpenFreeMap, EOX 2016 satellite, OpenTopoMap, Mapzen terrain tiles, OpenStreetMap search and Overpass.',
+  newplace:'Nothing to copy. Open Map Builder, pick a place, pick styles. To change every map: publish map-engine-v1.1.js, set it as next, preview in the back room, then Send live.'},
  {id:'planner',type:'template',group:'Family Planning',name:'Itinerary Planner',kick:'The whole trip site',
   what:'The whole multi-page trip planner and the master template for every future trip, built first for Antigua Dec 2026. Every page shares one style, one status vocabulary, one Edit pencil and one Tell Claude button, and reads where things are from one places file. See How the Trip Planner fits together below.',
   status:'live',ver:'v3.3',date:'Dec 13, 2026',img:'',svg:svg.planner,link:PLN,
@@ -169,7 +169,7 @@ window.COMPONENTS=[
   used:[['Antigua research and email page','live',PLN]],
   files:'Antigua Dec 2026 artifact, research.html',newplace:''}
 ];
-window.COMPONENTS_META={version:'v1.34',updated:'Dec 19, 2026'};
+window.COMPONENTS_META={version:'v1.35',updated:'Dec 20, 2026'};
 /* How the Trip Planner fits together (living map, v1.0, Dec 13, 2026). Update this list whenever a page, shared file or
    settings file changes; components.html draws the map from it. shared: files every page loads; each page lists the
    per-trip settings it reads and the shared saved data it writes. */
