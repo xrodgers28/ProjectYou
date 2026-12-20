@@ -1,4 +1,5 @@
-/* components-data.js v1.32, Dec 19, 2026
+/* components-data.js v1.33, Dec 19, 2026
+   v1.33 (Dec 19, 2026): the small pills on each card (Antigua, Martha's Vineyard, Boston, Daily Habit Tracker and so on) are now links to the page they name. A pill with no page yet stays plain.
    v1.32 (Dec 19, 2026): Map is now its own template (Map Template v1.0): one shared page plus one settings file per place, usable outside the trip planner. The planner's Map tab stays as it is.
    v1.31 (Dec 13, 2026): Trip Planner Phase 4 and 5 in the living map: Today, Before you go, Trip pack, Family votes, Notes to Claude, Vendor Outreach, TreadWell, What to know, one photo store (trip/photos), Plan check (trip-plan.js), Map v2.1 files.
    v1.30 (Dec 13, 2026): Trip Planner Phase 1 to 3: one places file, one planner style, one Edit pencil and one Tell Claude button on every page, phone cards, Start a trip v1.6, and the living "How the Trip Planner fits together" map (window.TRIP_FITS).
@@ -44,38 +45,38 @@ window.COMPONENTS=[
  {id:'explore',type:'template',group:'TreadWell',name:'Explore Activities',kick:'New destination page',
   what:'The member-facing page for a new place: activity cards with photo, length, cost, themes, the three-part write-up, impact rating, give-back slider and a map. Built from Antigua, the most complete one.',
   status:'live',ver:'v1.0',date:'Nov 24, 2026',img:'shot',link:TW,
-  used:[['Antigua','live'],["Martha's Vineyard",'live'],['Boston','live, empty, nothing approved yet']],
+  used:[['Antigua','live','https://claude.ai/artifact/L9MU3CbtSgBkFRPmCRgqrS'],["Martha's Vineyard",'live','https://claude.ai/artifact/A23yRyxMFDofStBkVMRr1N'],['Boston','live, empty, nothing approved yet','https://claude.ai/artifact/SFHX4Pedqa6u1jnX1CSA1L']],
   files:'TreadWell-Explore-Activities-Template-v1.0 + a settings file per place',
   newplace:'Copy the settings file, change only its contents, give it its own storage prefix. Never copy the main file.'},
  {id:'table',type:'template',group:'TreadWell',name:'Activities Table',kick:'Sorted best first',
   what:'One table of every activity for a place, best first, with the impact dots, who it helps and a final column for whether it can happen on this trip. Filter chips (All, Kept, Parked, Failed) and a category coverage strip come built in.',
   status:'live',ver:'v1.1',date:'Nov 25, 2026',img:'shot',link:TW,
-  used:[['Antigua','live'],["Martha's Vineyard",'live'],['Boston','live, 23 parked and 6 failed rows']],
+  used:[['Antigua','live','https://claude.ai/artifact/L9MU3CbtSgBkFRPmCRgqrS'],["Martha's Vineyard",'live','https://claude.ai/artifact/A23yRyxMFDofStBkVMRr1N'],['Boston','live, 23 parked and 6 failed rows','https://claude.ai/artifact/SFHX4Pedqa6u1jnX1CSA1L']],
   files:'TreadWell-Table-Template-v1.0 + Settings-Antigua, Settings-MarthasVineyard',
   newplace:'Add one settings file with the place name, dates and rows.'},
  {id:'outreach',type:'template',group:'TreadWell',name:'Vendor Outreach',kick:'Correspondence',
   what:'Emails to the organizations at any destination in three steps: update all emails, save as Gmail drafts, approve and send. Notes under each vendor show when you emailed and when they replied.',
   status:'live',ver:'v2.3',date:'Nov 24, 2026',img:'shot',svg:svg.outreach,link:TW,
-  used:[["Martha's Vineyard",'done'],['Antigua','not on component yet'],['Boston','live, needs trip dates and verified emails']],
+  used:[["Martha's Vineyard",'done','https://claude.ai/artifact/A23yRyxMFDofStBkVMRr1N'],['Antigua','not on component yet','https://claude.ai/artifact/L9MU3CbtSgBkFRPmCRgqrS'],['Boston','live, needs trip dates and verified emails','https://claude.ai/artifact/SFHX4Pedqa6u1jnX1CSA1L']],
   files:'TreadWell-Vendor-Outreach-Template-v2.3 + settings per place',
   newplace:'Copy the settings file, change the organizations, dates, asks and map. Needs Gmail connected.'},
  {id:'photos',type:'component',group:'TreadWell',name:'Photo Picker',kick:'Pick the pictures',
   what:'Use this to review a WHOLE SET of listings (to swap a single picture on a page, use Photo Selector). One hero plus extras, pan and zoom, remove, add your own, credits. The crop frame always equals the card photo shape. v2.1 (Dec 12, 2026): a page can save picks for everyone instead of only in this browser; pasted photos are saved for Claude too. Without that setting it works exactly as v2.0.',
   status:'live',ver:'v2.1',date:'Dec 12, 2026',img:'shot',link:TW,
-  used:[['Antigua trip planner (photo picks)','live, v2.1, saves for everyone'],["Martha's Vineyard",'done, still on v2.0'],['TreadWell Antigua','uses Photo Selector instead (different job)'],['Boston','live, 0 real photos yet']],
+  used:[['Antigua trip planner (photo picks)','live, v2.1, saves for everyone',PLN],["Martha's Vineyard",'done, still on v2.0','https://claude.ai/artifact/A23yRyxMFDofStBkVMRr1N'],['TreadWell Antigua','uses Photo Selector instead (different job)','https://claude.ai/artifact/L9MU3CbtSgBkFRPmCRgqrS'],['Boston','live, 0 real photos yet','https://claude.ai/artifact/SFHX4Pedqa6u1jnX1CSA1L']],
   files:'photo-picker.js v2.1 + photo-picker.css (shared) + photo-picker-settings-<place>.js per place. Master copy: Project YOU folder, _backups-2026-12-12-itinerary-mock',
   newplace:'Add one small settings file listing the activities and photo search words.'},
  {id:'backroom',type:'component',group:'TreadWell',name:'Back Room frame',kick:'Header and tabs',
   what:'The header, tab bar and tab order of every Back Room. Change a title or move a tab once, here, and it applies to every place.',
   status:'live',ver:'v1.1',date:'Nov 24, 2026',img:'shot',svg:svg.frame,link:TW,
-  used:[["Martha's Vineyard",'done'],['Boston','live, v1.0'],['Antigua','left alone']],
+  used:[["Martha's Vineyard",'done','https://claude.ai/artifact/A23yRyxMFDofStBkVMRr1N'],['Boston','live, v1.0','https://claude.ai/artifact/SFHX4Pedqa6u1jnX1CSA1L'],['Antigua','left alone','https://claude.ai/artifact/L9MU3CbtSgBkFRPmCRgqrS']],
   files:'TreadWell-BackRoom-Frame-Template-v1.1 + settings per place',
   newplace:'Copy the settings file; edit tabs on the page is a preview, Copy order hands it to Claude to make official.'},
 
  {id:'daily',type:'tool',group:'Project YOU',name:'Daily Habits',kick:'The daily day',
   what:'The daily template your habit tracker draws from. Edit the day once and every day follows it.',
   status:'live',ver:'live',date:'',img:'shot',link:'daily-template.html',
-  used:[['Daily Habit Tracker','live'],['Cue Cards','live']],
+  used:[['Daily Habit Tracker','live','daily-habit-tracker.html'],['Cue Cards','live','habit-cue-cards.html']],
   files:'daily-template.html',newplace:''},
  {id:'cardmaker',type:'tool',group:'Project YOU',name:'Mindset Card Maker',kick:'Build a card',
   what:'Type the words, add a picture to each tile and watch the real card draw. Saved cards go straight into the Mindset Training deck.',
@@ -102,13 +103,13 @@ window.COMPONENTS=[
  {id:'map',type:'template',group:'Family Planning',name:'Map',kick:'Interactive map of one place',
   what:'Every place on one interactive map: Street, Terrain, Satellite and Plain views, a numbered pin with its own icon for each spot, area buttons, filters, a key, a searchable list with photos and drive times from where you stay. Our own drawn map, no online map tiles. Lifted out of the Antigua Trip Planner on Dec 19, 2026 so any page or project can use it.',
   status:'live',ver:'v1.0',date:'Dec 19, 2026',svg:svg.map,link:'https://claude.ai/artifact/P1iLjZAeQjDXcGN1Z5nMLz',
-  used:[['Map Template (Antigua example)','live'],['Antigua Trip Planner, Map tab','live (its own copy, v2.1)'],['TreadWell destinations','not yet']],
+  used:[['Map Template (Antigua example)','live','https://claude.ai/artifact/P1iLjZAeQjDXcGN1Z5nMLz'],['Antigua Trip Planner, Map tab','live (its own copy, v2.1)',PLN],['TreadWell destinations','not yet']],
   files:'Map Template artifact: index.html (shared, never edited per place) + map-settings.js (one per place) + that place\'s base map: basemap.json (OpenStreetMap roads, water, green areas, names), img/map/terrain.jpg (open elevation), img/map/satellite.jpg (Sentinel-2). Dated copies: CoWork / _Global Assets / Templates (Map-Template-*).',
   newplace:'Copy map-settings.js and change only its contents: title, the pins (name, kind, spot, photo, lines), towns for the area buttons, the outline and the star. Then Claude makes that place\'s base map files. Leave a file out and its view simply hides.'},
  {id:'planner',type:'template',group:'Family Planning',name:'Itinerary Planner',kick:'The whole trip site',
   what:'The whole multi-page trip planner and the master template for every future trip, built first for Antigua Dec 2026. Every page shares one style, one status vocabulary, one Edit pencil and one Tell Claude button, and reads where things are from one places file. See How the Trip Planner fits together below.',
   status:'live',ver:'v3.3',date:'Dec 13, 2026',img:'',svg:svg.planner,link:PLN,
-  used:[['Antigua Dec 2026','live: Itinerary, Trip Calendar, Accommodation, Activities (Shortlist, Hike Research, Photo selector), Restaurants (Shortlist, Research, Compare, Email), Destination Inspo, Map, Sources and Settings. Still coming: TreadWell Antigua']],
+  used:[['Antigua Dec 2026','live: Itinerary, Trip Calendar, Accommodation, Activities (Shortlist, Hike Research, Photo selector), Restaurants (Shortlist, Research, Compare, Email), Destination Inspo, Map, Sources and Settings. Still coming: TreadWell Antigua',PLN]],
   files:'Planner artifact: index.html (frame) + settings/trip.js; shared every page: claude-bridge.js v1.2, trip-core.js v1.1, planner-kit.js v1.0, trip-pages.css, star-map.js v1.1, color-pane-template.js, settings/looks.js; one places file: settings/places.js. Page shells and their settings files are listed in the map below. Dated copies of every shell and settings file: CoWork / _Global Assets / Templates (Trip-*).',
   newplace:'Run Start a trip. Claude copies the shared files and page shells once, then writes the new trip\'s settings files only (trip, places, and one per page).'},
  {id:'pl-wizard',parent:'planner',type:'template',group:'Family Planning',name:'Start a trip',kick:'New trip wizard',
@@ -148,7 +149,7 @@ window.COMPONENTS=[
  {id:'calpane',type:'component',group:'Family Planning',name:'Calendar edit pane',kick:'Color, icon and name',
   what:'One pane that recolors, re-icons and renames anything on a page: a calendar block, a to-do header, a card, a pill. Colors, your own saved colors, eyedropper, icon, rename and back to original. Each page only adds a small settings file.',
   status:'live',ver:'v1.0',date:'Nov 29, 2026',img:'shot',svg:svg.calpane,link:ANT,
-  used:[['Test page','built, works'],['Antigua calendar','live'],['Todays Tasks headers','live']],
+  used:[['Test page','built, works'],['Antigua calendar','live','antigua-calendar.html'],['Todays Tasks headers','live','index.html']],
   files:'CoWork / _Global Assets / Templates: ColorPane-Template, Shared-Palette, Settings-CalendarBlock, Settings-Header, Demo (all v1.0, Nov 29, 2026)',newplace:'Load the template and shared colors, add one settings file, call open when something is tapped. Antigua carries an exact copy of the template plus its own settings file; the nightly check flags it if the copy drifts. Picked over the Calendar edit pane test (calendar-edit-pane.js, retired, kept) on Nov 29, 2026.'},
  {id:'petpickup',type:'component',group:'Family Planning',name:'Pet pickup',kick:'Dog pickup and drop-off',
   what:'Drag the Zingo pickup or drop-off chip from the side panel onto a day and it lands at the time you drop it. A little dog emoji and a one-line note for when a pet is picked up and dropped off. Two small dog blocks land on the calendar grid at the pickup time and the drop-off time (each with its own date), and a Pet pickup card in the side panel holds the name, emoji, dates and times. Any calendar can switch it on or off.',
@@ -159,15 +160,15 @@ window.COMPONENTS=[
  {id:'shade',type:'component',group:'Family Planning',name:'Restaurant research shade',kick:'Window shade',
   what:'The Research from TripAdvisor and OpenTable shade that opens under a shortlisted restaurant: scores, praised and criticized, what to order, before you go, recent reviews, photos.',
   status:'live',ver:'live',date:'',img:'shot',svg:svg.shade,link:ANT,
-  used:[['Restaurant Shortlist','live']],
+  used:[['Restaurant Shortlist','live',PLN]],
   files:'Antigua Dec 2026 artifact, shortlist.html and research.html',newplace:'Built by hand for each shortlisted restaurant today.'},
  {id:'resmail',type:'component',group:'Family Planning',name:'Reservation email',kick:'Ask for a table',
   what:'The restaurant reservation email, with a no-set-time option and a single backup night. Sent list drag-reorders.',
   status:'live',ver:'live',date:'',img:'shot',svg:svg.email,link:ANT,
-  used:[['Antigua research and email page','live']],
+  used:[['Antigua research and email page','live',PLN]],
   files:'Antigua Dec 2026 artifact, research.html',newplace:''}
 ];
-window.COMPONENTS_META={version:'v1.32',updated:'Dec 19, 2026'};
+window.COMPONENTS_META={version:'v1.33',updated:'Dec 19, 2026'};
 /* How the Trip Planner fits together (living map, v1.0, Dec 13, 2026). Update this list whenever a page, shared file or
    settings file changes; components.html draws the map from it. shared: files every page loads; each page lists the
    per-trip settings it reads and the shared saved data it writes. */
