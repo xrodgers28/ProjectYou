@@ -1,4 +1,5 @@
-/* components-data.js v1.33, Dec 19, 2026
+/* components-data.js v1.34, Dec 19, 2026
+   v1.34 (Dec 19, 2026): new Shared group (pieces for every project); Map Template v1.1 with its first new place, Greenwich CT.
    v1.33 (Dec 19, 2026): the small pills on each card (Antigua, Martha's Vineyard, Boston, Daily Habit Tracker and so on) are now links to the page they name. A pill with no page yet stays plain.
    v1.32 (Dec 19, 2026): Map is now its own template (Map Template v1.0): one shared page plus one settings file per place, usable outside the trip planner. The planner's Map tab stays as it is.
    v1.31 (Dec 13, 2026): Trip Planner Phase 4 and 5 in the living map: Today, Before you go, Trip pack, Family votes, Notes to Claude, Vendor Outreach, TreadWell, What to know, one photo store (trip/photos), Plan check (trip-plan.js), Map v2.1 files.
@@ -100,11 +101,11 @@ window.COMPONENTS=[
   files:'_Global Assets/Session-Summary-Page-Template.html',newplace:''},
 
 
- {id:'map',type:'template',group:'Family Planning',name:'Map',kick:'Interactive map of one place',
+ {id:'map',type:'template',group:'Shared',name:'Map',kick:'Interactive map of one place',
   what:'Every place on one interactive map: Street, Terrain, Satellite and Plain views, a numbered pin with its own icon for each spot, area buttons, filters, a key, a searchable list with photos and drive times from where you stay. Our own drawn map, no online map tiles. Lifted out of the Antigua Trip Planner on Dec 19, 2026 so any page or project can use it.',
-  status:'live',ver:'v1.0',date:'Dec 19, 2026',svg:svg.map,link:'https://claude.ai/artifact/P1iLjZAeQjDXcGN1Z5nMLz',
-  used:[['Map Template (Antigua example)','live','https://claude.ai/artifact/P1iLjZAeQjDXcGN1Z5nMLz'],['Antigua Trip Planner, Map tab','live (its own copy, v2.1)',PLN],['TreadWell destinations','not yet']],
-  files:'Map Template artifact: index.html (shared, never edited per place) + map-settings.js (one per place) + that place\'s base map: basemap.json (OpenStreetMap roads, water, green areas, names), img/map/terrain.jpg (open elevation), img/map/satellite.jpg (Sentinel-2). Dated copies: CoWork / _Global Assets / Templates (Map-Template-*).',
+  status:'live',ver:'v1.1',date:'Dec 19, 2026',svg:svg.map,link:'https://claude.ai/artifact/P1iLjZAeQjDXcGN1Z5nMLz',
+  used:[['Antigua example','live','https://claude.ai/artifact/P1iLjZAeQjDXcGN1Z5nMLz'],['Greenwich, CT (first new place, test)','live','https://claude.ai/artifact/P1iLjZAeQjDXcGN1Z5nMLz#greenwich'],['Antigua Trip Planner, Map tab','own copy v2.1; moves onto this template after the trip (after Dec 27, 2026)','https://claude.ai/artifact/D9nrtDdg5SZ5Uzk3WB7a7c'],['TreadWell destinations','not yet']],
+  files:'Map Template artifact: index.html (shared, never edited per place) + map-settings.js (one per place) + that place\'s base map: basemap.json (OpenStreetMap roads, water, green areas, names), img/map/terrain.jpg (open elevation), img/map/satellite.jpg (Sentinel-2). Each place lives in places/<place>/ and opens with #<place>. Base map maker: Map-Template-BaseMap-Builder (build.py, img.py), run on the Mac because the cloud cannot reach OpenStreetMap. Dated copies: CoWork / _Global Assets / Templates (Map-Template-*).',
   newplace:'Copy map-settings.js and change only its contents: title, the pins (name, kind, spot, photo, lines), towns for the area buttons, the outline and the star. Then Claude makes that place\'s base map files. Leave a file out and its view simply hides.'},
  {id:'planner',type:'template',group:'Family Planning',name:'Itinerary Planner',kick:'The whole trip site',
   what:'The whole multi-page trip planner and the master template for every future trip, built first for Antigua Dec 2026. Every page shares one style, one status vocabulary, one Edit pencil and one Tell Claude button, and reads where things are from one places file. See How the Trip Planner fits together below.',
@@ -168,7 +169,7 @@ window.COMPONENTS=[
   used:[['Antigua research and email page','live',PLN]],
   files:'Antigua Dec 2026 artifact, research.html',newplace:''}
 ];
-window.COMPONENTS_META={version:'v1.33',updated:'Dec 19, 2026'};
+window.COMPONENTS_META={version:'v1.34',updated:'Dec 19, 2026'};
 /* How the Trip Planner fits together (living map, v1.0, Dec 13, 2026). Update this list whenever a page, shared file or
    settings file changes; components.html draws the map from it. shared: files every page loads; each page lists the
    per-trip settings it reads and the shared saved data it writes. */
