@@ -154,7 +154,7 @@ function keyPlaces(place,mult){var B=boxAround(place,mult),bb=B.str;
    cover a place, and keeps working when the free OpenStreetMap search servers are overloaded (as they were all of Dec 20). */
 var WDC={air:['Q1248784'],station:['Q55488'],stadium:['Q483110','Q641226','Q1076486'],museum:['Q33506'],park:['Q22698','Q1107656'],
   other:['Q570116','Q41176','Q811979','Q4989906','Q174782','Q12280','Q23413','Q16970','Q44613','Q12518','Q16560','Q6017969','Q43501','Q2281788','Q40080','Q57821','Q39715','Q2977','Q839954','Q358','Q24398318']};
-function wdQuery(B,only){var cls=only||[].concat(WDC.air,WDC.station,WDC.stadium,WDC.museum,WDC.park,WDC.other);
+function wdBox(B,only){var cls=only||[].concat(WDC.air,WDC.station,WDC.stadium,WDC.museum,WDC.park,WDC.other);
   var q='SELECT ?item ?itemLabel ?coord ?links (SAMPLE(?ar) AS ?area) (GROUP_CONCAT(DISTINCT STRAFTER(STR(?cls),"entity/")) AS ?c) WHERE {'+
     'SERVICE wikibase:box { ?item wdt:P625 ?coord. bd:serviceParam wikibase:cornerSouthWest "Point('+B.w+' '+B.s+')"^^geo:wktLiteral. bd:serviceParam wikibase:cornerNorthEast "Point('+B.e+' '+B.n+')"^^geo:wktLiteral. }'+
     '?item wikibase:sitelinks ?links. FILTER(?links >= 2) VALUES ?cls { '+cls.map(function(c){return 'wd:'+c;}).join(' ')+' }'+
@@ -166,6 +166,27 @@ function wdQuery(B,only){var cls=only||[].concat(WDC.air,WDC.station,WDC.stadium
     .then(function(r){clearTimeout(to);if(!r.ok)throw new Error('wd');return r.json();}).then(function(j){
       return (j.results.bindings||[]).map(function(b){var m=/Point\(([-\d.]+) ([-\d.]+)\)/.exec(b.coord.value);if(!m)return null;var nm=b.itemLabel&&b.itemLabel.value;if(!nm||/^Q\d+$/.test(nm))return null;
         return {name:nm,ll:[+(+m[2]).toFixed(5),+(+m[1]).toFixed(5)],sl:+b.links.value,c:(b.c&&b.c.value||'').split(' '),area:b.area?+b.area.value:0,d:km([B.cy,B.cx],[+m[2],+m[1]])};}).filter(Boolean);});}
+/* v1.5: big cities make the Wikidata box search take 30-60 seconds. Fast path: ask Wikipedia which articles sit near five
+   points in the box (well under a second), keep the 250 most written-about, then ask Wikidata what they are (a few seconds). */
+function wdSparql(q,ms){var ac=('AbortController' in window)?new AbortController():null,to=setTimeout(function(){if(ac)ac.abort();},ms||30000);
+  return fetch('https://query.wikidata.org/sparql',{method:'POST',signal:ac?ac.signal:undefined,headers:{'Content-Type':'application/x-www-form-urlencoded','Accept':'application/sparql-results+json'},body:'query='+encodeURIComponent(q)})
+    .then(function(r){clearTimeout(to);if(!r.ok)throw new Error('wd');return r.json();}).then(function(j){return j.results.bindings||[];});}
+function wdGeo(B,only){var cls=only||[].concat(WDC.air,WDC.station,WDC.stadium,WDC.museum,WDC.park,WDC.other);
+  var dy=(B.n-B.s)/4,dx=(B.e-B.w)/4,pts=[[B.cy,B.cx],[B.cy+dy,B.cx+dx],[B.cy+dy,B.cx-dx],[B.cy-dy,B.cx+dx],[B.cy-dy,B.cx-dx]];
+  return Promise.all(pts.map(function(p){return fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=geosearch&ggscoord='+p[0].toFixed(5)+'|'+p[1].toFixed(5)+'&ggsradius=10000&ggslimit=500&prop=pageprops&ppprop=wikibase_item')
+      .then(function(r){return r.json();}).then(function(j){var pg=(j.query||{}).pages||{};return Object.keys(pg).map(function(k){return pg[k].pageprops&&pg[k].pageprops.wikibase_item;}).filter(function(q){return q&&/^Q\d+$/.test(q);});}).catch(function(){return [];});}))
+  .then(function(lists){var seen={},ids=[];lists.forEach(function(l){l.forEach(function(q){if(!seen[q]){seen[q]=1;ids.push(q);}});});if(!ids.length)throw new Error('wd');
+    return wdSparql('SELECT ?item WHERE { VALUES ?item { '+ids.map(function(q){return 'wd:'+q;}).join(' ')+' } ?item wikibase:sitelinks ?links. FILTER(?links >= 2) } ORDER BY DESC(?links) LIMIT 250',20000);})
+  .then(function(rows){var top=rows.map(function(b){return b.item.value.split('/').pop();});if(!top.length)throw new Error('wd');
+    return wdSparql('SELECT ?item ?itemLabel ?coord ?links (SAMPLE(?ar) AS ?area) (GROUP_CONCAT(DISTINCT STRAFTER(STR(?cls),"entity/")) AS ?c) WHERE { VALUES ?item { '+top.map(function(q){return 'wd:'+q;}).join(' ')+' } ?item wdt:P625 ?coord; wikibase:sitelinks ?links. VALUES ?cls { '+cls.map(function(c){return 'wd:'+c;}).join(' ')+' }'+
+      ' { ?item wdt:P31 ?cls } UNION { ?item wdt:P31/wdt:P279 ?cls } UNION { ?item wdt:P31/wdt:P279/wdt:P279 ?cls } OPTIONAL { ?item wdt:P2046 ?ar } SERVICE wikibase:label { bd:serviceParam wikibase:language "en,[AUTO_LANGUAGE],mul". } } GROUP BY ?item ?itemLabel ?coord ?links ORDER BY DESC(?links) LIMIT 150',30000);})
+  .then(function(bs){return bs.map(function(b){var m=/Point\(([-\d.]+) ([-\d.]+)\)/.exec(b.coord.value);if(!m)return null;var nm=b.itemLabel&&b.itemLabel.value;if(!nm||/^Q\d+$/.test(nm))return null;
+      var ll=[+(+m[2]).toFixed(5),+(+m[1]).toFixed(5)];if(ll[0]<B.s||ll[0]>B.n||ll[1]<B.w||ll[1]>B.e)return null;
+      return {name:nm,ll:ll,sl:+b.links.value,c:(b.c&&b.c.value||'').split(' '),area:b.area?+b.area.value:0,d:km([B.cy,B.cx],ll)};}).filter(Boolean);});}
+/* both ways at once; the first useful answer wins */
+function wdQuery(B,only){var a=wdBox(B,only),b=wdGeo(B,only);
+  return new Promise(function(res,rej){var left=2;function ok(r){if(r&&r.length)res(r);else if(--left===0)res(r||[]);}function no(){if(--left===0)rej(new Error('wd'));}
+    a.then(ok,no);b.then(ok,no);});}
 function keyPlacesWD(place,mult){var B=boxAround(place,mult);
   return wdQuery(B).then(function(els){var used={},out=[];
     var has=function(e,list){return e.c.some(function(c){return list.indexOf(c)>=0;});};
@@ -188,7 +209,12 @@ function findStarters(place,n,onStep,onFirst){
     return new Promise(function(res,rej){var left=2,best=null;function done(k){if(k&&k.length>=8){res(k);return;}if(k&&(!best||k.length>best.length))best=k;if(--left===0){if(best)res(best);else rej(new Error('places'));}}
       a.then(done,function(){done(null);});b.then(done,function(){done(null);});});}
   function tries(mult,got){return one(mult).catch(function(){return [];}).then(function(k){var best=k.length>=got.length?k:got;if(best.length>=10||mult>=6)return best;return tries(mult===1?2.5:6,best);});}
+  function airportNom(){var B=boxAround(place,6);return nominatim('search',{q:'airport',viewbox:B.w+','+B.n+','+B.e+','+B.s,bounded:1,limit:15,addressdetails:0})
+    .then(function(rs){rs=(rs||[]).filter(function(r){return r.type==='aerodrome'&&(r.importance||0)>0.3;}).sort(function(x,y){return (y.importance||0)-(x.importance||0);});if(!rs[0])throw 0;
+      return {name:(rs[0].name||rs[0].display_name.split(',')[0]),ll:[+(+rs[0].lat).toFixed(5),+(+rs[0].lon).toFixed(5)]};});}
   function airport(got){if(got.some(function(p){return p.t==='air';}))return got;
+    return airportNom().then(function(a){got.unshift({name:a.name,t:'air',ll:a.ll,key:1,note:'Key place: nearest main airport'});return got;},function(){return airportWD(got);});}
+  function airportWD(got){
     return wdQuery(boxAround(place,6),WDC.air).then(function(a){a=a.filter(function(x){return x.sl>=5;}).sort(function(x,y){return (y.sl-y.d/10)-(x.sl-x.d/10);});if(a[0]){got.unshift({name:a[0].name,t:'air',ll:a[0].ll,key:1,note:'Key place: nearest main airport'});return got;}return airportOSM(got);}).catch(function(){return airportOSM(got);});}
   function airportOSM(got){var B=boxAround(place,6);
     return overpass('[out:json][timeout:25];nwr["aeroway"="aerodrome"]["iata"]('+B.str+');out tags center 40;').then(function(j){var best=null;(j.elements||[]).forEach(function(x){var t=x.tags||{},ll=x.lat!=null?[x.lat,x.lon]:(x.center?[x.center.lat,x.center.lon]:null);if(!ll||!t.name)return;
