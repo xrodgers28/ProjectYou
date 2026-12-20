@@ -101,7 +101,7 @@ window.COMPONENTS=[
 
  {id:'map',type:'template',group:'Family Planning',name:'Map',kick:'Interactive map of one place',
   what:'Every place on one interactive map: Street, Terrain, Satellite and Plain views, a numbered pin with its own icon for each spot, area buttons, filters, a key, a searchable list with photos and drive times from where you stay. Our own drawn map, no online map tiles. Lifted out of the Antigua Trip Planner on Dec 19, 2026 so any page or project can use it.',
-  status:'live',ver:'v1.0',date:'Dec 19, 2026',img:'shot',svg:svg.map,link:'https://claude.ai/artifact/P1iLjZAeQjDXcGN1Z5nMLz',
+  status:'live',ver:'v1.0',date:'Dec 19, 2026',svg:svg.map,link:'https://claude.ai/artifact/P1iLjZAeQjDXcGN1Z5nMLz',
   used:[['Map Template (Antigua example)','live'],['Antigua Trip Planner, Map tab','live (its own copy, v2.1)'],['TreadWell destinations','not yet']],
   files:'Map Template artifact: index.html (shared, never edited per place) + map-settings.js (one per place) + that place\'s base map: basemap.json (OpenStreetMap roads, water, green areas, names), img/map/terrain.jpg (open elevation), img/map/satellite.jpg (Sentinel-2). Dated copies: CoWork / _Global Assets / Templates (Map-Template-*).',
   newplace:'Copy map-settings.js and change only its contents: title, the pins (name, kind, spot, photo, lines), towns for the area buttons, the outline and the star. Then Claude makes that place\'s base map files. Leave a file out and its view simply hides.'},
