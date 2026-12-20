@@ -55,7 +55,7 @@ function nominatim(path,params){var wait=Math.max(0,1100-(Date.now()-lastNom));r
   params=Object.assign({format:'jsonv2','accept-language':navigator.language||'en'},params);
   return fetch('https://nominatim.openstreetmap.org/'+path+'?'+new URLSearchParams(params)).then(function(r){if(!r.ok)throw new Error('search');return r.json();});});}
 function overpass(q){var urls=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
-  var tryOne=function(i){return fetch(urls[i],{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}}).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){if(i+1<urls.length)return tryOne(i+1);throw new Error('places');});};
+  var tryOne=function(i){var ac=('AbortController' in window)?new AbortController():null;if(ac)setTimeout(function(){ac.abort();},50000);return fetch(urls[i],{method:'POST',signal:ac?ac.signal:undefined,body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}}).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){if(i+1<urls.length)return tryOne(i+1);throw new Error('places');});};
   return tryOne(0);}
 function kindOf(t){t=t||{};
   if(t.aeroway==='aerodrome')return 'air'; if(t.amenity==='car_rental')return 'car';
@@ -221,17 +221,17 @@ function step2(){
   $('#n2').onclick=step1;$('#pq').focus();
   if(W.place){var bb0=W.place.bbox;$('#pq').value=W.place.name;$('#n2').disabled=false;wmap.once('load',function(){wmap.fitBounds([[bb0[2],bb0[0]],[bb0[3],bb0[1]]],{padding:30,duration:0,maxZoom:14});});}}
 function build(){
-  var d=blank();d.title=(W.title||W.place.name).trim();d.place=W.place;d.styles=W.styles.slice();d.view=W.styles[0];
-  root.innerHTML=topbar(2)+'<div class="wz"><div class="lc"><div><h1>Building your map</h1><p class="sub" id="bs">Finding real places to start you off&hellip;</p></div><div class="card prog" id="bp">Asking OpenStreetMap for real places nearby&hellip;</div></div><div class="mapwrap"><div class="m" id="wm"></div></div></div>';
-  var b=W.place.bbox;wmap=makeMap('wm',d.view,{bounds:[[b[2],b[0]],[b[3],b[1]]],fitBoundsOptions:{padding:30,maxZoom:14}});
-  findStarters(W.place,STARTERS).catch(function(){return [];}).then(function(st){
-    st.forEach(function(p){d.places.push({id:'p'+(d.seq++),name:p.name,t:p.t,ll:p.ll,list:'sug',note:'',where:p.where||''});});
-    $('#bp').innerHTML=st.length?'<b>Found '+st.length+' real places.</b> Saving your map&hellip;':'<b>No starter places this time</b> (the free places service was busy). Saving your map&hellip;';
-    return rpc('mb_create',{p_data:d});})
-  .then(function(r){KEYS[r.id]=r.key;saveKeys();try{localStorage.setItem('mb-map-'+r.id,JSON.stringify(d));}catch(e){}
+  var d=blank();d.title=(W.title||W.place.name).trim();d.place=W.place;d.styles=W.styles.slice();d.view=W.styles[0];d.finding=1;
+  root.innerHTML=topbar(2)+'<div class="wz"><div class="lc"><div><h1>Building your map</h1><p class="sub">Saving your map&hellip;</p></div><div class="card prog" id="bp">One moment.</div></div></div>';
+  rpc('mb_create',{p_data:d}).then(function(r){KEYS[r.id]=r.key;saveKeys();try{localStorage.setItem('mb-map-'+r.id,JSON.stringify(d));}catch(e){}
     history.replaceState(null,'',location.pathname+location.search+'#m='+r.id);openMap(r.id,d);})
   .catch(function(e){$('#bp').innerHTML='<b>Could not save the map.</b> '+esc(e.message||'')+'<br><button class="btn" id="rt" style="margin-top:10px">Try again</button>';$('#rt').onclick=build;});}
-
+/* starter places arrive after the map opens (the free places service can take up to half a minute) */
+function fillStarters(){if(!D||!D.finding||!D.place)return;var id=ID;
+  findStarters(D.place,STARTERS).catch(function(){return null;}).then(function(st){if(ID!==id)return;delete D.finding;
+    if(st&&st.length){st.forEach(function(p){if(!D.places.some(function(x){return x.name===p.name;}))D.places.push({id:'p'+(D.seq++),name:p.name,t:p.t,ll:p.ll,list:'sug',note:'',where:p.where||''});});toast('Added '+st.length+' suggested places. Tick the ones you want.');}
+    else toast(st?'No starter places found nearby. Add your own.':'The free places service is busy, so no starter places this time.');
+    save();render();});}
 /* ---------- THE MAP SCREEN (one for every map) ---------- */
 var D=null,ID=null,CAN=false,map=null,MK={},SEL=null,TICK={},GROUP='list',MOVING=null,TEMP=null,PICK=null,saveT=null;
 function K(id){return D.kinds.find(function(k){return k.id===id;})||D.kinds[0];}
@@ -261,7 +261,7 @@ function openMap(id,data){
   $('#share').onclick=function(){(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(function(){toast('Link copied. Anyone with it can see this map.');},function(){prompt('Copy this link',link);});};
   if(CAN){$('#ttl').onclick=function(){var h=this;if(h.querySelector('input'))return;h.innerHTML='<input class="fld" id="tti" value="'+esc(D.title)+'" aria-label="Map title" style="min-height:36px;font:800 18px Bricolage Grotesque,sans-serif">';var i=$('#tti');i.focus();i.select();var done=function(){var v=i.value.trim();if(v){D.title=v;save();}h.textContent=D.title;document.title=D.title+' · Map Builder';};i.onblur=done;i.onkeydown=function(e){if(e.key==='Enter')i.blur();if(e.key==='Escape'){i.value=D.title;i.blur();}};};$('#paste').onclick=openPaste;$('#paste2').onclick=openPaste;wireSearch();}
   document.querySelector('.seg').onclick=function(e){var x=e.target.closest('[data-g]');if(!x)return;GROUP=x.dataset.g;renderList();};
-  wireList();paintViews();render();}
+  wireList();paintViews();render();if(D.finding&&CAN&&!fillStarters.running){fillStarters.running=1;setTimeout(fillStarters,10);}}
 function paintViews(){$('#vsw').innerHTML=D.styles.length>1?D.styles.map(function(id){return '<button type="button" data-v="'+id+'" aria-pressed="'+(id===D.view)+'">'+esc(STY[id]?STY[id].n:id)+'</button>';}).join(''):'';
   $('#vsw').onclick=function(e){var x=e.target.closest('[data-v]');if(!x)return;D.view=x.dataset.v;paintViews();styleFor(D.view).then(function(sj){map.setStyle(sj);});save();};}
 function pinEl(p){var k=K(p.t);var el=document.createElement('div');el.className='pin'+(p.list==='sug'?' sug':'')+(p.list==='done'?' done':'')+(SEL===p.id?' sel':'');el.style.background=k.c;el.innerHTML=svg(k.i);el.title=p.name;return el;}
@@ -278,7 +278,7 @@ function select(id,fly){SEL=id;var p=D.places.find(function(x){return x.id===id;
 function rowHTML(p){var k=K(p.t);var tick=(CAN&&p.list==='sug'&&GROUP==='list')?'<label class="tk2"><input type="checkbox" data-tick="'+p.id+'"'+(TICK[p.id]?' checked':'')+' aria-label="Tick '+esc(p.name)+'"></label>':'';
   return '<div class="row'+(p.list==='sug'?' sug':'')+(TICK[p.id]?' ticked':'')+(SEL===p.id?' sel':'')+'" data-row="'+p.id+'" tabindex="0">'+tick+'<span class="dot" style="background:'+k.c+'">'+svg(k.i)+'</span><span class="nm">'+esc(p.name)+'<small>'+esc(GROUP==='where'?k.w:(p.where||''))+(p.note?' · '+esc(p.note):'')+'</small></span>'+(CAN?'<button class="menu" type="button" data-menu="'+p.id+'" aria-label="Options for '+esc(p.name)+'">&#8942;</button>':'')+'</div>';}
 function renderList(){[].forEach.call(document.querySelectorAll('.seg button'),function(x){x.setAttribute('aria-pressed',x.dataset.g===GROUP);});var h='';
-  if(GROUP==='list'){D.lists.forEach(function(l){var ps=D.places.filter(function(p){return p.list===l.id;});if(l.id==='sug'&&!ps.length)return;
+  if(GROUP==='list'){if(D.finding)h+='<div class="addbar"><span>Finding '+STARTERS+' real places nearby to suggest. This can take up to half a minute.</span></div>';D.lists.forEach(function(l){var ps=D.places.filter(function(p){return p.list===l.id;});if(l.id==='sug'&&!ps.length)return;
       h+='<div class="grp">'+esc(l.n)+' <span class="n">'+ps.length+'</span><span class="act">'+(CAN&&l.id==='sug'?'<button type="button" data-tickall>'+(ps.every(function(p){return TICK[p.id];})?'Untick all':'Tick all')+'</button><button type="button" data-rmall>Remove all</button>':'')+'<button type="button" data-eye="'+l.id+'" aria-pressed="'+!D.off[l.id]+'">'+(D.off[l.id]?'Hidden on map':'On map')+'</button></span></div>';
       if(CAN&&l.id==='sug'){var n=ps.filter(function(p){return TICK[p.id];}).length;h+='<div class="addbar"><span>'+(n?n+' ticked. Add to':'Tick the ones you want, then add them to')+'</span><select id="tickTo" aria-label="List">'+D.lists.filter(function(x){return x.id!=='sug';}).map(function(x){return '<option value="'+x.id+'"'+(x.id===(D.tickTo||'maybe')?' selected':'')+'>'+esc(x.n)+'</option>';}).join('')+'</select><button type="button" class="btn" data-addticked'+(n?'':' disabled')+'>Add '+n+'</button></div>';}
       h+=ps.length?ps.map(rowHTML).join(''):'<div class="empty">'+(CAN&&l.id==='must'?'Nothing yet. Add a place, or move one here with the &#8942; menu.':'Empty.')+'</div>';});
