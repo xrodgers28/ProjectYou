@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Map Builder · Back room</title>
+<meta name="robots" content="noindex">
+<!-- Map Builder BACK ROOM v1.0, Dec 20, 2026. Owner only (Project YOU sign-in). Oversight, never a gate: nothing waits on Scott.
+     Settings live in Supabase mb_settings, so changes here reach every map on its next open without publishing anything. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--g:#eef3f6;--s:#fff;--l:#dde3ea;--i:#1a2330;--i2:#566273;--m:#6b7684;--a:#1f4e79;--as:#e8f0f9;--ok:#1c6b45;--oks:#e3f3ea;--co:#a8321a;--cos:#ffe3dc;--am:#8a5a00;--ams:#fbf0d9}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--g);color:var(--i);font:15px/1.5 'IBM Plex Sans',system-ui,sans-serif}
+.bar{background:#1a2330;color:#fff;font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.14em;padding:9px 18px;display:flex;gap:14px;align-items:center}
+.bar b{background:#c9962b;color:#1a2330;border-radius:4px;padding:2px 8px}.bar a{color:#c9d6e2;margin-left:auto;letter-spacing:0;font-weight:400}
+.w{max-width:1100px;margin:0 auto;padding:22px 20px 60px}
+h1{font:800 28px/1.1 'Bricolage Grotesque',sans-serif;margin:0 0 4px}h2{font:800 20px 'Bricolage Grotesque',sans-serif;margin:0 0 4px}
+.sub{color:var(--i2);margin:0 0 18px}.ver{font:11px 'IBM Plex Mono',monospace;color:var(--m)}
+.card{background:var(--s);border:1px solid var(--l);border-radius:12px;padding:16px 18px;margin:0 0 16px}
+.hint{font-size:13px;color:var(--m);margin:2px 0 12px}
+.btn{min-height:44px;border:0;border-radius:10px;background:var(--a);color:#fff;font:600 14px 'IBM Plex Sans',sans-serif;padding:0 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.ghost{background:#fff;color:var(--i);border:1px solid var(--l)}.btn.danger{background:var(--co)}.btn[disabled]{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font:600 11px 'IBM Plex Mono',monospace;text-transform:uppercase;color:var(--m);padding:6px 8px;border-bottom:1px solid var(--l)}td{padding:8px;border-bottom:1px solid #eef1f4;vertical-align:middle}
+.tg{display:inline-flex;align-items:center;gap:6px;min-height:36px;border:1px solid var(--l);border-radius:999px;padding:0 12px;background:#fff;cursor:pointer;font:600 13px 'IBM Plex Sans',sans-serif}
+.tg[aria-pressed=true]{background:var(--oks);border-color:var(--ok);color:var(--ok)}.tg.def[aria-pressed=true]{background:var(--as);border-color:var(--a);color:var(--a)}
+.light{display:inline-block;width:12px;height:12px;border-radius:50%;background:#ccc;margin-right:8px;vertical-align:-1px}.light.ok{background:#1c6b45}.light.bad{background:#a8321a}.light.wait{background:#c9962b}
+.saved{font:12px 'IBM Plex Mono',monospace;color:var(--ok);min-height:18px}
+input[type=text],input[type=email],input[type=password],input[type=number]{min-height:42px;border:1px solid var(--l);border-radius:8px;padding:0 10px;font:15px 'IBM Plex Sans',sans-serif}
+input[type=color]{width:42px;height:36px;border:1px solid var(--l);border-radius:8px;padding:2px;background:#fff}
+#login{max-width:380px;margin:60px auto}#login input{width:100%;margin:0 0 10px}
+.big{font:800 24px 'Bricolage Grotesque',sans-serif}.pill{font:600 11px 'IBM Plex Mono',monospace;border-radius:99px;padding:2px 9px;background:var(--ams);color:var(--am)}
+.confirm{background:var(--cos);border-radius:8px;padding:6px 10px;font-size:13px;display:inline-flex;gap:8px;align-items:center}
+</style></head><body>
+<div class="bar"><b>BACK ROOM</b> Map Builder &middot; owner only <a href="map-builder.html">Open Map Builder &rarr;</a></div>
+<div id="login" class="card"><h2>Back room</h2><p class="hint">Sign in with your Project YOU account.</p>
+<input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+<button class="btn" id="si" style="width:100%">Sign in</button><p class="hint" id="le"></p></div>
+<div class="w" id="app" hidden>
+<h1>Map Builder: back room</h1><p class="sub">Everything here reaches every map the next time it opens. Nothing waits on you. <span class="ver">back room v1.0</span></p>
+
+<div class="card" id="rel"><h2>Release</h2><p class="hint">Every map runs on one engine. A new engine waits as &ldquo;next&rdquo; until you preview it and send it live. The old one stays one tap away.</p><div id="relb"></div></div>
+<div class="card"><h2>Map styles</h2><p class="hint"><b>On</b> = people can pick it. <b>Starts ticked</b> = already picked on step 2. &ldquo;Coming next&rdquo; styles show greyed until the engine draws them.</p><div id="sty"></div><div class="saved" id="sty-s"></div></div>
+<div class="card"><h2>Starter places</h2><p class="hint">How many real places a new map starts with, in its Suggested list.</p><div class="row"><input type="number" id="stc" min="0" max="30" style="width:90px" aria-label="Starter places"><button class="btn ghost" id="stc-b">Save</button><span class="saved" id="stc-s"></span></div></div>
+<div class="card"><h2>Kinds of place</h2><p class="hint">The built-in kinds and their pin colours for NEW maps. Maps already made keep their own.</p><div id="kd"></div><div class="row" style="margin-top:10px"><button class="btn ghost" id="kd-b">Save kinds</button><button class="btn ghost" id="kd-r">Back to the Antigua set</button><span class="saved" id="kd-s"></span></div></div>
+<div class="card"><h2>Health</h2><p class="hint">Is each free service answering right now? Checked when this page opens.</p><table id="hl"></table><div class="row" style="margin-top:10px"><button class="btn ghost" id="hl-b">Check again</button></div></div>
+<div class="card"><h2>Every map</h2><p class="hint">Maps people have made. Open any one; as the owner you can edit it.</p><div id="maps"></div></div>
+<button class="btn ghost" id="so">Sign out</button>
+</div>
+<script>
+const SB='https://arnjntspmrhigodlssbn.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM';
+const sb=supabase.createClient(SB,KEY);const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).replace(/, (\d{4}),/,', $1 ·')+' EST';
+const STYLES=[['street','Street'],['satellite','Satellite'],['terrain','Terrain'],['topo','Topo'],['bright','Bright'],['indigo','Indigo'],['charted','Charted territory'],['rough','Hand-drawn',1],['watercolor','Watercolor',1]];
+const ANTIGUA_KINDS=[['food','Eating','#2f7d5b','food'],['beach','Beach','#c9962b','beach'],['event','Event or night out','#b83d6e','event'],['land','On land','#c0662b','land'],['water','On the water','#1f6fa0','water'],['fort','Fort','#7a5a3a','fort'],['heritage','Heritage site','#5a4785','heritage'],['nature','Natural heritage site','#4f7d2f','nature'],['trail1','Trail, easy','#6aa84f','trail'],['trail2','Trail, moderate','#e69138','trail'],['trail3','Trail, hard','#cc4125','trail'],['air','Airport','#4a5a6b','air'],['car','Car hire','#6b5a4a','car']];
+let SET={};
+async function setK(k,v){SET[k]=v;const {error}=await sb.from('mb_settings').upsert({k,v,updated_at:new Date().toISOString()});return !error;}
+async function boot(){const {data:{session}}=await sb.auth.getSession();if(session)start();}
+$('#si').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error){$('#le').textContent=error.message;return;}start();};
+$('#so').onclick=async()=>{await sb.auth.signOut();location.reload();};
+async function start(){$('#login').hidden=true;$('#app').hidden=false;
+  const {data}=await sb.from('mb_settings').select('k,v');(data||[]).forEach(r=>SET[r.k]=r.v);
+  paintRel();paintSty();$('#stc').value=(SET.starters&&SET.starters.count)??18;paintKinds();health();maps();}
+/* release */
+function paintRel(){const r=SET.release||{live:'1.0',next:'1.0',history:['1.0']};const same=r.next===r.live;const prev=(r.history||[]).filter(v=>v!==r.live).slice(-1)[0];
+  $('#relb').innerHTML=`<div class="row" style="margin-bottom:10px"><span>Live engine <span class="big">v${esc(r.live)}</span></span><span style="margin-left:18px">Next <span class="big">v${esc(r.next)}</span> ${same?'<span class="pill">nothing new waiting</span>':'<span class="pill">waiting for you</span>'}</span></div>
+  <div class="row"><a class="btn ghost" href="map-builder.html?engine=next#m=antigua" target="_blank">Preview next on Antigua</a><a class="btn ghost" href="map-builder.html?engine=next#m=greenwich" target="_blank">Preview next on Greenwich</a>
+  <button class="btn" id="golive" ${same?'disabled':''}>Send v${esc(r.next)} live to every map</button>${prev?`<button class="btn ghost" id="back">Roll back to v${esc(prev)}</button>`:''}</div><div class="saved" id="rel-s"></div>`;
+  const g=$('#golive');if(g)g.onclick=async()=>{const h=(r.history||[]).concat([r.next]).filter((v,i,a)=>a.indexOf(v)===i);await setK('release',{live:r.next,next:r.next,history:h});paintRel();$('#rel-s').textContent='Live. Every map uses v'+r.next+' from its next open.';};
+  const b=$('#back');if(b)b.onclick=async()=>{await setK('release',Object.assign({},r,{live:prev,next:r.live}));paintRel();$('#rel-s').textContent='Rolled back to v'+prev+'. v'+r.live+' is waiting as next.';};}
+/* styles */
+function paintSty(){const st=SET.styles||{on:STYLES.map(s=>s[0]),defaults:['street','satellite']};
+  $('#sty').innerHTML='<table><tr><th>Style</th><th>On</th><th>Starts ticked</th></tr>'+STYLES.map(s=>`<tr><td>${esc(s[1])}${s[2]?' <span class="pill">coming next</span>':''}</td><td><button class="tg" data-on="${s[0]}" aria-pressed="${st.on.includes(s[0])}">${st.on.includes(s[0])?'On':'Off'}</button></td><td>${s[2]?'':`<button class="tg def" data-def="${s[0]}" aria-pressed="${st.defaults.includes(s[0])}">${st.defaults.includes(s[0])?'Ticked':'Not ticked'}</button>`}</td></tr>`).join('')+'</table>';
+  $('#sty').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const n={on:st.on.slice(),defaults:st.defaults.slice()};
+    if(b.dataset.on){const id=b.dataset.on;n.on=n.on.includes(id)?n.on.filter(x=>x!==id):n.on.concat(id);if(!n.on.includes(id))n.defaults=n.defaults.filter(x=>x!==id);}
+    if(b.dataset.def){const id=b.dataset.def;n.defaults=n.defaults.includes(id)?n.defaults.filter(x=>x!==id):n.defaults.concat(id);if(!n.on.includes(id))n.on.push(id);}
+    if(!n.defaults.length){$('#sty-s').textContent='At least one style must start ticked.';return;}
+    const ok=await setK('styles',n);paintSty();$('#sty-s').textContent=ok?'Saved. New visitors see this straight away.':'Not saved. Are you signed in?';};}
+$('#stc-b').onclick=async()=>{const n=Math.max(0,Math.min(30,parseInt($('#stc').value,10)||0));const ok=await setK('starters',{count:n});$('#stc-s').textContent=ok?'Saved: new maps start with '+n+'.':'Not saved.';};
+/* kinds */
+function paintKinds(){const L=(SET.kinds&&SET.kinds.list)||ANTIGUA_KINDS;
+  $('#kd').innerHTML='<table><tr><th>Colour</th><th>Name</th></tr>'+L.map((k,i)=>`<tr><td><input type="color" value="${esc(k[2])}" data-c="${i}" aria-label="Colour for ${esc(k[1])}"></td><td><input type="text" value="${esc(k[1])}" data-n="${i}" style="width:100%" aria-label="Name"></td></tr>`).join('')+'</table>';
+  $('#kd-b').onclick=async()=>{const n=L.map((k,i)=>[k[0],$(`[data-n="${i}"]`).value.trim()||k[1],$(`[data-c="${i}"]`).value,k[3]]);const ok=await setK('kinds',{list:n});$('#kd-s').textContent=ok?'Saved for new maps.':'Not saved.';};
+  $('#kd-r').onclick=async()=>{const ok=await setK('kinds',{list:ANTIGUA_KINDS});paintKinds();$('#kd-s').textContent=ok?'Back to the Antigua set.':'Not saved.';};}
+/* health */
+const CHECKS=[['Map tiles and street styles (OpenFreeMap)','json','https://tiles.openfreemap.org/styles/liberty'],['Satellite (EOX 2016)','img','https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/3/3/2.jpg'],['Topo (OpenTopoMap)','img','https://tile.opentopomap.org/3/2/3.png'],['Terrain shading (elevation tiles)','img','https://s3.amazonaws.com/elevation-tiles-prod/terrarium/3/2/3.png'],['Place search (OpenStreetMap Nominatim)','json','https://nominatim.openstreetmap.org/search?q=Antigua&format=jsonv2&limit=1'],['Starter places (Overpass)','text','https://overpass-api.de/api/status'],['Your database (saving maps)','json',SB+'/rest/v1/mb_settings?select=k&limit=1']];
+function health(){$('#hl').innerHTML='<tr><th>Service</th><th>Status</th></tr>'+CHECKS.map((c,i)=>`<tr><td>${esc(c[0])}</td><td id="h${i}"><span class="light wait"></span>Checking&hellip;</td></tr>`).join('');
+  CHECKS.forEach((c,i)=>{const t0=performance.now();const done=(ok,msg)=>{$('#h'+i).innerHTML=`<span class="light ${ok?'ok':'bad'}"></span>${ok?'Working':'Not answering'} <span class="ver">${msg||Math.round(performance.now()-t0)+' ms'}</span>`;};
+    if(c[1]==='img'){const im=new Image();const to=setTimeout(()=>done(false,'timed out'),12000);im.onload=()=>{clearTimeout(to);done(true);};im.onerror=()=>{clearTimeout(to);done(false);};im.src=c[2]+'?cb='+Date.now();}
+    else fetch(c[2],{headers:c[2].startsWith(SB)?{apikey:KEY,Authorization:'Bearer '+KEY}:{}}).then(r=>done(r.ok,r.ok?null:'error '+r.status)).catch(()=>done(false));});}
+$('#hl-b').onclick=health;
+/* every map */
+async function maps(){const {data,error}=await sb.from('mb_maps').select('id,title,place,pins,created_at,updated_at').order('updated_at',{ascending:false}).limit(500);
+  if(error){$('#maps').innerHTML='<p class="hint">Could not load maps: '+esc(error.message)+'</p>';return;}
+  $('#maps').innerHTML=`<p class="hint">${data.length} map${data.length===1?'':'s'}.</p><table><tr><th>Title</th><th>Place</th><th>Pins</th><th>Last changed</th><th></th></tr>`+data.map(m=>`<tr data-id="${esc(m.id)}"><td><b>${esc(m.title||'Untitled')}</b><br><span class="ver">${esc(m.id)}</span></td><td>${esc(m.place||'')}</td><td>${m.pins||0}</td><td>${esc(fmt(m.updated_at))}</td><td style="white-space:nowrap"><a class="btn ghost" href="map-builder.html#m=${encodeURIComponent(m.id)}" target="_blank" style="min-height:36px">Open</a> <button class="btn ghost" data-del="${esc(m.id)}" style="min-height:36px">Delete</button></td></tr>`).join('')+'</table>';
+  $('#maps').onclick=async e=>{const d=e.target.closest('[data-del]');const y=e.target.closest('[data-yes]');const n=e.target.closest('[data-no]');
+    if(d){d.outerHTML=`<span class="confirm">Delete for good? <button class="btn danger" data-yes="${esc(d.dataset.del)}" style="min-height:32px">Delete</button><button class="btn ghost" data-no style="min-height:32px">Keep</button></span>`;return;}
+    if(n){maps();return;}
+    if(y){if(['antigua','greenwich'].includes(y.dataset.yes)){alertRow(y,'This is a preview map. Keep it.');return;}const {error}=await sb.from('mb_maps').delete().eq('id',y.dataset.yes);if(error)alertRow(y,error.message);else maps();}};}
+function alertRow(el,msg){el.closest('td').insertAdjacentHTML('beforeend','<div class="hint" style="color:#a8321a">'+esc(msg)+'</div>');}
+boot();
+</script>
+<script src="nav-config.js"></script><script src="navpatch.js"></script></body></html>
