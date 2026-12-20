@@ -56,7 +56,7 @@ var lastNom=0;
 function nominatim(path,params){var wait=Math.max(0,1100-(Date.now()-lastNom));return sleep(wait).then(function(){lastNom=Date.now();
   params=Object.assign({format:'jsonv2','accept-language':navigator.language||'en'},params);
   return fetch('https://nominatim.openstreetmap.org/'+path+'?'+new URLSearchParams(params)).then(function(r){if(!r.ok)throw new Error('search');return r.json();});});}
-function overpass(q){var urls=['https://overpass.kumi.systems/api/interpreter','https://overpass-api.de/api/interpreter'];
+function overpass(q){var urls=['https://overpass.kumi.systems/api/interpreter','https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'];
   /* ask both free servers at once, use whichever answers first */
   return new Promise(function(res,rej){var left=urls.length,done=false;urls.forEach(function(u){var ac=('AbortController' in window)?new AbortController():null;var to=setTimeout(function(){if(ac)ac.abort();},55000);
     fetch(u,{method:'POST',signal:ac?ac.signal:undefined,body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}}).then(function(r){if(!r.ok)throw 0;return r.json();})
@@ -114,21 +114,19 @@ function sitelinks(ids){ids=ids.filter(function(q){return /^Q\d+$/.test(q);});va
   return Promise.all(parts.map(function(p){return fetch('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+p.join('|')+'&props=sitelinks&format=json&origin=*').then(function(r){return r.json();}).then(function(j){
     for(var q in (j.entities||{})){var sl=j.entities[q].sitelinks||{};out[q]=Object.keys(sl).filter(function(k){return /wiki$/.test(k)&&k!=='commonswiki'&&k!=='specieswiki';}).length;}}).catch(function(){});})).then(function(){return out;});}
 function keyPlaces(place,mult){var B=boxAround(place,mult),bb=B.str;
-  var q='[out:json][timeout:40];('+
-    'nwr["aeroway"="aerodrome"]["iata"]('+bb+');'+
-    'nwr["railway"="station"]["name"]["wikidata"]('+bb+');nwr["amenity"="ferry_terminal"]["name"]('+bb+');nwr["public_transport"="station"]["train"="yes"]["name"]('+bb+');'+
-    'nwr["leisure"="stadium"]["name"]('+bb+');nwr["building"="stadium"]["name"]('+bb+');nwr["leisure"="sports_centre"]["name"]["wikidata"]('+bb+');'+
-    'nwr["tourism"~"^(attraction|viewpoint|zoo|theme_park|aquarium|gallery)$"]["name"]["wikidata"]('+bb+');'+
-    'nwr["historic"]["name"]["wikidata"]('+bb+');nwr["man_made"~"^(lighthouse|tower|bridge)$"]["name"]["wikidata"]('+bb+');nwr["building"~"^(cathedral|church|palace|castle)$"]["name"]["wikidata"]('+bb+');'+
-    'nwr["tourism"="museum"]["name"]('+bb+');'+
-    'way["leisure"~"^(park|nature_reserve|garden)$"]["name"]('+bb+');relation["leisure"~"^(park|nature_reserve)$"]["name"]('+bb+');relation["boundary"="national_park"]["name"]('+bb+');'+
-    ');out tags center bb 1500;';
+  /* one small answer per kind, so a city full of statues can never crowd out the airport */
+  var parts=[['nwr["aeroway"="aerodrome"]["iata"]',10],['nwr["railway"="station"]["name"]["wikidata"]',30],['nwr["amenity"="ferry_terminal"]["name"]',10],
+    ['nwr["leisure"="stadium"]["name"]',20],['nwr["building"="stadium"]["name"]',10],['nwr["leisure"="sports_centre"]["name"]["wikidata"]',10],
+    ['nwr["tourism"~"^(attraction|viewpoint|zoo|theme_park|aquarium|gallery)$"]["name"]["wikidata"]',150],['nwr["historic"~"^(castle|fort|monument|palace|tower|city_gate|ruins|archaeological_site|monastery|church|building|manor|ship|memorial)$"]["name"]["wikidata"]',200],
+    ['nwr["man_made"~"^(lighthouse|tower|bridge)$"]["name"]["wikidata"]',40],['nwr["building"~"^(cathedral|church|palace|castle)$"]["name"]["wikidata"]',60],
+    ['nwr["tourism"="museum"]["name"]',80],['nwr["leisure"~"^(park|nature_reserve|garden)$"]["name"]["wikidata"]',60],['way["leisure"="park"]["name"]',120],['relation["boundary"="national_park"]["name"]',10]];
+  var q='[out:json][timeout:50];'+parts.map(function(p,i){return p[0]+'('+bb+')->.s'+i+';.s'+i+' out tags center bb '+p[1]+';';}).join('');
   return overpass(q).then(function(j){
     var els=(j.elements||[]).map(function(e){var t=e.tags||{},ll=e.lat!=null?[e.lat,e.lon]:(e.center?[e.center.lat,e.center.lon]:null);if(!ll||!t.name)return null;
       var area=e.bounds?Math.abs((e.bounds.maxlat-e.bounds.minlat)*(e.bounds.maxlon-e.bounds.minlon)):0;
       return {name:t['name:en']||t.name,t:t,ll:[+ll[0].toFixed(5),+ll[1].toFixed(5)],q:t.wikidata||'',area:area,d:km([B.cy,B.cx],ll)};}).filter(Boolean);
     return sitelinks(els.map(function(e){return e.q;}).filter(function(v,i,a){return v&&a.indexOf(v)===i;}).slice(0,400)).then(function(SL){
-      els.forEach(function(e){e.sl=SL[e.q]||0;});
+      var haveSL=Object.keys(SL).length>0;els.forEach(function(e){var nl=Object.keys(e.t).filter(function(k){return /^name:[a-z]{2,3}$/.test(k);}).length;e.sl=haveSL?(SL[e.q]||0):(e.q?Math.max(1,nl):0);e.fb=!haveSL;});
       var used={},out=[];
       function take(list,kind,why,howMany,keep){if(!keep)list.sort(function(a,b){return (b.sl-a.sl)||(a.d-b.d);});var got=0;list.forEach(function(e){if(got>=howMany)return;var k=e.name.toLowerCase();if(used[k])return;used[k]=1;got++;
         out.push({name:e.name,t:kind||kindOf(e.t),ll:e.ll,key:1,note:why(e)});});return got;}
@@ -137,23 +135,28 @@ function keyPlaces(place,mult){var B=boxAround(place,mult),bb=B.str;
       var isStadium=function(e){return e.t.leisure==='stadium'||e.t.building==='stadium'||e.t.leisure==='sports_centre';};
       var isMuseum=function(e){return e.t.tourism==='museum';};
       var isPark=function(e){return /^(park|nature_reserve|garden)$/.test(e.t.leisure||'')||e.t.boundary==='national_park';};
-      var wiki=function(e){return e.sl?'Key place: written about in '+e.sl+' Wikipedia language'+(e.sl>1?'s':''):'Key place';};
+      var wiki=function(e){return e.fb?'Key place: one of the best-known spots here':(e.sl?'Key place: written about in '+e.sl+' Wikipedia language'+(e.sl>1?'s':''):'Key place');};
       /* airport: the one with the most Wikipedia coverage, scheduled flights first */
       take(els.filter(isAir).sort(function(a,b){return (b.sl-a.sl)||(a.d-b.d);}),'air',function(){return 'Key place: airport';},1,true);
       take(els.filter(isStation),'transit',function(e){return e.t.amenity==='ferry_terminal'?'Key place: ferry terminal':'Key place: main station';},1);
       take(els.filter(isStadium),'sport',function(){return 'Key place: stadium or arena';},1);
-      var attr=els.filter(function(e){return e.sl>0&&!isAir(e)&&!isStation(e)&&!isStadium(e)&&!isPark(e)&&!isMuseum(e);});
+      var junk=function(e){return e.t.historic==='district'||!!e.t.place||e.t.boundary==='administrative';};
+      var attr=els.filter(function(e){return e.sl>0&&!junk(e)&&!isAir(e)&&!isStation(e)&&!isStadium(e)&&!isPark(e)&&!isMuseum(e);});
       var nAttr=take(attr,null,wiki,5);
-      take(els.filter(isPark).sort(function(a,b){return b.area-a.area;}),'nature',function(){return 'Key place: biggest park';},1,true);
-      take(els.filter(isMuseum),'heritage',function(e){return e.sl?'Key place: best-known museum ('+e.sl+' Wikipedia languages)':'Key place: museum';},1);
+      take(els.filter(function(e){return isPark(e)&&!junk(e);}).sort(function(a,b){return b.area-a.area;}),'nature',function(){return 'Key place: biggest park';},1,true);
+      take(els.filter(isMuseum),'heritage',function(e){return (e.sl&&!e.fb)?'Key place: best-known museum ('+e.sl+' Wikipedia languages)':'Key place: museum';},1);
       /* not 10 yet: more famous places from the same search */
-      if(out.length<10)take(els.filter(function(e){return e.sl>0;}),null,wiki,10-out.length);
+      if(out.length<10)take(els.filter(function(e){return e.sl>0&&!junk(e)&&!isAir(e)&&!isStation(e)&&!isStadium(e);}),null,wiki,10-out.length);
       return out;});});}
 
 function findStarters(place,n,onStep){
-  var themes=themeStarters(place,n,onStep).catch(function(){return [];});
-  function tries(mult,got){return keyPlaces(place,mult).catch(function(){return [];}).then(function(k){var best=k.length>=got.length?k:got;if(best.length>=10||mult>=6)return best;return tries(mult===1?2.5:6,best);});}
-  return Promise.all([tries(1,[]),themes]).then(function(r){var out=r[0].slice(),seen={};out.forEach(function(p){seen[p.name.toLowerCase()]=1;});
+  var retry=function(f){return f().catch(function(){return sleep(3000).then(f);});};
+  function tries(mult,got){return retry(function(){return keyPlaces(place,mult);}).catch(function(){return [];}).then(function(k){var best=k.length>=got.length?k:got;if(best.length>=10||mult>=6)return best;return tries(mult===1?2.5:6,best);});}
+  function airport(got){if(got.some(function(p){return p.t==='air';}))return got;var B=boxAround(place,6);
+    return overpass('[out:json][timeout:25];nwr["aeroway"="aerodrome"]["iata"]('+B.str+');out tags center 40;').then(function(j){var best=null;(j.elements||[]).forEach(function(x){var t=x.tags||{},ll=x.lat!=null?[x.lat,x.lon]:(x.center?[x.center.lat,x.center.lon]:null);if(!ll||!t.name)return;
+      var sc=(t.wikidata?5:0)+(/international/i.test(t.name)?3:0)-km([B.cy,B.cx],ll)/30;if(!best||sc>best.sc)best={sc:sc,name:t['name:en']||t.name,ll:[+ll[0].toFixed(5),+ll[1].toFixed(5)]};});
+      if(best)got.unshift({name:best.name,t:'air',ll:best.ll,key:1,note:'Key place: nearest main airport'});return got;}).catch(function(){return got;});}
+  return tries(1,[]).then(airport).then(function(k){return retry(function(){return themeStarters(place,n,onStep);}).catch(function(){return [];}).then(function(t){return [k,t];});}).then(function(r){var out=r[0].slice(),seen={};out.forEach(function(p){seen[p.name.toLowerCase()]=1;});
     var towns=r[1].towns||[];
     r[1].forEach(function(p){if(out.length>=n)return;if(seen[p.name.toLowerCase()])return;seen[p.name.toLowerCase()]=1;out.push(p);});
     out.forEach(function(p){if(p.where)return;var best='',bd=8;towns.forEach(function(w){var d=km(p.ll,w.ll);if(d<bd){bd=d;best=w.n;}});p.where=best;});
