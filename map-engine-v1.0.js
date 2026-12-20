@@ -54,9 +54,12 @@ var lastNom=0;
 function nominatim(path,params){var wait=Math.max(0,1100-(Date.now()-lastNom));return sleep(wait).then(function(){lastNom=Date.now();
   params=Object.assign({format:'jsonv2','accept-language':navigator.language||'en'},params);
   return fetch('https://nominatim.openstreetmap.org/'+path+'?'+new URLSearchParams(params)).then(function(r){if(!r.ok)throw new Error('search');return r.json();});});}
-function overpass(q){var urls=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
-  var tryOne=function(i){var ac=('AbortController' in window)?new AbortController():null;if(ac)setTimeout(function(){ac.abort();},50000);return fetch(urls[i],{method:'POST',signal:ac?ac.signal:undefined,body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}}).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){if(i+1<urls.length)return tryOne(i+1);throw new Error('places');});};
-  return tryOne(0);}
+function overpass(q){var urls=['https://overpass.kumi.systems/api/interpreter','https://overpass-api.de/api/interpreter'];
+  /* ask both free servers at once, use whichever answers first */
+  return new Promise(function(res,rej){var left=urls.length,done=false;urls.forEach(function(u){var ac=('AbortController' in window)?new AbortController():null;var to=setTimeout(function(){if(ac)ac.abort();},55000);
+    fetch(u,{method:'POST',signal:ac?ac.signal:undefined,body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}}).then(function(r){if(!r.ok)throw 0;return r.json();})
+    .then(function(j){clearTimeout(to);if(!done&&j&&j.elements){done=true;res(j);}else if(--left===0&&!done)rej(new Error('places'));})
+    .catch(function(){clearTimeout(to);if(--left===0&&!done)rej(new Error('places'));});});});}
 function kindOf(t){t=t||{};
   if(t.aeroway==='aerodrome')return 'air'; if(t.amenity==='car_rental')return 'car';
   if(/^(restaurant|cafe|fast_food|food_court|ice_cream)$/.test(t.amenity||''))return 'food';
@@ -397,7 +400,7 @@ function openPaste(){closeSheet();var m=document.createElement('div');m.classNam
   $('#pt').focus();}
 
 /* ---------- start ---------- */
-window.MB_ENGINE={version:ENGINE,styles:STYLES,styleFor:styleFor,upgrade:upgrade};
+window.MB_ENGINE={version:ENGINE,styles:STYLES,styleFor:styleFor,upgrade:upgrade,findStarters:findStarters};
 function route(){var m=(location.hash||'').match(/m=([a-z0-9-]+)/i);if(m)openById(m[1]);else step2();}
 route();
 })();
