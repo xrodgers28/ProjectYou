@@ -183,7 +183,10 @@ function keyPlacesWD(place,mult){var B=boxAround(place,mult);
     return out;});}
 function findStarters(place,n,onStep,onFirst){
   var retry=function(f){return f().catch(function(){return sleep(3000).then(f);});};
-  function one(mult){return keyPlacesWD(place,mult).catch(function(){return retry(function(){return keyPlaces(place,mult);});});}
+  /* v1.5: ask Wikidata and OpenStreetMap at the same time and keep the first good answer (Wikidata takes 30s+ in big cities) */
+  function one(mult){var a=keyPlacesWD(place,mult),b=retry(function(){return keyPlaces(place,mult);});
+    return new Promise(function(res,rej){var left=2,best=null;function done(k){if(k&&k.length>=8){res(k);return;}if(k&&(!best||k.length>best.length))best=k;if(--left===0){if(best)res(best);else rej(new Error('places'));}}
+      a.then(done,function(){done(null);});b.then(done,function(){done(null);});});}
   function tries(mult,got){return one(mult).catch(function(){return [];}).then(function(k){var best=k.length>=got.length?k:got;if(best.length>=10||mult>=6)return best;return tries(mult===1?2.5:6,best);});}
   function airport(got){if(got.some(function(p){return p.t==='air';}))return got;
     return wdQuery(boxAround(place,6),WDC.air).then(function(a){a=a.filter(function(x){return x.sl>=5;}).sort(function(x,y){return (y.sl-y.d/10)-(x.sl-x.d/10);});if(a[0]){got.unshift({name:a[0].name,t:'air',ll:a[0].ll,key:1,note:'Key place: nearest main airport'});return got;}return airportOSM(got);}).catch(function(){return airportOSM(got);});}
