@@ -15,7 +15,7 @@ var STYLES=[
  {id:'satellite',n:'Satellite',d:'Real photo from space',g:'Trip map',raster:'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg',max:15,cr:'Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0'},
  {id:'terrain',n:'Terrain',d:'Hills shaded, roads on top',g:'Trip map',src:OFM+'/styles/positron',dem:true,cr:'OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors · Elevation: Mapzen terrain tiles (AWS Open Data)'},
  {id:'indigo',n:'Indigo',d:'Navy single colour',g:'Clean',src:'mb-style-indigo.json',cr:'Style: Monochrome Indigo (map-styles by markmclaren) · OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors'},
- {id:'charted',n:'High Contrast',d:'Explorer atlas, today’s roads',g:'Illustrated',src:'mb-style-charted.json',cr:'Style: Charted Territory (map-styles by markmclaren) · OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors · Natural Earth'},
+ {id:'charted',n:'High Contrast',d:'Atlas look, today’s roads',g:'Illustrated',src:'mb-style-charted.json',cr:'Style: Charted Territory (map-styles by markmclaren) · OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors · Natural Earth'},
  {id:'rough',n:'Hand-drawn',d:'Real streets, sketched',g:'Illustrated',src:OFM+'/styles/positron',sketch:true,cr:'Sketched with Rough.js (MIT) · OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors'},
  {id:'watercolor',n:'Watercolor',d:'Soft washes, every building',g:'Illustrated',src:OFM+'/styles/positron',sketch:true,cr:'Painted with Rough.js (MIT) · OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors'}
 ];
