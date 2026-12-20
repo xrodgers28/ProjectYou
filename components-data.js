@@ -1,4 +1,5 @@
-/* components-data.js v1.31, Dec 13, 2026
+/* components-data.js v1.32, Dec 19, 2026
+   v1.32 (Dec 19, 2026): Map is now its own template (Map Template v1.0): one shared page plus one settings file per place, usable outside the trip planner. The planner's Map tab stays as it is.
    v1.31 (Dec 13, 2026): Trip Planner Phase 4 and 5 in the living map: Today, Before you go, Trip pack, Family votes, Notes to Claude, Vendor Outreach, TreadWell, What to know, one photo store (trip/photos), Plan check (trip-plan.js), Map v2.1 files.
    v1.30 (Dec 13, 2026): Trip Planner Phase 1 to 3: one places file, one planner style, one Edit pencil and one Tell Claude button on every page, phone cards, Start a trip v1.6, and the living "How the Trip Planner fits together" map (window.TRIP_FITS).
    v1.29 (Dec 13, 2026): Hike Research, Photo selector, Destination Inspo, Map, Sources and Settings are now live in the Antigua planner.
@@ -25,6 +26,7 @@ var C='#2f8f7a',B='#3f6f8f',P='#a04a6a';
 function S(bg,fg,inner){return '<svg viewBox="0 0 560 350" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="560" height="350" fill="'+bg+'"/>'+inner+'</svg>';}
 function rows(fg,n,x,y,w,gap,h){var s='';for(var i=0;i<n;i++){s+='<rect x="'+x+'" y="'+(y+i*gap)+'" width="'+(w-(i%3)*38)+'" height="'+h+'" rx="'+(h/2)+'" fill="'+fg+'" opacity="'+(0.35+i*0.1)+'"/>';}return s;}
 var svg={
+ map:S('#e8f1f4','#1f6fa0','<rect width="560" height="350" fill="#b6d6e3"/><path d="M150 70 L300 50 L420 90 L470 180 L420 270 L300 300 L190 280 L120 200 Z" fill="#f6f3ea" stroke="#9ab7c1" stroke-width="3"/><path d="M170 120 L300 160 L430 150 M200 250 L300 160 L330 285" stroke="#f6c36b" stroke-width="6" fill="none" stroke-linecap="round"/>'+[[220,110,'#2f7d5b'],[350,120,'#1f6fa0'],[400,220,'#c0662b'],[260,240,'#e69138'],[180,190,'#5a4785']].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="15" fill="'+p[2]+'" stroke="#fff" stroke-width="4"/>';}).join('')+'<text x="300" y="205" font-size="30" fill="#c9962b" text-anchor="middle">★</text>'),
  planner:S('#f4eef1',P,'<rect x="50" y="40" width="460" height="40" rx="12" fill="'+P+'" opacity=".85"/>'+[0,1,2,3,4,5].map(function(i){return '<rect x="'+(62+i*72)+'" y="50" width="58" height="20" rx="10" fill="#fff" opacity="'+(i==0?.95:.5)+'"/>';}).join('')+[0,1,2].map(function(i){return '<rect x="'+(50+i*158)+'" y="104" width="144" height="196" rx="14" fill="#fff" stroke="'+P+'" stroke-width="2"/><rect x="'+(62+i*158)+'" y="118" width="120" height="70" rx="8" fill="'+P+'" opacity=".4"/>'+rows(P,4,62+i*158,204,110,20,10);}).join('')),
  photosel:S('#f4eef1',P,'<rect x="110" y="50" width="340" height="230" rx="16" fill="#fff" stroke="'+P+'" stroke-width="4"/><circle cx="220" cy="130" r="30" fill="'+P+'" opacity=".45"/><path d="M110 250 L210 170 L290 230 L350 180 L450 262 L450 264 Q450 280 434 280 L126 280 Q110 280 110 264 Z" fill="'+P+'" opacity=".6"/><circle cx="410" cy="82" r="22" fill="'+P+'"/><path d="M402 82 h16 M410 74 v16" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="150" y="304" width="260" height="14" rx="7" fill="'+P+'" opacity=".35"/>'),
  outreach:S('#e6f2ef',C,'<rect x="70" y="50" width="420" height="250" rx="16" fill="#fff" stroke="'+C+'" stroke-width="3" opacity=".95"/>'+[0,1,2,3].map(function(i){return '<rect x="96" y="'+(80+i*54)+'" width="38" height="28" rx="5" fill="none" stroke="'+C+'" stroke-width="3"/><path d="M98 84 L115 98 L132 84" fill="none" stroke="'+C+'" stroke-width="3"/><rect x="152" y="'+(86+i*54)+'" width="'+(230-i*20)+'" height="14" rx="7" fill="'+C+'" opacity=".5"/><circle cx="450" cy="'+(94+i*54)+'" r="13" fill="'+C+'" opacity="'+(i<2?1:.3)+'"/>';}).join('')),
@@ -97,6 +99,12 @@ window.COMPONENTS=[
   files:'_Global Assets/Session-Summary-Page-Template.html',newplace:''},
 
 
+ {id:'map',type:'template',group:'Family Planning',name:'Map',kick:'Interactive map of one place',
+  what:'Every place on one interactive map: Street, Terrain, Satellite and Plain views, a numbered pin with its own icon for each spot, area buttons, filters, a key, a searchable list with photos and drive times from where you stay. Our own drawn map, no online map tiles. Lifted out of the Antigua Trip Planner on Dec 19, 2026 so any page or project can use it.',
+  status:'live',ver:'v1.0',date:'Dec 19, 2026',img:'shot',svg:svg.map,link:'https://claude.ai/artifact/P1iLjZAeQjDXcGN1Z5nMLz',
+  used:[['Map Template (Antigua example)','live'],['Antigua Trip Planner, Map tab','live (its own copy, v2.1)'],['TreadWell destinations','not yet']],
+  files:'Map Template artifact: index.html (shared, never edited per place) + map-settings.js (one per place) + that place\'s base map: basemap.json (OpenStreetMap roads, water, green areas, names), img/map/terrain.jpg (open elevation), img/map/satellite.jpg (Sentinel-2). Dated copies: CoWork / _Global Assets / Templates (Map-Template-*).',
+  newplace:'Copy map-settings.js and change only its contents: title, the pins (name, kind, spot, photo, lines), towns for the area buttons, the outline and the star. Then Claude makes that place\'s base map files. Leave a file out and its view simply hides.'},
  {id:'planner',type:'template',group:'Family Planning',name:'Itinerary Planner',kick:'The whole trip site',
   what:'The whole multi-page trip planner and the master template for every future trip, built first for Antigua Dec 2026. Every page shares one style, one status vocabulary, one Edit pencil and one Tell Claude button, and reads where things are from one places file. See How the Trip Planner fits together below.',
   status:'live',ver:'v3.3',date:'Dec 13, 2026',img:'',svg:svg.planner,link:PLN,
@@ -123,7 +131,7 @@ window.COMPONENTS=[
   what:'v3.1 (Dec 13, 2026): Edit pencil on every restaurant card. The Research, Compare and Email pages under Restaurants. Research lists suggestions, Compare puts places side by side, and Email builds the Ask for a table message to copy. Gmail drafts are made by Claude on request; nothing sends without your tap.',status:'live',files:'research.html + research-render.js (shared) + settings/research.js and settings/research-content.js (one per trip)',plug:'Restaurant research shade, Reservation email',link:PLN},
  {id:'pl-inspo',parent:'planner',type:'template',group:'Family Planning',name:'Destination Inspo',kick:'Little notes and unique places',
   what:'Live as a Preview since Dec 13, 2026: 58 short fact cards in 10 themes with credited photos and a source link on each; hearts save for everyone.',status:'live',files:'inspo.html + settings/inspo.js (one per trip) + trip-pages.css (shared)',plug:'',link:PLN},
- {id:'pl-map',parent:'planner',type:'template',group:'Family Planning',name:'Map',kick:'Trip map',
+ {id:'pl-map',parent:'planner',type:'template',group:'Family Planning',name:'Map',kick:'Trip map (also its own template: Map)',
   what:'Live as a Preview since Dec 13, 2026: our own drawn island map (no online tiles) with numbered pins, a close-up of English Harbour and drive times from the villa (5 checked on Google Maps, the rest estimates).',status:'live',files:'map.html + settings/map.js (words only) + settings/places.js (every spot, one per trip) + star-map.js (shared)',plug:'',link:PLN},
  {id:'pl-src',parent:'planner',type:'template',group:'Family Planning',name:'Sources',kick:'Where facts came from',
   what:'Live as a Preview since Dec 13, 2026: every website used, grouped by page, plus where each confirmation lives (no codes).',status:'live',files:'sources.html + settings/sources.js (one per trip)',plug:'',link:PLN},
@@ -159,7 +167,7 @@ window.COMPONENTS=[
   used:[['Antigua research and email page','live']],
   files:'Antigua Dec 2026 artifact, research.html',newplace:''}
 ];
-window.COMPONENTS_META={version:'v1.31',updated:'Dec 13, 2026'};
+window.COMPONENTS_META={version:'v1.32',updated:'Dec 19, 2026'};
 /* How the Trip Planner fits together (living map, v1.0, Dec 13, 2026). Update this list whenever a page, shared file or
    settings file changes; components.html draws the map from it. shared: files every page loads; each page lists the
    per-trip settings it reads and the shared saved data it writes. */
