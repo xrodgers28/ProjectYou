@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Map Builder · Back room</title>
 <meta name="robots" content="noindex">
-<!-- Map Builder BACK ROOM v1.0, Dec 20, 2026. Owner only (Project YOU sign-in). Oversight, never a gate: nothing waits on Scott.
+<!-- Map Builder BACK ROOM v1.1, Dec 20, 2026 (v1.1: Topo and Bright removed, High Contrast, sketch styles live, Wikidata check). v1.0, Dec 20, 2026. Owner only (Project YOU sign-in). Oversight, never a gate: nothing waits on Scott.
      Settings live in Supabase mb_settings, so changes here reach every map on its next open without publishing anything. -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -38,7 +38,7 @@ input[type=color]{width:42px;height:36px;border:1px solid var(--l);border-radius
 <input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password">
 <button class="btn" id="si" style="width:100%">Sign in</button><p class="hint" id="le"></p></div>
 <div class="w" id="app" hidden>
-<h1>Map Builder: back room</h1><p class="sub">Everything here reaches every map the next time it opens. Nothing waits on you. <span class="ver">back room v1.0</span></p>
+<h1>Map Builder: back room</h1><p class="sub">Everything here reaches every map the next time it opens. Nothing waits on you. <span class="ver">back room v1.1</span></p>
 
 <div class="card" id="rel"><h2>Release</h2><p class="hint">Every map runs on one engine. A new engine waits as &ldquo;next&rdquo; until you preview it and send it live. The old one stays one tap away.</p><div id="relb"></div></div>
 <div class="card"><h2>Map styles</h2><p class="hint"><b>On</b> = people can pick it. <b>Starts ticked</b> = already picked on step 2. &ldquo;Coming next&rdquo; styles show greyed until the engine draws them.</p><div id="sty"></div><div class="saved" id="sty-s"></div></div>
@@ -53,7 +53,7 @@ const SB='https://arnjntspmrhigodlssbn.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR
 const sb=supabase.createClient(SB,KEY);const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).replace(/, (\d{4}),/,', $1 ·')+' EST';
-const STYLES=[['street','Street'],['satellite','Satellite'],['terrain','Terrain'],['topo','Topo'],['bright','Bright'],['indigo','Indigo'],['charted','Charted territory'],['rough','Hand-drawn',1],['watercolor','Watercolor',1]];
+const STYLES=[['street','Street'],['satellite','Satellite'],['terrain','Terrain'],['indigo','Indigo'],['charted','High Contrast'],['rough','Hand-drawn'],['watercolor','Watercolor']];
 const ANTIGUA_KINDS=[['food','Eating','#2f7d5b','food'],['beach','Beach','#c9962b','beach'],['event','Event or night out','#b83d6e','event'],['land','On land','#c0662b','land'],['water','On the water','#1f6fa0','water'],['fort','Fort','#7a5a3a','fort'],['heritage','Heritage site','#5a4785','heritage'],['nature','Natural heritage site','#4f7d2f','nature'],['trail1','Trail, easy','#6aa84f','trail'],['trail2','Trail, moderate','#e69138','trail'],['trail3','Trail, hard','#cc4125','trail'],['air','Airport','#4a5a6b','air'],['car','Car hire','#6b5a4a','car']];
 let SET={};
 async function setK(k,v){SET[k]=v;const {error}=await sb.from('mb_settings').upsert({k,v,updated_at:new Date().toISOString()});return !error;}
@@ -85,7 +85,7 @@ function paintKinds(){const L=(SET.kinds&&SET.kinds.list)||ANTIGUA_KINDS;
   $('#kd-b').onclick=async()=>{const n=L.map((k,i)=>[k[0],$(`[data-n="${i}"]`).value.trim()||k[1],$(`[data-c="${i}"]`).value,k[3]]);const ok=await setK('kinds',{list:n});$('#kd-s').textContent=ok?'Saved for new maps.':'Not saved.';};
   $('#kd-r').onclick=async()=>{const ok=await setK('kinds',{list:ANTIGUA_KINDS});paintKinds();$('#kd-s').textContent=ok?'Back to the Antigua set.':'Not saved.';};}
 /* health */
-const CHECKS=[['Map tiles and street styles (OpenFreeMap)','json','https://tiles.openfreemap.org/styles/liberty'],['Satellite (EOX 2016)','img','https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/3/3/2.jpg'],['Topo (OpenTopoMap)','img','https://tile.opentopomap.org/3/2/3.png'],['Terrain shading (elevation tiles)','img','https://s3.amazonaws.com/elevation-tiles-prod/terrarium/3/2/3.png'],['Place search (OpenStreetMap Nominatim)','json','https://nominatim.openstreetmap.org/search?q=Antigua&format=jsonv2&limit=1'],['Starter places (Overpass)','text','https://overpass-api.de/api/status'],['Your database (saving maps)','json',SB+'/rest/v1/mb_settings?select=k&limit=1']];
+const CHECKS=[['Map tiles and street styles (OpenFreeMap)','json','https://tiles.openfreemap.org/styles/liberty'],['Satellite (EOX 2016)','img','https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/3/3/2.jpg'],['Famous-place ranking (Wikidata)','json','https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q64&props=sitelinks&format=json&origin=*'],['Terrain shading (elevation tiles)','img','https://s3.amazonaws.com/elevation-tiles-prod/terrarium/3/2/3.png'],['Place search (OpenStreetMap Nominatim)','json','https://nominatim.openstreetmap.org/search?q=Antigua&format=jsonv2&limit=1'],['Starter places (Overpass)','text','https://overpass-api.de/api/status'],['Your database (saving maps)','json',SB+'/rest/v1/mb_settings?select=k&limit=1']];
 function health(){$('#hl').innerHTML='<tr><th>Service</th><th>Status</th></tr>'+CHECKS.map((c,i)=>`<tr><td>${esc(c[0])}</td><td id="h${i}"><span class="light wait"></span>Checking&hellip;</td></tr>`).join('');
   CHECKS.forEach((c,i)=>{const t0=performance.now();const done=(ok,msg)=>{$('#h'+i).innerHTML=`<span class="light ${ok?'ok':'bad'}"></span>${ok?'Working':'Not answering'} <span class="ver">${msg||Math.round(performance.now()-t0)+' ms'}</span>`;};
     if(c[1]==='img'){const im=new Image();const to=setTimeout(()=>done(false,'timed out'),12000);im.onload=()=>{clearTimeout(to);done(true);};im.onerror=()=>{clearTimeout(to);done(false);};im.src=c[2]+'?cb='+Date.now();}
