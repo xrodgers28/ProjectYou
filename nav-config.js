@@ -27,12 +27,21 @@ window.NAV_CONFIG = {
     /* Nov 25 2026, Scott: Projects is its own item in the bar, right after Todays Tasks and Calendar. The board moved here from the Cue Cards page. */
     /* Nov 25 2026, Scott: the Projects drop-down is his full project list, in his order. */
     { "label": "All Projects", "href": "projects.html", "children": [
+      /* Dec 24 2026, Scott: this menu is how he gets to every site he has built. Add each new site here AND in
+         PROJ_LINKS on projects.html. The deleted Antigua site and the old single-page Boston link came out. */
       { "label": "TreadWell", "href": "treadwell.html" },
-      /* Nov 29 2026, Scott: the TreadWell Templates link moved into Editors > Components. */
+      { "label": "TreadWell: Launch Plan", "href": "treadwell-launch.html" },
       { "label": "TreadWell: Antigua Back Room", "href": "https://claude.ai/artifact/L9MU3CbtSgBkFRPmCRgqrS" },
-      { "label": "TreadWell: Boston Back Room", "href": "https://claude.ai/artifact/SFHX4Pedqa6u1jnX1CSA1L" },
+      { "label": "TreadWell: Boston Back Room", "href": "https://claude.ai/artifact/Kap86f9YwRM3MGbmt2rMZZ" },
       { "label": "TreadWell: MV Back Room", "href": "https://claude.ai/artifact/A23yRyxMFDofStBkVMRr1N" },
-      { "label": "Destination: Antigua", "href": "https://claude.ai/artifact/VvLHvzV5q7brFDDhVdEtTc" }
+      { "label": "TreadWell: New York Back Room", "href": "https://claude.ai/artifact/HZAZBvkhzbDGpuWa47xqft" },
+      { "label": "TreadWell: Explore Boston", "href": "https://claude.ai/artifact/2J3jKCpvcDegJMrAzRVPrn" },
+      { "label": "TreadWell: Explore MV", "href": "https://claude.ai/artifact/4RdfJXMz86kNPXPQXEQfvs" },
+      { "label": "TreadWell: Explore New York", "href": "https://claude.ai/artifact/JzmfgTTeW9LJNAQAcAzLJP" },
+      { "label": "Trip Planner (master)", "href": "https://claude.ai/artifact/6b3QwzbAZRcxYGW7sPgyAz" },
+      { "label": "Antigua Trip Planner", "href": "https://claude.ai/artifact/D9nrtDdg5SZ5Uzk3WB7a7c" },
+      { "label": "Antigua Christmas Dinners", "href": "https://claude.ai/artifact/BaHBamXBxpFL2exmnTTTca" },
+      { "label": "Map Builder", "href": "map-builder.html" }
     ] }
   ],
   /* Calendar (Aug 29 2026, Scott). ONE slot in the top bar, in line with the
