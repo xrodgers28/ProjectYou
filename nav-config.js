@@ -40,7 +40,6 @@ window.NAV_CONFIG = {
       { "label": "TreadWell: Explore New York", "href": "https://claude.ai/artifact/JzmfgTTeW9LJNAQAcAzLJP" },
       { "label": "Trip Planner (master)", "href": "https://claude.ai/artifact/6b3QwzbAZRcxYGW7sPgyAz" },
       { "label": "Antigua Trip Planner", "href": "https://claude.ai/artifact/D9nrtDdg5SZ5Uzk3WB7a7c" },
-      { "label": "Antigua Christmas Dinners", "href": "https://claude.ai/artifact/BaHBamXBxpFL2exmnTTTca" },
       { "label": "Map Builder", "href": "map-builder.html" }
     ] }
   ],
