@@ -1001,3 +1001,12 @@ window.__pnNavCss=function(){
     '.pn-split .pn-splitlink.on{border-radius:7px!important;padding-right:6px!important}';
   document.head.appendChild(s);
 }catch(e){}})();
+
+/* Dec 24, 2026 (Scott): when Project YOU is opened from its desktop shortcut (an app window), links to claude.ai
+   pages such as the trip planner open in that same window instead of popping a new one. In a normal browser tab
+   nothing changes. */
+(function(){try{
+  var app=(window.matchMedia&&!window.matchMedia('(display-mode: browser)').matches)||window.navigator.standalone===true;
+  if(!app) return;
+  document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href^="https://claude.ai/"]');if(a)a.target='_self';},true);
+}catch(e){}})();
