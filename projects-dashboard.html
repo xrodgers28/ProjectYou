@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head>
 <script src="weak-connection.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Projects Dashboard v2.50</title>
+<title>Projects Dashboard v2.51</title>
 <style>
 :root{--ink:#1f2a44;--muted:#5b6472;--faint:#9aa6b4;--line:#e3e7ee;--chip:#eef2f8;--bg:#f4f6f9;--accent:#3f6f8f;--good:#1e8e5a;--amber:#a9741a}
 *{box-sizing:border-box}
@@ -518,7 +518,7 @@ body.wk .nt:not(.l-nt),body.wk #srcs,body.wk #crossn{display:none}#week{margin:0
 </head><body>
 <div class="wrap">
 <nav class="tlnav"><a href="index.html">Today</a><a href="https://claude.ai/artifact/GQiFNCkPLwvKqW3DEZyNkn" target="_blank" rel="noopener">Master plan</a><a href="ai-assistant.html">AI Assistant</a><a href="inbox.html">Staging Area</a><a href="task-library.html">Task Library</a><span class="on">Projects Dashboard</span><span class="soon">Insights Dashboard <em>coming soon</em></span><span class="soon">How it works <em>coming soon</em></span></nav>
-<h1>Projects Dashboard<span class="ver">v2.50</span><span class="svn" id="svn"></span><button type="button" class="btn" id="rfb" style="margin-left:14px;font-size:12px;font-weight:400;vertical-align:middle">&#8635; Refresh</button><span id="rfs" style="margin-left:8px;font-size:11.5px;font-weight:400;color:var(--muted)"></span></h1>
+<h1>Projects Dashboard<span class="ver">v2.51</span><span class="svn" id="svn"></span><button type="button" class="btn" id="rfb" style="margin-left:14px;font-size:12px;font-weight:400;vertical-align:middle">&#8635; Refresh</button><span id="rfs" style="margin-left:8px;font-size:11.5px;font-weight:400;color:var(--muted)"></span></h1>
 <p class="sub">Everything you have in motion, ranked. This week shows a copy of the ranked list in your Master plan. In the other tabs each row is a project; its tasks live in the Task Library and show here with Claude's status and the chats behind them. Drag the handle to reorder. Tap any text to edit it.</p>
 <div class="banner" id="bn"></div>
 <div class="ptabs"><button type="button" class="ptab" data-tab="wk">This week</button><button type="button" class="ptab" data-tab="py">Project YOU</button><button type="button" class="ptab" data-tab="tw">TreadWell</button><button type="button" class="ptab" data-tab="m3">Mission 193</button><button type="button" class="ptab" data-tab="by">By work type</button></div>
@@ -681,11 +681,13 @@ function etDate(){return new Date().toLocaleDateString('en-US',{timeZone:'Americ
 function showToast(msg,btn,fn){var t=$('#toast');t.textContent=msg;if(btn){var b=document.createElement('button');b.textContent=btn;b.onclick=function(){t.classList.remove('show');fn()};t.appendChild(b)}t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},btn?7000:3600)}
 function banner(h){var b=$('#bn');b.innerHTML=h||'';b.classList.toggle('show',!!h)}
 function stamp(){var s=$('#svn');if(!s)return;s.textContent=dirty?'Saving...':(D&&D.saved?'Saved '+new Date(D.saved).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).replace(' AM','am').replace(' PM','pm')+' ET':'')}
-function hdrs(x){var h={apikey:ANON,Authorization:'Bearer '+ANON,'Content-Type':'application/json'};if(x)for(var k in x)h[k]=x[k];return h}
+/* v2.51 (Scott, Dec 26 2026): these rows are private now, so reading and saving use his sign-in */
+var TOK='';function tok(){if(!sb)return Promise.reject(new Error('signed out'));return sb.auth.getSession().then(function(q){TOK=(q.data&&q.data.session&&q.data.session.access_token)||'';if(!TOK){SIGNED=false;throw new Error('signed out')}})}
+function hdrs(x){var h={apikey:ANON,Authorization:'Bearer '+(TOK||ANON),'Content-Type':'application/json'};if(x)for(var k in x)h[k]=x[k];return h}
 /* The screen updates at once; the save runs behind it (Scott, Nov 23). */
 function save(){dirty=true;D.saved=new Date().toISOString();try{localStorage.setItem(LKEY,JSON.stringify(D))}catch(e){}stamp();push()}
 function push(){if(saving){again=true;return}saving=true;again=false;
- fetch(SUPA+'/rest/v1/board_meta?on_conflict=key',{method:'POST',headers:hdrs({Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({key:KEY,val:D,updated_at:new Date().toISOString()})})
+ tok().then(function(){return fetch(SUPA+'/rest/v1/board_meta?on_conflict=key',{method:'POST',headers:hdrs({Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({key:KEY,val:D,updated_at:new Date().toISOString()})})})
  .then(function(r){saving=false;if(!r.ok)throw new Error(r.status);if(again)push();else{dirty=false;banner('');stamp()}})
  .catch(function(){saving=false;banner('<b>Not saved to your system yet</b>Your changes are safe on this screen and will save when the connection is back.');setTimeout(function(){if(dirty)push()},8000)})}
 function find(id){var Z=allZ();for(var k=0;k<Z.length;k++){var a=D.items[Z[k]]||[];for(var i=0;i<a.length;i++)if(a[i].id===id)return {z:Z[k],i:i,it:a[i]}}return null}
@@ -953,7 +955,7 @@ async function loadLinks(){if(!sb)return;
  try{var c=await sb.from('chat_register').select('id,topic,session_url,started_at,dash_row_id').not('dash_row_id','is',null).order('started_at',{ascending:false});if(c.data)CHATS=c.data}catch(e){}
  if(!SIGNED)return;
  try{var q=await sb.from('todos').select('id,task,done,owner,section,subsection,claude_status,claude_question,claude_options,claude_answer,claude_result,claude_session,claude_note,claude_updated,dash_row_id').not('dash_row_id','is',null).eq('archived',false);if(q.data)TASKS=q.data}catch(e){}}
-async function loadBoard(){try{var r=await fetch(SUPA+'/rest/v1/board_meta?key=eq.'+KEY+'&select=val',{headers:hdrs()});if(!r.ok)throw 0;var rows=await r.json();
+async function loadBoard(){if(!SIGNED)return;try{await tok();var r=await fetch(SUPA+'/rest/v1/board_meta?key=eq.'+KEY+'&select=val',{headers:hdrs()});if(!r.ok)throw 0;var rows=await r.json();
  if(rows&&rows[0]&&fix(rows[0].val)){var remote=rows[0].val;if(!dirty&&(!D.saved||!remote.saved||remote.saved>=D.saved)){D=remote;try{localStorage.setItem(LKEY,JSON.stringify(D))}catch(e){}}else if(dirty)push()}else save()}
  catch(e){banner('<b>Cannot reach your system right now</b>Working on this device only. Changes will save when the connection is back.')}}
 async function syncCats(){if(!sb||!SIGNED||!D)return;
@@ -999,7 +1001,7 @@ if(!D)D={v:1,items:{},done:[],crossings:[],funUnlocked:0},fix(D);
 render();
 (async function(){
  try{var m=await import('https://esm.sh/@supabase/supabase-js@2');sb=m.createClient(SUPA,ANON);var s=await sb.auth.getSession();SIGNED=!!(s.data&&s.data.session)}catch(e){}
- if(!SIGNED)banner('<b>Not signed in on this page</b>Ranking works. To see task status and run Claude, open Todays Tasks, sign in, then come back.');
+ if(!SIGNED)banner('<b>Not signed in on this page</b>Your projects are private, so open Todays Tasks, sign in, then come back to see and save them.');
  await refresh();
 })();
 /* pick up changes made elsewhere (another device, or a chat filing an idea) when you come back to the page */
