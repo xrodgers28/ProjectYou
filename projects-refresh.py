@@ -45,7 +45,7 @@ SUPA = "https://arnjntspmrhigodlssbn.supabase.co"
 ANON = ("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2Ju"
         "Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0."
         "UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM")
-PUTKEY = "py-put-6f2a9c41d83b"
+PUTKEY = os.environ.get("PY_PUT_KEY") or open(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".put-key")).read().strip()  # never write the password in this file: it is public on the site
 
 # ---- the only place to add a project -------------------------------------
 # url is the page this card opens on the live site, a plain name ending in
