@@ -9,6 +9,7 @@
 
    A design is a small plug-in: PYHT.register({id, name, render(state, size, PYHT) -> html string}).
    size is 'card' (cue card page) or 'phone' (one-tap iPhone view).
+   v1.9 (Dec 25, 2026): a habit in CAL_HABITS (Mission 193) is also done when the day's calendar has time on it (qs_log rows from the calendar).
    v1.8 (Oct 15, 2026): the Wheel and both Stack Rings also draw snoozed habits (greyed, Zzz); counts still leave them out. v1.7 (Oct 14, 2026): every design except the Habit Bandit Remote is drawn without snoozed habits (E.withoutSnoozed). v1.6 (Oct 13, 2026): snooze. getState marks h.snz, snoozed habits leave the counts, E.setSnooze and E.reflectSnooze added. v1.5 (Oct 9, 2026): E.icon(h, true) prefers a camera-free small picture (ICONS[icon_key + '_sm']) when one exists; only Train platform has one today. Used by Stack Rings and the Two-Ring Wheel inner ring. v1.4 (Oct 6, 2026): E.art(h, true) prefers the latest Stack Builder icon (worksheet_rows.icon through wsicons-v2.js). v1.3 (Oct 5, 2026): four levels. core, secondary, bonus, weekly. Bonus counts like secondary. Weekly habits are NOT in state.habits (so no design counts them in today's lights); they are in state.weekly, done if ticked any day this week (Monday to Sunday, 2am days), counts.wt and counts.wd.
    state.habits[i] = {lvl, n, ic, sec, core(1/0), st(stack index), stack, pos, done, art, color, pastel, bg, secName}. */
 (function () {
@@ -22,6 +23,8 @@
       .replace(/\s+/g, ' ').trim().toLowerCase();
   }
   E.norm = norm;
+  /* v1.9: habits filled in by calendar blocks. Everything else is done only when ticked. */
+  var CAL_HABITS = ['mission 193'];
 
   E.init = function (client, uid) {
     sb = client; userId = uid || null;
@@ -66,9 +69,15 @@
       var q = mode === 'live'
         ? sb.from('todos').select('task,done,skipped,for_date').eq('is_habit', true).gte('for_date', weekStart).lte('for_date', day)
         : Promise.resolve({ data: [] });
-      return q.then(function (r) {
+      var calQ = mode === 'live'
+        ? sb.from('qs_log').select('tracker,minutes').eq('date', day).eq('source', 'calendar').is('retired_at', null)
+        : Promise.resolve({ data: [] });
+      return Promise.all([q, calQ]).then(function (both) {
+        var r = both[0], cal = both[1];
         if (r.error) throw r.error;
         var doneSet = {}, weekSet = {}, snzSet = {};
+        /* not fatal if unreadable: the ticks still draw */
+        ((cal && cal.data) || []).forEach(function (x) { var k = norm(x.tracker); if (x.minutes > 0 && CAL_HABITS.indexOf(k) >= 0) doneSet[k] = 1; });
         (r.data || []).forEach(function (t) {
           if (t.done && !t.skipped) { var k = norm(t.task); weekSet[k] = t.for_date; if (t.for_date === day) doneSet[k] = 1; }
           /* v1.6 snooze: a habit row skipped today and not done is a snoozed habit. */
