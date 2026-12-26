@@ -126,6 +126,8 @@ window.NAV_CONFIG = {
       { "label": "Where I've Been", "href": "where-ive-been.html" },
       /* Dec 13 2026, Scott: Country Board (Mission 193), one tile per UN country, sits next to Where I've Been and reads the same list. */
       { "label": "Country Board", "href": "country-board.html" },
+      /* Dec 25 2026, Scott: Story Routes (Mission 193), the 20 story trips on a tap-to-open map, sits next to the Country Board. */
+      { "label": "Story Routes", "href": "story-routes.html" },
       /* Nov 14 2026, Scott: Modes of Transport (was "Moving through 2026" under Maps) is the second page in Travel. */
       { "label": "Modes of Transport", "href": "modes-of-transport.html" },
       { "label": "Future Travel", "href": "future-travel.html" },
@@ -294,6 +296,7 @@ window.TRAVEL_NAV = {
        the Travel button in the top bar opens (and the one it lights up on), so the button points at it too. */
     { "label": "Where I've Been", "href": "where-ive-been.html" },
     { "label": "Country Board", "href": "country-board.html" },
+    { "label": "Story Routes", "href": "story-routes.html" },
     { "label": "Modes of Transport", "href": "modes-of-transport.html" },
     { "label": "Future Travel", "href": "future-travel.html" },
     { "label": "Safari Log", "href": "safari-log.html" },
