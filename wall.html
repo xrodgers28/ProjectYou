@@ -828,7 +828,7 @@
   <div class="head">
     <div>
       <div class="kick">External inspiration only</div>
-      <h1>Sparkboard <span class="ver">v2.48</span></h1>
+      <h1>Sparkboard <span class="ver">v2.49</span></h1>
       <div class="subrow"><div class="sub" id="sub">Loading this morning</div><div class="tools">
       <div class="tmenu" id="tmenu">
         <button class="tool" type="button" id="tmenubtn" aria-haspopup="true" aria-expanded="false" aria-label="More: bigger pictures, saved, more to pick from, removed">&middot;&middot;&middot;</button>
@@ -930,7 +930,7 @@
   </div>
 
   <div id="err"></div>
-  <div class="stamp" id="stamp">v2.48</div>
+  <div class="stamp" id="stamp">v2.49</div>
 </div>
 
 <aside class="stx-col">
@@ -954,9 +954,21 @@ var PHOTOGS=[
 ];
 var LAYNAME={contact:"Contact sheet",lightbox:"Lightbox",rails:"Rails",broadsheet:"Broadsheet",one:"One at a time"};
 
+/* Changing your saved list needs you to be signed in (Dec 25, 2026). Reading stays open. */
+var AUTHSB=null;
+function savedToken(){
+  try{ if(!AUTHSB) AUTHSB=(typeof sb!=="undefined"&&sb)||window.supabase.createClient(SB,KEY); }catch(e){ return Promise.reject(new Error("The sign-in did not load. Reload the page.")); }
+  return AUTHSB.auth.getSession().then(function(r){
+    var t=r&&r.data&&r.data.session&&r.data.session.access_token;
+    if(!t) throw new Error("You are signed out. Sign in on the Sparkboard, then try again.");
+    return t;
+  });
+}
 function api(path,opts){
   opts=opts||{};
-  var h={apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"};
+  if(opts.method&&opts.method!=="GET"&&!opts.token&&/^wall_saved(\?|$)/.test(path))
+    return savedToken().then(function(t){ opts.token=t; return api(path,opts); });
+  var h={apikey:KEY,Authorization:"Bearer "+(opts.token||KEY),"Content-Type":"application/json"};
   if(opts.prefer) h.Prefer=opts.prefer;
   return fetch(SB+"/rest/v1/"+path,{method:opts.method||"GET",headers:h,body:opts.body})
     .then(function(r){

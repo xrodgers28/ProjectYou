@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Saved &middot; ProjectYou</title>
 <script src="py-day.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <div class="pynav"></div>
@@ -120,7 +121,7 @@
       <div class="kick">Kept off the wall</div>
       <h1>Saved</h1>
     <!-- The ONLY place this page's version is written. The publish guard reads class="ver" and navpatch reads #ver, so both see this one literal. Do not add a second one anywhere. -->
-    <span id="ver" class="ver">v1.7</span>
+    <span id="ver" class="ver">v1.8</span>
       <div class="sub" id="sub">Loading</div>
     </div>
     <a class="tool" href="wall.html">Back to the wall</a>
@@ -140,15 +141,27 @@
   <input type="search" class="ksearch" id="ksearch" placeholder="Search what you've kept" autocomplete="off">
   <div id="body"></div>
   <div id="err"></div>
-  <div class="stamp" id="stamp">v1.7</div>
+  <div class="stamp" id="stamp">v1.8</div>
 </div>
 
 <script>
 var SB="https://arnjntspmrhigodlssbn.supabase.co";
 var KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM";
+/* Changing your saved list needs you to be signed in (Dec 25, 2026). Reading stays open. */
+var AUTHSB=null;
+function savedToken(){
+  try{ if(!AUTHSB) AUTHSB=(typeof sb!=="undefined"&&sb)||window.supabase.createClient(SB,KEY); }catch(e){ return Promise.reject(new Error("The sign-in did not load. Reload the page.")); }
+  return AUTHSB.auth.getSession().then(function(r){
+    var t=r&&r.data&&r.data.session&&r.data.session.access_token;
+    if(!t) throw new Error("You are signed out. Sign in on the Sparkboard, then try again.");
+    return t;
+  });
+}
 function api(path,opts){
   opts=opts||{};
-  var h={apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"};
+  if(opts.method&&opts.method!=="GET"&&!opts.token&&/^wall_saved(\?|$)/.test(path))
+    return savedToken().then(function(t){ opts.token=t; return api(path,opts); });
+  var h={apikey:KEY,Authorization:"Bearer "+(opts.token||KEY),"Content-Type":"application/json"};
   return fetch(SB+"/rest/v1/"+path,{method:opts.method||"GET",headers:h,body:opts.body})
     .then(function(r){
       if(!r.ok) return r.text().then(function(t){ throw new Error(r.status+" "+t.slice(0,140)); });
@@ -358,7 +371,7 @@ document.addEventListener("input",function(e){
 api("wall_saved?select=item_id,saved_at,category_override,wall_items(title,link,img,source_key)&order=saved_at.desc&limit=400")
   .then(function(rows){
     ROWS=rows||[];
-    document.getElementById("stamp").textContent="v1.7 · this week's picks, your top sources, everything you've kept sorted into sections, and search";
+    document.getElementById("stamp").textContent="v1.8 · this week's picks, your top sources, everything you've kept sorted into sections, and search";
     paint();
     WK=mondayOf(PY.today());
     WKEND=addDays(WK,7);
