@@ -15,6 +15,8 @@ window.NAV_CONFIG = {
     /* Nov 25 2026, Scott: Todays Tasks gets a drop-down to Staging Area, Task Library and Project Dashboard. */
     { "label": "Todays<br>Tasks", "href": "index.html", "children": [
       /* Dec 5 2026, Scott: the drop-down must match the tabs on the Todays Tasks page, same names, same order (Today is the parent itself). AI Assistant added; "Project Dashboard" is "Projects Dashboard". */
+      /* Dec 26 2026, Scott: Master plan sits beside Today, in the tabs and here. */
+      { "label": "Master plan", "href": "https://claude.ai/artifact/GQiFNCkPLwvKqW3DEZyNkn" },
       { "label": "AI Assistant", "href": "ai-assistant.html" },
       { "label": "Staging Area", "href": "inbox.html" },
       { "label": "Task Library", "href": "task-library.html" },
