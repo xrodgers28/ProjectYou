@@ -396,7 +396,7 @@ window.PAGE_VERSIONS = {
   "open-mode.html": "v1.5",
   "qs-dashboard.html": "v3.8",
   "all-lists.html": "v1.3",
-  "travel.html": "v1.2",
+  "travel.html": "v1.3",
   "badges.html": "v1.0",
   "modes-of-transport.html": "v1.18",
   "drink-log.html": "v2.0",
