@@ -57,7 +57,7 @@ blockquote{border-left:3px solid var(--amber);padding-left:13px;margin-bottom:12
 </style></head><body>
 <div id="nav"></div>
 <div class="wrap">
-<p class="eye"><span id="eye"></span><span class="ver">v1.1</span></p><h1 id="h1">Loading&hellip;</h1><p class="intro" id="lead"></p>
+<p class="eye"><span id="eye"></span><span class="ver" id="ver">v1.2</span></p><h1 id="h1">Loading&hellip;</h1><p class="intro" id="lead"></p>
 <div id="banner" class="banner hidden"></div>
 <div id="namebox" class="hidden" style="max-width:380px;margin-top:14px"><label for="name" class="eye">Your name (optional)</label><input class="name" id="name" autocomplete="name"></div>
 <div class="bar"><b id="count"></b><span class="meter"><i id="meter"></i></span><button class="btn" id="filter" aria-pressed="false"></button><button class="btn hidden" id="parked" aria-pressed="false"></button><a class="btn toplan" href="#plan">See my plan</a><span class="save" id="save" role="status"></span></div>
@@ -92,7 +92,9 @@ async function push(){const at=new Date().toISOString(),v=JSON.parse(JSON.string
  if(error){say('Not saved to your account yet. Your answers are safe on this device.',true);return}
  if(v.u===S.u)pend=false;say('Saved to your account')}
 async function pull(){if(mode!=='owner'||pend)return;const {data}=await sb.from('travel_style').select('v').eq('k','answers').maybeSingle();if(data&&!pend&&(data.v.u||0)>S.u&&!/TEXTAREA|INPUT/.test(document.activeElement.tagName)){S=clean(data.v);drawAll()}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+/* never leave someone on an old copy: ask the server for the current version, and move to it when this one is older */
+async function fresher(){if(pend||/TEXTAREA|INPUT/.test(document.activeElement.tagName))return;try{const h=await(await fetch(location.pathname,{cache:'reload'})).text(),n=(h.match(/id="ver">(v[\d.]+)</)||[])[1],want='?v='+(n||'').slice(1);if(n&&n!==$('ver').textContent&&location.search!==want&&!pend)location.replace(location.pathname+want+location.hash)}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull();fresher()}});fresher();
 
 /* ---- one question ---- */
 function ask(q){const v=val(q),un=!S.a[q.k]&&v.length,rest=q.o.filter(o=>!v.includes(lab(o)));
