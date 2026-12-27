@@ -43,6 +43,7 @@ blockquote{border-left:3px solid var(--amber);padding-left:13px;margin-bottom:12
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.pill{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:22px;padding:7px 14px;display:inline-flex;gap:9px;align-items:center;text-align:left;font-size:15px;line-height:1.3}.pill:hover{border-color:var(--accent)}.pill em{font-style:normal;color:var(--amber);font-size:13px}
 .own{display:flex;gap:8px;margin-bottom:10px}.own input,.note,.name{width:100%;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:9px 12px;min-height:44px;font-size:16px}.note{resize:vertical;display:block}
 .firm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--ink2);margin-bottom:10px}.firm button{min-height:44px;padding:4px 13px;border-radius:22px;border:1px solid var(--line);background:none;font-size:14px}.firm button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.park{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.park .pill{border-style:dashed}.park .pill[aria-pressed=true]{border:1.5px solid var(--amber);background:var(--amberbg);font-weight:700}.park .pill[aria-pressed=true] i{background:var(--amber);border-color:var(--amber);color:var(--card);font-style:normal}
 .when{font-size:13px;color:var(--muted);margin:6px 0 0!important}
 .calc{background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:14px;margin-bottom:14px}.stp{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.stp>div{display:flex;flex-direction:column;justify-content:space-between;gap:5px;font-size:14px;color:var(--ink2)}.stp div div{display:flex;align-items:center;gap:4px}.stp button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:20px}.stp output{flex:1;max-width:104px;text-align:center;font-weight:700;font-size:16px;color:var(--ink)}
 .res{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:15px;color:var(--ink2)}.res b{display:block;font-size:27px;color:var(--ink)}.res.ok b{color:var(--good)}.res.late b{color:var(--amber)}
@@ -56,10 +57,10 @@ blockquote{border-left:3px solid var(--amber);padding-left:13px;margin-bottom:12
 </style></head><body>
 <div id="nav"></div>
 <div class="wrap">
-<p class="eye"><span id="eye"></span><span class="ver">v1.0</span></p><h1 id="h1">Loading&hellip;</h1><p class="intro" id="lead"></p>
+<p class="eye"><span id="eye"></span><span class="ver">v1.1</span></p><h1 id="h1">Loading&hellip;</h1><p class="intro" id="lead"></p>
 <div id="banner" class="banner hidden"></div>
 <div id="namebox" class="hidden" style="max-width:380px;margin-top:14px"><label for="name" class="eye">Your name (optional)</label><input class="name" id="name" autocomplete="name"></div>
-<div class="bar"><b id="count"></b><span class="meter"><i id="meter"></i></span><button class="btn" id="filter" aria-pressed="false"></button><a class="btn toplan" href="#plan">See my plan</a><span class="save" id="save" role="status"></span></div>
+<div class="bar"><b id="count"></b><span class="meter"><i id="meter"></i></span><button class="btn" id="filter" aria-pressed="false"></button><button class="btn hidden" id="parked" aria-pressed="false"></button><a class="btn toplan" href="#plan">See my plan</a><span class="save" id="save" role="status"></span></div>
 <div class="lay"><main id="main"></main><aside class="side" id="plan"><h2 id="ph"></h2><p id="pp"></p><dl id="draft"></dl></aside></div>
 <div class="end"><h2 id="eh"></h2><p id="ep"></p><div class="row"><button class="btn go" id="copy">Copy my answers</button><button class="btn" id="link">Copy a link to my answers</button><button class="btn" id="show">Show the text</button><span class="save" id="said" role="status"></span></div><textarea id="out" class="hidden" readonly aria-label="Your answers as text"></textarea></div>
 <div class="foot" id="foot"></div>
@@ -71,14 +72,16 @@ blockquote{border-left:3px solid var(--amber);padding-left:13px;margin-bottom:12
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sb=window.supabase?supabase.createClient("https://arnjntspmrhigodlssbn.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM"):null;
-let C,S,QS,mode='guest',KEY,only=false,mine=null,tm=null,pend=false;
-const FIRM=[['sure','Sure'],['lean','Leaning'],['open','Could change']];
+let C,S,QS,mode='guest',KEY,only='',mine=null,tm=null,pend=false;
+const FIRM=[['sure','Sure'],['lean','Leaning'],['open','Could change']],PARK=[['idk','I don’t know yet'],['later','Not a priority now']];
 const today=()=>new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/New_York'});
-const fresh=()=>({a:{},n:{},f:{},t:{},c:{},name:'',u:0});
-const clean=o=>{const s=Object.assign(fresh(),o&&typeof o==='object'?o:{});for(const k of['a','n','f','t','c'])if(!s[k]||typeof s[k]!=='object')s[k]={};for(const k in s.a)s.a[k]=Array.isArray(s.a[k])?s.a[k].map(String):[];return s};
+const fresh=()=>({a:{},n:{},f:{},p:{},t:{},c:{},name:'',u:0});
+const clean=o=>{const s=Object.assign(fresh(),o&&typeof o==='object'?o:{});for(const k of['a','n','f','p','t','c'])if(!s[k]||typeof s[k]!=='object')s[k]={};for(const m of['a','p'])for(const k in s[m])s[m][k]=Array.isArray(s[m][k])?s[m][k].map(String):[];return s};
 const readLocal=k=>{try{return clean(JSON.parse(localStorage.getItem(k)))}catch(e){return fresh()}};
 const lab=o=>Array.isArray(o)?o[0]:o,sen=o=>Array.isArray(o)?o[1]:o;
-const val=q=>S.a[q.k]||q.sug||[],done=q=>!!((S.a[q.k]&&S.a[q.k].length)||(S.n[q.k]||'').trim());
+/* parked = tapped "I don't know yet" or "Not a priority now" and ticked no answer; it leaves the to-do count but stays easy to find */
+const ticks=q=>(S.a[q.k]||[]).length>0,pk=q=>S.p[q.k]||[],parked=q=>pk(q).length>0&&!ticks(q),pl=q=>PARK.filter(x=>pk(q).includes(x[0])).map(x=>x[1]).join('. ');
+const val=q=>S.a[q.k]||(parked(q)?[]:q.sug)||[],done=q=>!parked(q)&&(ticks(q)||!!(S.n[q.k]||'').trim());
 
 /* ---- saving ---- */
 function say(t,bad){$('save').textContent=t;$('save').classList.toggle('bad',!!bad)}
@@ -93,25 +96,27 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 
 /* ---- one question ---- */
 function ask(q){const v=val(q),un=!S.a[q.k]&&v.length,rest=q.o.filter(o=>!v.includes(lab(o)));
- return `<p class="qt">${q.i}. ${esc(q.q)}</p><p class="hint">${q.one?'Number 1 is your answer. Anything under it is a backup.':'Tick what fits, then put it in order. Number 1 matters most.'}</p>
+ return `<p class="qt">${q.i}. ${esc(q.q)}</p><p class="hint">Tick as many as you like, then put them in order. Number 1 matters most.</p>
+ <div class="park" role="group" aria-label="Not ready to answer?">${PARK.map(x=>`<button class="pill" data-act="park" data-p="${x[0]}" aria-pressed="${pk(q).includes(x[0])}"><i>${pk(q).includes(x[0])?'✓':''}</i><span>${x[1]}</span></button>`).join('')}</div>${parked(q)?`<p class="hint">Parked for now. Untick to see the answers again.</p>${(S.n[q.k]||'').trim()?`<p class="hint">Your note: ${esc(S.n[q.k])}</p>`:''}`:`
  <ol class="rank" data-k="${q.k}">${v.map((x,i)=>`<li data-v="${esc(x)}"${un?' class="sug"':''}><button class="grip" data-act="grip" aria-hidden="true" tabindex="-1">⠿</button><button class="ck" data-act="off" aria-label="Untick ${esc(x)}"><i>✓</i></button><span class="n">${i+1}</span><span class="t">${esc(x)}${un?'<small>my suggestion</small>':''}</span><button data-act="up" aria-label="Move ${esc(x)} up"${i?'':' disabled'}>▲</button><button data-act="down" aria-label="Move ${esc(x)} down"${i<v.length-1?'':' disabled'}>▼</button></li>`).join('')}</ol>
  ${un?`<div class="pills"><button class="btn go" data-act="keep">${v.length>1?'Keep these':'Keep this'}</button></div>`:''}
  <div class="pills">${rest.map(o=>`<button class="pill" data-act="on" data-v="${esc(lab(o))}"><i></i><span>${esc(lab(o))}${(q.sug||[]).includes(lab(o))?' <em>my suggestion</em>':''}</span></button>`).join('')}</div>
  <div class="own"><input data-own aria-label="Add your own answer to question ${q.i}" placeholder="Add your own answer"><button class="btn" data-act="add">Add</button></div>
  <div class="firm" role="group" aria-label="How sure are you?"><span>How sure?</span>${FIRM.map(f=>`<button data-act="firm" data-f="${f[0]}" aria-pressed="${S.f[q.k]===f[0]}">${f[1]}</button>`).join('')}</div>
- <textarea class="note" data-note="${q.k}" rows="${q.ph?3:2}" aria-label="Note for question ${q.i}" placeholder="${esc(q.ph||'Anything to add? (optional)')}">${esc(S.n[q.k]||'')}</textarea>${S.t[q.k]?`<p class="when">Last changed ${esc(S.t[q.k])}</p>`:''}`}
+ <textarea class="note" data-note="${q.k}" rows="${q.ph?3:2}" aria-label="Note for question ${q.i}" placeholder="${esc(q.ph||'Anything to add? (optional)')}">${esc(S.n[q.k]||'')}</textarea>`}${S.t[q.k]?`<p class="when">Last changed ${esc(S.t[q.k])}</p>`:''}`}
 const box=k=>$('q-'+k);
-function redraw(q,foc){const b=box(q.k),own=b.querySelector('[data-own]').value;b.innerHTML=ask(q);b.querySelector('[data-own]').value=own;if(foc){let e=null;if(foc.v!==undefined){const li=[...b.querySelectorAll('.rank li')].find(l=>l.dataset.v===foc.v);e=li&&(li.querySelector(`[data-act=${foc.act}]:not(:disabled)`)||li.querySelector('.ck'))}else e=b.querySelector(foc.sel);if(e)e.focus({preventScroll:true})}}
+function redraw(q,foc){const b=box(q.k),o=b.querySelector('[data-own]'),own=o?o.value:'';b.innerHTML=ask(q);const o2=b.querySelector('[data-own]');if(o2)o2.value=own;if(foc){let e=null;if(foc.v!==undefined){const li=[...b.querySelectorAll('.rank li')].find(l=>l.dataset.v===foc.v);e=li&&(li.querySelector(`[data-act=${foc.act}]:not(:disabled)`)||li.querySelector('.ck'))}else e=b.querySelector(foc.sel);if(e)e.focus({preventScroll:true})}}
 function set(q,v){S.a[q.k]=v;touch(q);const l=q.set&&q.set[v[0]];if(l)for(const k in l)S.c[k]=l[k]}
 function touch(q){S.t[q.k]=today()}
 function after(){save();totals();draft();calc()}
 $('main').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const w=b.closest('.ask');if(!w)return;const q=QS.find(x=>x.k===w.dataset.q),act=b.dataset.act,li=b.closest('li');let v=val(q).slice(),foc=null;
  if(act==='grip')return;
- if(act==='on'){if(q.one&&!S.a[q.k])v=[];v.push(b.dataset.v);foc={v:b.dataset.v,act:'ck'}}
+ if(act==='park'){const p=b.dataset.p;S.p[q.k]=pk(q).includes(p)?pk(q).filter(x=>x!==p):pk(q).concat(p);touch(q);redraw(q,{sel:`[data-p=${p}]`});return after()}
+ if(act==='on'){S.a[q.k]?v.push(b.dataset.v):v.unshift(b.dataset.v);foc={v:b.dataset.v,act:'ck'}}
  else if(act==='keep')foc={sel:'.ck'};
  else if(act==='off'){v=v.filter(x=>x!==li.dataset.v);foc={sel:'.pill,.ck'}}
  else if(act==='up'||act==='down'){const i=v.indexOf(li.dataset.v),j=i+(act==='up'?-1:1);[v[i],v[j]]=[v[j],v[i]];foc={v:li.dataset.v,act}}
- else if(act==='add'){const t=w.querySelector('[data-own]'),x=t.value.trim();if(!x)return t.focus();if(q.one&&!S.a[q.k])v=[];if(!v.includes(x))v.push(x);t.value='';foc={sel:'[data-own]'}}
+ else if(act==='add'){const t=w.querySelector('[data-own]'),x=t.value.trim();if(!x)return t.focus();if(!v.includes(x))S.a[q.k]?v.push(x):v.unshift(x);t.value='';foc={sel:'[data-own]'}}
  else if(act==='firm'){const f=b.dataset.f;S.f[q.k]=S.f[q.k]===f?'':f;touch(q);redraw(q,{sel:`[data-f=${f}]`});return after()}
  set(q,v);redraw(q,foc);after()});
 $('main').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-own]')){e.preventDefault();e.target.parentNode.querySelector('[data-act=add]').click()}});
@@ -132,17 +137,19 @@ function calc(){if(!C.calc||!$('res'))return;C.calc.f.forEach(f=>$('c-'+f[0]).te
 $('main').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const f=C.calc.f.find(x=>x[0]===b.dataset.c);S.c[f[0]]=Math.min(f[3],Math.max(f[2],cv(f[0])+f[4]*b.dataset.d));calc();save()});
 
 /* ---- totals, plan, text ---- */
-function totals(){const n=QS.filter(done).length;$('count').textContent=n+' of '+QS.length+' answered';$('meter').style.width=n/QS.length*100+'%';const left=QS.length-n;$('filter').textContent=only?'Show every question':left?'Show the '+left+' left':'All answered';$('filter').disabled=!only&&!left;$('filter').setAttribute('aria-pressed',only)}
-function filt(){document.querySelectorAll('.card').forEach(c=>{const a=c.querySelector('.ask'),q=a&&QS.find(x=>x.k===a.dataset.q);c.classList.toggle('hidden',only&&(!q||done(q)))});document.querySelectorAll('#main section').forEach(s=>s.classList.toggle('hidden',!s.querySelector('.card:not(.hidden)')))}
-$('filter').onclick=()=>{only=!only;filt();totals();scrollTo(0,Math.max(0,$('main').getBoundingClientRect().top+scrollY-90))};
-function line(q){const v=val(q),s=v.map(x=>{const o=q.o.find(o=>lab(o)===x);return o?sen(o):x}).filter(Boolean);if(!s.length)return'';if(q.one)return s[0]+(v.length>1?' Backup: '+v.slice(1).join('; ')+'.':'');return s.length>1?s.map((x,i)=>(i+1)+'. '+x).join('  '):s[0]}
-function draft(){$('draft').innerHTML=QS.filter(q=>q.h).map(q=>{let t=line(q);const n=(S.n[q.k]||'').trim(),f=S.f[q.k];if(n)t+=(t?' ':'')+'“'+n+'”';return `<dt>${esc(q.h)}</dt><dd class="${t?(done(q)?'':'s'):'o'}">${t?esc(t):'Waiting for you'}${t&&f==='open'?'<small>Could change</small>':t&&f==='lean'?'<small>Leaning</small>':''}</dd>`}).join('')}
-function text(){const o=[C.copy+(S.name?', '+S.name:'')+', '+today(),''];QS.forEach(q=>{const a=S.a[q.k],f=FIRM.find(x=>x[0]===S.f[q.k]);o.push(q.i+'. '+q.q);if(a&&a.length)a.forEach((x,i)=>o.push('   '+(i+1)+') '+x));else o.push('   > '+(!a&&q.sug&&q.sug.length?q.sug.join('; ')+' (your suggestion, I did not touch it)':'(not answered yet)'));if(f)o.push('   how sure: '+f[1]);if((S.n[q.k]||'').trim())o.push('   note: '+S.n[q.k].trim());o.push('')});
+function totals(){const n=QS.filter(done).length,p=QS.filter(parked).length,left=QS.length-n-p;$('count').textContent=n+' of '+QS.length+' answered'+(p?', '+p+' parked':'');$('meter').style.width=n/QS.length*100+'%';
+ $('filter').textContent=only==='left'?'Show every question':left?'Show the '+left+' left':p?'None left':'All answered';$('filter').disabled=!only&&!left;$('filter').setAttribute('aria-pressed',only==='left');
+ $('parked').textContent=only==='parked'?'Show every question':'Show the '+p+' parked';$('parked').classList.toggle('hidden',!p&&only!=='parked');$('parked').setAttribute('aria-pressed',only==='parked')}
+function filt(){document.querySelectorAll('.card').forEach(c=>{const a=c.querySelector('.ask'),q=a&&QS.find(x=>x.k===a.dataset.q);c.classList.toggle('hidden',!!only&&(!q||(only==='left'?done(q)||parked(q):!parked(q))))});document.querySelectorAll('#main section').forEach(s=>s.classList.toggle('hidden',!s.querySelector('.card:not(.hidden)')))}
+const pick=w=>()=>{only=only===w?'':w;filt();totals();scrollTo(0,Math.max(0,$('main').getBoundingClientRect().top+scrollY-90))};$('filter').onclick=pick('left');$('parked').onclick=pick('parked');
+function line(q){const v=val(q),s=v.map(x=>{const o=q.o.find(o=>lab(o)===x);return o?sen(o):x}).filter(Boolean);if(!s.length)return'';return s.length>1?s.map((x,i)=>(i+1)+'. '+x).join('  '):s[0]}
+function draft(){$('draft').innerHTML=QS.filter(q=>q.h).map(q=>{let t=line(q);const n=(S.n[q.k]||'').trim(),f=S.f[q.k];if(n)t+=(t?' ':'')+'“'+n+'”';return `<dt>${esc(q.h)}</dt><dd class="${t?(done(q)?'':'s'):'o'}">${t?esc(t):pk(q).length?esc(pl(q)):'Waiting for you'}${t&&f==='open'?'<small>Could change</small>':t&&f==='lean'?'<small>Leaning</small>':''}</dd>`}).join('')}
+function text(){const o=[C.copy+(S.name?', '+S.name:'')+', '+today(),''];QS.forEach(q=>{const a=S.a[q.k],f=FIRM.find(x=>x[0]===S.f[q.k]);o.push(q.i+'. '+q.q);if(a&&a.length)a.forEach((x,i)=>o.push('   '+(i+1)+') '+x));else if(!parked(q))o.push('   > '+(!a&&q.sug&&q.sug.length?q.sug.join('; ')+' (your suggestion, I did not touch it)':'(not answered yet)'));if(pk(q).length)o.push('   > '+pl(q));if(f)o.push('   how sure: '+f[1]);if((S.n[q.k]||'').trim())o.push('   note: '+S.n[q.k].trim());o.push('')});
  if(C.calc){o.push('Calculator: '+C.calc.f.map(f=>f[1]+' '+show(f[0],cv(f[0]))).join('; ')+'. Finish: '+md(fin().on))}return o.join('\n')}
 async function clip(t,msg){const o=$('out');o.value=t;o.classList.remove('hidden');let ok=false;try{o.select();ok=document.execCommand('copy')}catch(e){}try{await navigator.clipboard.writeText(t);ok=true}catch(e){}$('said').textContent=ok?msg:'Select the text below and copy it.'}
 $('copy').onclick=()=>clip(text(),'Copied.');$('show').onclick=()=>{$('out').value=text();$('out').classList.toggle('hidden')};
 const enc=o=>{const b=new TextEncoder().encode(JSON.stringify(o));let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
-$('link').onclick=()=>clip(location.origin+location.pathname+'#a='+enc({a:S.a,n:S.n,f:S.f,t:S.t,c:S.c,name:S.name}),'Link copied. Anyone who has it can read your answers.');
+$('link').onclick=()=>clip(location.origin+location.pathname+'#a='+enc({a:S.a,n:S.n,f:S.f,p:S.p,t:S.t,c:S.c,name:S.name}),'Link copied. Anyone who has it can read your answers.');
 $('name').oninput=e=>{S.name=e.target.value;save()};
 
 /* ---- page ---- */
@@ -150,7 +157,7 @@ function drawAll(){QS=[];const card=c=>{let h='';if(c.q){const q=Object.assign({
  $('main').innerHTML=C.s.map(s=>`<section><h2>${esc(s.h)}</h2><p class="sub">${esc(s.p)}</p><div class="cards">${s.c.map(card).join('')}</div></section>`).join('');
  document.title=C.title;$('eye').textContent=C.eye;$('h1').textContent=C.h1;$('lead').textContent=C.lead;$('ph').textContent=mode==='view'&&S.name?'How '+S.name+' travels':C.plan;$('pp').textContent=C.planp;$('eh').textContent=C.endh;$('ep').textContent=C.endp;$('foot').innerHTML=C.foot||'';
  $('namebox').classList.toggle('hidden',mode!=='guest');$('name').value=S.name||'';$('link').classList.toggle('hidden',mode==='owner');filt();totals();draft();calc()}
-function start(m,c,s){mode=m;C=c;S=s;KEY=c.key;only=false;say('');drawAll();$('mode').classList.toggle('hidden',m!=='owner'&&!mine);$('mode').textContent=m==='owner'?'See the guest version':'Back to my own version';$('own').classList.toggle('hidden',!!mine);
+function start(m,c,s){mode=m;C=c;S=s;KEY=c.key;only='';say('');drawAll();$('mode').classList.toggle('hidden',m!=='owner'&&!mine);$('mode').textContent=m==='owner'?'See the guest version':'Back to my own version';$('own').classList.toggle('hidden',!!mine);
  $('banner').classList.toggle('hidden',m!=='view');if(m==='view'){$('banner').innerHTML='<b></b> <button class="btn">Start my own</button>';$('banner').querySelector('b').textContent='You are looking at '+(S.name?S.name+'’s':'someone’s')+' answers. Changes here are not saved.';$('banner').querySelector('button').onclick=()=>{history.replaceState(null,'',location.pathname);guest()}}}
 const guest=()=>start('guest',window.TRAVEL_STYLE,readLocal(window.TRAVEL_STYLE.key));
 $('mode').onclick=()=>{mode==='owner'?guest():start('owner',mine.c,mine.s=clean(readLocal(mine.c.key)));scrollTo(0,0)};
