@@ -412,10 +412,10 @@ window.__pnNavCss=function(){
 
   var bar=document.createElement('nav');
   bar.className='lsub';
-  bar.setAttribute('aria-label','Travel');
+  bar.setAttribute('aria-label',CFG.label||'Mission 193');
 
   var lbl=document.createElement('span');
-  lbl.className='lsub-lbl'; lbl.textContent=CFG.label||'Travel';
+  lbl.className='lsub-lbl'; lbl.textContent=CFG.label||'Mission 193';
   bar.appendChild(lbl);
 
   CFG.items.forEach(function(it,i){

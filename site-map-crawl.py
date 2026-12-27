@@ -62,7 +62,7 @@ def read_nav(repo):
         k = nc.find('\n};', i)
         return nc[i:k + 3] if k > 0 else nc[i:nc.find(';', i)]
     rows, owner, cur = [], {}, None
-    DISPLAY = {"Parking Lot": "Lists (top bar)", "Group label": "Section landing"}
+    DISPLAY = {"Parking Lot": "Lists (top bar)", "Travel": "Mission 193", "Group label": "Section landing"}
     for line in block('NAV_CONFIG').splitlines():
         g = re.match(r'\s*"([^"]+)"\s*:\s*\[', line)
         if g: cur = g.group(1); continue
@@ -73,7 +73,7 @@ def read_nav(repo):
     # pattern, so a new one (TRAVEL_NAV arrived Sep 1 2026) is picked up on its
     # own instead of quietly reading as "not in the menu".
     PRETTY = {'MAPS': 'Maps and Diagrams', 'LISTS': 'Lists tabs',
-              'CAL': 'Calendar tabs', 'TRAVEL': 'Travel tabs'}
+              'CAL': 'Calendar tabs', 'TRAVEL': 'Mission 193 tabs'}
     for nm in re.findall(r'window\.([A-Z0-9_]+)_NAV\s*=', nc):
         gname = PRETTY.get(nm, nm.replace('_', ' ').title() + ' tabs')
         for m in re.finditer(r'"label"\s*:\s*"(.*?)"\s*,\s*"href"\s*:\s*"([^"]+)"', block(nm + '_NAV')):

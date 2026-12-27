@@ -124,7 +124,9 @@ window.NAV_CONFIG = {
      it opens the Travel Log, and the Travel tab strip (TRAVEL_NAV below) carries Where I've Been, Future Travel
      and Safari Log. The small grey word above is hidden (see NAV_GROUP_RENAME). */
   "Travel": [
-    { "label": "Travel", "href": "travel.html", "children": [
+    /* Dec 27 2026, Scott: the section is now called Mission 193 (was Travel). Only the words changed: the page address stays travel.html,
+       and the group key "Travel" stays because navpatch matches on it. Travel Log, Travel Charges and Travel Badges keep their own names. */
+    { "label": "Mission 193", "href": "travel.html", "children": [
       { "label": "Where I've Been", "href": "where-ive-been.html" },
       /* Dec 13 2026, Scott: Country Board (Mission 193), one tile per UN country, sits next to Where I've Been and reads the same list. */
       { "label": "Country Board", "href": "country-board.html" },
@@ -291,8 +293,8 @@ window.CAL_NAV = {
    only (anon is REVOKED on those tables), so a count fetched with the public
    key would always come back empty. */
 window.TRAVEL_NAV = {
-  "label": "Travel",
-  "ver": "Travel",
+  "label": "Mission 193",
+  "ver": "Mission 193",
   "items": [
     /* Nov 12 2026, Scott: tab order is Where I've Been, Future Travel, Safari Log, Travel Log. The first tab is the one
        the Travel button in the top bar opens (and the one it lights up on), so the button points at it too. */
@@ -396,7 +398,7 @@ window.PAGE_VERSIONS = {
   "open-mode.html": "v1.5",
   "qs-dashboard.html": "v3.8",
   "all-lists.html": "v1.3",
-  "travel.html": "v1.3",
+  "travel.html": "v1.4",
   "badges.html": "v1.0",
   "modes-of-transport.html": "v1.18",
   "drink-log.html": "v2.0",
