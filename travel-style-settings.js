@@ -1,12 +1,14 @@
-/* travel-style-settings.js v1.0, Dec 27, 2026. The guest version of the travel style questionnaire (travel-style.html). Only words and numbers live here. For another audience, copy this file, change the words and the key, and point a copy of the page at it. */
+/* travel-style-settings.js v1.1, Dec 27, 2026. The guest version of the travel style questionnaire (travel-style.html). Only words and numbers live here. For another audience, copy this file, change the words and the key, and point a copy of the page at it. */
 window.TRAVEL_STYLE={
  "key": "travel-style-guest",
  "title": "How I Travel",
  "eye": "A travel style questionnaire",
- "h1": "How do you like to travel? Answer a few questions and your own plan writes itself.",
- "lead": "Each card starts with something Bill Adams learned on his way to all 193 UN countries, then asks one question about you. Tick what fits and put it in order. Skip anything. Nothing here is final, and there are no right answers.",
+ "h1": "How do you like to travel?",
+ "lead": "Tick what fits, put it in order, and your travel plan writes itself beside you. Each card starts with something Bill Adams learned on the way to all 193 UN countries. Skip any question you like.",
+ "note": "These are initial inputs, not definitive.",
+ "recheck": 180,
  "plan": "How I travel",
- "planp": "Your first draft. It changes as you answer.",
+ "planp": "It changes as you answer. Tap a heading to go back to its question.",
  "endh": "Share your answers",
  "endp": "Your answers stay in this browser. Nobody sees them unless you send them. Copy the text, or copy a link and send it to the person who shared this page with you.",
  "copy": "How I travel",
