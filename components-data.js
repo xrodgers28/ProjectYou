@@ -1,4 +1,5 @@
-/* components-data.js v1.34, Dec 19, 2026
+/* components-data.js v1.36, Dec 27, 2026
+   v1.36 (Dec 27, 2026): Travel Style Questionnaire added to Shared, a page guests, friends and family can fill in, with ranking.
    v1.34 (Dec 19, 2026): new Shared group (pieces for every project); Map Template v1.1 with its first new place, Greenwich CT.
    v1.33 (Dec 19, 2026): the small pills on each card (Antigua, Martha's Vineyard, Boston, Daily Habit Tracker and so on) are now links to the page they name. A pill with no page yet stays plain.
    v1.32 (Dec 19, 2026): Map is now its own template (Map Template v1.0): one shared page plus one settings file per place, usable outside the trip planner. The planner's Map tab stays as it is.
@@ -107,6 +108,12 @@ window.COMPONENTS=[
   used:[['Antigua, Dec 2026 (preview map)','live','https://xrodgers28.github.io/ProjectYou/map-builder.html#m=antigua'],['Greenwich (preview map)','live','https://xrodgers28.github.io/ProjectYou/map-builder.html#m=greenwich'],['Back room (owner)','live','https://xrodgers28.github.io/ProjectYou/map-room.html'],['Antigua Trip Planner, Map tab','own copy v2.1; moves onto Map Builder after the trip (after Dec 27, 2026)','https://claude.ai/artifact/D9nrtDdg5SZ5Uzk3WB7a7c'],['Old Map Template artifact','retired Dec 20, 2026, kept for reference','https://claude.ai/artifact/P1iLjZAeQjDXcGN1Z5nMLz']],
   files:'Site files: map-builder.html (tiny shell: reads back-room settings, loads the live engine; ?engine=next previews), map-engine-v1.0.js (the one master), mb-thumbs.js, mb-style-indigo.json, mb-style-charted.json, map-room.html (back room). Database: mb_maps (each map, data only, with a version number the engine upgrades on open), mb_settings (styles, starters, kinds, release). Free services: OpenFreeMap, EOX 2016 satellite, OpenTopoMap, Mapzen terrain tiles, OpenStreetMap search and Overpass.',
   newplace:'Nothing to copy. Open Map Builder, pick a place, pick styles. To change every map: publish map-engine-v1.1.js, set it as next, preview in the back room, then Send live.'},
+ {id:'travel-style',type:'template',group:'Shared',name:'Travel Style Questionnaire',kick:'How do you like to travel? Tick, rank, get a plan',
+  what:'A guest, friend or family member taps what fits and puts it in order, and a short plan of how they like to travel writes itself beside the questions. Ranking works by dragging or with arrows. Every answer can be marked Sure, Leaning or Could change, and changed later. Guests need no sign-in: answers stay in their own browser until they copy a link and send it. The guest version holds none of the owner’s answers. When the owner is signed in, the same page opens their own private version, saved to their account.',
+  status:'live',ver:'v1.0',date:'Dec 27, 2026',svg:S('#f8f0e2','#8a5a12',[0,1,2].map(function(i){return '<circle cx="110" cy="'+(95+i*80)+'" r="24" fill="#8a5a12" opacity="'+(1-i*.25)+'"/><rect x="160" y="'+(80+i*80)+'" width="'+(300-i*70)+'" height="30" rx="15" fill="#8a5a12" opacity="'+(1-i*.25)+'"/>'}).join('')),link:'https://xrodgers28.github.io/ProjectYou/travel-style.html#guest',
+  used:[['Guest version, ready to send','live','https://xrodgers28.github.io/ProjectYou/travel-style.html#guest'],['Mission 193: How I Travel (yours, when signed in)','live','https://xrodgers28.github.io/ProjectYou/travel-style.html']],
+  files:'Site files: travel-style.html (the template: look and function only), travel-style-settings.js (the guest questions and words). Database, owner only: travel_style (settings, answers, and one dated copy of the answers per day).',
+  newplace:'For a new audience, copy travel-style-settings.js, change the questions, words and key, and point a copy of the page at it. To change how every version works or looks, change travel-style.html only.'},
  {id:'planner',type:'template',group:'Family Planning',name:'Itinerary Planner',kick:'The whole trip site',
   what:'The whole multi-page trip planner and the master template for every future trip, built first for Antigua Dec 2026. Every page shares one style, one status vocabulary, one Edit pencil and one Tell Claude button, and reads where things are from one places file. See How the Trip Planner fits together below.',
   status:'live',ver:'v3.3',date:'Dec 13, 2026',img:'',svg:svg.planner,link:PLN,
@@ -169,7 +176,7 @@ window.COMPONENTS=[
   used:[['Antigua research and email page','live',PLN]],
   files:'Antigua Dec 2026 artifact, research.html',newplace:''}
 ];
-window.COMPONENTS_META={version:'v1.35',updated:'Dec 20, 2026'};
+window.COMPONENTS_META={version:'v1.36',updated:'Dec 27, 2026'};
 /* How the Trip Planner fits together (living map, v1.0, Dec 13, 2026). Update this list whenever a page, shared file or
    settings file changes; components.html draws the map from it. shared: files every page loads; each page lists the
    per-trip settings it reads and the shared saved data it writes. */
