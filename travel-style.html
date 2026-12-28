@@ -83,7 +83,7 @@ table{border-collapse:collapse;width:100%;margin-bottom:12px;font-size:15px;colo
 </style></head><body>
 <div id="nav"></div>
 <div class="wrap">
-<p class="eye"><span id="eye"></span><span class="ver" id="ver">v1.9</span></p><h1 id="h1">Loading&hellip;</h1><p class="intro" id="lead"></p><p class="gnote hidden" id="gnote"></p>
+<p class="eye"><span id="eye"></span><span class="ver" id="ver">v1.10</span></p><h1 id="h1">Loading&hellip;</h1><p class="intro" id="lead"></p><p class="gnote hidden" id="gnote"></p>
 <div id="banner" class="banner hidden"></div>
 <div id="namebox" class="hidden" style="max-width:380px;margin-top:14px"><label for="name" class="eye">Your name (optional)</label><input class="name" id="name" autocomplete="name"></div>
 <div class="bar"><b id="count"></b><span class="meter"><i id="meter"></i></span><select class="jump" id="jump" aria-label="Jump to a section"></select><button class="btn" id="filter" aria-pressed="false"></button><button class="btn hidden" id="parked" aria-pressed="false"></button><a class="btn toplan" href="#plan">See my plan</a><span class="save" id="save" role="status"></span></div>
@@ -108,7 +108,8 @@ const lab=o=>Array.isArray(o)?o[0]:o,sen=o=>Array.isArray(o)?o[1]:o;
 /* parked = tapped "I don't know yet" or "Not a priority now" and ticked no answer; it leaves the to-do count but stays easy to find */
 /* optional, C.ideas: words someone types themselves are a suggestion about the topic, not a final answer, until they say so (S.h) */
 const isIdea=(q,x)=>!!C.ideas&&(S.w[q.k]||[]).includes(x)&&!(S.h[q.k]||[]).includes(x),hard=q=>(S.a[q.k]||[]).filter(x=>!isIdea(q,x)),ideas=q=>C.ideas?(S.w[q.k]||[]):[],noteIdea=q=>!!C.ideas&&(!q.open||(C.noteIdeas||[]).includes(q.k));
-const waiting=q=>!done(q)&&!parked(q)&&(ideas(q).length>0||noteIdea(q)&&!!(S.n[q.k]||'').trim());
+/* waiting = no ticked answer, but they typed or noted something: still only a suggestion, and done for now, so it is not on the to-do list */
+const waiting=q=>!done(q)&&!parked(q)&&(ideas(q).length>0||!!(S.n[q.k]||'').trim()),open=q=>!done(q)&&!parked(q)&&!waiting(q);
 const ticks=q=>hard(q).length>0,pk=q=>S.p[q.k]||[],parked=q=>pk(q).length>0&&!ticks(q),pl=q=>PARK.filter(x=>pk(q).includes(x[0])).map(x=>x[1]).join('. ');
 /* a reworded answer keeps its place: S.r maps the original wording to the new one */
 const nm=(q,x)=>(S.r[q.k]||{})[x]||x,sugs=q=>(q.sug||[]).map(x=>nm(q,x)),todo=()=>QS.filter(q=>!q.late);
@@ -132,7 +133,7 @@ const OPEN=new Set(),sel=hard,ic={up:'<svg viewBox="0 0 24 24" aria-hidden="true
 const pen='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>',chev='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 let ED=null;/* the answer being reworded: {k,v,m} */
 const rowsOf=q=>{const base=q.o.map(o=>nm(q,lab(o))),own=S.w[q.k]||[];return base.concat([...new Set((C.ideas?[]:own).concat(sel(q)))].filter(x=>!base.includes(x)&&!(C.ideas&&own.includes(x))))};
-const isNew=q=>q.nw&&!done(q)&&!parked(q)?'<em class="new" style="font-style:normal">New</em>':'';
+const isNew=q=>q.nw&&open(q)?'<em class="new" style="font-style:normal">New</em>':'';
 const old=q=>{const d=Date.parse(S.t[q.k]||'');return C.recheck&&done(q)&&d&&Date.now()-d>C.recheck*864e5?`<p class="when">You last answered this on ${esc(S.t[q.k])}. <button class="link" data-act="still">Still true</button></p>`:''};
 const parkRow=(q,opt)=>`<div class="park" role="group" aria-label="Not ready to answer?">${PARK.map(x=>opt(pk(q).includes(x[0]),x[1],`data-act="park" data-p="${x[0]}"`,'✓')).join('')}</div>`;
 /* optional: settings can ask for a "find more like this" button on every question. C.more = [button words, what happens next] */
@@ -155,7 +156,7 @@ function ask(q){const v=sel(q),sg=(C.ideas?!v.length:!S.a[q.k])&&q.sug&&q.sug.le
  <div class="more">${v.length?`<div class="firm" role="group" aria-label="How sure are you?"><span>How sure?</span><div class="seg">${FIRM.map(f=>`<button data-act="firm" data-f="${f[0]}" aria-pressed="${S.f[q.k]===f[0]}">${f[1]}</button>`).join('')}</div></div>`:''}${open?'':'<button class="link" data-act="note">Add a note</button>'}${moreBtn(q)}</div>${moreSaid(q)}
  ${open?`<textarea class="note" data-note="${q.k}" rows="2" aria-label="Note for question ${q.i}" placeholder="${esc((q.ph||'Anything to add?').replace(' (optional)',''))}">${esc(note)}</textarea>`:''}${old(q)}`}
 /* the one-line view of a question inside a card that holds several */
-const brief=q=>{const v=sel(q),n=(S.n[q.k]||'').trim();return done(q)?['on',v.length?v.map((x,i)=>v.length>1?(i+1)+'. '+x:x).join('   '):'“'+n+'”']:parked(q)?['',pl(q)]:waiting(q)?['',C.ideas.only]:['','Not answered yet']};
+const brief=q=>{const v=sel(q),n=(S.n[q.k]||'').trim();return done(q)?['on',v.length?v.map((x,i)=>v.length>1?(i+1)+'. '+x:x).join('   '):'“'+n+'”']:parked(q)?['',pl(q)]:waiting(q)?['','Your notes are in, done for now']:['','Not answered yet']};
 function lines(){document.querySelectorAll('.qd').forEach(d=>{const q=QS.find(x=>x.k===d.dataset.k),b=brief(q),e=d.querySelector('summary span');e.className=b[0];e.textContent=b[1];const n=d.querySelector('.new');if(n&&!isNew(q))n.remove()})}
 /* reword an answer everywhere it is used, without losing its tick or its place */
 function rename(q,x,y){const fix=l=>l.map(z=>z===x?y:z);if(S.a[q.k])S.a[q.k]=fix(S.a[q.k]);if(S.h[q.k])S.h[q.k]=fix(S.h[q.k]);if((S.w[q.k]||[]).includes(x))S.w[q.k]=fix(S.w[q.k]);else{const b=q.o.map(lab).find(o=>nm(q,o)===x);if(b){const m=Object.assign({},S.r[q.k]);if(b===y)delete m[b];else m[b]=y;S.r[q.k]=m}}}
@@ -198,11 +199,11 @@ function calc(){if(!C.calc||!$('res'))return;C.calc.f.forEach(f=>$('c-'+f[0]).te
 $('main').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const f=C.calc.f.find(x=>x[0]===b.dataset.c);S.c[f[0]]=Math.min(f[3],Math.max(f[2],cv(f[0])+f[4]*b.dataset.d));calc();save()});
 
 /* ---- totals, plan, text ---- */
-function totals(){const T=todo(),n=T.filter(done).length,p=T.filter(parked).length,left=T.length-n-p,wt=T.filter(waiting).length;$('count').textContent=n+' of '+T.length+' answered'+(p?', '+p+' parked':'')+(wt?', '+wt+' '+C.ideas.bar:'');$('meter').style.width=n/T.length*100+'%';
+function totals(){const T=todo(),n=T.filter(done).length,p=T.filter(parked).length,wt=T.filter(waiting).length,left=T.length-n-p-wt;$('count').textContent=n+' of '+T.length+' answered'+(p?', '+p+' parked':'')+(wt?', '+wt+' with your notes':'');$('meter').style.width=n/T.length*100+'%';
  $('jump').innerHTML='<option value="">Jump to a section</option>'+C.s.map((s,i)=>{const l=QS.filter(q=>q.si===i);return `<option value="${i}">${esc(s.h)}${l.length?` (${l.filter(done).length} of ${l.length})`:''}</option>`}).join('')+(innerWidth<561?`<option value="plan">My plan</option><option value="left">${only==='left'?'Show every question':'Only the '+left+' left'}</option>${p||only==='parked'?`<option value="parked">${only==='parked'?'Show every question':'Only the '+p+' parked'}</option>`:''}`:'');
- $('filter').textContent=only==='left'?'Show every question':left?'Show the '+left+' left':p?'None left':'All answered';$('filter').disabled=!only&&!left;$('filter').setAttribute('aria-pressed',only==='left');
+ $('filter').textContent=only==='left'?'Show every question':left?'Show the '+left+' left':p||wt?'None left':'All answered';$('filter').disabled=!only&&!left;$('filter').setAttribute('aria-pressed',only==='left');
  $('parked').textContent=only==='parked'?'Show every question':'Show the '+p+' parked';$('parked').classList.toggle('hidden',!p&&only!=='parked');$('parked').setAttribute('aria-pressed',only==='parked')}
-function filt(){const hid=q=>!!only&&(q.late||(only==='left'?done(q)||parked(q):!parked(q)));document.querySelectorAll('.card').forEach(c=>{const l=[...c.querySelectorAll('.ask')].map(a=>QS.find(x=>x.k===a.dataset.q));c.classList.toggle('hidden',!!only&&l.every(hid));c.querySelectorAll('.qd').forEach(d=>d.classList.toggle('hidden',hid(QS.find(x=>x.k===d.dataset.k))))});document.querySelectorAll('#main section').forEach(s=>s.classList.toggle('hidden',!s.querySelector('.card:not(.hidden)')))}
+function filt(){const hid=q=>!!only&&(q.late||(only==='left'?!open(q):!parked(q)));document.querySelectorAll('.card').forEach(c=>{const l=[...c.querySelectorAll('.ask')].map(a=>QS.find(x=>x.k===a.dataset.q));c.classList.toggle('hidden',!!only&&l.every(hid));c.querySelectorAll('.qd').forEach(d=>d.classList.toggle('hidden',hid(QS.find(x=>x.k===d.dataset.k))))});document.querySelectorAll('#main section').forEach(s=>s.classList.toggle('hidden',!s.querySelector('.card:not(.hidden)')))}
 $('jump').onchange=e=>{const i=e.target.value;e.target.value='';if(i==='')return;if(i==='plan')return $('plan').scrollIntoView();if(i==='left'||i==='parked')return pick(i)();if(only){only='';filt();totals()}$('main').children[i].scrollIntoView({block:'start'})};
 /* from a line of the plan back to its question */
 $('draft').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;if(only){only='';filt();totals()}const x=box(b.dataset.go),d=x.closest('.qd');if(d)d.open=true;(d||x.closest('.card')).scrollIntoView({block:d?'start':'center'});const f=x.querySelector('button,textarea');if(f)f.focus({preventScroll:true})});
@@ -222,7 +223,7 @@ $('name').oninput=e=>{S.name=e.target.value;save()};
 function drawAll(){QS=[];ED=null;const was=new Set([...document.querySelectorAll('.qd[open]')].map(d=>d.dataset.k)),first=!$('main').firstChild;
  const card=(c,s,si)=>{const l=(c.qs||(c.q?[c.q]:[])).map(x=>{const q=Object.assign({i:QS.length+1,o:[],si,late:s.late,many:!!c.qs},x);QS.push(q);return q}),one=q=>`<div class="ask" id="q-${q.k}" data-q="${q.k}">${ask(q)}</div>`;
   /* only the first open question starts unfolded, so a card reads as a short list */
-  const op=l.find(q=>!done(q)&&!parked(q)),h=!c.qs?l.map(one).join(''):`<div class="qs">${l.map(q=>`<details class="qd" data-k="${q.k}"${(first?q===op&&!s.late:was.has(q.k))?' open':''}><summary><b>${q.i}. ${esc(q.q)}${isNew(q)}</b>${chev}<span></span></summary>${one(q)}</details>`).join('')}</div>`;
+  const op=l.find(open),h=!c.qs?l.map(one).join(''):`<div class="qs">${l.map(q=>`<details class="qd" data-k="${q.k}"${(first?q===op&&!s.late:was.has(q.k))?' open':''}><summary><b>${q.i}. ${esc(q.q)}${isNew(q)}</b>${chev}<span></span></summary>${one(q)}</details>`).join('')}</div>`;
   return `<div class="card${c.w?' w':''}${c.qs?' many':''}"><h3>${esc(c.h)}</h3>${c.qs?`<div>${c.b||''}</div>`:c.b||''}${c.calc?calcBox():''}${h}</div>`};
  $('main').innerHTML=C.s.map((s,i)=>`<section${s.late?' class="late"':''}><h2>${esc(s.h)}</h2><p class="sub">${esc(s.p)}</p><div class="cards">${s.c.map(c=>card(c,s,i)).join('')}</div></section>`).join('');lines();
  /* on a phone a table stacks, so each line carries its column name */
