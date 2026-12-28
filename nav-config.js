@@ -408,7 +408,7 @@ window.PAGE_VERSIONS = {
   "qs-dashboard.html": "v3.8",
   "all-lists.html": "v1.3",
   "travel.html": "v1.8",
-  "price-of-193.html": "v1.0",
+  "price-of-193.html": "v1.1",
   "travel-style.html": "v1.10",
   "inspiring-stories.html": "v1.0",
   "badges.html": "v1.0",
