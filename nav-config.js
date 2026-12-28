@@ -166,6 +166,8 @@ window.NAV_CONFIG = {
       { "label": "Brain", "href": "brain.html" },
       /* Nov 29 2026, Scott: what used to be called templates are now called components. ONE Editors item: the Components page (thumbnails and info for each, Photo Selector included). Another chat had added "Templates" (templates.html) the same day; merged here so there is a single entry. */
       { "label": "Templates & Components", "href": "components.html" },
+      /* Dec 27 2026, Scott: How I Travel is a template, listed here under Editors with its Mission 193 tag. It also keeps its Mission 193 tab. */
+      { "label": "How I Travel · Mission 193", "href": "travel-style.html" },
       /* Nov 30 2026, Scott: one Automation Dashboard for every data source and scheduled job (Switchboard, By page, Jobs, Automated Tracking as the classic view). */
       { "label": "Automation Dashboard", "href": "automation-dashboard.html" }
     ] }
