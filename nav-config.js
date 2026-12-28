@@ -109,6 +109,8 @@ window.NAV_CONFIG = {
       { "label": "Year In Review", "href": "year-in-review.html" },
       { "label": "Year in Pictures", "href": "year-in-pictures.html" },
       { "label": "Annual Calendar", "href": "annual-calendar.html" },
+      /* Dec 27 2026, Scott: Modes of Transport moved out of Mission 193 into Life Logging. Same page, same address. */
+      { "label": "Modes of Transport", "href": "modes-of-transport.html" },
       { "label": "Bucket List", "href": "my-bucket-list.html" }
     ] }
   ],
@@ -138,8 +140,6 @@ window.NAV_CONFIG = {
       { "label": "The Price of 193", "href": "price-of-193.html" },
       /* Dec 27 2026, Scott: Inspiring Stories (Mission 193), every inspiring traveler in one easy to reach place. */
       { "label": "Inspiring Stories", "href": "inspiring-stories.html" },
-      /* Nov 14 2026, Scott: Modes of Transport (was "Moving through 2026" under Maps) is the second page in Travel. */
-      { "label": "Modes of Transport", "href": "modes-of-transport.html" },
       { "label": "Future Travel", "href": "future-travel.html" },
       { "label": "Safari Log", "href": "safari-log.html" },
       { "label": "Travel Log", "href": "travel-log.html" },
@@ -264,6 +264,7 @@ window.LISTS_NAV = {
     { "label": "Year In Review", "href": "year-in-review.html" },
     { "label": "Year in Pictures", "href": "year-in-pictures.html" },
     { "label": "Annual Calendar", "href": "annual-calendar.html" },
+    { "label": "Modes of Transport", "href": "modes-of-transport.html" },
     { "label": "Bucket List",    "href": "my-bucket-list.html", "count": "bucket_list" }
   ]
 };
@@ -312,7 +313,6 @@ window.TRAVEL_NAV = {
     { "label": "How I Travel", "href": "travel-style.html" },
     { "label": "The Price of 193", "href": "price-of-193.html" },
     { "label": "Inspiring Stories", "href": "inspiring-stories.html" },
-    { "label": "Modes of Transport", "href": "modes-of-transport.html" },
     { "label": "Future Travel", "href": "future-travel.html" },
     { "label": "Safari Log", "href": "safari-log.html" },
     { "label": "Travel Log", "href": "travel-log.html" },
