@@ -134,6 +134,8 @@ window.NAV_CONFIG = {
       { "label": "Story Routes", "href": "story-routes.html" },
       /* Dec 27 2026, Scott: How I Travel (Mission 193), the ranked travel style questions and the plan they write. */
       { "label": "How I Travel", "href": "travel-style.html" },
+      /* Dec 27 2026, Scott: The Price of 193 (Mission 193), the ongoing cost research. */
+      { "label": "The Price of 193", "href": "price-of-193.html" },
       /* Dec 27 2026, Scott: Inspiring Stories (Mission 193), every inspiring traveler in one easy to reach place. */
       { "label": "Inspiring Stories", "href": "inspiring-stories.html" },
       /* Nov 14 2026, Scott: Modes of Transport (was "Moving through 2026" under Maps) is the second page in Travel. */
@@ -306,6 +308,7 @@ window.TRAVEL_NAV = {
     { "label": "Country Board", "href": "country-board.html" },
     { "label": "Story Routes", "href": "story-routes.html" },
     { "label": "How I Travel", "href": "travel-style.html" },
+    { "label": "The Price of 193", "href": "price-of-193.html" },
     { "label": "Inspiring Stories", "href": "inspiring-stories.html" },
     { "label": "Modes of Transport", "href": "modes-of-transport.html" },
     { "label": "Future Travel", "href": "future-travel.html" },
@@ -404,7 +407,8 @@ window.PAGE_VERSIONS = {
   "open-mode.html": "v1.5",
   "qs-dashboard.html": "v3.8",
   "all-lists.html": "v1.3",
-  "travel.html": "v1.7",
+  "travel.html": "v1.8",
+  "price-of-193.html": "v1.0",
   "travel-style.html": "v1.10",
   "inspiring-stories.html": "v1.0",
   "badges.html": "v1.0",
