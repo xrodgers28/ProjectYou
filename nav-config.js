@@ -307,6 +307,8 @@ window.TRAVEL_NAV = {
   "items": [
     /* Nov 12 2026, Scott: tab order is Where I've Been, Future Travel, Safari Log, Travel Log. The first tab is the one
        the Travel button in the top bar opens (and the one it lights up on), so the button points at it too. */
+    /* Dec 27 2026: travel.html is now the dashboard (map, layers, one card per country). It comes first so every older page leads back to it. */
+    { "label": "Dashboard", "href": "travel.html" },
     { "label": "Where I've Been", "href": "where-ive-been.html" },
     { "label": "Country Board", "href": "country-board.html" },
     { "label": "Story Routes", "href": "story-routes.html" },
@@ -409,7 +411,8 @@ window.PAGE_VERSIONS = {
   "open-mode.html": "v1.5",
   "qs-dashboard.html": "v3.8",
   "all-lists.html": "v1.3",
-  "travel.html": "v1.8",
+  "travel.html": "v2.0",
+  "mission-193-cards.html": "v1.8",
   "price-of-193.html": "v1.2",
   "travel-style.html": "v1.10",
   "inspiring-stories.html": "v1.0",
