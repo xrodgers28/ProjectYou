@@ -145,6 +145,7 @@ header{padding:6px 0 0;flex-wrap:wrap;gap:0 8px;position:sticky;top:0;z-index:30
 .qa{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:4px 0 8px}.qa p{margin:0;font-size:12px}.qa select,.qa input{height:24px;font-size:12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);padding:0 6px;min-width:0;flex:1 1 120px;margin:0;width:auto}.btn:disabled{opacity:.5;cursor:default}
 .srow .rm{flex:none;color:var(--red);font-size:11px;font-weight:700;padding:0 4px;min-height:20px}
 @media(max-width:760px){.qa select,.qa input{height:34px;font-size:16px}.qa p{font-size:13px}.srow .rm{min-height:30px;font-size:13px}}
+.secn{font-size:11.5px;line-height:1.35;color:var(--muted);margin:4px 10px 5px}@media(max-width:760px){.secn{font-size:13px}}
 </style></head>
 <body>
 <div class="pynav">
@@ -153,7 +154,7 @@ header{padding:6px 0 0;flex-wrap:wrap;gap:0 8px;position:sticky;top:0;z-index:30
     <span class="pn-group"><span class="pn-label">Habit Modules</span><span class="pn-links"><a href="habit-modules.html" class="pn-link">Cue Cards</a></span></span>
     <span class="pn-group"><span class="pn-label">Quantified Self</span><span class="pn-links"><a href="qs-dashboard.html" class="pn-link">QS Dashboard</a></span></span>
     <span class="pn-group"><span class="pn-label">Operating System</span><span class="pn-links"><a href="build.html" class="pn-link">Components</a><a href="automated-tracking.html" class="pn-link">Automated<br>Tracking</a><span class="pn-drop"><span class="pn-link pn-dropbtn" tabindex="0">Maps &#9662;</span><span class="pn-menu"><a href="maps.html" class="pn-link">Overview</a><a href="dfd.html" class="pn-link">Data Flow Diagram</a><a href="blueprint.html" class="pn-link">Knowledge Graph</a><a href="knowledge-graph.html" class="pn-link">Interactive Knowledge Graph</a><a href="architecture-map.html" class="pn-link">Architecture Map</a></span></span><a href="mission.html" class="pn-link">Mission<br>Control</a><a href="library.html" class="pn-link">Docs<br>Library</a></span></span>
-    <span class="pn-ver">v2.3</span>
+    <span class="pn-ver">v2.4</span>
     <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
   </div>
 
@@ -220,9 +221,12 @@ const nm=(k,d)=>U.names[k]||d,tabN=k=>nm('tab:'+k,TABS.find(t=>t[0]===k)[1]),lay
 const CATS=['Islands and beaches','Nature and wildlife','Festivals and events','Cities and culture','Places to stay','Restaurants'];
 const cats=()=>{const h=[...new Set(D.some.map(s=>s.k))];return[...CATS.filter(c=>h.includes(c)),...h.filter(c=>!CATS.includes(c)).sort()]};
 const W=['Politics','War','Terror or kidnapping','Crime','Health'];
-let S={tab:'map',on:['been','access','routes'],g:[0,1,2],why:'',hide:['Restaurants'],shut:['Restaurants'],yearly:true,rg:['mtp','tcc'],mo:new Date().getMonth()+1,p:'',c:'',r:0,f:'togo',b:'countries'};
+let S={tab:'map',on:['been','access','routes'],g:[0,1,2],why:'',hide:['Restaurants'],shut:['Restaurants'],yearly:true,rg:['mtp','tcc'],mo:new Date().getMonth()+1,p:'',c:'',r:0,sec:'',home:[],f:'togo',b:'countries'};
 const KEY='m193-dash-1';try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={...S,...o,c:'',r:0,p:'',tab:'map'}}catch(e){}
-{const w=U.views.find(x=>x.id===U.open);if(w)S.on=[...w.l]}const h=new URLSearchParams(location.hash.slice(1));if(h.get('tab'))S.tab=h.get('tab');if(h.get('on')!==null)S.on=h.get('on').split(',').filter(Boolean);if(C[h.get('c')])S.c=h.get('c');if(+h.get('r'))S.r=+h.get('r');
+/* each section shows only its own layers; S.home keeps the layers he chose on Map, and S.sec names the section now on show */
+const secKey=()=>({countries:S.f==='access'?'countries:access':'countries',routes:'routes',dates:'dates',been:S.b==='places'?'been:places':'been',someday:'someday'})[S.tab]||'',SEC={countries:['been','group'],'countries:access':['been','access'],routes:['been','routes'],dates:['dates'],been:['been'],'been:places':['been','places'],someday:['some']};
+function enter(){const k=secKey();if(k===S.sec)return;if(!S.sec)S.home=[...S.on];S.on=k?[...SEC[k]]:[...S.home];S.sec=k}
+const h=new URLSearchParams(location.hash.slice(1));if(h.get('tab'))S.tab=h.get('tab');{const w=U.views.find(x=>x.id===U.open);if(!S.sec)S.home=[...S.on];if(w)S.home=[...w.l];const k=secKey();if(!k){S.on=h.get('on')!==null&&!S.sec?h.get('on').split(',').filter(Boolean):[...S.home];S.sec=''}else if(k!==S.sec){S.on=[...SEC[k]];S.sec=k}}if(C[h.get('c')])S.c=h.get('c');if(+h.get('r'))S.r=+h.get('r');
 if(!TABS.some(t=>t[0]===S.tab))S.tab='map';
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(self!==top)return;const q=new URLSearchParams({tab:S.tab,on:S.on.join(',')});if(S.c)q.set('c',S.c);if(S.r)q.set('r',S.r);try{history.replaceState(null,'','#'+q)}catch(e){}};
 const accOn=n=>{const a=A[n];return a&&S.g.includes(a.g)&&(!S.why||a.why.includes(S.why))};
@@ -275,9 +279,9 @@ const show=l=>{if(!S.on.includes(l))S.on.push(l)};
 const reveal=()=>{if(innerWidth<=760){const y=$('.mapbox').getBoundingClientRect().top+scrollY-$('header').offsetHeight;scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
 function pickC(n,fly=1){S.c=n;S.p='';if(S.r&&C[n].r!==S.r)S.r=0;render();$('#side').scrollTop=0;if(fly){reveal();setTimeout(()=>box(near2(n),7),0)}}
 const near2=n=>{const b=boxOf([n]),m=C[n].s?34:Math.max(b[2]-b[0],b[3]-b[1])*.6+12;return[b[0]-m,b[1]-m,b[2]+m,b[3]+m]};
-function pickR(n){S.p='';S.c='';S.r=n;show('routes');S.tab='routes';render();$('#side').scrollTop=0;reveal();setTimeout(()=>box(D.routes[n-1].b,12),0)}
-function pickEv(i){const e=D.ev[i];show('dates');if(!e.rare)S.yearly=true;S.tab='dates';S.p='';S.c='';S.r=0;render();const x=$('#ev'+i);x&&x.scrollIntoView({block:'nearest'});reveal();setTimeout(()=>box(near(e.p,70)),0)}
-function pickSome(i){const s=D.some[i];show('some');S.hide=S.hide.filter(x=>x!==s.k);S.shut=S.shut.filter(x=>x!==s.k);S.tab='someday';S.p='';S.c='';render();const x=$('#so'+i);x&&x.scrollIntoView({block:'nearest'});reveal();setTimeout(()=>box(near(s.p,40)),0)}
+function pickR(n){S.p='';S.c='';S.r=n;S.tab='routes';enter();show('routes');render();$('#side').scrollTop=0;reveal();setTimeout(()=>box(D.routes[n-1].b,12),0)}
+function pickEv(i){const e=D.ev[i];if(!e.rare)S.yearly=true;S.tab='dates';enter();show('dates');S.p='';S.c='';S.r=0;render();const x=$('#ev'+i);x&&x.scrollIntoView({block:'nearest'});reveal();setTimeout(()=>box(near(e.p,70)),0)}
+function pickSome(i){const s=D.some[i];S.tab='someday';enter();show('some');S.hide=S.hide.filter(x=>x!==s.k);S.shut=S.shut.filter(x=>x!==s.k);S.tab='someday';S.p='';S.c='';render();const x=$('#so'+i);x&&x.scrollIntoView({block:'nearest'});reveal();setTimeout(()=>box(near(s.p,40)),0)}
 /* ---- side panel ---- */
 const flag=n=>{const a=A[n];if(!a)return'';const l=a.f.match(/Level (\d)/);return`<span class="f${a.g}" title="${esc(a.f)}" aria-label="${esc(a.f)}">⚑${l?l[1]:a.g?'!':'✕'}</span>`};
 const tile=n=>{const c=C[n];return`<button class="tile ${c.v?'been':''}" data-c="${esc(n)}" title="${esc(nice(n))}${A[n]?', '+esc(A[n].f):''}"><span class="tn">${esc(nice(n))}</span><span class="fl">${flag(n)}${c.v?'<span class="ck" title="Been there">✓</span>':''}</span></button>`};
@@ -333,7 +337,7 @@ library(){const x=(t,u,d)=>`<a href="${u}"><b>${t}</b><span>${d}</span></a>`;
  return`<div class="lib"><h2>${esc(tabN('library'))}</h2><p class="ld">Pages you read or fill in, rather than plan on.</p><h3>Shape the plan</h3>${x('How I Travel','travel-style.html','Your questions, answers and the plan they write')}${x('The Price of 193','price-of-193.html','What others paid, and what it could cost you')}<h3>Stay inspired</h3>${x('Inspiring Stories','inspiring-stories.html','The travelers who moved you, and what to borrow')}<h3>Keep the record</h3>${x('Travel Log','travel-log.html','Every trip, written down')}${x('Travel Charges','travel-charges.html','Who paid for what')}${x('Safari Log','safari-log.html','Moments you noticed closely')}${x('Travel Badges','badges.html','Badges that earn themselves')}<h3>Together</h3>${x('Asa Activities','asa-activities.html','Ideas for things to do with Åsa')}<h3>Kept as backup until Jan 27, 2027</h3>${x('Where I’ve Been','where-ive-been.html','Countries, places, trips and lists')}${x('Country Board','country-board.html','Trip groups as you first planned them')}${x('Story Routes','story-routes.html','Each route told in full, with sources')}${x('Future Travel','future-travel.html','The older Someday page')}${x('The old front page','mission-193-cards.html','The cards that opened Mission 193 before')}</div>`}};
 /* ---- layers panel ---- */
 function layers(){const n=S.on.length,cur=(U.views.find(q=>q.l.length===n&&q.l.every(l=>S.on.includes(l)))||{}).id;
- $('#lrows').innerHTML=`<div class="qv"><b>Quick views<button data-tab="settings">Change</button></b><div>${U.views.map(q=>ED?name('view:'+q.id,q.n):`<button data-qv="${q.id}" aria-pressed="${cur===q.id}">${esc(q.n)}</button>`).join('')}</div></div>`+layL().map(([k,t,s,c])=>{const on=S.on.includes(k);let o=`<label class="lrow">${ico(k)}<span><span class="lt" title="${s}">${ED?name('layer:'+k,layN(k)):esc(layN(k))+` <small>${c()}</small>`}</span></span><input type="checkbox" role="switch" class="sw" data-l="${k}" ${on?'checked':''}></label>`;
+ $('#lrows').innerHTML=`<div class="qv"><b>Quick views<button data-tab="settings">Change</button></b><div>${U.views.map(q=>ED?name('view:'+q.id,q.n):`<button data-qv="${q.id}" aria-pressed="${cur===q.id}">${esc(q.n)}</button>`).join('')}</div></div>`+(S.sec?`<p class="secn">Only what fits ${esc(tabN(S.tab))}. Your own layers come back on ${esc(tabN('map'))}.</p>`:'')+layL().map(([k,t,s,c])=>{const on=S.on.includes(k);let o=`<label class="lrow">${ico(k)}<span><span class="lt" title="${s}">${ED?name('layer:'+k,layN(k)):esc(layN(k))+` <small>${c()}</small>`}</span></span><input type="checkbox" role="switch" class="sw" data-l="${k}" ${on?'checked':''}></label>`;
  if(on&&k==='access')o+=`<div class="sub">${GR.map((g,i)=>`<label><input type="checkbox" data-ag="${i}" ${S.g.includes(i)?'checked':''}><i style="background:var(--${['maroon','red','amber'][i]})"></i>${g}</label>`).join('')}<select data-why aria-label="Show one reason"><option value="">Any reason</option>${W.map(w=>`<option ${S.why===w?'selected':''}>${w}</option>`).join('')}</select></div>`;
  if(on&&k==='group')o+=`<div class="sub">${[['hard','Do while strong'],['easy','Easier'],['wait','Waiting']].map(x=>`<label style="cursor:default"><i style="background:var(--${x[0]})"></i>${x[1]}</label>`).join('')}</div>`;
  if(on&&k==='best')o+=`<div class="sub mo">${MON.map((m,i)=>`<button data-mo="${i+1}" aria-pressed="${S.mo===i+1}" aria-label="${m}">${m.slice(0,3)}</button>`).join('')}</div>`;
@@ -381,7 +385,7 @@ const rmSome=id=>once('s:'+id,async()=>{const{data,error}=await sb.from('future_
  undo={k:'s',t:o.t+' was removed.',f:async()=>{const{error}=await sb.from('future_travel').insert(data);if(error)return fail(error);D.some.splice(i,0,o);pins()}};said('Removed');render()});
 document.addEventListener('submit',e=>{if(e.target.id!=='sf')return;e.preventDefault();const t=$('#sfp').value.trim();if(t)addSome(t,$('#sfc').value.trim(),$('#sfk').value)});
 let lastTab='';
-function render(){const on=x=>S.on.includes(x),set=S.tab==='settings'&&!S.c&&!S.p;$('.app').classList.toggle('isset',set);$('#stats').hidden=S.tab!=='map'||!!S.c||!!S.p||!!S.r&&innerWidth<=760;$('.app').classList.toggle('vmap',S.tab==='map');
+function render(){enter();const on=x=>S.on.includes(x),set=S.tab==='settings'&&!S.c&&!S.p;$('.app').classList.toggle('isset',set);$('#stats').hidden=S.tab!=='map'||!!S.c||!!S.p||!!S.r&&innerWidth<=760;$('.app').classList.toggle('vmap',S.tab==='map');
  tabs();
  const open=S.c||S.tab!=='map'||S.r||S.p;$('#side').hidden=!open;const was=$('#side').innerHTML&&S.tab+S.c+S.r+S.p===lastTab?$('#side').scrollTop:null;$('#side').innerHTML='<div class="pad">'+(S.p?pcard():S.c?card(S.c):S.r?V.routes():V[S.tab]?V[S.tab]():'')+'</div>';if(was!==null)$('#side').scrollTop=was;else $('#side').scrollTop=0;lastTab=S.tab+S.c+S.r+S.p;
  if($('#pfc')&&window.PFCard)try{PFCard($('#pfc'),sb)}catch(e){console.error(e)}
@@ -406,15 +410,15 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  else if('vr'in d){const o=VIEWS();U.views=[...o,...U.views.filter(x=>!o.some(y=>y.id===x.id))].slice(0,6);saveU();render()}
  else if(d.vd){U.views=U.views.filter(x=>x.id!==d.vd);if(U.open===d.vd)U.open='last';saveU();render()}
  else if(d.seg){S[d.seg]=d.v;if(d.v==='access')show('access');if(d.v==='places')show('places');render()}
- else if(d.qv){S.on=[...U.views.find(x=>x.id===d.qv).l];S.g=[0,1,2];S.why='';render()}
+ else if(d.qv){S.on=[...U.views.find(x=>x.id===d.qv).l];S.home=[...S.on];S.g=[0,1,2];S.why='';render()}
  else if('back'in d){if(S.p){S.p='';render();return}if(S.c)S.c='';else S.r=0;render();if(!S.r)fit(true)}
  else if(d.nu){const was=D.nu;D.nu=D.nu.includes(d.nu)?D.nu.filter(x=>x!==d.nu):[...D.nu,d.nu];render();put('next_up_countries',D.nu).then(ok=>{if(!ok){D.nu=was;render()}})}
- else if(d.g){show('group');S.c='';if(S.tab==='map')S.tab='countries';render();reveal();const ns=CN.filter(c=>c.g===d.g).map(c=>c.n),b=boxOf(ns);setTimeout(()=>box([b[0]-15,b[1]-15,b[2]+15,b[3]+15]),0)}
+ else if(d.g){S.c='';if(S.tab==='map')S.tab='countries';enter();show('group');render();reveal();const ns=CN.filter(c=>c.g===d.g).map(c=>c.n),b=boxOf(ns);setTimeout(()=>box([b[0]-15,b[1]-15,b[2]+15,b[3]+15]),0)}
  else if(d.r)pickR(+d.r);else if(d.ev)pickEv(+d.ev);else if(d.so)pickSome(+d.so);
  else if(d.pl){const p=D.places[d.pl];show('places');render();reveal();box(near(p.p,30),12)}
  else if(d.tr){const b=boxOf(D.trips[d.tr].c.filter((c,i,a)=>C[c]&&(c!=='United States'||a.length<2))),t=D.trips[d.tr];show('been');render();reveal();const pl=D.places.find(p=>p.t===t.m);box(b[0]>1e8?near(pl.p,30):[b[0]-15,b[1]-15,b[2]+15,b[3]+15])}
- else if(d.c)pickC(d.c);else if(d.st){const x={been:['been',['been']],left:['countries',['been','group']],acc:['countries',['access']],date:['dates',['dates']]}[d.st];S.f=d.st==='acc'?'access':'togo';x[1].forEach(show);setTab(x[0])}});
-function setTab(t){const side0=$('#side').hidden,sel=S.c||S.r||S.p;S.p='';S.tab=t;S.c='';S.r=0;const l={routes:'routes',dates:'dates',been:'been',someday:'some'}[t];if(l)show(l);render();{if(sel||side0!==$('#side').hidden||t==='map')fit(false)}if(innerWidth<=760)scrollTo(0,0)}
+ else if(d.c)pickC(d.c);else if(d.st){const x={been:['been',['been']],left:['countries',['been','group']],acc:['countries',['access']],date:['dates',['dates']]}[d.st];S.f=d.st==='acc'?'access':'togo';if(d.st==='been')S.b='countries';setTab(x[0])}});
+function setTab(t){const side0=$('#side').hidden,sel=S.c||S.r||S.p;S.p='';S.tab=t;S.c='';S.r=0;render();{if(sel||side0!==$('#side').hidden||t==='map')fit(false)}if(innerWidth<=760)scrollTo(0,0)}
 document.addEventListener('keydown',e=>{const t=e.target;if(!t.matches('[data-nm],[data-vn]'))return;if(e.key==='Enter')t.blur();if(e.key==='Escape'){t.value=t.defaultValue;t.blur()}});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  if(d.nm){const i=d.nm.indexOf(':'),k=d.nm.slice(0,i),id=d.nm.slice(i+1),x=t.value.trim();if(k==='cat'){if(x&&x!==id)setCat(id,x);else t.value=id}else if(k==='view'){const w=U.views.find(y=>y.id===id);if(x)w.n=x;else w.n=(VIEWS().find(y=>y.id===id)||w).n;t.value=w.n;saveU()}else{if(x)U.names[d.nm]=x;else delete U.names[d.nm];t.value=k==='tab'?tabN(id):layN(id);saveU()}
