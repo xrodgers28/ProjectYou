@@ -140,6 +140,8 @@ window.NAV_CONFIG = {
       { "label": "The Price of 193", "href": "price-of-193.html" },
       /* Dec 27 2026, Scott: Inspiring Stories (Mission 193), every inspiring traveler in one easy to reach place. */
       { "label": "Inspiring Stories", "href": "inspiring-stories.html" },
+      /* Dec 28 2026, Scott: My Positive Footprint (Mission 193), one dot per country where he left something good. TreadWell shows the same list. */
+      { "label": "My Positive Footprint", "href": "positive-footprint.html" },
       { "label": "Future Travel", "href": "future-travel.html" },
       { "label": "Safari Log", "href": "safari-log.html" },
       { "label": "Travel Log", "href": "travel-log.html" },
@@ -315,6 +317,7 @@ window.TRAVEL_NAV = {
     { "label": "How I Travel", "href": "travel-style.html" },
     { "label": "The Price of 193", "href": "price-of-193.html" },
     { "label": "Inspiring Stories", "href": "inspiring-stories.html" },
+    { "label": "My Positive Footprint", "href": "positive-footprint.html" },
     { "label": "Future Travel", "href": "future-travel.html" },
     { "label": "Safari Log", "href": "safari-log.html" },
     { "label": "Travel Log", "href": "travel-log.html" },
