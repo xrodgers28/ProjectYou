@@ -647,6 +647,12 @@
     .subrow .tmenu{position:static}
     .subrow .tpop{left:auto;right:0}
   }
+  /* v2.51 (Dec 29, 2026): Remove permanently, on each parked tile, with a confirm step */
+  .rmrow{flex-wrap:wrap}
+  .rmrow>span:first-child{flex:1 1 150px;min-width:0}
+  .rmacts{display:flex;gap:8px;flex-wrap:wrap}
+  .rmrow button.gone{color:var(--bad);border-color:var(--bad)}
+  .rmrow button:disabled{opacity:.5;cursor:default}
   .rmrow small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
   @media (hover:hover) and (pointer:fine){
     .w2park{opacity:0;transition:opacity .15s,background .15s}
@@ -831,7 +837,7 @@
   <div class="head">
     <div>
       <div class="kick">External inspiration only</div>
-      <h1>Sparkboard <span class="ver">v2.50</span></h1>
+      <h1>Sparkboard <span class="ver">v2.51</span></h1>
       <div class="subrow"><div class="sub" id="sub">Loading this morning</div><div class="tools">
       <div class="tmenu" id="tmenu">
         <button class="tool" type="button" id="tmenubtn" aria-haspopup="true" aria-expanded="false" aria-label="More: bigger pictures, saved, more to pick from, parked">&middot;&middot;&middot;</button>
@@ -849,7 +855,7 @@
         <span class="daylabel" id="daylabel"></span>
         <button class="daybtn" type="button" id="dayfwd" aria-label="Forward a day, toward today" disabled>&#8250;</button>
       </div>
-      <div class="hint" id="hintline" hidden>Tap a tile. The mark in its corner says what it does. The dots change how it behaves. Park takes it out of rotation. Use the arrows above to look back on a past day.</div>
+      <div class="hint" id="hintline" hidden>Tap a tile. The mark in its corner says what it does. The dots change how it behaves. Park sparkboard puts it away until you put it back. Use the arrows above to look back on a past day.</div>
     </div>
   </div>
   <div id="rmpanel" class="rmpanel" hidden></div>
@@ -1636,7 +1642,7 @@ function w2draw(){
       '<div class="w2lab">How often</div>'+w2chips("when",W2WHEN,A.when)+
       '<div class="w2lab">Words shown</div>'+w2chips("words",W2WORDS,A.words)+
       '<div class="w2say">Changes to what a tap does show up straight away. Changes to how many and how often start with tomorrow morning\'s wall.</div>'+
-      '</div><div class="w2ft"><button class="w2btn" type="button" data-w2rm="1">Park it</button>'+
+      '</div><div class="w2ft"><button class="w2btn" type="button" data-w2rm="1">Park sparkboard</button>'+
       '<span style="display:flex;gap:8px"><button class="w2btn" type="button" data-w2x="1">Cancel</button>'+
       '<button class="w2btn pri" type="button" data-w2save="1">'+(A.busy?'<span class="w2spin"></span>':'')+'Save</button></span></div>';
     bx.innerHTML=h; return;
@@ -1653,7 +1659,7 @@ function w2draw(){
   } else if(A.step===1){
     if(c && c.ok){
       var dup=null; Object.keys(SRCS).forEach(function(k){ if(SRCS[k].url && SRCS[k].url===c.feed) dup=SRCS[k]; });
-      h+=(dup?'<div class="w2found warn">Already on your Sparkboard as '+esc(dup.name)+(dup.active===false?' (taken off, this puts it back)':'')+'. Carrying on just changes how it behaves.</div><div style="height:8px"></div>':'')+
+      h+=(dup?'<div class="w2found warn">Already on your Sparkboard as '+esc(dup.name)+(dup.active===false?' (parked, this puts it back)':'')+'. Carrying on just changes how it behaves.</div><div style="height:8px"></div>':'')+
          '<div class="w2found">Found it. '+esc(c.note||"")+'</div>'+
          '<div class="w2samp">'+(c.samples||[]).map(function(s){ return '<div><img referrerpolicy="no-referrer" src="'+esc(thumbOf(s.img))+'" alt="'+esc(s.title)+'"></div>'; }).join("")+'</div>'+
          '<div class="w2lab">Name on the tile</div><input class="w2in" id="w2name" value="'+esc(A.name||c.name||"")+'">';
@@ -1885,7 +1891,7 @@ function isParked(key){ var r=SRCS[key]; return !!r && r.active===false; }
 function parkBtn(key,name,solo){
   if(!key) return "";
   return '<button class="w2park'+(solo?' solo':'')+'" type="button" data-park="'+esc(key)+'" data-parkname="'+esc(name)+
-    '" aria-label="Park '+esc(name)+'" title="Take this tile out of rotation">Park</button>';
+    '" aria-label="Park '+esc(name)+'" title="Park sparkboard">Park</button>';
 }
 function setSource(key,on){
   return api("rpc/wall_set_source",{method:"POST",body:JSON.stringify({p_key:key,p_on:on})})
@@ -1937,17 +1943,38 @@ function toast(msg,act,fn){
   TOASTT=setTimeout(function(){ t.remove(); }, act?8000:3500);
 }
 /* only the sources Scott parked are listed, not the ones retired by hand or the store of set-aside duplicates */
+/* removed for good: out of the Parked list too. Its pictures stay stored so the starred ones are not lost.
+   If he adds the same source again later and parks it, the newer park date brings it back to the list. */
+function isGone(r){ return !!r.gone_at && new Date(r.gone_at)>=new Date(r.removed_at); }
+function goneAsk(b){
+  var k=b.getAttribute("data-gone"), nm=(SRCS[k]&&SRCS[k].name)||k, row=b.closest(".rmrow");
+  row.innerHTML='<span>Remove '+esc(nm)+' permanently?<small>It leaves this list for good and cannot be put back. Pictures you starred stay saved.</small></span>'+
+    '<div class="rmacts"><button type="button" data-goneno="1">Cancel</button>'+
+    '<button type="button" class="gone" data-goneyes="'+esc(k)+'">Yes, remove it</button></div>';
+  row.querySelector("[data-goneno]").focus();
+}
+function removeForGood(key,btn){
+  var nm=(SRCS[key]&&SRCS[key].name)||key;
+  btn.disabled=true;
+  api("rpc/wall_source_remove",{method:"POST",body:JSON.stringify({p_key:key})}).then(function(r){
+    if(!r || !r.length) throw new Error("nothing was saved");
+    SRCS[key].gone_at=new Date(Math.max(Date.now(),+new Date(SRCS[key].removed_at))).toISOString();
+    paintRemoved();
+    toast(nm+" is removed for good.");
+  }).catch(function(e){ btn.disabled=false; toast("Could not remove "+nm+": "+e.message); });
+}
 function paintRemoved(){
   var btn=document.getElementById("rmbtn"), pn=document.getElementById("rmpanel");
   if(!btn||!pn) return;
-  var list=Object.keys(SRCS).filter(function(k){ return SRCS[k].active===false && SRCS[k].removed_at && k!=="held-duplicates"; })
+  var list=Object.keys(SRCS).filter(function(k){ return SRCS[k].active===false && SRCS[k].removed_at && !isGone(SRCS[k]) && k!=="held-duplicates"; })
     .sort(function(a,b){ return String(SRCS[b].removed_at).localeCompare(String(SRCS[a].removed_at)); });
   btn.hidden = !list.length;
   btn.textContent = "Parked, "+list.length;
   if(!list.length){ pn.hidden=true; return; }
   pn.innerHTML='<h3>Parked tiles</h3>'+list.map(function(k){
     return '<div class="rmrow"><span>'+esc(SRCS[k].name)+'<small>Parked '+esc(new Date(SRCS[k].removed_at).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"America/New_York"}))+'</small></span>'+
-      '<button type="button" data-putback="'+esc(k)+'">Put back</button></div>';
+      '<div class="rmacts"><button type="button" data-putback="'+esc(k)+'">Put back</button>'+
+      '<button type="button" class="gone" data-gone="'+esc(k)+'">Remove permanently</button></div></div>';
   }).join("")+'<div class="hint" style="margin-top:8px">Parked tiles get no new pictures. Put one back and it returns right away if it was dealt today, or with its next morning\'s pictures.</div>';
 }
 
@@ -2151,6 +2178,9 @@ document.addEventListener("click",function(e){
   var pk0=e.target.closest("[data-park]");
   if(pk0){ e.preventDefault();
     parkSource(pk0.getAttribute("data-park"), pk0.getAttribute("data-parkname"), pk0); return; }
+  var ga=e.target.closest("[data-gone]"); if(ga){ e.preventDefault(); goneAsk(ga); return; }
+  if(e.target.closest("[data-goneno]")){ e.preventDefault(); paintRemoved(); return; }
+  var gy=e.target.closest("[data-goneyes]"); if(gy){ e.preventDefault(); removeForGood(gy.getAttribute("data-goneyes"),gy); return; }
   var pb=e.target.closest("[data-putback]");
   if(pb){ e.preventDefault(); var pk=pb.getAttribute("data-putback");
     unparkSource(pk, (SRCS[pk]&&SRCS[pk].name)||pk, pb); return; }
@@ -2873,7 +2903,7 @@ document.addEventListener("keydown",function(e){
 });
 
 function loadSources(){
-  return api("wall_sources?select=key,name,active,removed_at,kind,behavior,per_day,cadence,words,star_to,site_url,url").then(function(rows){
+  return api("wall_sources?select=key,name,active,removed_at,gone_at,kind,behavior,per_day,cadence,words,star_to,site_url,url").then(function(rows){
     (rows||[]).forEach(function(r){ SRCS[r.key]=r; });
   }).catch(function(){ SRCS={}; });
 }
