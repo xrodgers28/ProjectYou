@@ -421,7 +421,7 @@ window.PAGE_VERSIONS = {
   "travel.html": "v2.6",
   "mission-193-cards.html": "v1.8",
   "price-of-193.html": "v1.2",
-  "points-and-cards.html": "v1.0",
+  "points-and-cards.html": "v1.1",
   "travel-style.html": "v1.10",
   "inspiring-stories.html": "v1.0",
   "badges.html": "v1.0",
