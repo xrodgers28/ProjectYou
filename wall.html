@@ -310,23 +310,6 @@
   .stile .iglogo{height:130px;display:grid;place-items:center;color:#fff;font-size:13px;
        font-weight:700;letter-spacing:.4px;
        background:linear-gradient(135deg,#3b2a5a,#8a2f6b 46%,#d6763a)}
-  /* v1.29: every source tile has a small x in the top right corner that takes
-     that source off the Sparkboard, with a one-tap undo and a Removed list to bring it back */
-  /* v1.30: the x is small and faint so it does not compete with the picture.
-     Always visible (a phone has no hover), it firms up when you point at the tile. */
-  .stile .srm{position:absolute;top:5px;right:5px;z-index:3;width:20px;height:20px;
-       border-radius:50%;border:0;background:rgba(0,0,0,.28);color:rgba(255,255,255,.85);
-       font:400 13px/1 sans-serif;font-family:inherit;display:grid;place-items:center;
-       padding:0;cursor:pointer;opacity:.55;transition:opacity .15s,background .15s}
-  .stile:hover .srm,.stile .srm:focus-visible{opacity:.9}
-  .stile .srm:hover{background:rgba(0,0,0,.6);opacity:1}
-  .stile .sask{position:absolute;inset:0;z-index:4;background:rgba(20,19,17,.9);color:#fff;
-       display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;
-       padding:12px;text-align:center;font-size:12.5px;font-weight:700;line-height:1.35}
-  .stile .sask div{display:flex;gap:8px}
-  .stile .sask button{font:700 11px/1 sans-serif;font-family:inherit;letter-spacing:.4px;text-transform:uppercase;
-       padding:8px 11px;border-radius:8px;border:1px solid #fff;background:none;color:#fff;cursor:pointer}
-  .stile .sask button.yes{background:var(--acc);border-color:var(--acc)}
   .stile.igt{padding:0}
   .stile.igt > button[data-src]{display:block;width:100%;padding:0;border:0;background:none;
        font-family:inherit;text-align:left;cursor:pointer}
@@ -647,7 +630,27 @@
   .w2t.seenall{opacity:.42;filter:grayscale(.8);transition:opacity .25s ease,filter .25s ease}
   .w2t.seenall:hover,.w2t.seenall:focus-within,.w2t.seenall:has(.w2hit[aria-expanded="true"]){opacity:1;filter:none}
   .w2t.opened:hover,.w2t.opened:focus-within,.w2t.opened:has(.w2hit[aria-expanded="true"]){opacity:1;filter:none}
+  /* v2.50 (Dec 29, 2026): Park on every tile takes it out of rotation. Parked tiles wait in the ... menu until put back. */
+  .w2park{position:absolute;top:8px;left:38px;z-index:3;height:26px;padding:0 10px;border-radius:13px;border:0;
+          background:rgba(10,13,20,.55);color:#fff;font:700 11px/1 Arial,sans-serif;cursor:pointer}
+  .w2park.solo{left:8px}
+  .w2park:hover{background:rgba(10,13,20,.8)}
+  .w2park:disabled{opacity:.5;cursor:default}
+  /* phone: the tiles are small, so Park sits inside the dots; tiles without dots keep the button */
+  @media (hover:none),(max-width:640px){
+    .w2park:not(.solo){display:none}
+    .w2t[data-k="photographers"] .w2art small{visibility:hidden}
+  }
+  /* phone: the ... menu used to run off the right edge */
+  @media (max-width:640px){
+    .subrow{position:relative}
+    .subrow .tmenu{position:static}
+    .subrow .tpop{left:auto;right:0}
+  }
+  .rmrow small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
   @media (hover:hover) and (pointer:fine){
+    .w2park{opacity:0;transition:opacity .15s,background .15s}
+    .w2t:hover .w2park,.w2t:focus-within .w2park,.stile:hover .w2park,.stile:focus-within .w2park{opacity:1}
     .w2more{opacity:0;transition:opacity .15s,background .15s}
     .w2t:hover .w2more,.w2t:focus-within .w2more{opacity:1}
     .w2mark{background:rgba(10,13,20,.38);color:#fff;box-shadow:none;transition:background .15s,color .15s}
@@ -828,16 +831,16 @@
   <div class="head">
     <div>
       <div class="kick">External inspiration only</div>
-      <h1>Sparkboard <span class="ver">v2.49</span></h1>
+      <h1>Sparkboard <span class="ver">v2.50</span></h1>
       <div class="subrow"><div class="sub" id="sub">Loading this morning</div><div class="tools">
       <div class="tmenu" id="tmenu">
-        <button class="tool" type="button" id="tmenubtn" aria-haspopup="true" aria-expanded="false" aria-label="More: bigger pictures, saved, more to pick from, removed">&middot;&middot;&middot;</button>
+        <button class="tool" type="button" id="tmenubtn" aria-haspopup="true" aria-expanded="false" aria-label="More: bigger pictures, saved, more to pick from, parked">&middot;&middot;&middot;</button>
         <div class="tpop" id="tpop" hidden>
           <button class="tool" type="button" id="sizebtn">Bigger pictures</button>
           <a class="tool" href="wall-saved.html" id="savedlink">Saved</a>
           <a class="tool" href="wall-humor.html">Six more to pick from</a>
           <button class="tool" type="button" id="stxMenu" aria-pressed="false">Scoreboard</button>
-          <button class="tool" type="button" id="rmbtn" hidden>Removed</button>
+          <button class="tool" type="button" id="rmbtn" hidden>Parked</button>
         </div>
       </div>
 </div></div>
@@ -846,7 +849,7 @@
         <span class="daylabel" id="daylabel"></span>
         <button class="daybtn" type="button" id="dayfwd" aria-label="Forward a day, toward today" disabled>&#8250;</button>
       </div>
-      <div class="hint" id="hintline" hidden>Tap a tile. The mark in its corner says what it does. The dots change how it behaves. Use the arrows above to look back on a past day.</div>
+      <div class="hint" id="hintline" hidden>Tap a tile. The mark in its corner says what it does. The dots change how it behaves. Park takes it out of rotation. Use the arrows above to look back on a past day.</div>
     </div>
   </div>
   <div id="rmpanel" class="rmpanel" hidden></div>
@@ -1220,6 +1223,7 @@ function w2tile(g,n){
       '<span class="w2cap">'+esc(g.name)+'<small>'+esc(w2count(g))+'</small></span>'+
     '</button>'+
     '<button class="w2more" type="button" data-w2set="'+esc(g.key)+'" aria-label="Settings for '+esc(g.name)+'" title="How this one behaves">&middot;&middot;&middot;</button>'+
+    parkBtn(g.key,g.name)+
   '</div>'+
   '<div class="tray w2tr" data-tray="'+n+'" hidden></div>';
 }
@@ -1231,7 +1235,7 @@ function w2doneTile(d){
       '<span class="w2art deck"></span>'+
       '<span class="w2mark" title="One slide a day">'+W2B.deck.i+'</span>'+
       '<span class="w2cap" style="color:#1f2a44;background:none;text-shadow:none">'+esc(d.name)+'<small>Finished, all '+d.total+'. What next?</small></span>'+
-    '</button></div>'+
+    '</button>'+parkBtn(d.key,d.name,true)+'</div>'+
     '<div class="tray w2tr" data-tray="done:'+esc(d.key)+'" hidden></div>';
 }
 
@@ -1254,7 +1258,7 @@ function drawGrouped(){
   var h='<div class="sbwall" id="sbwall">';
   if(doorTiles) h+='<div class="w2shelf">Today\u2019s doors</div><div class="w2doors">'+doorTiles+doorTrays+'</div><div class="w2shelf">Everything else</div>';
   h+='<div class="feed w2" id="feed">'+photogTile()+rest;
-  Object.keys(DECKS).forEach(function(k){ var d=DECKS[k]; if(d.deck_done_on) h+=w2doneTile(d); });
+  Object.keys(DECKS).forEach(function(k){ var d=DECKS[k]; if(d.deck_done_on && !isParked(k)) h+=w2doneTile(d); });
   h+=hiTileHtml();
   h+='<button class="w2add" type="button" data-w2add="1"><span><b>+</b>Add to Sparkboard</span></button>';
   h+='</div><div class="w2legend">'+Object.keys(W2B).map(function(k){
@@ -1263,16 +1267,17 @@ function drawGrouped(){
 }
 
 function photogTile(){
+  if(isParked("photographers")) return "";
   return '<div class="w2t" data-k="photographers">'+
     '<button class="w2hit" type="button" data-pg="1" aria-label="Photographers, Instagram, one a day">'+
       '<span class="w2art poster"><small>Instagram</small>Five photographers</span>'+
       '<span class="w2mark" title="Opens big">'+W2B.story.i+'</span>'+
       '<span class="w2cap">Photographers<small>Newest posts, five photographers</small></span>'+
-    '</button></div>';
+    '</button>'+parkBtn("photographers","Photographers",true)+'</div>';
 }
 
 function liveTile(){
-  return '<div class="stile igt">'+rmBtn(IGLIVE.key,IGLIVE.n)+
+  return '<div class="stile igt">'+parkBtn(IGLIVE.key,IGLIVE.n,true)+
     '<button type="button" data-src="ig" aria-expanded="false">'+
     '<div class="iglogo">@'+esc(IGLIVE.h)+'</div>'+
     '<div class="sb"><div class="sn">'+esc(IGLIVE.n)+'</div>'+
@@ -1631,7 +1636,7 @@ function w2draw(){
       '<div class="w2lab">How often</div>'+w2chips("when",W2WHEN,A.when)+
       '<div class="w2lab">Words shown</div>'+w2chips("words",W2WORDS,A.words)+
       '<div class="w2say">Changes to what a tap does show up straight away. Changes to how many and how often start with tomorrow morning\'s wall.</div>'+
-      '</div><div class="w2ft"><button class="w2btn w2danger" type="button" data-w2rm="1">Take it off the Sparkboard</button>'+
+      '</div><div class="w2ft"><button class="w2btn" type="button" data-w2rm="1">Park it</button>'+
       '<span style="display:flex;gap:8px"><button class="w2btn" type="button" data-w2x="1">Cancel</button>'+
       '<button class="w2btn pri" type="button" data-w2save="1">'+(A.busy?'<span class="w2spin"></span>':'')+'Save</button></span></div>';
     bx.innerHTML=h; return;
@@ -1778,7 +1783,7 @@ document.addEventListener("click",function(e){
     if(t.closest("[data-w2back]")){ if(W2A.step>0){ W2A.step--; w2draw(); } else w2close(); return; }
     if(t.closest("[data-w2next]")){ w2next(); return; }
     if(t.closest("[data-w2save]")){ w2save(); return; }
-    if(t.closest("[data-w2rm]")){ var A=W2A; w2close(); removeSource(A.key,A.name); return; }
+    if(t.closest("[data-w2rm]")){ var A=W2A; w2close(); parkSource(A.key,A.name); return; }
   }
   if(!document.getElementById("w2sv").hidden){
     if(t.closest("#w2sclose")){ w2sClose(); return; }
@@ -1875,10 +1880,12 @@ function drawOne(){
     '<button type="button" id="oaNext">Next</button></div></div></div></div>';
 }
 
-function rmBtn(key,name){
+/* v2.50: a parked source is switched off in the sources list, so it is dealt nothing until it is put back. */
+function isParked(key){ var r=SRCS[key]; return !!r && r.active===false; }
+function parkBtn(key,name,solo){
   if(!key) return "";
-  return '<button class="srm" type="button" data-rm="'+esc(key)+'" data-rmname="'+esc(name)+
-    '" aria-label="Take '+esc(name)+' off the Sparkboard" title="Take this source off the Sparkboard">&times;</button>';
+  return '<button class="w2park'+(solo?' solo':'')+'" type="button" data-park="'+esc(key)+'" data-parkname="'+esc(name)+
+    '" aria-label="Park '+esc(name)+'" title="Take this tile out of rotation">Park</button>';
 }
 function setSource(key,on){
   return api("rpc/wall_set_source",{method:"POST",body:JSON.stringify({p_key:key,p_on:on})})
@@ -1889,24 +1896,32 @@ function setSource(key,on){
       SRCS[key].removed_at= on ? null : new Date().toISOString();
     });
 }
-var HIDDEN_ITEMS={};
-function removeSource(key,name){
-  setSource(key,false).then(function(){
-    HIDDEN_ITEMS[key]=ITEMS.filter(function(i){ return i.source_key===key; });
-    ITEMS=ITEMS.filter(function(i){ return i.source_key!==key; });
-    paint();
-    toast(name+" is off the Sparkboard.", "Undo", function(){ restoreSource(key,name); });
-  }).catch(function(e){ toast("Could not remove "+name+": "+e.message); });
+function redrawDay(){
+  var i=daysAvail().indexOf(DAY);
+  if(i>=0) showDay(i); else if(daysAvail().length) showDay(0); else { ITEMS=[]; paint(); }
 }
-function restoreSource(key,name){
+function parkSource(key,name,btn){
+  if(btn) btn.disabled=true;
+  setSource(key,false).then(function(){
+    redrawDay();
+    toast(name+" is parked. It is in the \u00b7\u00b7\u00b7 menu under Parked.", "Undo", function(){ unparkSource(key,name); });
+  }).catch(function(e){ if(btn) btn.disabled=false; toast("Could not park "+name+": "+e.message); });
+}
+var NEXTDEAL={weekdays:"on the next weekday morning",weekly:"on Monday morning",thursday:"on Thursday morning"};
+function unparkSource(key,name,btn){
+  if(btn) btn.disabled=true;
   setSource(key,true).then(function(){
-    if(HIDDEN_ITEMS[key]){
-      ITEMS=shuffled(ITEMS.concat(HIDDEN_ITEMS[key]), seedFrom(DAY));
-      delete HIDDEN_ITEMS[key];
-    }
-    paint();
-    toast(name+" is back on the Sparkboard.");
-  }).catch(function(e){ toast("Could not put back "+name+": "+e.message); });
+    /* pictures already dealt for a day on screen come straight back */
+    return api("v_wall_today?select=*&source_key=eq."+encodeURIComponent(key)+"&order=day.desc,slot.asc&limit=60").catch(function(){ return []; });
+  }).then(function(rows){
+    var have={}, days=daysAvail();
+    ALLROWS.forEach(function(r){ have[r.day+"|"+r.item_id]=1; });
+    (rows||[]).forEach(function(r){ if(days.indexOf(r.day)>=0 && !have[r.day+"|"+r.item_id]) ALLROWS.push(r); });
+    redrawDay();
+    var now=key==="photographers"||key==="harpers"||key===IGLIVE.key||
+      ALLROWS.some(function(r){ return r.source_key===key && r.day===days[0]; });
+    toast(name+(now?" is back on the Sparkboard.":" is back in rotation. New pictures arrive "+(NEXTDEAL[(SRCS[key]||{}).cadence]||"tomorrow morning")+"."));
+  }).catch(function(e){ if(btn) btn.disabled=false; toast("Could not put back "+name+": "+e.message); });
 }
 var TOASTT=null;
 function toast(msg,act,fn){
@@ -1921,19 +1936,19 @@ function toast(msg,act,fn){
   document.body.appendChild(t);
   TOASTT=setTimeout(function(){ t.remove(); }, act?8000:3500);
 }
-/* only the sources taken off with the x are listed, not the ones retired by hand */
+/* only the sources Scott parked are listed, not the ones retired by hand or the store of set-aside duplicates */
 function paintRemoved(){
   var btn=document.getElementById("rmbtn"), pn=document.getElementById("rmpanel");
   if(!btn||!pn) return;
-  var list=Object.keys(SRCS).filter(function(k){ return SRCS[k].active===false && SRCS[k].removed_at; })
+  var list=Object.keys(SRCS).filter(function(k){ return SRCS[k].active===false && SRCS[k].removed_at && k!=="held-duplicates"; })
     .sort(function(a,b){ return String(SRCS[b].removed_at).localeCompare(String(SRCS[a].removed_at)); });
   btn.hidden = !list.length;
-  btn.textContent = "Removed, "+list.length;
+  btn.textContent = "Parked, "+list.length;
   if(!list.length){ pn.hidden=true; return; }
-  pn.innerHTML='<h3>Taken off the Sparkboard</h3>'+list.map(function(k){
-    return '<div class="rmrow"><span>'+esc(SRCS[k].name)+'</span>'+
+  pn.innerHTML='<h3>Parked tiles</h3>'+list.map(function(k){
+    return '<div class="rmrow"><span>'+esc(SRCS[k].name)+'<small>Parked '+esc(new Date(SRCS[k].removed_at).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"America/New_York"}))+'</small></span>'+
       '<button type="button" data-putback="'+esc(k)+'">Put back</button></div>';
-  }).join("")+'<div class="hint" style="margin-top:8px">A source you put back shows up again from tomorrow morning\'s pictures, or right away if it was on today\'s Wall.</div>';
+  }).join("")+'<div class="hint" style="margin-top:8px">Parked tiles get no new pictures. Put one back and it returns right away if it was dealt today, or with its next morning\'s pictures.</div>';
 }
 
 
@@ -2133,27 +2148,12 @@ function vGo(step){
 }
 
 document.addEventListener("click",function(e){
-  var rm=e.target.closest("[data-rm]");
-  if(rm){
-    e.preventDefault(); e.stopPropagation();
-    var tile=rm.closest(".stile"); if(!tile) return;
-    var old=tile.querySelector(".sask"); if(old){ old.remove(); return; }
-    var k=rm.getAttribute("data-rm"), nm=rm.getAttribute("data-rmname");
-    var ask=document.createElement("div"); ask.className="sask";
-    ask.innerHTML='Take '+esc(nm)+' off the Sparkboard?<div>'+
-      '<button type="button" class="yes" data-rmyes="'+esc(k)+'" data-rmname="'+esc(nm)+'">Remove</button>'+
-      '<button type="button" data-rmno="1">Keep</button></div>';
-    tile.appendChild(ask);
-    return;
-  }
-  var ry=e.target.closest("[data-rmyes]");
-  if(ry){ e.preventDefault(); e.stopPropagation();
-    removeSource(ry.getAttribute("data-rmyes"), ry.getAttribute("data-rmname")); return; }
-  var rn=e.target.closest("[data-rmno]");
-  if(rn){ e.preventDefault(); e.stopPropagation(); var a=rn.closest(".sask"); if(a) a.remove(); return; }
+  var pk0=e.target.closest("[data-park]");
+  if(pk0){ e.preventDefault();
+    parkSource(pk0.getAttribute("data-park"), pk0.getAttribute("data-parkname"), pk0); return; }
   var pb=e.target.closest("[data-putback]");
   if(pb){ e.preventDefault(); var pk=pb.getAttribute("data-putback");
-    restoreSource(pk, (SRCS[pk]&&SRCS[pk].name)||pk); return; }
+    unparkSource(pk, (SRCS[pk]&&SRCS[pk].name)||pk, pb); return; }
   if(e.target.closest("#rmbtn")){ var pn=document.getElementById("rmpanel"); pn.hidden=!pn.hidden; return; }
   var b=e.target.closest("[data-item]");
   if(b){
@@ -2802,16 +2802,16 @@ function hiRow(e,i){
 var HI_ID=null, HI_WHEN="", HI_SHOW=false;
 /* the Harper's tile lives inside the board grid, drawn with the other tiles */
 function hiTileHtml(){
-  if(!HI_SHOW) return "";
+  if(!HI_SHOW || isParked("harpers")) return "";
   return '<div class="w2t hiw2" id="hitile">'+
     '<button class="w2hit" type="button" data-hiopen="1" aria-label="Harper\u2019s Index, '+esc(HI_WHEN)+', open full screen">'+
       '<span class="w2art hiart"><span class="hiname">Harper\u2019s<br>Index</span></span>'+
       '<span class="w2cap">'+esc(HI_WHEN)+' \u00b7 '+HI_ROWS.length+' facts</span>'+
-    '</button></div>';
+    '</button>'+parkBtn("harpers","Harper\u2019s Index",true)+'</div>';
 }
 function hiMount(){
   var old=document.getElementById("hitile");
-  if(!HI_SHOW){ if(old) old.remove(); return; }
+  if(!HI_SHOW || isParked("harpers")){ if(old) old.remove(); return; }
   if(old) return;
   var feed=document.getElementById("feed");
   if(!feed) return;
@@ -2912,7 +2912,7 @@ function showDay(idx){
   if(idx<0) idx=0;
   if(idx>ds.length-1) idx=ds.length-1;
   DAYIDX=idx; DAY=ds[idx];
-  ITEMS=ALLROWS.filter(function(r){ return r.day===DAY && !(r.cadence==="thursday" && SEEN_URLS[r.link]); });
+  ITEMS=ALLROWS.filter(function(r){ return r.day===DAY && !isParked(r.source_key) && !(r.cadence==="thursday" && SEEN_URLS[r.link]); });
   ITEMS=shuffled(ITEMS, seedFrom(DAY));
   renderDateLine();
   paint();
