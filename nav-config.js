@@ -139,6 +139,8 @@ window.NAV_CONFIG = {
       { "label": "How I Travel", "href": "travel-style.html" },
       /* Dec 27 2026, Scott: The Price of 193 (Mission 193), the ongoing cost research. */
       { "label": "The Price of 193", "href": "price-of-193.html" },
+      /* Dec 29 2026, Scott: Points and Cards (Mission 193, in the Plan room of the new layout), cards, miles, status and end dates. His data is Scott-only in the database. */
+      { "label": "Points and Cards", "href": "points-and-cards.html" },
       /* Dec 27 2026, Scott: Inspiring Stories (Mission 193), every inspiring traveler in one easy to reach place. */
       { "label": "Inspiring Stories", "href": "inspiring-stories.html" },
       /* Dec 28 2026, Scott: My Positive Footprint (Mission 193), one dot per country where he left something good. TreadWell shows the same list. */
@@ -317,6 +319,7 @@ window.TRAVEL_NAV = {
     { "label": "Story Routes", "href": "story-routes.html" },
     { "label": "How I Travel", "href": "travel-style.html" },
     { "label": "The Price of 193", "href": "price-of-193.html" },
+    { "label": "Points and Cards", "href": "points-and-cards.html" },
     { "label": "Inspiring Stories", "href": "inspiring-stories.html" },
     { "label": "My Positive Footprint", "href": "positive-footprint.html" },
     { "label": "Future Travel", "href": "future-travel.html" },
@@ -418,6 +421,7 @@ window.PAGE_VERSIONS = {
   "travel.html": "v2.6",
   "mission-193-cards.html": "v1.8",
   "price-of-193.html": "v1.2",
+  "points-and-cards.html": "v1.0",
   "travel-style.html": "v1.10",
   "inspiring-stories.html": "v1.0",
   "badges.html": "v1.0",
