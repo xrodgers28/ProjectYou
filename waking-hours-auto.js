@@ -31,7 +31,7 @@ var SEED=[
  ['safari','Safaris (new places)',0,'chart'],
  ['mind','Mind and body habits',1,'chart'],['m_mf','Mental Fitness apps (Elevate, Imprint, Impulse)','mind','chart'],['m_ai','AI Workout','mind','chart'],['m_mc','MasterClass','mind','chart'],['m_med','Meditation','mind','chart'],['m_str','Stretching','mind','chart'],
  ['home','Home and household (Irvine)',0,'chart'],['eat','Eating',0,'chart'],['balance','Balance practice',0,'chart'],['travel','Travel (flights, trips)',0,'chart'],
- ['taxi','Taxi and car rides',0,'chart'],['p_sleep','Sleep',0,'parking'],['p_day','Time in daylight',0,'parking'],['p_wall','The Wall (Sparkboard)',0,'parking'],['p_wrap',"It's a wrap",0,'parking'],['p_photo','Photo Booth',0,'parking'],
+ ['taxi','Taxi and car rides',0,'chart'],['p_sleep','Sleep',0,'parking'],['p_day','Time in daylight',0,'parking'],['p_wall','Sparkboard',0,'parking'],['p_wrap',"It's a wrap",0,'parking'],['p_photo','Photo Booth',0,'parking'],
  ['p_things','Things Worth Knowing, Takeaways, The Feed',0,'parking'],['p_atomic','Atomic Habits card',0,'parking'],['p_med','Medicine, What I Woke Up To, Posture',0,'parking'],['p_coffee','Coffee making',0,'parking']
 ];
 function seedRows(wk){return SEED.map(function(s,i){return {id:wk+':'+s[0],week_start:wk,label:s[1],parent_id:(typeof s[2]==='string')?wk+':'+s[2]:null,zone:s[3],hours:0,source_note:'Not filled in yet.',confidence:'need',sort:i,is_custom:false,updated_at:new Date().toISOString()};});}
@@ -119,7 +119,7 @@ async function compute(sb,wk){
   var taxB=bm(/\b(taxi|cab|uber|lyft|curb|waymo)\b/i),taxQ=qm(/^(taxi|cab|uber|lyft|curb|waymo)/i);var taxM=taxB.m+taxQ.m;
   put('taxi',taxM,'measured',taxM?'Taxi and car rides, '+taxM+' min.':'No taxi ride recorded yet. Tell me the minutes and it goes in.');
   /* parking lot (not drawn) */
-  fromQs('p_wall',/^the wall$/i,'The Wall');fromQs('p_wrap',/wrap/i,"It's a wrap");fromQs('p_photo',/photo booth/i,'Photo Booth');
+  fromQs('p_wall',/^(the wall|spark ?board)$/i,'Sparkboard');fromQs('p_wrap',/wrap/i,"It's a wrap");fromQs('p_photo',/photo booth/i,'Photo Booth');
   fromQs('p_things',/^(takeaways|things worth knowing|the feed)$/i,'those cards');fromQs('p_atomic',/^atomic habits/i,'Atomic Habits');
   fromQs('p_med',/^(medicine|what i woke up to|posture)$/i,'those cards');fromQs('p_coffee',/^coffee/i,'coffee');
   return out;
@@ -129,6 +129,7 @@ async function compute(sb,wk){
 async function run(sb,wk){
   var r=await sb.from('waking_hours_items').select('id,label,parent_id,zone,hours,source_note,confidence,sort,is_custom').eq('week_start',wk).order('sort');
   var rows=(r&&r.data)||[];
+  rows.forEach(function(x){if(x.label==='The Wall (Sparkboard)')x.label='Sparkboard';});   /* old saved label */
   var created=false;
   if(!rows.length){rows=seedRows(wk);created=true;}
   else if(addDays(wk,9)>=todayET()){   /* weeks still being filled get any line added since the list was made */

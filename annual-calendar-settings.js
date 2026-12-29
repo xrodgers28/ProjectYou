@@ -27,7 +27,7 @@ var acLoad=async function(sb,YEAR){const mmdd=d=>d.slice(5,7)+d.slice(8,10);wind
   const hl=await sb.from("health_log").select("day,end_day,kind,label").order("day").limit(5000);if(hl.error)throw hl.error;window.HL=hl.data;
   const ll=await sb.from("learning_log").select("happened_on,what,minutes,kind").gte("happened_on",from).lte("happened_on",to).limit(2000);if(ll.error)throw ll.error;
   for(const r of [cu,tr,sl,ph,en,mv,gb])if(r.error)throw r.error;
-  window.X={cue:cu.data.map(r=>[mmdd(r.day),r.card]),
+  window.X={cue:cu.data.map(r=>[mmdd(r.day),r.card==="The Wall"?"SparkBoard":r.card]),
     trips:tr.data.map(r=>({name:r.name||"",loc:r.location||"",from:r.start_day<from?"0101":mmdd(r.start_day),to:r.end_day>to?"1231":mmdd(r.end_day)})),
     safari:sl.data.map(r=>[mmdd(r.happened_on),r.place||r.town||"Safari",r.kind||""]),
     woke:ph.data.map(r=>[mmdd(r.day),r.path]),
@@ -177,8 +177,8 @@ var CATS=[
   layers:[{id:"opened",name:"Creativity opened",g:"gcuecr",c:"#4b5563",kind:"icon"}],
   heat(c,k){return marks(c,k).length?";background:#c3d2b2":"";},
   build(c){const seen=new Set();X.cue.forEach(([k,card])=>{if(card===c.card&&k<=TODAY&&!seen.has(k)){seen.add(k);add(c,k,"opened");}});}},
- {id:"cuewl",sub:1,live:1,legend:{bd:"plain",yr:"plain"},name:"Cue Cards: The Wall",section:"Mental Fitness",type:"Habit",g:"gcuewl",field:"white",start:"0101",source:"Cue Cards visits (v_cue_card_use)",unit:"days opened",nopdf:1,acc:"#9c5f7a",card:"The Wall",
-  layers:[{id:"opened",name:"The Wall opened",g:"gcuewl",c:"#4b5563",kind:"icon"}],
+ {id:"cuewl",sub:1,live:1,legend:{bd:"plain",yr:"plain"},name:"Cue Cards: Sparkboard",section:"Mental Fitness",type:"Habit",g:"gcuewl",field:"white",start:"0101",source:"Cue Cards visits (v_cue_card_use)",unit:"days opened",nopdf:1,acc:"#9c5f7a",card:"SparkBoard",
+  layers:[{id:"opened",name:"Sparkboard opened",g:"gcuewl",c:"#4b5563",kind:"icon"}],
   heat(c,k){return marks(c,k).length?";background:#d7bfca":"";},
   build(c){const seen=new Set();X.cue.forEach(([k,card])=>{if(card===c.card&&k<=TODAY&&!seen.has(k)){seen.add(k);add(c,k,"opened");}});}},
  {id:"cue",live:1,legend:{bd:"bars",yr:"plain"},name:"Cue Cards",section:"Mental Fitness",type:"Habit",g:"sq",field:"white",start:"0810",source:"Cue Cards visits",unit:"days on the Cue Cards",crowd:"pips",nopdf:1,
