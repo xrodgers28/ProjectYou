@@ -5,7 +5,8 @@
 <script src="my-sign-in.js?v=1.0" data-ask></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>365 Faces · Project YOU</title>
-<!-- 365-faces.html v1.1 (Dec 30, 2026), Scott: rolling over a face shows a larger view beside it.
+<!-- 365-faces.html v1.2 (Dec 30, 2026), Scott: days with someone else get a small name tag, their name when opened, and a total below.
+     was: v1.1 (Dec 30, 2026), Scott: rolling over a face shows a larger view beside it.
      was: v1.0 (Dec 30, 2026), Scott: one photo of himself per day, the whole year at once. Lives in Year In Review under
      Emotional Health (?embed=1 hides the footer). PRIVATE: the list (table daily_faces) and the pictures (storage folder daily_faces)
      answer only Scott's own sign-in. Never move the pictures to a public folder. -->
@@ -68,6 +69,7 @@ dialog video{display:block;width:100%;max-height:66vh;object-fit:cover;backgroun
 .note{margin:0;padding:12px 12px 0;font-size:14px;color:var(--ink2)}.bar .go{background:var(--accent);border-color:var(--accent);color:#fff}
 #peek{position:fixed;z-index:20;pointer-events:none;background:#fff;padding:6px 6px 0;border-radius:10px;box-shadow:0 10px 34px rgba(16,22,29,.35);font-size:13px;color:#1f2a44}#peek[hidden]{display:none}
 #peek img{display:block;max-width:400px;max-height:360px;border-radius:6px}#peek p{margin:0;padding:5px 4px 6px}
+.f{position:relative}.f .w{position:absolute;left:0;right:0;bottom:0;height:13px;overflow:hidden;background:#1f2a44;color:#fff;font:700 10px/13px Arial,sans-serif;text-align:center}
 .f:hover{outline:2px solid var(--accent);outline-offset:-2px}
 footer{margin-top:20px;font-size:12px;color:var(--ink2)}
 </style>
@@ -84,11 +86,11 @@ footer{margin-top:20px;font-size:12px;color:var(--ink2)}
     <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
   </div>
 <div class="wrap">
-  <div class="head"><h1>365 Faces 2026</h1><span class="vb">v1.1</span></div>
+  <div class="head"><h1>365 Faces 2026</h1><span class="vb">v1.2</span></div>
   <div class="scroll"><div class="grid" id="grid"></div></div>
   <div class="under"><p class="sum" id="sum" role="status">Loading your photos...</p><button id="take" hidden>Take today's photo</button></div>
   <div class="scroll"><div class="lg4" id="facts" hidden></div></div>
-  <footer>PROJECT YOU · 365 FACES · v1.1 · private: only your sign-in can see these photos</footer>
+  <footer>PROJECT YOU · 365 FACES · v1.2 · private: only your sign-in can see these photos</footer>
 </div>
 <div id="peek" aria-hidden="true" hidden><img id="pimg" alt=""><p id="pwhen"></p></div>
 <dialog id="dlg" aria-labelledby="when"><img id="big" alt=""><div class="bar"><b id="when"></b><button id="prev">Previous</button><button id="next">Next</button><button id="close">Close</button></div></dialog>
@@ -106,6 +108,8 @@ function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_Y
 var TODAY=today();
 var rows=[],at=0;
 function nice(d){return new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'short',day:'numeric',year:'numeric'})}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function withs(r){return r.who.length?' · with '+r.who.join(' and '):''}
 function short(d){return new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'})}
 function draw(){
   var by={},g=$('grid'),due=0,per=[0,0,0,0,0,0,0,0,0,0,0,0],gap=0,best=0,run=0,top=0,gs='',ge='',st='';
@@ -117,19 +121,22 @@ function draw(){
       var day=YEAR+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),e;
       if(d>n){g.appendChild(document.createElement('div'));continue}
       if(day<=TODAY){due++;if(day in by){per[m]++;run++;if(run>top)top=run;best=0}else{run=0;if(!best)st=day;best++;if(best>gap){gap=best;gs=st;ge=day}}}
-      if(day in by){e=document.createElement('button');e.className='d f';e.dataset.i=by[day];e.setAttribute('aria-label','Open '+nice(day));
-        var im=document.createElement('img');im.loading='lazy';im.alt='';im.src=rows[by[day]].thumb;e.appendChild(im)}
+      if(day in by){e=document.createElement('button');e.className='d f';e.dataset.i=by[day];e.setAttribute('aria-label','Open '+nice(day)+withs(rows[by[day]]));
+        var im=document.createElement('img');im.loading='lazy';im.alt='';im.src=rows[by[day]].thumb;e.appendChild(im);
+        if(rows[by[day]].who.length){var w=document.createElement('span');w.className='w';w.textContent=rows[by[day]].who.map(function(x){return x.slice(0,3)}).join(' ');e.appendChild(w)}}
       else{e=document.createElement('div');e.className='d'+(day>TODAY?' later':'');e.title=nice(day)+(day>TODAY?'':', no photo')}
       g.appendChild(e)}}
   $('sum').textContent=rows.length?(matchMedia('(hover:hover)').matches?'Roll over a face for a larger view. Click it to open it.':'Tap a face to see it larger.'):'No photos added yet.';
   $('facts').hidden=!rows.length;if(!rows.length)return;
   var c=rows.filter(function(r){return r.day<=TODAY}).length,mx=Math.max.apply(0,per)||1,f=per.indexOf(Math.max.apply(0,per));
-  /* only counts and dates made on this page go in here */
+  var vis=rows.filter(function(r){return r.who.length}),cnt={};vis.forEach(function(r){r.who.forEach(function(x){cnt[x]=(cnt[x]||0)+1})});
+  var list=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]||a.localeCompare(b)}).map(function(x){return esc(x)+' <b>'+cnt[x]+'</b>'}).join(', ');
+  /* only counts and dates made on this page go in here, plus the names from the private list, escaped */
   $('facts').innerHTML='<div><div class="big">'+c+'</div><div class="bl">Days with a photo</div><div class="bs">of '+due+' so far</div></div>'
-   +'<div class="lt">'+[[c,'Faces'],[due-c,'Days not'],[gap,'Longest gap'],[top,'Longest streak'],[Math.round(c/due*100)+'%','Of the year']].map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('')+'</div>'
+   +'<div class="lt">'+[[c,'Faces'],[due-c,'Days not'],[gap,'Longest gap'],[top,'Longest streak'],[Math.round(c/due*100)+'%','Of the year'],[vis.length,'With someone']].map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('')+'</div>'
    +'<div><div class="cap">Month by month</div><div class="bars">'+per.map(function(v,i){return '<div>'+v+'<i style="height:'+Math.round(v/mx*50)+'px"></i>'+M[i].charAt(0)+'</div>'}).join('')+'</div></div>'
-   +'<div class="xt"><div class="cap">Extra context</div>First photo: <b>'+short(rows[0].day)+'</b><br>Latest photo: <b>'+short(rows[rows.length-1].day)+'</b><br>Fullest month: <b>'+M[f]+'</b> ('+per[f]+' days)'+(gap?'<br>Longest gap: <b>'+gap+' days</b> ('+short(gs)+' to '+short(ge)+')':'')+'</div>'}
-function show(i){at=i;$('big').src=rows[i].full;$('big').alt='Photo of Scott, '+nice(rows[i].day);$('when').textContent=nice(rows[i].day);$('prev').disabled=i<1;$('next').disabled=i>=rows.length-1;if(!$('dlg').open)$('dlg').showModal()}
+   +'<div class="xt"><div class="cap">Extra context</div>First photo: <b>'+short(rows[0].day)+'</b><br>Latest photo: <b>'+short(rows[rows.length-1].day)+'</b><br>Fullest month: <b>'+M[f]+'</b> ('+per[f]+' days)'+(gap?'<br>Longest gap: <b>'+gap+' days</b> ('+short(gs)+' to '+short(ge)+')':'')+(list?'<br>With: '+list:'')+'</div>'}
+function show(i){at=i;$('big').src=rows[i].full;$('big').alt='Photo of Scott, '+nice(rows[i].day)+withs(rows[i]);$('when').textContent=nice(rows[i].day)+withs(rows[i]);$('prev').disabled=i<1;$('next').disabled=i>=rows.length-1;if(!$('dlg').open)$('dlg').showModal()}
 $('grid').addEventListener('click',function(e){var b=e.target.closest('.f');if(b)show(+b.dataset.i)});
 $('prev').onclick=function(){if(at>0)show(at-1)};$('next').onclick=function(){if(at<rows.length-1)show(at+1)};$('close').onclick=function(){$('dlg').close()};
 $('dlg').addEventListener('click',function(e){if(e.target===this)this.close()});
@@ -139,18 +146,18 @@ var over=null;
 function unpeek(){over=null;$('peek').hidden=true}
 if(matchMedia('(hover:hover) and (pointer:fine)').matches){
   $('grid').addEventListener('mouseover',function(e){var b=e.target.closest('.f');if(!b){unpeek();return}if(b===over)return;unpeek();over=b;var r=rows[+b.dataset.i],im=new Image();
-    im.onload=function(){if(over!==b||$('dlg').open||$('cam').open)return;$('pimg').src=r.full;$('pwhen').textContent=nice(r.day);var k=$('peek');k.hidden=false;k.style.left=k.style.top='0';
+    im.onload=function(){if(over!==b||$('dlg').open||$('cam').open)return;$('pimg').src=r.full;$('pwhen').textContent=nice(r.day)+withs(r);var k=$('peek');k.hidden=false;k.style.left=k.style.top='0';
       var c=b.getBoundingClientRect(),w=k.offsetWidth,h=k.offsetHeight,W=document.documentElement.clientWidth,H=innerHeight,x=c.right+10;if(x+w>W-6)x=c.left-w-10;
       k.style.left=Math.max(6,Math.min(x,W-w-6))+'px';k.style.top=Math.max(6,Math.min(c.top+c.height/2-h/2,H-h-6))+'px'};
     im.src=r.full});
   $('grid').addEventListener('mouseleave',unpeek);$('grid').addEventListener('click',unpeek);addEventListener('scroll',unpeek,true)}
 function sign(paths){return fetch(U+'/storage/v1/object/sign/daily_faces',{method:'POST',headers:H,body:JSON.stringify({expiresIn:43200,paths:paths})}).then(function(r){if(!r.ok)throw r;return r.json()})}
-function load(){TODAY=today();return fetch(U+'/rest/v1/daily_faces?select=day,path&retired_at=is.null&day=gte.'+YEAR+'-01-01&day=lte.'+YEAR+'-12-31&order=day.asc',{headers:H})
+function load(){TODAY=today();return fetch(U+'/rest/v1/daily_faces?select=day,path,with_people&retired_at=is.null&day=gte.'+YEAR+'-01-01&day=lte.'+YEAR+'-12-31&order=day.asc',{headers:H})
  .then(function(r){if(!r.ok)throw r;return r.json()})
  .then(function(l){$('take').hidden=false;if(!l.length){rows=[];draw();return}
    var p=[];l.forEach(function(r){p.push('thumb/'+r.path,'full/'+r.path)});
    return sign(p).then(function(s){var u={};s.forEach(function(x){if(x.signedURL)u[x.path]=U+'/storage/v1'+x.signedURL});
-     rows=l.map(function(r){return{day:r.day,thumb:u['thumb/'+r.path],full:u['full/'+r.path]}}).filter(function(r){return r.thumb&&r.full});draw();
+     rows=l.map(function(r){return{day:r.day,who:r.with_people||[],thumb:u['thumb/'+r.path],full:u['full/'+r.path]}}).filter(function(r){return r.thumb&&r.full});draw();
      if(rows.length<l.length)$('sum').textContent+=' '+(l.length-rows.length)+' could not be loaded.'})})
  .catch(function(r){draw();$('sum').textContent=r&&(r.status===401||r.status===403)?'These photos are private. Sign in to see them.':'Your photos could not be loaded. Refresh to try again.'})}
 load();
