@@ -6,7 +6,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>365 Faces · Project YOU</title>
 <script>if(parent===window)location.replace('year-in-review.html#yfaces')</script>
-<!-- 365-faces.html v1.5 (Dec 30, 2026), Scott: "add other filters". One more button per tag on the private list, beside All, Just me and With guests.
+<!-- 365-faces.html v1.6 (Dec 30, 2026), Scott: where each photo was taken, from his own answers and records. It shows on the rollover and the opened photo,
+     and a "Where" menu shows only the photos from one place. The places live only in the private list, never in this file.
+     v1.5 (Dec 30, 2026), Scott: "add other filters". One more button per tag on the private list, beside All, Just me and With guests.
      The tag words live only in the private list, never in this file.
      v1.4 (Dec 30, 2026), Scott: "toggle between showing just the guest photos or just mine or all". Just me and With guests
      fill the whole calendar rectangle with only those photos, edge to edge, in date order.
@@ -77,6 +79,7 @@ dialog video{display:block;width:100%;max-height:min(66vh,var(--ph,66vh));object
 #peek img{display:block;max-width:400px;max-height:360px;border-radius:6px}#peek p{margin:0;padding:5px 4px 6px}
 .pick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.pick[hidden]{display:none}.pick button{font:600 13px/1.2 inherit;font-family:inherit;min-height:36px;padding:0 15px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink2);cursor:pointer}.pick button[aria-pressed="true"]{background:#1f2a44;border-color:#1f2a44;color:#fff}
 /* the wall takes the same rectangle as the calendar: 33px of day numbers, 12 rows of 40px, 4px of edge */
+.pick select{font:600 13px/1.2 inherit;font-family:inherit;min-height:36px;max-width:100%;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink2);cursor:pointer}.pick select[hidden]{display:none}.pick select.on{background:#1f2a44;color:#fff;border-color:#1f2a44}.pick select option{background:#fff;color:#1f2a44}
 .wall{height:517px;display:flex;flex-direction:column;gap:2px;overflow:hidden}.wall[hidden]{display:none}.wr{display:flex;gap:2px;min-height:0;flex-basis:0}.wr .f{flex:1 1 0;min-width:0;min-height:0}.wr .f img{object-position:50% 30%}
 .wr .f .w.cap2{height:24px;font:700 13px/24px Arial,sans-serif;background:rgba(31,42,68,.86);text-overflow:ellipsis;white-space:nowrap;padding:0 6px}
 .f{position:relative}.f .w{position:absolute;left:0;right:0;bottom:0;height:13px;overflow:hidden;background:#1f2a44;color:#fff;font:700 10px/13px Arial,sans-serif;text-align:center}
@@ -96,12 +99,12 @@ footer{margin-top:20px;font-size:12px;color:var(--ink2)}
     <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
   </div>
 <div class="wrap">
-  <div class="head"><h1>365 Faces 2026</h1><span class="vb">v1.5</span></div>
-  <div class="pick" id="pick" role="group" aria-label="Which photos to show" hidden><button type="button" data-v="all">All</button><button type="button" data-v="me">Just me</button><button type="button" data-v="guests">With guests</button></div>
+  <div class="head"><h1>365 Faces 2026</h1><span class="vb">v1.6</span></div>
+  <div class="pick" id="pick" role="group" aria-label="Which photos to show" hidden><button type="button" data-v="all">All</button><button type="button" data-v="me">Just me</button><button type="button" data-v="guests">With guests</button><select id="spot" aria-label="Show photos from one place" hidden></select></div>
   <div class="scroll" id="cal"><div class="grid" id="grid"></div></div><div class="wall" id="wall" hidden></div>
   <div class="under"><p class="sum" id="sum" role="status">Loading your photos...</p><button id="take" hidden>Take today's photo</button></div>
   <div class="scroll"><div class="lg4" id="facts" hidden></div></div>
-  <footer>PROJECT YOU · 365 FACES · v1.5 · private: only your sign-in can see these photos</footer>
+  <footer>PROJECT YOU · 365 FACES · v1.6 · private: only your sign-in can see these photos</footer>
 </div>
 <div id="peek" aria-hidden="true" hidden><img id="pimg" alt=""><p id="pwhen"></p></div>
 <dialog id="dlg" aria-labelledby="when"><img id="big" alt=""><div class="bar"><b id="when"></b><button id="prev">Previous</button><button id="next">Next</button><button id="close">Close</button></div></dialog>
@@ -119,16 +122,22 @@ function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_Y
 var TODAY=today();
 var rows=[],at=0,view='all';
 /* All, Just me, With guests: a day counts as a guest day when it has a name on the private list */
-function inView(r){return view.indexOf('tag:')===0?r.tags.indexOf(view.slice(4))>=0:view==='all'||(view==='guests')===(r.who.length>0)}
+function inView(r){return view==='office'?r.office:view.indexOf('at:')===0?r.where===view.slice(3):view.indexOf('tag:')===0?r.tags.indexOf(view.slice(4))>=0:view==='all'||(view==='guests')===(r.who.length>0)}
 /* one button per tag, most used first */
 function tagButtons(){var c={},p=$('pick');rows.forEach(function(r){r.tags.forEach(function(t){c[t]=(c[t]||0)+1})});
   [].slice.call(p.querySelectorAll('[data-v^="tag:"]')).forEach(function(b){b.remove()});
-  Object.keys(c).sort(function(a,b){return c[b]-c[a]||a.localeCompare(b)}).forEach(function(t){var b=document.createElement('button');b.type='button';b.dataset.v='tag:'+t;b.dataset.n=c[t];p.appendChild(b)});
+  Object.keys(c).sort(function(a,b){return c[b]-c[a]||a.localeCompare(b)}).forEach(function(t){var b=document.createElement('button');b.type='button';b.dataset.v='tag:'+t;b.dataset.n=c[t];p.insertBefore(b,$('spot'))});
   if(view.indexOf('tag:')===0&&!c[view.slice(4)])view='all'}
 function near(i,s){for(i+=s;i>=0&&i<rows.length;i+=s)if(inView(rows[i]))return i;return -1}
 function nice(d){return new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'short',day:'numeric',year:'numeric'})}
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
-function withs(r){return r.who.length?' · with '+r.who.join(' and '):''}
+function spotOf(r){return r.where+(r.office?(r.where?', at the office':'At the office'):'')}
+function withs(r){var s=spotOf(r);return(s?' · '+s:'')+(r.who.length?' · with '+r.who.join(' and '):'')}
+/* the Where menu: every place on the private list, most photos first */
+function spots(){var c={},o=0,s=$('spot');rows.forEach(function(r){if(r.where)c[r.where]=(c[r.where]||0)+1;if(r.office)o++});s.textContent='';
+  function add(v,t){var e=document.createElement('option');e.value=v;e.textContent=t;s.appendChild(e)}
+  var k=Object.keys(c).sort(function(a,b){return c[b]-c[a]||a.localeCompare(b)});add('','Where: anywhere');if(o)add('office','At the office '+o);k.forEach(function(t){add('at:'+t,t+' '+c[t])});s.hidden=!k.length&&!o;
+  if(view==='office'&&!o||view.indexOf('at:')===0&&!c[view.slice(3)])view='all'}
 function short(d){return new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'})}
 function draw(){
   var by={},g=$('grid'),due=0,per=[0,0,0,0,0,0,0,0,0,0,0,0],gap=0,best=0,run=0,top=0,gs='',ge='',st='';
@@ -147,7 +156,8 @@ function draw(){
       g.appendChild(e)}}
   $('sum').textContent=rows.length?(matchMedia('(hover:hover)').matches?'Roll over a face for a larger view. Click it to open it.':'Tap a face to see it larger.'):'No photos added yet.';wall();
   var gn=rows.filter(function(r){return r.who.length}).length;$('pick').hidden=!rows.length;
-  [].forEach.call($('pick').children,function(b){var v=b.dataset.v;b.textContent=(b.dataset.n?v.slice(4):{all:'All',me:'Just me',guests:'With guests'}[v])+' '+(b.dataset.n?b.dataset.n:v==='all'?rows.length:v==='guests'?gn:rows.length-gn);b.setAttribute('aria-pressed',v===view)});
+  var sp=$('spot'),so=view==='office'||view.indexOf('at:')===0;sp.value=so?view:'';sp.className=so?'on':'';
+  [].forEach.call($('pick').querySelectorAll('button'),function(b){var v=b.dataset.v;b.textContent=(b.dataset.n?v.slice(4):{all:'All',me:'Just me',guests:'With guests'}[v])+' '+(b.dataset.n?b.dataset.n:v==='all'?rows.length:v==='guests'?gn:rows.length-gn);b.setAttribute('aria-pressed',v===view)});
   $('facts').hidden=!rows.length;if(!rows.length)return;
   var c=rows.filter(function(r){return r.day<=TODAY}).length,mx=Math.max.apply(0,per)||1,f=per.indexOf(Math.max.apply(0,per));
   var vis=rows.filter(function(r){return r.who.length}),cnt={};vis.forEach(function(r){r.who.forEach(function(x){cnt[x]=(cnt[x]||0)+1})});
@@ -168,7 +178,7 @@ function wall(){
   c.forEach(function(m){var o=document.createElement('div');o.className='wr';o.style.flexGrow=1/m/t;var tw=W/m,th=H/m/t;
     for(k=0;k<m;k++){var i=l[j++],r=rows[i],e=document.createElement('button'),im=document.createElement('img');e.className='f';e.dataset.i=i;e.setAttribute('aria-label','Open '+nice(r.day)+withs(r));
       im.alt='';im.src=Math.max(tw,th)>150?r.full:r.thumb;e.appendChild(im);
-      if(tw>120){var s=document.createElement('span');s.className='w cap2';s.textContent=short(r.day)+(r.who.length?' · '+r.who.join(', '):'');e.appendChild(s);e.dataset.big=tw>250?1:''}
+      if(tw>120){var s=document.createElement('span');s.className='w cap2';s.textContent=short(r.day)+(r.who.length?' · '+r.who.join(', '):'')+(tw>250&&spotOf(r)?' · '+spotOf(r):'');e.appendChild(s);e.dataset.big=tw>250?1:''}
       o.appendChild(e)}w.appendChild(o)});
   if(W/Math.max.apply(0,c)>250)$('sum').textContent=(matchMedia('(hover:hover)').matches?'Click':'Tap')+' a photo to open it.'}
 var ww=innerWidth;addEventListener('resize',function(){if(innerWidth!==ww){ww=innerWidth;if(view!=='all')draw()}});
@@ -179,6 +189,7 @@ if(window.ResizeObserver)[$('dlg'),$('cam')].forEach(function(d){new ResizeObser
 function show(i){at=i;$('big').src=rows[i].full;$('big').alt='Photo of Scott, '+nice(rows[i].day)+withs(rows[i]);$('when').textContent=nice(rows[i].day)+withs(rows[i]);$('prev').disabled=near(i,-1)<0;$('next').disabled=near(i,1)<0;if(!$('dlg').open)$('dlg').showModal();place($('dlg'))}
 ['grid','wall'].forEach(function(x){$(x).addEventListener('click',function(e){var b=e.target.closest('.f');if(b)show(+b.dataset.i)})});
 $('pick').addEventListener('click',function(e){var b=e.target.closest('button');if(b){view=b.dataset.v;draw()}});
+$('spot').addEventListener('change',function(){view=this.value||'all';draw()});
 $('prev').onclick=function(){var i=near(at,-1);if(i>=0)show(i)};$('next').onclick=function(){var i=near(at,1);if(i>=0)show(i)};$('close').onclick=function(){$('dlg').close()};
 $('dlg').addEventListener('click',function(e){if(e.target===this)this.close()});
 $('dlg').addEventListener('keydown',function(e){if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()});
@@ -193,12 +204,12 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches){
     im.src=r.full});
   $(id).addEventListener('mouseleave',unpeek);$(id).addEventListener('click',unpeek)});addEventListener('scroll',unpeek,true)}
 function sign(paths){return fetch(U+'/storage/v1/object/sign/daily_faces',{method:'POST',headers:H,body:JSON.stringify({expiresIn:43200,paths:paths})}).then(function(r){if(!r.ok)throw r;return r.json()})}
-function load(){TODAY=today();return fetch(U+'/rest/v1/daily_faces?select=day,path,with_people,tags&retired_at=is.null&day=gte.'+YEAR+'-01-01&day=lte.'+YEAR+'-12-31&order=day.asc',{headers:H})
+function load(){TODAY=today();return fetch(U+'/rest/v1/daily_faces?select=day,path,with_people,tags,place,at_office&retired_at=is.null&day=gte.'+YEAR+'-01-01&day=lte.'+YEAR+'-12-31&order=day.asc',{headers:H})
  .then(function(r){if(!r.ok)throw r;return r.json()})
  .then(function(l){$('take').hidden=false;if(!l.length){rows=[];draw();return}
    var p=[];l.forEach(function(r){p.push('thumb/'+r.path,'full/'+r.path)});
    return sign(p).then(function(s){var u={};s.forEach(function(x){if(x.signedURL)u[x.path]=U+'/storage/v1'+x.signedURL});
-     rows=l.map(function(r){return{day:r.day,who:r.with_people||[],tags:r.tags||[],thumb:u['thumb/'+r.path],full:u['full/'+r.path]}}).filter(function(r){return r.thumb&&r.full});tagButtons();draw();
+     rows=l.map(function(r){return{day:r.day,who:r.with_people||[],tags:r.tags||[],where:r.place||'',office:!!r.at_office,thumb:u['thumb/'+r.path],full:u['full/'+r.path]}}).filter(function(r){return r.thumb&&r.full});tagButtons();spots();draw();
      if(rows.length<l.length)$('sum').textContent+=' '+(l.length-rows.length)+' could not be loaded.'})})
  .catch(function(r){draw();$('sum').textContent=r&&(r.status===401||r.status===403)?'These photos are private. Sign in to see them.':'Your photos could not be loaded. Refresh to try again.'})}
 load();
