@@ -1,3 +1,5 @@
+/* Dec 30 2026: my-sign-in.js makes the page helpers use Scott's saved sign-in. Loaded here once for every page that does not already load it in its head. */
+if(!window.__mySignIn && document.readyState==='loading') document.write('<script src="my-sign-in.js?v=1.0"><\/script>');
 /* Master nav config for Project YOU.
    Edit THIS file to change the top navigation on every page.
    - A group key must match the grey label text in the nav (e.g. "Operating System").
