@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="my-sign-in.js?v=1.0" data-ask></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>365 Faces · Project YOU</title>
+<!-- 365-faces.html v1.0 (Dec 30, 2026), Scott: one photo of himself per day, the whole year at once. Lives in Year In Review under
+     Emotional Health (?embed=1 hides the footer). PRIVATE: the list (table daily_faces) and the pictures (storage folder daily_faces)
+     answer only Scott's own sign-in. Never move the pictures to a public folder. -->
+<style>
+:root{--accent:#3f6f8f;--ink:#1f2a44;--ink2:#5b6472;--line:#e3e7ee;--bg:#f4f6f9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
+.emb .wrap{padding-top:8px}.emb h1,.emb footer{display:none}
+h1{font-size:30px;letter-spacing:-.02em;margin:0}h1 span{color:var(--accent)}
+.sum{margin:4px 0 14px;color:var(--ink2);font-size:15px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
+.grid{display:grid;grid-template-columns:34px repeat(31,minmax(0,1fr));gap:3px;align-items:center}
+.m{font-size:12px;color:var(--ink2)}
+.d{aspect-ratio:1;border-radius:3px;border:1px dashed #ccd3db}
+.d.later{border-color:#eef1f5}
+button.f{border:0;padding:0;overflow:hidden;background:#e6eaee;cursor:zoom-in}
+.f img{width:100%;height:100%;object-fit:cover;display:block}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(7,minmax(0,1fr))}.m{grid-column:1/-1;font-weight:700;margin-top:10px}.x{display:none}}
+dialog{border:0;border-radius:10px;padding:0;max-width:min(560px,94vw);width:100%;color:var(--ink)}
+dialog::backdrop{background:rgba(16,22,29,.78)}
+dialog img{display:block;width:100%;max-height:72vh;object-fit:contain;background:#eef1f4}
+.bar{display:flex;gap:8px;align-items:center;padding:12px}.bar b{flex:1}
+.bar button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border:1px solid var(--line);background:#f5f7fa;color:var(--ink);border-radius:7px;cursor:pointer}
+.bar button:disabled{opacity:.45;cursor:default}
+#take{font:700 15px/1.2 inherit;font-family:inherit;min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer;margin:0 0 14px}#take[hidden]{display:none}
+dialog video{display:block;width:100%;max-height:66vh;object-fit:cover;background:#111;transform:scaleX(-1)}dialog [hidden]{display:none!important}
+.note{margin:0;padding:12px 12px 0;font-size:14px;color:var(--ink2)}.bar .go{background:var(--accent);border-color:var(--accent);color:#fff}
+footer{margin-top:20px;font-size:12px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<script>if(/[?&]embed=1/.test(location.search))document.body.className='emb';</script>
+<div class="wrap">
+  <h1>365 <span>Faces</span></h1>
+  <p class="sum" id="sum" role="status">Loading your photos...</p>
+  <button id="take" hidden>Take today's photo</button>
+  <div class="card"><div class="grid" id="grid"></div></div>
+  <footer>PROJECT YOU · 365 FACES · v1.0 · only you can see these photos, when signed in</footer>
+</div>
+<dialog id="dlg" aria-labelledby="when"><img id="big" alt=""><div class="bar"><b id="when"></b><button id="prev">Previous</button><button id="next">Next</button><button id="close">Close</button></div></dialog>
+<dialog id="cam" aria-labelledby="cwhen"><video id="vid" autoplay playsinline muted></video><img id="shot" alt="The photo you just took" hidden>
+<p class="note" id="cnote" role="status"></p><input type="file" id="file" accept="image/*" capture="user" hidden aria-label="Choose a photo">
+<div class="bar"><b id="cwhen"></b><button id="snap" class="go">Take photo</button><button id="again" hidden>Retake</button><button id="keep" class="go" hidden>Save</button><button id="cclose">Cancel</button></div></dialog>
+<script>
+(function(){
+'use strict';
+var U='https://arnjntspmrhigodlssbn.supabase.co',K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM';
+var H={apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},YEAR=2026;
+var M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],$=function(i){return document.getElementById(i)};
+/* the day ends at 2am Eastern */
+function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Date.now()-72e5))}
+var TODAY=today();
+var rows=[],at=0;
+function nice(d){return new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'short',day:'numeric',year:'numeric'})}
+function draw(){
+  var by={},g=$('grid'),due=0;rows.forEach(function(r,i){by[r.day]=i});g.textContent='';
+  for(var m=0;m<12;m++){
+    var n=new Date(Date.UTC(YEAR,m+1,0)).getUTCDate(),l=document.createElement('div');l.className='m';l.textContent=M[m];g.appendChild(l);
+    for(var d=1;d<=31;d++){
+      var day=YEAR+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),e;
+      if(d>n){e=document.createElement('div');e.className='x';g.appendChild(e);continue}
+      if(day<=TODAY)due++;
+      if(day in by){e=document.createElement('button');e.className='d f';e.dataset.i=by[day];e.setAttribute('aria-label','Open '+nice(day));
+        var im=document.createElement('img');im.loading='lazy';im.alt='';im.src=rows[by[day]].thumb;e.appendChild(im)}
+      else{e=document.createElement('div');e.className='d'+(day>TODAY?' later':'');e.title=nice(day)+(day>TODAY?'':', no photo')}
+      g.appendChild(e)}}
+  $('sum').textContent=rows.length?rows.length+' of '+due+' days so far have a photo. Tap a face to see it larger.':'No photos added yet.'}
+function show(i){at=i;$('big').src=rows[i].full;$('big').alt='Photo of Scott, '+nice(rows[i].day);$('when').textContent=nice(rows[i].day);$('prev').disabled=i<1;$('next').disabled=i>=rows.length-1;if(!$('dlg').open)$('dlg').showModal()}
+$('grid').addEventListener('click',function(e){var b=e.target.closest('.f');if(b)show(+b.dataset.i)});
+$('prev').onclick=function(){if(at>0)show(at-1)};$('next').onclick=function(){if(at<rows.length-1)show(at+1)};$('close').onclick=function(){$('dlg').close()};
+$('dlg').addEventListener('click',function(e){if(e.target===this)this.close()});
+$('dlg').addEventListener('keydown',function(e){if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()});
+function sign(paths){return fetch(U+'/storage/v1/object/sign/daily_faces',{method:'POST',headers:H,body:JSON.stringify({expiresIn:43200,paths:paths})}).then(function(r){if(!r.ok)throw r;return r.json()})}
+function load(){TODAY=today();return fetch(U+'/rest/v1/daily_faces?select=day,path&retired_at=is.null&day=gte.'+YEAR+'-01-01&day=lte.'+YEAR+'-12-31&order=day.asc',{headers:H})
+ .then(function(r){if(!r.ok)throw r;return r.json()})
+ .then(function(l){$('take').hidden=false;if(!l.length){rows=[];draw();return}
+   var p=[];l.forEach(function(r){p.push('thumb/'+r.path,'full/'+r.path)});
+   return sign(p).then(function(s){var u={};s.forEach(function(x){if(x.signedURL)u[x.path]=U+'/storage/v1'+x.signedURL});
+     rows=l.map(function(r){return{day:r.day,thumb:u['thumb/'+r.path],full:u['full/'+r.path]}}).filter(function(r){return r.thumb&&r.full});draw();
+     if(rows.length<l.length)$('sum').textContent+=' '+(l.length-rows.length)+' could not be loaded.'})})
+ .catch(function(r){draw();$('sum').textContent=r&&(r.status===401||r.status===403)?'These photos are private. Sign in to see them.':'Your photos could not be loaded. Refresh to try again.'})}
+load();
+
+/* take today's photo: a full picture and a small square go to the private folder, then the day points at them.
+   A second photo on the same day retires the first one, it is never deleted. */
+var stream=null,pic=null,day='';
+function stop(){if(stream)stream.getTracks().forEach(function(t){t.stop()});stream=null;$('vid').srcObject=null}
+function mode(m){$('vid').hidden=m!=='live';$('snap').hidden=m!=='live';$('shot').hidden=m!=='shot';$('again').hidden=m!=='shot';$('keep').hidden=m!=='shot';$('file').hidden=m!=='file'}
+function live(){pic=null;$('file').value='';mode('live');$('snap').disabled=true;$('cnote').textContent='Starting your camera...';
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return nocam();
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1920},height:{ideal:1440}},audio:false}).then(function(s){
+    if(!$('cam').open){s.getTracks().forEach(function(t){t.stop()});return}
+    stream=s;$('vid').srcObject=s;$('snap').disabled=false;$('cnote').textContent=rows.some(function(r){return r.day===day})?'You already have a photo for this day. Saving a new one takes its place; the old one is kept.':''}).catch(nocam)}
+function nocam(){mode('file');$('cnote').textContent='The camera is not available. Allow it in your browser, or choose a photo instead.'}
+function jpeg(src,w,h,max,sq){var c=document.createElement('canvas'),x=0,y=0,k;if(sq){k=Math.min(w,h);x=(w-k)/2;y=(h-k)/2;w=h=k}k=Math.min(1,max/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(src,x,y,w,h,0,0,c.width,c.height);
+  return new Promise(function(ok,no){c.toBlob(function(b){b?ok(b):no(new Error('no picture'))},'image/jpeg',.88)})}
+function took(src,w,h){return Promise.all([jpeg(src,w,h,1600),jpeg(src,w,h,240,1)]).then(function(b){pic=b;stop();if($('shot').src)URL.revokeObjectURL($('shot').src);$('shot').src=URL.createObjectURL(b[0]);$('cnote').textContent='';mode('shot')})}
+function put(path,b){return fetch(U+'/storage/v1/object/daily_faces/'+path,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'image/jpeg'},body:b}).then(function(r){if(!r.ok)throw r})}
+$('take').onclick=function(){day=today();$('cwhen').textContent=nice(day);$('cam').showModal();live()};
+$('snap').onclick=function(){var v=$('vid');if(v.videoWidth)took(v,v.videoWidth,v.videoHeight).catch(nocam)};
+$('file').onchange=function(){if(this.files[0])createImageBitmap(this.files[0]).then(function(m){return took(m,m.width,m.height)}).catch(function(){$('cnote').textContent='That file could not be read. Try another photo.'})};
+$('again').onclick=live;$('cclose').onclick=function(){$('cam').close()};$('cam').addEventListener('close',stop);
+$('keep').onclick=function(){var b=this,n=day+'-'+Date.now()+'.jpg';b.disabled=true;$('cnote').textContent='Saving...';
+  put('full/'+n,pic[0]).then(function(){return put('thumb/'+n,pic[1])})
+  .then(function(){return fetch(U+'/rest/v1/rpc/save_daily_face',{method:'POST',headers:H,body:JSON.stringify({p_day:day,p_path:n})})})
+  .then(function(r){if(!r.ok)throw r;$('cam').close();return load()})
+  .catch(function(){$('cnote').textContent='Not saved. Check that you are signed in, then tap Save again.'}).then(function(){b.disabled=false})};
+/* tell Year In Review how tall this page is */
+if(parent!==window&&window.ResizeObserver)new ResizeObserver(function(){parent.postMessage({acEmbedH:document.querySelector('.wrap').offsetHeight+10},'*')}).observe(document.querySelector('.wrap'));
+})();
+</script>
+</body>
+</html>
