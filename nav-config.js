@@ -130,6 +130,8 @@ window.NAV_CONFIG = {
     /* Dec 27 2026, Scott: the section is now called Mission 193 (was Travel). Only the words changed: the page address stays travel.html,
        and the group key "Travel" stays because navpatch matches on it. Travel Log, Travel Charges and Travel Badges keep their own names. */
     { "label": "Mission 193", "href": "travel.html", "children": [
+      /* Dec 30 2026, Scott: Mission 193 Home, the magazine front page with a globe and a road view. */
+      { "label": "Mission 193 Home", "href": "mission-193-home.html" },
       { "label": "Where I've Been", "href": "where-ive-been.html" },
       /* Dec 13 2026, Scott: Country Board (Mission 193), one tile per UN country, sits next to Where I've Been and reads the same list. */
       { "label": "Country Board", "href": "country-board.html" },
@@ -314,6 +316,8 @@ window.TRAVEL_NAV = {
        the Travel button in the top bar opens (and the one it lights up on), so the button points at it too. */
     /* Dec 27 2026: travel.html is now the dashboard (map, layers, one card per country). It comes first so every older page leads back to it. */
     { "label": "Dashboard", "href": "travel.html" },
+    /* Dec 30 2026: Home sits second, because the top bar lights up on the first tab and that stays the dashboard. */
+    { "label": "Home", "href": "mission-193-home.html" },
     { "label": "Where I've Been", "href": "where-ive-been.html" },
     { "label": "Country Board", "href": "country-board.html" },
     { "label": "Story Routes", "href": "story-routes.html" },
@@ -419,6 +423,7 @@ window.PAGE_VERSIONS = {
   "qs-dashboard.html": "v3.8",
   "all-lists.html": "v1.3",
   "travel.html": "v2.6",
+  "mission-193-home.html": "v1.0",
   "mission-193-cards.html": "v1.8",
   "price-of-193.html": "v1.2",
   "points-and-cards.html": "v1.1",
