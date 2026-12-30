@@ -391,6 +391,8 @@ window.__pnNavCss=function(){
   window.__pnRooms=function(m){if(!m.classList.contains('rm')||!m.classList.contains('open'))return;var d=m.closest('.pn-drop').getBoundingClientRect(),h=R.here();
     m.style.left=Math.max(6,Math.min(d.left,innerWidth-m.offsetWidth-8))+'px';m.style.maxHeight=(innerHeight-d.bottom-12)+'px';
     m.querySelectorAll('a').forEach(function(a){a.classList.toggle('on',a.dataset.m===h);});};
+  /* Dec 30 2026: a Mission 193 page that other menus also list (Where I've Been, How I Travel) lights only Mission 193 */
+  if(R.here())setTimeout(function(){document.querySelectorAll('.pynav .pn-links>.pn-link.on,.pynav .pn-links>.pn-drop>.pn-link.on').forEach(function(a){var d=a.closest('.pn-drop');if(!d||!d.querySelector('.pn-menu.rm'))a.classList.remove('on');});},0);
   var h=R.here(),f=location.pathname.split('/').pop(); if(!h||f==='travel.html'||f==='mission-193-home.html'||document.querySelector('.lsub,.m193s'))return;
   var V=R.view(),cur=V.filter(function(r){return r.items.some(function(i){return i.id===h;});})[0]; if(!cur)return;
   var bar=document.createElement('nav'); bar.className='m193s'; bar.setAttribute('aria-label','Mission 193');
