@@ -5,7 +5,8 @@
 <script src="my-sign-in.js?v=1.0" data-ask></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>365 Faces · Project YOU</title>
-<!-- 365-faces.html v1.0 (Dec 30, 2026), Scott: one photo of himself per day, the whole year at once. Lives in Year In Review under
+<!-- 365-faces.html v1.1 (Dec 30, 2026), Scott: rolling over a face shows a larger view beside it.
+     was: v1.0 (Dec 30, 2026), Scott: one photo of himself per day, the whole year at once. Lives in Year In Review under
      Emotional Health (?embed=1 hides the footer). PRIVATE: the list (table daily_faces) and the pictures (storage folder daily_faces)
      answer only Scott's own sign-in. Never move the pictures to a public folder. -->
 <style>
@@ -65,6 +66,9 @@ dialog img{display:block;width:100%;max-height:72vh;object-fit:contain;backgroun
 #take{font:700 15px/1.2 inherit;font-family:inherit;min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer;margin:0}#take[hidden]{display:none}
 dialog video{display:block;width:100%;max-height:66vh;object-fit:cover;background:#111;transform:scaleX(-1)}dialog [hidden]{display:none!important}
 .note{margin:0;padding:12px 12px 0;font-size:14px;color:var(--ink2)}.bar .go{background:var(--accent);border-color:var(--accent);color:#fff}
+#peek{position:fixed;z-index:20;pointer-events:none;background:#fff;padding:6px 6px 0;border-radius:10px;box-shadow:0 10px 34px rgba(16,22,29,.35);font-size:13px;color:#1f2a44}#peek[hidden]{display:none}
+#peek img{display:block;max-width:400px;max-height:360px;border-radius:6px}#peek p{margin:0;padding:5px 4px 6px}
+.f:hover{outline:2px solid var(--accent);outline-offset:-2px}
 footer{margin-top:20px;font-size:12px;color:var(--ink2)}
 </style>
 </head>
@@ -80,12 +84,13 @@ footer{margin-top:20px;font-size:12px;color:var(--ink2)}
     <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
   </div>
 <div class="wrap">
-  <div class="head"><h1>365 Faces 2026</h1><span class="vb">v1.0</span></div>
+  <div class="head"><h1>365 Faces 2026</h1><span class="vb">v1.1</span></div>
   <div class="scroll"><div class="grid" id="grid"></div></div>
   <div class="under"><p class="sum" id="sum" role="status">Loading your photos...</p><button id="take" hidden>Take today's photo</button></div>
   <div class="scroll"><div class="lg4" id="facts" hidden></div></div>
-  <footer>PROJECT YOU · 365 FACES · v1.0 · private: only your sign-in can see these photos</footer>
+  <footer>PROJECT YOU · 365 FACES · v1.1 · private: only your sign-in can see these photos</footer>
 </div>
+<div id="peek" aria-hidden="true" hidden><img id="pimg" alt=""><p id="pwhen"></p></div>
 <dialog id="dlg" aria-labelledby="when"><img id="big" alt=""><div class="bar"><b id="when"></b><button id="prev">Previous</button><button id="next">Next</button><button id="close">Close</button></div></dialog>
 <dialog id="cam" aria-labelledby="cwhen"><video id="vid" autoplay playsinline muted></video><img id="shot" alt="The photo you just took" hidden>
 <p class="note" id="cnote" role="status"></p><input type="file" id="file" accept="image/*" capture="user" hidden aria-label="Choose a photo">
@@ -116,7 +121,7 @@ function draw(){
         var im=document.createElement('img');im.loading='lazy';im.alt='';im.src=rows[by[day]].thumb;e.appendChild(im)}
       else{e=document.createElement('div');e.className='d'+(day>TODAY?' later':'');e.title=nice(day)+(day>TODAY?'':', no photo')}
       g.appendChild(e)}}
-  $('sum').textContent=rows.length?'Tap a face to see it larger.':'No photos added yet.';
+  $('sum').textContent=rows.length?(matchMedia('(hover:hover)').matches?'Roll over a face for a larger view. Click it to open it.':'Tap a face to see it larger.'):'No photos added yet.';
   $('facts').hidden=!rows.length;if(!rows.length)return;
   var c=rows.filter(function(r){return r.day<=TODAY}).length,mx=Math.max.apply(0,per)||1,f=per.indexOf(Math.max.apply(0,per));
   /* only counts and dates made on this page go in here */
@@ -129,6 +134,16 @@ $('grid').addEventListener('click',function(e){var b=e.target.closest('.f');if(b
 $('prev').onclick=function(){if(at>0)show(at-1)};$('next').onclick=function(){if(at<rows.length-1)show(at+1)};$('close').onclick=function(){$('dlg').close()};
 $('dlg').addEventListener('click',function(e){if(e.target===this)this.close()});
 $('dlg').addEventListener('keydown',function(e){if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()});
+/* roll over a face (mouse only) for a larger view beside it; a tap still opens the full one */
+var over=null;
+function unpeek(){over=null;$('peek').hidden=true}
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+  $('grid').addEventListener('mouseover',function(e){var b=e.target.closest('.f');if(!b){unpeek();return}if(b===over)return;unpeek();over=b;var r=rows[+b.dataset.i],im=new Image();
+    im.onload=function(){if(over!==b||$('dlg').open||$('cam').open)return;$('pimg').src=r.full;$('pwhen').textContent=nice(r.day);var k=$('peek');k.hidden=false;k.style.left=k.style.top='0';
+      var c=b.getBoundingClientRect(),w=k.offsetWidth,h=k.offsetHeight,W=document.documentElement.clientWidth,H=innerHeight,x=c.right+10;if(x+w>W-6)x=c.left-w-10;
+      k.style.left=Math.max(6,Math.min(x,W-w-6))+'px';k.style.top=Math.max(6,Math.min(c.top+c.height/2-h/2,H-h-6))+'px'};
+    im.src=r.full});
+  $('grid').addEventListener('mouseleave',unpeek);$('grid').addEventListener('click',unpeek);addEventListener('scroll',unpeek,true)}
 function sign(paths){return fetch(U+'/storage/v1/object/sign/daily_faces',{method:'POST',headers:H,body:JSON.stringify({expiresIn:43200,paths:paths})}).then(function(r){if(!r.ok)throw r;return r.json()})}
 function load(){TODAY=today();return fetch(U+'/rest/v1/daily_faces?select=day,path&retired_at=is.null&day=gte.'+YEAR+'-01-01&day=lte.'+YEAR+'-12-31&order=day.asc',{headers:H})
  .then(function(r){if(!r.ok)throw r;return r.json()})
