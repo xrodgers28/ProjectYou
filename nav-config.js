@@ -129,9 +129,11 @@ window.NAV_CONFIG = {
   "Travel": [
     /* Dec 27 2026, Scott: the section is now called Mission 193 (was Travel). Only the words changed: the page address stays travel.html,
        and the group key "Travel" stays because navpatch matches on it. Travel Log, Travel Charges and Travel Badges keep their own names. */
-    { "label": "Mission 193", "href": "travel.html", "children": [
+    /* Dec 29 2026, Scott picked "The new home page" for what opens first; it was travel.html, which is now Dashboard in the list below. */
+    { "label": "Mission 193", "href": "mission-193-home.html", "children": [
       /* Dec 30 2026, Scott: Mission 193 Home, the magazine front page with a globe and a road view. */
       { "label": "Mission 193 Home", "href": "mission-193-home.html" },
+      { "label": "Dashboard", "href": "travel.html" },
       { "label": "Where I've Been", "href": "where-ive-been.html" },
       /* Dec 13 2026, Scott: Country Board (Mission 193), one tile per UN country, sits next to Where I've Been and reads the same list. */
       { "label": "Country Board", "href": "country-board.html" },
@@ -315,9 +317,9 @@ window.TRAVEL_NAV = {
     /* Nov 12 2026, Scott: tab order is Where I've Been, Future Travel, Safari Log, Travel Log. The first tab is the one
        the Travel button in the top bar opens (and the one it lights up on), so the button points at it too. */
     /* Dec 27 2026: travel.html is now the dashboard (map, layers, one card per country). It comes first so every older page leads back to it. */
-    { "label": "Dashboard", "href": "travel.html" },
-    /* Dec 30 2026: Home sits second, because the top bar lights up on the first tab and that stays the dashboard. */
+    /* Dec 29 2026, Scott: Home comes first now, because the Mission 193 button opens it. The dashboard is second. */
     { "label": "Home", "href": "mission-193-home.html" },
+    { "label": "Dashboard", "href": "travel.html" },
     { "label": "Where I've Been", "href": "where-ive-been.html" },
     { "label": "Country Board", "href": "country-board.html" },
     { "label": "Story Routes", "href": "story-routes.html" },
