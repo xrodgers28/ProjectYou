@@ -1,4 +1,4 @@
-/* pill-picker.js v1.2, Dec 7, 2026 (AMZN label added for the Amazon box). Was v1.1, Dec 5, 2026 (label colours, old-label mapping, Task Library lookup; used by Todays Tasks too). Was v1.0, Dec 5, 2026. Shared by any Project YOU page that tags a to-do with
+/* pill-picker.js v1.3, Dec 30, 2026 (a new label is added to the saved list as it stands now, so it can never wipe labels made earlier or in another tab). Was v1.2, Dec 7, 2026 (AMZN label added for the Amazon box). Was v1.1, Dec 5, 2026 (label colours, old-label mapping, Task Library lookup; used by Todays Tasks too). Was v1.0, Dec 5, 2026. Shared by any Project YOU page that tags a to-do with
    Type of todo > Label > Sub cat, plus a Project YOU category (PY CAT) that fills itself in.
    One place for: the lists, the PY rule, loading sub cats from the live Task Library, and adding a
    new label or sub cat as you go. First user: ai-assistant.html. Page must call PYPick.setup({supa, hdr}) first. */
@@ -30,8 +30,8 @@ function autoPy(ty,l,sb){
  return 'Emotional Health'}
 function load(){
  var a=fetch(S.supa+'/rest/v1/task_library?select=id,parent_id,level,name,position,archived&archived=not.is.true&order=position.asc',{headers:S.hdr()}).then(function(r){return r.ok?r.json():[]}).then(function(d){LIB=d||[]}).catch(function(){LIB=[]});
- var b=fetch(S.supa+'/rest/v1/app_meta?select=value&key=eq.pick_labels',{headers:S.hdr()}).then(function(r){return r.ok?r.json():[]}).then(function(d){try{var v=JSON.parse(d[0].value);TYPES.forEach(function(t){CUSTOM[t]=Array.isArray(v[t])?v[t]:[]})}catch(e){}}).catch(function(){});
- return Promise.all([a,b]).then(function(){LOADED=true})}
+ return Promise.all([a,readCustom().then(function(){return true},function(){return false})]).then(function(r){LOADED=r[1]})}
+function readCustom(){return fetch(S.supa+'/rest/v1/app_meta?select=value&key=eq.pick_labels',{headers:S.hdr(),cache:'no-store'}).then(function(r){return r.ok?r.json():Promise.reject(r.status)}).then(function(d){if(!d||!d[0])return;/* nothing saved yet, or signed out: keep the list we have */var v=typeof d[0].value==='string'?JSON.parse(d[0].value):(d[0].value||{});TYPES.forEach(function(t){CUSTOM[t]=Array.isArray(v[t])?v[t]:[]})})}
 function insertNode(parentName,level,name){var p=find(parentName);
  var row={parent_id:p?p.id:null,level:level,name:name,position:(LIB.reduce(function(m,n){return Math.max(m,n.position||0)},0))+1};
  return fetch(S.supa+'/rest/v1/task_library',{method:'POST',headers:S.hdr({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify(row)})
@@ -42,11 +42,12 @@ function addSub(label,name){name=(name||'').trim();if(!name)return Promise.resol
  var p=find(parent)?Promise.resolve():insertNode(HOME.Family[0],'subcategory',parent);/* label with no node yet: make one so the sub cat has a home */
  return p.then(function(){return insertNode(parent,'subcategory',name)}).then(function(){return name})}
 function addLabel(type,name){name=(name||'').trim();if(!name)return Promise.resolve(null);
- if(labels(type).indexOf(name)>=0)return Promise.resolve(name);
- CUSTOM[type]=(CUSTOM[type]||[]).concat([name]);
- var save=fetch(S.supa+'/rest/v1/app_meta?on_conflict=key',{method:'POST',headers:S.hdr({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({key:'pick_labels',value:JSON.stringify(CUSTOM),updated_at:new Date().toISOString()})}).then(function(r){if(!r.ok)return Promise.reject(r.status)});
+ var had=false,save=readCustom().then(function(){
+  if(labels(type).indexOf(name)>=0){had=true;return}
+  var next={};TYPES.forEach(function(t){next[t]=(CUSTOM[t]||[]).slice()});next[type].push(name);
+  return fetch(S.supa+'/rest/v1/app_meta?on_conflict=key',{method:'POST',headers:S.hdr({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=representation'}),body:JSON.stringify({key:'pick_labels',value:JSON.stringify(next),updated_at:new Date().toISOString()})}).then(function(r){return r.ok?r.json():Promise.reject(r.status)}).then(function(d){if(!d||!d.length)return Promise.reject('not saved');CUSTOM=next})});
  var h=HOME[type];
- return save.then(function(){return find(name)?null:insertNode(h[0],h[1],name)}).then(function(){return name})}
+ return save.then(function(){return had||find(name)?null:insertNode(h[0],h[1],name).catch(function(){return null})/* the label is saved; its Library home can be made later */}).then(function(){return name})}
 
 /* v1.1: label pill colours, borrowed from the Today calendar chips (wash, edge, text) */
 var LC={'SER':['ebf2f9','c1d4ec','406290'],'Project You':['fbeaf1','f0cfdc','7a3a52'],'TreadWell':['f0f5ea','cddcb8','4d6532'],'Asa and Scott Tasks':['f0f5fb','d0dff1','406290'],'Carson College':['f8fafd','e7eff8','406290'],'DIY':['f4f4fa','dcdeef','535a89'],'Groceries':['f9fafa','edeff1','5a6477'],'Errands':['f4f4fa','dcdeef','535a89'],'Finances':['eff0f8','cecfe8','535a89'],'P&G':['fbeeda','f0cf9e','8a5410'],'Olympics':['fbeeda','f0cf9e','8a5410'],'Admin':['fbeeda','f0cf9e','8a5410'],'AMZN':['fbeeda','f0cf9e','8a5410']};
@@ -70,5 +71,5 @@ function fromSection(sec,task,subsec){sec=String(sec||'');var ty=typeOfLabel(sec
 function libPlace(places,l,sb){var by=function(n){return (places||[]).filter(function(p){return p.name===n})[0]};
  return (sb&&by(sb))||by(NODE[l]||l)||null}
 var LOADED=false;
-window.PYPick={version:'1.2',loaded:function(){return LOADED},LC:LC,labelColor:labelColor,pyColor:pyColor,typeOfLabel:typeOfLabel,fromSection:fromSection,libPlace:libPlace,TYPES:TYPES,PYC:PYC,LT:LT,setup:function(o){S.supa=o.supa;S.hdr=o.hdr},load:load,labels:labels,subs:subs,autoPy:autoPy,addSub:addSub,addLabel:addLabel};
+window.PYPick={version:'1.3',loaded:function(){return LOADED},LC:LC,labelColor:labelColor,pyColor:pyColor,typeOfLabel:typeOfLabel,fromSection:fromSection,libPlace:libPlace,TYPES:TYPES,PYC:PYC,LT:LT,setup:function(o){S.supa=o.supa;S.hdr=o.hdr},load:load,labels:labels,subs:subs,autoPy:autoPy,addSub:addSub,addLabel:addLabel};
 })();
