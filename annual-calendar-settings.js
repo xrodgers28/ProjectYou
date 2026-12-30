@@ -1,3 +1,4 @@
+/* Dec 30, 2026 (v3.25), Scott: past totals come from the daily marks. Meditation, Stability and Learning "Against last year" are counted, and Meditation 2023 shows its daily marks. */
 /* Dec 30, 2026 (v3.24), Scott: Meditation, Stability and Learning now count from Jan 1; the spreadsheet days for Jan to Jun were added to the database. */
 /* Dec 30, 2026 (v3.23), Scott: Cardio now counts from Jan 1 (Jan to Jun 20 filled in from Strava). What I Woke Up To counts from Jan 5, its first entry. */
 /* Dec 30, 2026 (v3.22), Scott: a multi-day entry in the Connections log (a trip, a holiday) now shows on every one of its days in Social. It still counts as one Social Activity. */
@@ -259,7 +260,7 @@ var ARCHCFG={
  rec:{only:["eight","hitster","cah","gam25","live25","helmet","rnyc","rtrip","rwest"],map:{play:"game",nyc25:"rnyc",trip25:"rtrip",west25:"rwest"},noBars:1,years:["2025"],start:{"2025":"0101"},facts:{}},
  purpose:{only:["maker","pilot","oppie","opline","cr","cr2","vol","trad","drawing","photog"],map:{energy25:"energy"},years:["2025"],start:{"2025":"0101"},facts:{"2025":{stated:21,useStated:1,what:"days that gave you energy",layerN:{photog:15}}}},
  focus:{years:["2025"],start:{"2025":"0101"},facts:{"2025":{stated:49,hours:1.2,mins:72}}},
- med:{years:["2023","2024","2025"],start:{"2023":"0701","2024":"0101","2025":"0101"},facts:{"2025":{stated:148,hours:19.5,mins:1170},"2024":{stated:117,hours:19.5,mins:1170},"2023":{stated:153,hours:25.5,mins:1530,useStated:1}}}
+ med:{years:["2023","2024","2025"],start:{"2023":"0701","2024":"0101","2025":"0101"},facts:{"2025":{stated:148,hours:19.5,mins:1170},"2024":{stated:117,hours:19.5,mins:1170},"2023":{stated:153,hours:25.5,mins:1530}}}
 };
 (function(){CATS.forEach(c=>{const A=ARCHCFG[c.id];if(!A)return;const b0=c.build,cy=String(YEAR);
   c.years=A.years.concat([cy]);c.yearStart=Object.assign({},A.start);c.archFacts=A.facts;c.arch=1;
@@ -268,6 +269,8 @@ var ARCHCFG={
    const M=A.map||{},used=new Set();c._sd=new Set();(window.ARCH||[]).filter(r=>r.cat===c.id&&r.day.slice(0,4)===y).forEach(r=>{const k=r.day.slice(5,7)+r.day.slice(8,10),L=M[r.layer]||r.layer;used.add(L);
     if(r.end_day){const k2=r.end_day.slice(5,7)+r.end_day.slice(8,10);c.spans.push({l:L,from:k,to:k2,label:r.label||""});if(!A.noBars&&(c.allLayers.find(l=>l.id===L)||{}).kind!=="thread")span(k,k2).forEach(x=>c._sd.add(x));}else add(c,k,L,r.label?{t:r.label}:null);});
    c.layers=c.allLayers.filter(l=>used.has(l.id));};});})();
+/* v3.25: last year's total is counted from the daily marks, never typed in. */
+function pastDays(c){const y=String(YEAR-1),NK=new Set((c.allLayers||c.layers).filter(l=>l.kind==="note").map(l=>l.id)),s=new Set();(window.ARCH||[]).forEach(r=>{if(r.cat===c.id&&!NK.has(r.layer)&&r.day.slice(0,4)===y)AD(r).forEach(x=>s.add(x))});return s.size;}
 var LEG={
  giveback(c){const days=new Set();Object.keys(c.marks).forEach(k=>{if(c.marks[k].length&&k<=TODAY)days.add(k);});c.spans.forEach(s=>span(s.from,s.to).forEach(k=>{if(k<=TODAY)days.add(k);}));
   const g=cn(c,"give"),m=cn(c,"mentor"),t=c.spans.length;const by=Array(12).fill(0);[...days].forEach(k=>by[+k.slice(0,2)-1]++);const [tm,tn]=topOf(by);
@@ -283,12 +286,12 @@ var LEG={
   return {big:[on.length,"Stability days","stretching and balance"],
    items:[{i:gl("@stabg","#777"),n:st,l:"Stretching",c:"#7a7a7a",cnt:1},{i:gl("@stabg!","#4a90c2"),n:ba,l:"Balance",c:"#7a7a7a",cnt:1}],
    yrs:[["2024",91],["2025",46],["2026",on.length]],
-   xt:[`Against 2025 (46): <b>${on.length>=46?(on.length-46)+" ahead":(46-on.length)+" behind"}</b>`,on.length?`Busiest month: <b>${MF[t]}</b> (${tn} day${tn==1?"":"s"})`:`<b>Nothing logged</b> yet this year`,`Longest run: <b>${r.b} day${r.b==1?"":"s"}</b> in a row`,last?`Last one: <b>${nice(last).replace(/, \d{4}$/,"")}</b>`:"",`Logged in the Master Habit Tracker`].filter(Boolean)};},
+   xt:[`Against ${YEAR-1} (${pastDays(c)}): <b>${on.length>=pastDays(c)?(on.length-pastDays(c))+" ahead":(pastDays(c)-on.length)+" behind"}</b>`,on.length?`Busiest month: <b>${MF[t]}</b> (${tn} day${tn==1?"":"s"})`:`<b>Nothing logged</b> yet this year`,`Longest run: <b>${r.b} day${r.b==1?"":"s"}</b> in a row`,last?`Last one: <b>${nice(last).replace(/, \d{4}$/,"")}</b>`:"",`Logged in the Master Habit Tracker`].filter(Boolean)};},
  learn(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),ls=cn(c,"lesson"),mi=cn(c,"micro"),mins=X.learn.reduce((a,m)=>a+m[2],0),by=Array(12).fill(0);on.forEach(k=>by[+k.slice(0,2)-1]++);const [t,tn]=topOf(by),last=X.learn[X.learn.length-1];
   return {big:[on.length,"Learning days","Learning Log and Micro Learning"],
    items:[{i:gl("@learn","#9a9a9a"),n:ls,l:"Learning Log",c:"#9a9a9a",cnt:1},{i:gl("@micro","#7a7a7a"),n:mi,l:"Micro Learning",c:"#7a7a7a",cnt:1},{i:"",n:mins,l:"Minutes logged"}],
    yrs:[["2025",91],["2026",on.length]],
-   xt:[`Against 2025 (91 micro moments): <b>${on.length>=91?(on.length-91)+" ahead":(91-on.length)+" behind"}</b>`,on.length?`Busiest month: <b>${MF[t]}</b> (${tn} day${tn==1?"":"s"})`:`<b>Nothing logged</b> yet this year`,last?`Latest: <b>${String(last[1]).replace(/[<>&]/g,"").slice(0,40)}</b>`:"",`A day counts once, even with both a log and a tick`].filter(Boolean)};},
+   xt:[`Against ${YEAR-1} (${pastDays(c)} days): <b>${on.length>=pastDays(c)?(on.length-pastDays(c))+" ahead":(pastDays(c)-on.length)+" behind"}</b>`,on.length?`Busiest month: <b>${MF[t]}</b> (${tn} day${tn==1?"":"s"})`:`<b>Nothing logged</b> yet this year`,last?`Latest: <b>${String(last[1]).replace(/[<>&]/g,"").slice(0,40)}</b>`:"",`A day counts once, even with both a log and a tick`].filter(Boolean)};},
  prev(c){const d=span(c.start,TODAY),on=d.filter(k=>hasAny(c,k)),V=c.visits,cnt=id=>id==="season"||id==="nerve"||/span$/.test(id)?c.spans.filter(s=>s.l===id).reduce((a,s)=>a+span(s.from,s.to).length,0):cn(c,id);
   const vis=V.reduce((a,id)=>a+cn(c,id),0),sym=c.layers.filter(l=>l.kind==="icon"&&!V.includes(l.id)&&!["dst","adhdmed","sadlamp"].includes(l.id));
   const Y={};(window.HL||[]).forEach(r=>{if(!r.end_day&&r.kind!=="note"&&r.kind!=="dst"){const y=r.day.slice(0,4);(Y[y]=Y[y]||new Set()).add(r.day)}});
@@ -303,7 +306,7 @@ var LEG={
   return {big:[n,"Meditations","tracking began "+nice(c.start).replace(/, \d{4}$/,"")],
    items:[{i:gl(L.g,L.c),n,l:"Sits",c:L.c||"#555",cnt:1},{i:"",n:(c.mins/60).toFixed(1),l:"Hours"},{i:"",n:c.mins,l:"Minutes"},{i:"",n:Math.round(c.mins/(n||1)),l:"Avg min"}],
    yrs:[["2023",153],["2024",117],["2025",148],["2026",n]],
-   xt:[`Longest run: <b>${r.b} days</b> in a row`,`Busiest month: <b>${MF[t]}</b> (${tn})`,`Average sit: <b>${Math.round(c.mins/(n||1))} min</b>`,`Against 2025 (148): <b>${n>=148?(n-148)+" ahead":(148-n)+" behind"}</b> so far`,`Most common day: <b>${WD[topOf(wd)[0]]}</b>`,`Last 30 days: <b>${l30}</b> of 30`]};},
+   xt:[`Longest run: <b>${r.b} days</b> in a row`,`Busiest month: <b>${MF[t]}</b> (${tn})`,`Average sit: <b>${Math.round(c.mins/(n||1))} min</b>`,`Against ${YEAR-1} (${pastDays(c)}): <b>${n>=pastDays(c)?(n-pastDays(c))+" ahead":(pastDays(c)-n)+" behind"}</b> so far`,`Most common day: <b>${WD[topOf(wd)[0]]}</b>`,`Last 30 days: <b>${l30}</b> of 30`]};},
  sober(c){const all=ACY==="All",d=span(c.start,TODAY),on=d.filter(k=>DRINK[k]!=null),tot=+on.reduce((a,k)=>a+(+DRINK[k]||0),0).toFixed(1),r0=runs(d,k=>DRINK[k]==null);let mx=on[0];on.forEach(k=>{if((+DRINK[k]||0)>(+DRINK[mx]||0))mx=k;});
   const Y={};Object.keys(DRK).forEach(x=>{const y=x.slice(0,4);Y[y]=Y[y]||{n:0,t:0};if(acDrank(DRK[x])){Y[y].n++;Y[y].t+=DRK[x].n||0;}});const cy=String(YEAR),yc=Y[cy]||{n:0,t:0};
   const nights=Object.keys(DRK).filter(x=>acDrank(DRK[x])).sort(),glasses=+nights.reduce((a,x)=>a+(DRK[x].n||0),0).toFixed(1),lastD=nights[nights.length-1];
