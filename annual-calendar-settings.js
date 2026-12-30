@@ -1,4 +1,5 @@
-/* Dec 30, 2026 (v3.20), Scott: Sober Curious labels drinking days on vacation. Any day whose Why says "vacation" gets the gold Vacation band, a line in the rollover, a legend count, and there is a one-tap "On vacation" reason. */
+/* Dec 30, 2026 (v3.21), Scott: the On vacation color is now Caribbean blue (#00b4d0). Was gold in v3.20. */
+/* Dec 30, 2026 (v3.20), Scott: Sober Curious labels drinking days on vacation. Any day whose Why says "vacation" gets the Vacation band, a line in the rollover, a legend count, and there is a one-tap "On vacation" reason. */
 /* Dec 7, 2026: What I Woke Up To now reads habit_photo_days (habit tracker tick and photo together), same record as Photo Booth. */
 /* Where each live category's records come from. Runs before the page starts. */
 var acLoad=async function(sb,YEAR){const mmdd=d=>d.slice(5,7)+d.slice(8,10);window.ACSB=sb;
@@ -49,7 +50,7 @@ var CATS=[
   build(c){["walk","ride","run"].forEach(l=>S(D[l]).forEach(k=>add(c,k,l)));}},
  {id:"sober",live:1,legend:{bd:"tiles",yr:"stack"},name:"Sober Curious",section:"Physical Health",type:"Log",g:"@vice",field:"white",start:"0101",source:"Drinks record",unit:"dry days",big:"dry",
   views:["Year grid","List"],years:["2023","2024","2025","2026"],yearAll:true,yearStart:{"2023":"0702"},
-  layers:[{id:"vac",name:"On vacation",c:"#f5b83d",kind:"band"},{id:"drinks",name:"Drinks that night",g:"drop",c:"#e02b20",kind:"number"}],
+  layers:[{id:"vac",name:"On vacation",c:"#00b4d0",kind:"band"},{id:"drinks",name:"Drinks that night",g:"drop",c:"#e02b20",kind:"number"}],
   vac:r=>acDrank(r)&&/\bvacation\b/i.test(r.why||""),
   iso:(k,y)=>(y||ACY)+"-"+k.slice(0,2)+"-"+k.slice(2),
   useYear(c,y){window.DRINK={};window.HEAT=null;
@@ -59,7 +60,7 @@ var CATS=[
   heat(c,k){const h=ACY==="All"&&window.HEAT&&HEAT[k];return h?";background:rgba(224,43,32,"+(0.15+0.85*h.length/4).toFixed(2)+")":"";},
   tip(c,k){if(ACY==="All"){const h=window.HEAT&&HEAT[k];return h?`<b>${h.length} of 4 years</b> had drinks on this date<br><small>${h.join(", ")}</small>`:"";}
     const d=c.iso(k),r=DRK[d],ns=(DNOTE[d]||[]).filter(x=>!(r&&r.why&&r.why.includes(x.replace(" (date approximate)",""))));if(!acDrank(r)&&!ns.length)return "";
-    return (acDrank(r)?`<b>${r.n==null?"Drinks, amount not noted":r.n+" drink"+(r.n==1?"":"s")}</b>${c.vac(r)?` <span style="background:#f5b83d;color:#3d3d3d;border-radius:3px;padding:1px 5px;font-size:10px">Vacation</span>`:""}${r.why?"<br>"+esc(r.why):""}`:"<b>Dry</b>")+(ns.length?`<br><small>${ns.map(esc).join("<br>")}</small>`:"");},
+    return (acDrank(r)?`<b>${r.n==null?"Drinks, amount not noted":r.n+" drink"+(r.n==1?"":"s")}</b>${c.vac(r)?` <span style="background:#00b4d0;color:#06262c;border-radius:3px;padding:1px 5px;font-size:10px">Vacation</span>`:""}${r.why?"<br>"+esc(r.why):""}`:"<b>Dry</b>")+(ns.length?`<br><small>${ns.map(esc).join("<br>")}</small>`:"");},
   dot(c,k){if(ACY==="All")return false;const d=c.iso(k);return !acDrank(DRK[d])&&(DNOTE[d]||[]).length>0;},
   edit:{unit:"drinks",zero:"Dry",whyHint:"Why? (optional)",clearLabel:"Make it a dry day",chips:["Stress","Social","Celebrating","Relief","Habit","Trip","On vacation","Bored"],
     icon:n=>bottle(n,2),
@@ -314,7 +315,7 @@ var LEG={
   const byM=Array(12).fill(0);on.forEach(k=>byM[+k.slice(0,2)-1]++);const [t,tn]=topOf(byM),wd=Array(7).fill(0);on.forEach(k=>wd[wday(k)]++);
   const vac=on.filter(k=>c.vac(DRK[c.iso(k)])).length;
   return {big:[on.length,"Days drinking",tot+" drinks total"+(c.start!=="0101"?", from "+nice(c.start).replace(/, \d{4}$/,""):"")],
-   items:[{i:B,n:on.length,l:"Days drinking",c:"#111",cnt:1}].concat(vac?[{i:`<i style="display:inline-block;width:22px;height:16px;border-radius:3px;background:#f5b83d;opacity:.6"></i>`,n:vac,l:"On vacation",c:"#f5b83d",cnt:1}]:[]).concat([{i:"",n:d.length-on.length,l:"Days not"},{i:"",n:r0.b,l:"Longest break"},{i:"",n:on.length?(tot/on.length).toFixed(1):0,l:"Avg per night"},{i:"",n:mx?nice(mx).replace(/, \d{4}$/,""):"none",l:"Most boozey"}]),
+   items:[{i:B,n:on.length,l:"Days drinking",c:"#111",cnt:1}].concat(vac?[{i:`<i style="display:inline-block;width:22px;height:16px;border-radius:3px;background:#00b4d0;opacity:.6"></i>`,n:vac,l:"On vacation",c:"#00b4d0",cnt:1}]:[]).concat([{i:"",n:d.length-on.length,l:"Days not"},{i:"",n:r0.b,l:"Longest break"},{i:"",n:on.length?(tot/on.length).toFixed(1):0,l:"Avg per night"},{i:"",n:mx?nice(mx).replace(/, \d{4}$/,""):"none",l:"Most boozey"}]),
    yrs,xt:live.concat([`Longest break this year: <b>${r0.b} days</b>`,on.length?`Busiest month: <b>${MF[t]}</b> (${tn} nights)`:`<b>No drinking nights</b> this year`,on.length?`Most common night: <b>${WD[topOf(wd)[0]]}</b>`:""]).filter(Boolean)};},
  social(c){const d=span(c.start,TODAY),all=[];d.forEach(k=>(c.marks[k]||[]).forEach(m=>{if(LY(c,m.l).kind==="block")all.push([k,m]);}));
   const G=c.layers.filter(l=>l.kind==="block").map(l=>({l,n:all.filter(x=>x[0]&&x[1].l===l.id).length})).filter(g=>g.n);
