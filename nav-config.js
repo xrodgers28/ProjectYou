@@ -1,3 +1,5 @@
+/* Dec 30 2026: my-sign-in.js makes the page helpers use Scott's saved sign-in. Loaded here once for every page that does not already load it in its head. */
+if(!window.__mySignIn && document.readyState==='loading') document.write('<script src="my-sign-in.js?v=1.0"><\/script>');
 /* Master nav config for Project YOU.
    Edit THIS file to change the top navigation on every page.
    - A group key must match the grey label text in the nav (e.g. "Operating System").
@@ -479,7 +481,7 @@ window.PAGE_VERSIONS = {
   "open-mode.html": "v1.5",
   "qs-dashboard.html": "v3.8",
   "all-lists.html": "v1.3",
-  "travel.html": "v3.2",
+  "travel.html": "v3.3",
   "mission-193-home.html": "v1.1",
   "mission-193-cards.html": "v1.8",
   "price-of-193.html": "v1.2",
