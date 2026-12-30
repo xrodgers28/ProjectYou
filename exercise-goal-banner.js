@@ -1,3 +1,4 @@
+/* v1.8 (Dec 30, 2026: reads every record, not only the first 1,000.) */
 /* v1.7 (Dec 8, 2026, Scott): RULE brisk minutes include workouts, never extra. The 'Watch-counted brisk minutes (no workout started)' row is gone from the day list; a note says the brisk minutes include the walks and rides listed. */
 /* v1.6 (Dec 8, 2026, Scott): refresh button moved to the banner's upper right corner. */
 /* v1.5 (Dec 8, 2026, Scott): tiny refresh button under the Weekly exercise goal title; re-reads Apple Health and spins while it works. */
@@ -212,11 +213,12 @@ function mk(host){
   [].forEach.call(root.querySelectorAll('[data-view]'),function(b){b.addEventListener('click',function(){view=b.getAttribute('data-view');try{localStorage.setItem('exg_pastview',view)}catch(e){}render()})});
   [].forEach.call(root.querySelectorAll('[data-day]'),function(b){b.addEventListener('click',function(){sel=b.getAttribute('data-day');render()})});
  }
+ var pyAll=async function(make){var out=[];for(var i=0;;i+=1000){var r=await make().range(i,i+999);if(r.error)return r;out=out.concat(r.data||[]);if(!r.data||r.data.length<1000)return {data:out,error:null}}};
  function load(){
   var sb=window.sb;if(!sb){setTimeout(load,400);return}
   var td=today(),mon=monOf(td),lo=addD(mon,-364),hi=addD(mon,6);
   return Promise.all([
-   sb.from('health_metrics').select('day,metric,value').in('metric',['apple_exercise_time','step_count','walking_running_distance']).gte('day',lo).lte('day',hi).limit(5000),
+   pyAll(function(){return sb.from('health_metrics').select('day,metric,value').in('metric',['apple_exercise_time','step_count','walking_running_distance']).gte('day',lo).lte('day',hi).order('day').order('id')}),
    sb.from('health_workouts').select('day,kind,start_ts,minutes,distance,distance_unit,raw').in('kind',['walking','cycling','running']).gte('day',addD(mon,-28)).lte('day',hi).limit(2000)
   ]).then(function(r){var e0=r[0].error||r[1].error;if(e0)throw e0;
    var raw={m:{},w:{}};

@@ -17,6 +17,7 @@
      The Mini Habits tile opens it for the human moment habit. -->
 <script src="social-log.js"></script>
 <script src="safari-log.js"></script>
+<!-- v6.125 (Dec 30, 2026): the streak counter reads every record, not only the first 1,000. -->
 <!-- v6.124 (Dec 26, 2026): new Most Traveled People cue card (habit "Most Traveled People", Recreational Health / Culture, 5 min). Opens the same book as Humans of New York with one post a day from @mosttraveledpeople, never the same post twice (hony-card.js v1.8, deck mtp). -->
 <!-- v6.123 (Dec 13, 2026): Humans of New York story text fully visible (hony-card.js v1.7). -->
 <!-- v6.122 (Dec 13, 2026): Humans of New York story text no longer clipped on the right; card footer label tidied (hony-card.js v1.6). -->
@@ -941,13 +942,13 @@ if(window.PYBackfill&&!window.PYBackfill.dateKey){window.PYBackfill.dateKey=func
     <span class="pn-group"><span class="pn-label">Habit Modules</span><span class="pn-links"><a href="habit-modules.html" class="pn-link">Cue Cards</a></span></span>
     <span class="pn-group"><span class="pn-label">Quantified Self</span><span class="pn-links"><a href="qs-dashboard.html" class="pn-link">QS Dashboard</a></span></span>
     <span class="pn-group"><span class="pn-label">Operating System</span><span class="pn-links"><a href="build.html" class="pn-link">Components</a><a href="automated-tracking.html" class="pn-link">Automated<br>Tracking</a><span class="pn-drop"><span class="pn-link pn-dropbtn" tabindex="0">Maps &#9662;</span><span class="pn-menu"><a href="maps.html" class="pn-link">Overview</a><a href="dfd.html" class="pn-link">Data Flow Diagram</a><a href="blueprint.html" class="pn-link">Knowledge Graph</a><a href="knowledge-graph.html" class="pn-link">Interactive Knowledge Graph</a><a href="architecture-map.html" class="pn-link">Architecture Map</a></span></span><a href="mission.html" class="pn-link">Mission<br>Control</a><a href="library.html" class="pn-link">Docs<br>Library</a></span></span>
-    <span class="pn-ver">v6.124</span>
+    <span class="pn-ver">v6.125</span>
     <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
   </div>
 
   <div class="wrap">
     <div class="pagehead">
-      <h1><span class="em">1%</span> Better Every Day <span class="ver">v6.124</span></h1>
+      <h1><span class="em">1%</span> Better Every Day <span class="ver">v6.125</span></h1>
       <div class="pjtog" id="pjtog" role="group" aria-label="Which board to show">
         <button type="button" data-view="cards" class="on">Cue Cards</button>
         <button type="button" data-view="projects" data-href="projects.html">Projects</button>
@@ -1421,12 +1422,14 @@ function streakLocal(){var h=getHist(),d=todayAnchor(),n=0;
     d.setUTCDate(d.getUTCDate()-1);}
   return n;}
 function streakDays(){return STREAK===null?streakLocal():STREAK;}
+/* Dec 30, 2026: reads every record, not only the first 1,000. */
+var pyAll=async function(make){var out=[];for(var i=0;;i+=1000){var r=await make().range(i,i+999);if(r.error)return r;out=out.concat(r.data||[]);if(!r.data||r.data.length<1000)return {data:out,error:null}}};
 async function loadStreak(){
   if(!sb||!signedIn){STREAK=null;return;}
   var names=qsNames();
   var from=todayAnchor(); from.setUTCDate(from.getUTCDate()-400);
-  var res=await sb.from('qs_log').select('date,tracker')
-    .eq('source','habit-bandit').in('tracker',names).gte('date',keyOf(from));
+  var res=await pyAll(function(){return sb.from('qs_log').select('date,tracker')
+    .eq('source','habit-bandit').in('tracker',names).gte('date',keyOf(from)).order('date').order('id')});
   if(res.error){STREAK=null;return;}
   var byDay={};
   (res.data||[]).forEach(function(r){ if(!byDay[r.date])byDay[r.date]={}; byDay[r.date][r.tracker]=1; });

@@ -241,7 +241,7 @@
 </div>
 
 <div id="app" class="hidden">
-  <h1>Staging Area / Scott's Call <span class="ver">v2.5</span> <a href="input-routing.html" style="font-size:12px;font-weight:700;color:#3f6f8f;margin-left:10px;text-decoration:none;border:1px solid #cfd6df;border-radius:999px;padding:2px 10px;vertical-align:middle">🗺️ Routing table ›</a> <a href="claudes-list.html" style="font-size:12px;font-weight:700;color:#8a5a9c;margin-left:6px;text-decoration:none;border:1px solid #d9c9e4;border-radius:999px;padding:2px 10px;vertical-align:middle">Claude's List: what I owe you ›</a></h1>
+  <h1>Staging Area / Scott's Call <span class="ver">v2.6</span> <a href="input-routing.html" style="font-size:12px;font-weight:700;color:#3f6f8f;margin-left:10px;text-decoration:none;border:1px solid #cfd6df;border-radius:999px;padding:2px 10px;vertical-align:middle">🗺️ Routing table ›</a> <a href="claudes-list.html" style="font-size:12px;font-weight:700;color:#8a5a9c;margin-left:6px;text-decoration:none;border:1px solid #d9c9e4;border-radius:999px;padding:2px 10px;vertical-align:middle">Claude's List: what I owe you ›</a></h1>
   <p class="sub">Everything waiting on you, in one place, empty most days. New notes with my suggested home and a one-tap Approve; work I have finished, for your Got It; rules to say yes or no to. Approve is go.</p>
   <div class="toolbar">
     <span class="chip static" id="c-wait"><b>0</b> waiting</span>
@@ -313,7 +313,7 @@
     </dl>
   </div>
   <p class="prev">Previous versions, kept as a backup: <a href="staging-area.html">Staging Area</a> · <a href="all-todos.html">All ToDos</a> · <a href="midnight-run-v2.html">Midnight Run</a></p>
-  <footer><span>Project You · Staging Area / Scott's Call · rows read live from your waiting notes, delivered work and rules</span><span>v2.4 · Sep 7, 2026</span></footer>
+  <footer><span>Project You · Staging Area / Scott's Call · rows read live from your waiting notes, delivered work and rules</span><span>v2.6 · Dec 30, 2026</span></footer>
 </div>
 </div>
 <div class="overlay" id="photos" onclick="if(event.target===this)closePhotos()"><div class="photobox"><div class="peekhead">📷 <b>Recent Photos</b><span class="sub" id="photos-sub"></span><button class="chip" onclick="refreshPhotos()" title="Re-read the list now and ask your Mac to read the Photos library again">⟳ Update now</button><button class="x" onclick="closePhotos()">Close</button></div><div class="pgrid" id="pgrid"></div><div class="pfoot"><span>From your Photos library, read by your Mac about once an hour. Tap a picture and it becomes a waiting note; I read it at the next slot.</span><a onclick="document.getElementById('photoin').click()">Choose a file instead</a></div></div></div>
@@ -322,6 +322,9 @@
 <div class="overlay" id="peek" onclick="if(event.target===this)closePeek()"><div class="peekbox"><div class="peekhead">Where it goes: <b id="peektitle"></b><span id="peeksub" style="color:#8a929c"></span><button class="x" onclick="closePeek()">Close</button></div><iframe id="peekframe" title="Destination preview"></iframe></div></div>
 
 <script>
+/* Dec 30, 2026: reads every record, not only the first 1,000. */
+var pyAll=async function(make){var out=[];for(var i=0;;i+=1000){var r=await make().range(i,i+999);if(r.error)return r;out=out.concat(r.data||[]);if(!r.data||r.data.length<1000)return {data:out,error:null}}};
+
 const SUPABASE_URL="https://arnjntspmrhigodlssbn.supabase.co";
 const SUPABASE_KEY=["eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.",
   "UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM"].join("");
@@ -435,7 +438,7 @@ async function load(quiet){
   if(!quiet)setSave('loading…');
   const [a,b,c,d,e,f,g]=await Promise.all([
     sb.from('todos').select('*').eq('staged',true).eq('done',false).order('created_at',{ascending:false}),
-    sb.from('session_todos').select('*').is('deleted_at',null).is('archived_at',null).order('position',{ascending:true}),
+    pyAll(function(){return sb.from('session_todos').select('*').is('deleted_at',null).is('archived_at',null).order('position',{ascending:true}).order('id')}),
     sb.from('rule_candidates').select('*').eq('decision','pending').order('created_at',{ascending:true}),
     sb.from('inbox').select('id,text,headline').not('headline','is',null).order('created_at',{ascending:false}).limit(400),
     sb.from('todos').select('*').eq('section',PARK).eq('done',false).eq('staged',false).order('created_at',{ascending:false}).limit(100),
