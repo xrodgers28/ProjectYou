@@ -1,3 +1,5 @@
+/* Dec 30 2026: my-sign-in.js makes the page helpers use Scott's saved sign-in. Loaded here once for every page that does not already load it in its head. */
+if(!window.__mySignIn && document.readyState==='loading') document.write('<script src="my-sign-in.js?v=1.0"><\/script>');
 /* Master nav config for Project YOU.
    Edit THIS file to change the top navigation on every page.
    - A group key must match the grey label text in the nav (e.g. "Operating System").
@@ -112,6 +114,8 @@ window.NAV_CONFIG = {
       { "label": "Annual Calendar", "href": "annual-calendar.html" },
       /* Dec 27 2026, Scott: Modes of Transport moved out of Mission 193 into Life Logging. Same page, same address. */
       { "label": "Modes of Transport", "href": "modes-of-transport.html" },
+      /* Dec 30 2026, Scott: Asa Activities moved out of Mission 193 into Life Logging. Same page, same address. */
+      { "label": "Asa Activities", "href": "asa-activities.html" },
       { "label": "Bucket List", "href": "my-bucket-list.html" }
     ] }
   ],
@@ -129,7 +133,13 @@ window.NAV_CONFIG = {
   "Travel": [
     /* Dec 27 2026, Scott: the section is now called Mission 193 (was Travel). Only the words changed: the page address stays travel.html,
        and the group key "Travel" stays because navpatch matches on it. Travel Log, Travel Charges and Travel Badges keep their own names. */
-    { "label": "Mission 193", "href": "travel.html", "children": [
+    /* Dec 29 2026, Scott picked "The new home page" for what opens first; it was travel.html, which is now Dashboard in the list below. */
+    /* Dec 30 2026, Scott: the drop-down is now grouped by room. The rooms and their sections are listed once, in M193_ROOMS further down,
+       and drawn from there. The flat list below is kept as it was on Dec 29, 2026, as the fallback if that list cannot be read. */
+    { "label": "Mission 193", "href": "mission-193-home.html", "m193": true, "children": [
+      /* Dec 30 2026, Scott: Mission 193 Home, the magazine front page with a globe and a road view. */
+      { "label": "Mission 193 Home", "href": "mission-193-home.html" },
+      { "label": "Dashboard", "href": "travel.html" },
       { "label": "Where I've Been", "href": "where-ive-been.html" },
       /* Dec 13 2026, Scott: Country Board (Mission 193), one tile per UN country, sits next to Where I've Been and reads the same list. */
       { "label": "Country Board", "href": "country-board.html" },
@@ -150,8 +160,6 @@ window.NAV_CONFIG = {
       { "label": "Travel Log", "href": "travel-log.html" },
       /* Nov 30 2026, Scott: Travel Charges, card charges from Monarch tagged as his, work, Max's, family or not travel. Tags save to the database so he never tags the same charge twice. */
       { "label": "Travel Charges", "href": "travel-charges.html" },
-      /* Nov 14 2026, Scott: Asa Activities (date ideas) lives under Travel. */
-      { "label": "Asa Activities", "href": "asa-activities.html" },
       /* Nov 14 2026, Scott: Travel Badges (Travel set, Give-back set, ladders) lives under Travel. */
       { "label": "Travel Badges", "href": "badges.html" }
     ] }
@@ -270,6 +278,7 @@ window.LISTS_NAV = {
     { "label": "Year in Pictures", "href": "year-in-pictures.html" },
     { "label": "Annual Calendar", "href": "annual-calendar.html" },
     { "label": "Modes of Transport", "href": "modes-of-transport.html" },
+    { "label": "Asa Activities", "href": "asa-activities.html" },
     { "label": "Bucket List",    "href": "my-bucket-list.html", "count": "bucket_list" }
   ]
 };
@@ -306,6 +315,59 @@ window.CAL_NAV = {
    No counts. The Travel Log reads travel_trips with Scott's signed-in session
    only (anon is REVOKED on those tables), so a count fetched with the public
    key would always come back empty. */
+/* MISSION 193 ROOMS (Dec 30 2026, Scott). ONE list of the rooms and the sections in each, used by the dashboard (travel.html),
+   the Mission 193 drop-down in the top bar, the two-row strip on every Mission 193 page, and the home page.
+   items: [id, name, room, 1 = the map stays beside it, 1 = coming (not built yet), the page it opens].
+   A section with no page opens inside travel.html. To turn a "coming" section on, change its 1 to 0.
+   Scott can rename, reorder and move these with Edit on the dashboard. His version is saved in his own account; the dashboard leaves a
+   copy in the browser (m193-nav) so the other pages can draw the same thing. */
+window.M193_ROOMS = {
+  rooms: [['home','Home'],['map','Map'],['charter','193 Charter'],['plan','Plan'],['past','Been'],['library','Library'],['give','Give back'],['streams','Workstreams'],['more','More']],
+  items: [
+    ['home','Home','home',0,0,'mission-193-home.html'],
+    ['map','Map','map',1],
+    ['how','How I Travel','charter',0,0,'travel-style.html'],
+    ['creative','Creative project','charter'],
+    ['pitch','M193 Elevator Pitch','charter'],
+    ['trips','Trips on deck','plan',1],
+    ['dates','Dates','plan'],
+    ['routes','Story Routes','plan',1],
+    ['countries','Countries','plan',1],
+    ['access','Limited Access Countries','plan',1],
+    ['someday','Someday','plan',1],
+    ['points','Points and cards','plan',0,0,'points-and-cards.html'],
+    ['health','Health','plan',0,0,'travel-health.html'],
+    ['cheat','M193 Cheat Codes','plan',0,1],
+    ['been','Where I\u2019ve been','past',1],
+    ['log','Travel Log','past',0,0,'travel-log.html'],
+    ['safari','Safari Log','past',0,0,'safari-log.html'],
+    ['charges','Travel Charges','past',0,0,'travel-charges.html'],
+    ['badges','Travel Badges','past',0,0,'badges.html'],
+    ['lists','Best-of lists','past',0,1],
+    ['price','The Price of 193','library',0,0,'price-of-193.html'],
+    ['stories','Inspiring Stories','library',0,0,'inspiring-stories.html'],
+    ['resources','Resources','library',0,0],
+    ['foot','My Positive Footprint','give',0,0,'positive-footprint.html'],
+    ['streams','Workstreams','streams'],
+    ['settings','Settings','more',1],
+    ['older','Older pages','more']
+  ],
+  /* the older pages, and the section that replaced each */
+  older: {'where-ive-been.html':'been','country-board.html':'countries','story-routes.html':'routes','future-travel.html':'someday','mission-193-cards.html':'older'},
+  esc: function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});},
+  order: function(all,o){var k=all.map(function(x){return x[0];}),l=(Array.isArray(o)?o:[]).filter(function(x,i,a){return k.indexOf(x)>=0&&a.indexOf(x)===i;});
+    k.forEach(function(x,i){if(l.indexOf(x)<0)l.splice(i?l.indexOf(k[i-1])+1:0,0,x);});return l.map(function(x){return all[k.indexOf(x)];});},
+  view: function(){var R=this,u={};try{u=JSON.parse(localStorage.getItem('m193-nav'))||{};}catch(e){}var N=u.names||{},M=u.room||{},T=u.secs||{};
+    var ids=R.rooms.map(function(r){return r[0];}),fixed=function(r){return r==='map'||r==='home';};
+    var at=function(t){var r=M[t[0]];return !fixed(t[0])&&ids.indexOf(r)>=0&&!fixed(r)?r:t[2];};
+    return R.order(R.rooms,u.rooms).map(function(r){return {id:r[0],name:N['room:'+r[0]]||r[1],items:R.order(R.items.filter(function(t){return at(t)===r[0];}),T[r[0]]).map(function(t){
+      return {id:t[0],name:N['tab:'+t[0]]||t[1],soon:!!t[4],href:t[5]&&!t[4]?t[5]:'travel.html#tab='+t[0]};})};}).filter(function(r){return r.items.length;});},
+  /* the section the open page belongs to, or '' when it is not a Mission 193 page */
+  here: function(){var f=location.pathname.split('/').pop()||'index.html',R=this;if(f==='travel.html')return new URLSearchParams(location.hash.slice(1)).get('tab')||'map';
+    if(R.older[f])return R.older[f];var t=R.items.filter(function(t){return t[5]===f;})[0];return t?t[0]:'';}
+};
+
+/* Retired Dec 30 2026: the strip is drawn from M193_ROOMS above. Kept as the fallback. */
 window.TRAVEL_NAV = {
   "label": "Mission 193",
   "ver": "Mission 193",
@@ -313,6 +375,8 @@ window.TRAVEL_NAV = {
     /* Nov 12 2026, Scott: tab order is Where I've Been, Future Travel, Safari Log, Travel Log. The first tab is the one
        the Travel button in the top bar opens (and the one it lights up on), so the button points at it too. */
     /* Dec 27 2026: travel.html is now the dashboard (map, layers, one card per country). It comes first so every older page leads back to it. */
+    /* Dec 29 2026, Scott: Home comes first now, because the Mission 193 button opens it. The dashboard is second. */
+    { "label": "Home", "href": "mission-193-home.html" },
     { "label": "Dashboard", "href": "travel.html" },
     { "label": "Where I've Been", "href": "where-ive-been.html" },
     { "label": "Country Board", "href": "country-board.html" },
@@ -327,7 +391,6 @@ window.TRAVEL_NAV = {
     { "label": "Travel Log", "href": "travel-log.html" },
     /* Dec 5 2026: Travel Charges was in the Travel drop-down but missing here; added so the tab bar matches the drop-down. */
     { "label": "Travel Charges", "href": "travel-charges.html" },
-    { "label": "Asa Activities", "href": "asa-activities.html" },
     { "label": "Travel Badges", "href": "badges.html" }
   ]
 };
@@ -418,10 +481,12 @@ window.PAGE_VERSIONS = {
   "open-mode.html": "v1.5",
   "qs-dashboard.html": "v3.8",
   "all-lists.html": "v1.3",
-  "travel.html": "v2.6",
+  "travel.html": "v3.3",
+  "mission-193-home.html": "v1.1",
   "mission-193-cards.html": "v1.8",
   "price-of-193.html": "v1.2",
   "points-and-cards.html": "v1.1",
+  "travel-health.html": "v1.0",
   "travel-style.html": "v1.10",
   "inspiring-stories.html": "v1.0",
   "badges.html": "v1.0",
