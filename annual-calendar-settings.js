@@ -1,3 +1,4 @@
+/* Dec 30, 2026 (v3.26): all older records now load (only the first 1,000 rows were being read, so late 2025 was missing). */
 /* Dec 30, 2026 (v3.25), Scott: past totals come from the daily marks. Meditation, Stability and Learning "Against last year" are counted, and Meditation 2023 shows its daily marks. */
 /* Dec 30, 2026 (v3.24), Scott: Meditation, Stability and Learning now count from Jan 1; the spreadsheet days for Jan to Jun were added to the database. */
 /* Dec 30, 2026 (v3.23), Scott: Cardio now counts from Jan 1 (Jan to Jun 20 filled in from Strava). What I Woke Up To counts from Jan 5, its first entry. */
@@ -6,10 +7,12 @@
 /* Dec 30, 2026 (v3.20), Scott: Sober Curious labels drinking days on vacation. Any day whose Why says "vacation" gets the Vacation band, a line in the rollover, a legend count, and there is a one-tap "On vacation" reason. */
 /* Dec 7, 2026: What I Woke Up To now reads habit_photo_days (habit tracker tick and photo together), same record as Photo Booth. */
 /* Where each live category's records come from. Runs before the page starts. */
+/* v3.26: the database hands back at most 1,000 rows at a time, so long lists are read page by page. */
+var acAll=async function(make){let out=[];for(let i=0;;i+=1000){const r=await make().range(i,i+999);if(r.error)return r;out=out.concat(r.data);if(r.data.length<1000)return {data:out,error:null};}};
 var acLoad=async function(sb,YEAR){const mmdd=d=>d.slice(5,7)+d.slice(8,10);window.ACSB=sb;
   const from=YEAR+"-01-01",to=YEAR+"-12-31";
   const [q,dr,cn,bd]=await Promise.all([
-    sb.from("qs_log").select("tracker,date,minutes").in("tracker",["Walk","Ride","Run","Meditation","Stretching","Balance","Micro Learning","Learning"]).gte("date",from).lte("date",to).is("retired_at",null).limit(5000),
+    acAll(()=>sb.from("qs_log").select("tracker,date,minutes").in("tracker",["Walk","Ride","Run","Meditation","Stretching","Balance","Micro Learning","Learning"]).gte("date",from).lte("date",to).is("retired_at",null).order("date").order("id")),
     sb.from("drink_log").select("day,drinks,why").limit(5000),
     sb.from("connections").select("happened_on,ends_on,person,social_group,channel,planned,superseded").or("happened_on.gte."+from+",ends_on.gte."+from).lte("happened_on",to).limit(5000),
     sb.from("v_person_birthdays").select("bday_person,bmonth,bday")]);
@@ -22,14 +25,14 @@ var acLoad=async function(sb,YEAR){const mmdd=d=>d.slice(5,7)+d.slice(8,10);wind
   window.SOC=cn.data.filter(r=>!r.planned&&!r.superseded).flatMap(r=>{const o=[],z=r.ends_on&&r.ends_on>r.happened_on?r.ends_on:r.happened_on;for(let t=new Date(r.happened_on+"T12:00:00Z"),i=0;i<366;i++,t.setUTCDate(t.getUTCDate()+1)){const d=t.toISOString().slice(0,10);if(d>z)break;if(d>=from&&d<=to)o.push([mmdd(d),r.person,(r.social_group||"").replace("no group yet",""),r.channel||"",i?1:0]);}return o;}).sort((a,b)=>a[0]<b[0]?-1:1);
   const seen=new Set();window.BD=bd.data.filter(r=>r.bmonth&&r.bday&&!seen.has(r.bday_person)&&seen.add(r.bday_person)).map(r=>[String(r.bmonth).padStart(2,"0")+String(r.bday).padStart(2,"0"),r.bday_person]).sort((a,b)=>a[0]<b[0]?-1:1);
   const [cu,tr,sl,ph,en,mv,gb]=await Promise.all([
-    sb.from("v_cue_card_use").select("day,card").gte("day",from).lte("day",to).limit(5000),
+    acAll(()=>sb.from("v_cue_card_use").select("day,card").gte("day",from).lte("day",to).order("day").order("card")),
     sb.from("tripit_trips").select("name,location,start_day,end_day").gte("end_day",from).lte("start_day",to).limit(500),
     sb.from("safari_log").select("kind,place,town,happened_on").gte("happened_on",from).lte("happened_on",to).limit(1000),
     sb.from("habit_photo_days").select("day,path").eq("series","wiwut").gte("day",from).lte("day",to).limit(1000),
     sb.from("energy_notes").select("day,text").is("deleted_at",null).gte("day",from).lte("day",to).limit(2000),
     sb.from("movies").select("title,kind,watched_on").gte("watched_on",from).lte("watched_on",to).limit(1000),
     sb.from("giving_back").select("day,end_day,label,kind,note").gte("day",from).lte("day",to).limit(1000)]);
-  const ar=await sb.from("cal_archive").select("cat,day,end_day,layer,label").order("day").limit(20000);if(ar.error)throw ar.error;window.ARCH=ar.data;
+  const ar=await acAll(()=>sb.from("cal_archive").select("cat,day,end_day,layer,label").order("day").order("id"));if(ar.error)throw ar.error;window.ARCH=ar.data;
   const hl=await sb.from("health_log").select("day,end_day,kind,label").order("day").limit(5000);if(hl.error)throw hl.error;window.HL=hl.data;
   const ll=await sb.from("learning_log").select("happened_on,what,minutes,kind").gte("happened_on",from).lte("happened_on",to).limit(2000);if(ll.error)throw ll.error;
   for(const r of [cu,tr,sl,ph,en,mv,gb])if(r.error)throw r.error;
