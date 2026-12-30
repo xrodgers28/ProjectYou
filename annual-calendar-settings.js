@@ -1,3 +1,4 @@
+/* Dec 30, 2026 (v3.24), Scott: Meditation, Stability and Learning now count from Jan 1; the spreadsheet days for Jan to Jun were added to the database. */
 /* Dec 30, 2026 (v3.23), Scott: Cardio now counts from Jan 1 (Jan to Jun 20 filled in from Strava). What I Woke Up To counts from Jan 5, its first entry. */
 /* Dec 30, 2026 (v3.22), Scott: a multi-day entry in the Connections log (a trip, a holiday) now shows on every one of its days in Social. It still counts as one Social Activity. */
 /* Dec 30, 2026 (v3.21), Scott: the On vacation color is now Caribbean blue (#00b4d0). Was gold in v3.20. */
@@ -91,12 +92,12 @@ var CATS=[
    (window.HL||[]).filter(r=>r.day.slice(0,4)===y&&ids.includes(r.kind)).forEach(r=>{const k=md(r.day);if(k>TODAY)return;
     if(r.end_day){const e=r.end_day.slice(0,4)>y?"1231":md(r.end_day);c.spans.push({l:r.kind,from:k,to:e<TODAY?e:TODAY,label:r.label||""});}
     else add(c,k,r.kind,r.label?{t:r.label}:null);});}},
- {id:"med",live:1,legend:{bd:"plain",yr:"line"},name:"Meditation",section:"Emotional Health",type:"Habit",g:"@lotus",field:"grey",start:"0815",source:"Master Habit Tracker",unit:"meditations",
+ {id:"med",live:1,legend:{bd:"plain",yr:"line"},name:"Meditation",section:"Emotional Health",type:"Habit",g:"@lotus",field:"grey",start:"0101",source:"Master Habit Tracker",unit:"meditations",
   layers:[{id:"med",name:"Meditation",g:"@lotus",c:"#7a7a7a",kind:"icon"}],build(c){c.mins=D.medmins;S(D.med).forEach(k=>add(c,k,"med"));}},
- {id:"stab",live:1,legend:{bd:"plain",yr:"cols"},name:"Stability",section:"Physical Health",type:"Habit",g:"@stab",field:"grey",start:"0904",source:"Master Habit Tracker",unit:"stability days",
+ {id:"stab",live:1,legend:{bd:"plain",yr:"cols"},name:"Stability",section:"Physical Health",type:"Habit",g:"@stab",field:"grey",start:"0101",source:"Master Habit Tracker",unit:"stability days",
   layers:[{id:"stretch",name:"Stretching",g:"@stabg",c:"#777",kind:"icon"},{id:"bal",name:"Balance",g:"@stabg!",c:"#4a90c2",kind:"icon"},{id:"stretchg",name:"Stability exercise",g:"@stabg",c:"#777",kind:"icon"}],
   build(c){S(D.stretch).forEach(k=>add(c,k,"stretch"));S(D.bal).forEach(k=>add(c,k,"bal"));}},
- {id:"learn",live:1,legend:{bd:"plain",yr:"cols"},name:"Learning",section:"Mental Fitness",type:"Log",g:"@learn",field:"white",start:"0810",source:"Learning Log and Micro Learning ticks",unit:"learning days",
+ {id:"learn",live:1,legend:{bd:"plain",yr:"cols"},name:"Learning",section:"Mental Fitness",type:"Log",g:"@learn",field:"white",start:"0101",source:"Learning Log and Micro Learning ticks",unit:"learning days",
   layers:[{id:"lesson",name:"Learning Log",g:"@learn",c:"#9a9a9a",kind:"label"},{id:"micro",name:"Micro Learning",g:"@micro",c:"#7a7a7a",kind:"icon"},{id:"head",name:"Micro moment",g:"@learnhead",c:"#777",kind:"icon"},{id:"wheelf",name:"Micro learning, full",g:"@wheelf",c:"#555",kind:"icon"},{id:"wheelp",name:"Micro learning, part",g:"@wheelp",c:"#555",kind:"icon"},{id:"wheell",name:"Micro learning, light",g:"@wheell",c:"#888",kind:"icon"},{id:"confb",name:"Conference",c:"#8ccff6",kind:"bar"},{id:"confo",name:"Conference",c:"#fcd089",kind:"bar"}],
   build(c){const lg=new Set();X.learn.filter(m=>m[0]<=TODAY).forEach(([k,t,mi])=>{lg.add(k);add(c,k,"lesson",{t});});S(D.lq).forEach(k=>{if(!lg.has(k))add(c,k,"micro");});}},
  {id:"giveback",live:1,legend:{bd:"bars",yr:"plain"},spanDays:1,name:"Giving Back",section:"Sense of Purpose",type:"Log",g:"#🤝",field:"white",start:"0101",source:"Giving Back log: days you mentored, did community service or charity work",unit:"days given back",
