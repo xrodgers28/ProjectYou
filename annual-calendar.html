@@ -230,7 +230,7 @@ html.acemb .aclist tbody tr{cursor:default}
     <span class="arrows"><button class="ib" id="prev" aria-label="Previous category">‹</button><button class="ib" id="next" aria-label="Next category">›</button></span>
     <span class="tag" id="kind"></span>
     <span class="sp8"></span>
-    <span class="tag ver">v3.21</span>
+    <span class="tag ver">v3.22</span>
     <span class="fld" id="fld" title="Grey field or white boxes"><button data-f="grey" aria-label="Grey field"><i style="background:#d9d9d9"></i></button><button data-f="white" aria-label="White boxes"><i style="background:#fff;box-shadow:inset 0 0 0 1px #ccc"></i></button></span>
     <button class="ib" id="openSets">Settings</button>
   </div>
@@ -251,8 +251,8 @@ html.acemb .aclist tbody tr{cursor:default}
 <div class="card" id="card"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.PY_VERSION="v3.21";</script>
-<script src="annual-calendar-icons.js?v=v3.21"></script>
+<script>window.PY_VERSION="v3.22";</script>
+<script src="annual-calendar-icons.js?v=v3.22"></script>
 <script id="ac-main" type="text/plain">
 const S=a=>new Set(a.split(' '));
 
@@ -369,7 +369,7 @@ function after(c){
   document.getElementById("kind").textContent=c.type+" · "+c.section;
   document.getElementById("subline").innerHTML=c.live?(c.years&&ACY!==String(YEAR)?(ACY==="All"?"All your records, every year on one grid":"Your records for "+ACY):"Your records to "+nice(TODAY))+". Source: "+(c.arch&&ACY!==String(YEAR)?"your "+ACY+" Year In Review Keynote page":c.source)+".":"<b>Not connected yet.</b> The look is ready; this category gets wired to its records in a later step.";
   // legend
-  const cnt={};c.layers.forEach(l=>cnt[l.id]=0);Object.keys(c.marks).forEach(k=>c.marks[k].forEach(m=>cnt[m.l]++));c.spans.forEach(s=>{cnt[s.l]+=(LY(c,s.l).kind==="bar"&&!c.spanDays)?1:span(s.from,s.to).length;});
+  const cnt={};c.layers.forEach(l=>cnt[l.id]=0);Object.keys(c.marks).forEach(k=>c.marks[k].forEach(m=>{if(!m.cont)cnt[m.l]++;}));c.spans.forEach(s=>{cnt[s.l]+=(LY(c,s.l).kind==="bar"&&!c.spanDays)?1:span(s.from,s.to).length;});
   let lg=c.layers.map(l=>`<button class="lg ${(st.legendSwitch||c.filter)&&c.layers.length>1?"sw":""} ${on(c,l.id)&&(st.gf==null||st.gf===l.id)?"":"off"}" data-l="${l.id}">${l.g&&l.kind!=="photo"?gl(l.g,l.c):`<i style="background:${l.c}${l.kind==="thread"?";height:4px":""}"></i>`}<span>${l.name}</span><b>${cnt[l.id]}</b></button>`).join("");
   if(!c.live)lg+=`<span class="lg"><i style="background:repeating-linear-gradient(135deg,#f6f6f6 0 3px,#d8d8d8 3px 4px)"></i>Not connected yet</span>`;else if(st.nt&&c.start>"0101")lg+=`<span class="lg"><i style="background:repeating-linear-gradient(135deg,#f6f6f6 0 3px,#d8d8d8 3px 4px)"></i>Not tracked yet</span>`;
   document.getElementById("legend").innerHTML=lg;
@@ -389,9 +389,9 @@ function go(id,z){if(ACY!==String(YEAR))acYear(String(YEAR),1);st.view="Year gri
 function step(n){const v=vis();const i=v.findIndex(x=>x.id===st.cat);go(v[(i+n+v.length)%v.length].id);}
 function runs(days,t){let b=0,c=0,e="";days.forEach(k=>{if(t(k)){c++;if(c>b){b=c;e=k;}}else c=0;});return{b,e};}
 function shade(){if(!C().live){document.getElementById("shadeBody").innerHTML=`<div class="sec" style="margin-top:0">${C().name}</div><p class="find">Not connected yet. The summary appears once this category is wired to its records.</p>`;return;}const c=C(),days=span(c.start,TODAY),hit=days.filter(k=>hasAny(c,k));
-  const nm=[];if(c.count==="marks")days.forEach(k=>marks(c,k).forEach(m=>{if(LY(c,m.l).kind==="block")nm.push(m.t);}));const big=c.count==="marks"?nm.length:c.big==="dry"?days.length-hit.length:hit.length,r1=runs(days,k=>hasAny(c,k)),r0=runs(days,k=>!hasAny(c,k));
+  const nm=[];if(c.count==="marks")days.forEach(k=>marks(c,k).forEach(m=>{if(LY(c,m.l).kind==="block"&&!m.cont)nm.push(m.t);}));const big=c.count==="marks"?nm.length:c.big==="dry"?days.length-hit.length:hit.length,r1=runs(days,k=>hasAny(c,k)),r0=runs(days,k=>!hasAny(c,k));
   const byM=Array(12).fill(0);hit.forEach(k=>byM[+k.slice(0,2)-1]++);const top=byM.indexOf(Math.max(...byM));
-  const rows=c.layers.filter(l=>on(c,l.id)&&l.kind!=="note").map(l=>{let n=0;Object.keys(c.marks).forEach(k=>c.marks[k].forEach(m=>{if(m.l===l.id&&k<=TODAY)n++;}));c.spans.forEach(s=>{if(s.l===l.id)n+=span(s.from,s.to).length;});return `<tr><td class="n">${n}</td><td class="g">${l.g&&l.kind!=="photo"?gl(l.g,l.c):`<i style="display:block;width:16px;height:10px;background:${l.c}"></i>`}</td><td>${l.name}</td></tr>`;}).join("");
+  const rows=c.layers.filter(l=>on(c,l.id)&&l.kind!=="note").map(l=>{let n=0;Object.keys(c.marks).forEach(k=>c.marks[k].forEach(m=>{if(m.l===l.id&&k<=TODAY&&!m.cont)n++;}));c.spans.forEach(s=>{if(s.l===l.id)n+=span(s.from,s.to).length;});return `<tr><td class="n">${n}</td><td class="g">${l.g&&l.kind!=="photo"?gl(l.g,l.c):`<i style="display:block;width:16px;height:10px;background:${l.c}"></i>`}</td><td>${l.name}</td></tr>`;}).join("");
   const f=c.big==="dry"?[`Longest dry run: <b>${r0.b} days</b>, ending ${nice(r0.e)}.`,`Most drinking nights fell in <b>${MF[top]}</b> (${byM[top]}).`]:[`Longest run: <b>${r1.b} days</b> in a row${r1.e?", ending "+nice(r1.e):""}.`,`Longest gap: <b>${r0.b} days</b>.`,`Fullest month: <b>${MF[top]}</b>, with ${byM[top]} days.`];
   if(c.count==="marks"){f.unshift(`<b>${new Set(nm).size}</b> different people or events, on <b>${hit.length}</b> days of the year.`);f.push(`<b>${BD.length}</b> birthdays on the calendar.`);}
   let saved="";try{saved=localStorage.getItem("ac2-"+c.id)||"";}catch(e){}
@@ -524,7 +524,7 @@ const mmdd=d=>d.slice(5,7)+d.slice(8,10);
 async function acData(){await acLoad(sb,YEAR);
   const t=acToday();window.TODAY=t.slice(0,4)==String(YEAR)?mmdd(t):"1231";
 }
-function acRun(src){return new Promise((ok,no)=>{const e=document.createElement("script");if(src){e.src=src+"?v=v3.21";e.onload=ok;e.onerror=()=>no(new Error("could not load "+src));}else{e.textContent=document.getElementById("ac-main").textContent;}document.body.appendChild(e);if(!src)ok();});}
+function acRun(src){return new Promise((ok,no)=>{const e=document.createElement("script");if(src){e.src=src+"?v=v3.22";e.onload=ok;e.onerror=()=>no(new Error("could not load "+src));}else{e.textContent=document.getElementById("ac-main").textContent;}document.body.appendChild(e);if(!src)ok();});}
 async function acBoot(session){document.getElementById("login").style.display="none";document.getElementById("loading").style.display="";
   try{await acRun("annual-calendar-settings.js");await acData();await acRun();try{const q=new URLSearchParams(location.search).get("cat");if(q&&typeof go==="function"&&CATS.some(c=>c.id===q))go(q);const qy=new URLSearchParams(location.search).get("y");if(qy&&typeof acYear==="function"&&(C().years||[]).includes(qy))acYear(qy); /* v2.1: ?y=2025 opens that year */}catch(e){}document.getElementById("loading").style.display="none";document.getElementById("app").style.display="";}
   catch(e){document.getElementById("loading").textContent="Could not load your records: "+(e.message||e)+". Reload to try again.";}}
