@@ -6,7 +6,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>365 Faces · Project YOU</title>
 <script>if(parent===window)location.replace('year-in-review.html#yfaces')</script>
-<!-- 365-faces.html v1.11 (Dec 30, 2026), Scott: "allow me to tag/add new moods and tag more than 1". A photo can have several moods and shows under each.
+<!-- 365-faces.html v1.12 (Dec 30, 2026), Scott picked "Refueling" (eating or drinking) for the Thirsty button. Only the words shown change (SHOWN below); the saved mood is still Thirsty.
+     was: v1.11 (Dec 30, 2026), Scott: "allow me to tag/add new moods and tag more than 1". A photo can have several moods and shows under each.
      was: v1.10 (Dec 30, 2026), Scott: "Yes, add a 2026 / 2027 switch". The year comes from the address (y=2027), 2026 without it.
      "Take today's photo" shows only in the current year's view, so a new photo never lands out of sight.
      was: v1.9 (Dec 30, 2026), Scott: "remove black strip at bottom on all pages", so no photo has a name strip in any view.
@@ -115,7 +116,7 @@ footer{margin-top:20px;font-size:12px;color:var(--ink2)}
     <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
   </div>
 <div class="wrap">
-  <div class="head"><h1 id="ttl">365 Faces</h1><span class="vb">v1.11</span></div>
+  <div class="head"><h1 id="ttl">365 Faces</h1><span class="vb">v1.12</span></div>
   <div class="pick" id="pick" role="group" aria-label="Which photos to show" hidden>
     <div class="pr"><b>Who</b><div id="gwho" role="group" aria-label="Who"></div><button type="button" class="ed" id="ed" aria-pressed="false" hidden>Change icons</button></div>
     <div class="pr"><b>Mood</b><div id="gmood" role="group" aria-label="Mood"></div></div>
@@ -126,7 +127,7 @@ footer{margin-top:20px;font-size:12px;color:var(--ink2)}
   <div class="under"><p class="sum" id="sum" role="status">Loading your photos...</p><button id="take" hidden>Take today's photo</button></div>
   <p class="cred" id="cred" hidden></p>
   <div class="scroll"><div class="lg4" id="facts" hidden></div></div>
-  <footer>PROJECT YOU · 365 FACES · v1.11 · private: only your sign-in can see these photos</footer>
+  <footer>PROJECT YOU · 365 FACES · v1.12 · private: only your sign-in can see these photos</footer>
 </div>
 <div id="peek" aria-hidden="true" hidden><img id="pimg" alt=""><p id="pwhen"></p></div>
 <dialog id="dlg" aria-labelledby="when"><img id="big" alt=""><div class="bar"><b id="when"></b><button id="prev">Previous</button><button id="next">Next</button><button id="close">Close</button></div></dialog>
@@ -159,16 +160,19 @@ var IS=window.IconSelector?IconSelector.create({onOpen:function(d){place(d)},onC
   save:function(k,p){return fetch(U+'/rest/v1/face_filter_icons?key=eq.'+encodeURIComponent(k),{method:'PATCH',headers:Object.assign({Prefer:'return=representation'},H),body:JSON.stringify({choice:p.choice,custom:p.custom||null,credit:p.credit||null,updated_at:new Date().toISOString()})})
     .then(function(r){if(!r.ok)throw r;return r.json()}).then(function(l){if(l.length!==1)throw l})}}):null;
 function ic(k){return IS?IS.html(IS.srcOf(icons[k])):''}
+/* words shown for a saved mood or tag, where they differ from what is saved */
+var SHOWN={Thirsty:'Refueling','Thirsty me':'Refueling me'};
+function said(k){return SHOWN[k]||k}
 var WHO={all:'All',me:'Just me',guests:'With guests'};
 function pills(){
   function names(g){var c={};rows.forEach(function(r){(g==='mood'?r.moods:r.tags).forEach(function(t){if(t)c[t]=(c[t]||0)+1})});
     if(g==='mood')Object.keys(icons).forEach(function(k){if(icons[k].grp==='mood'&&!(k in c))c[k]=0});
-    return Object.keys(c).sort(function(a,b){return c[b]-c[a]||a.localeCompare(b)})}
+    return Object.keys(c).sort(function(a,b){return c[b]-c[a]||said(a).localeCompare(said(b))})}
   ['who','mood','tag'].forEach(function(g){var l=g==='who'?['all','me','guests']:names(g),box=$('g'+g);if(g!=='who'&&on[g]&&l.indexOf(on[g])<0)on[g]='';
     box.parentNode.hidden=!l.length;var had=document.activeElement&&box.contains(document.activeElement)?document.activeElement.dataset.v:null;box.textContent='';
     l.forEach(function(v){var b=document.createElement('button'),n=v==='all'&&g==='who'?rows.length:rows.filter(function(r){return fits(r,g)&&FITS[g](r,v)}).length,name=g==='who'?WHO[v]:v,p=g==='who'&&v==='all'?!filtered():on[g]===v;
-      b.type='button';b.dataset.g=g;b.dataset.v=v;b.innerHTML=ic(name);b.appendChild(document.createTextNode(name+' '+n));b.disabled=!edit&&!n&&!p;
-      if(edit)b.setAttribute('aria-label','Change the icon for '+name);else b.setAttribute('aria-pressed',p);box.appendChild(b);if(had===v)b.focus()})});
+      b.type='button';b.dataset.g=g;b.dataset.v=v;b.innerHTML=ic(name);b.appendChild(document.createTextNode(said(name)+' '+n));b.disabled=!edit&&!n&&!p;
+      if(edit)b.setAttribute('aria-label','Change the icon for '+said(name));else b.setAttribute('aria-pressed',p);box.appendChild(b);if(had===v)b.focus()})});
   $('ed').hidden=!Object.keys(icons).length||!IS;$('ed').textContent=edit?'Done changing icons':'Change icons';$('ed').setAttribute('aria-pressed',edit);$('pick').classList.toggle('edit',edit)}
 function pickIcon(k){var i=icons[k];if(i&&IS)IS.open(i)}
 /* free Noun Project icons must name their maker */
@@ -266,7 +270,7 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches){
   $(id).addEventListener('mouseleave',unpeek);$(id).addEventListener('click',unpeek)});addEventListener('scroll',unpeek,true)}
 function sign(paths){return fetch(U+'/storage/v1/object/sign/daily_faces',{method:'POST',headers:H,body:JSON.stringify({expiresIn:43200,paths:paths})}).then(function(r){if(!r.ok)throw r;return r.json()})}
 function loadIcons(){return fetch(U+'/rest/v1/face_filter_icons?select=key,grp,query,options,choice,custom,credit&grp=neq.spare&order=sort.asc',{headers:H}).then(function(r){if(!r.ok)throw r;return r.json()})
-  .then(function(l){icons={};l.forEach(function(i){icons[i.key]={id:i.key,name:i.key,grp:i.grp,query:i.query||i.key,options:i.options||[],choice:i.choice||0,custom:i.custom||'',credit:i.credit||''}})}).catch(function(){icons={}})}
+  .then(function(l){icons={};l.forEach(function(i){icons[i.key]={id:i.key,name:said(i.key),grp:i.grp,query:i.query||i.key,options:(i.options||[]).map(function(o){return Object.assign({},o,{label:said(o.label)})}),choice:i.choice||0,custom:i.custom||'',credit:i.credit||''}})}).catch(function(){icons={}})}
 function load(){TODAY=today();return fetch(U+'/rest/v1/daily_faces?select=day,path,with_people,tags,place,at_office,face,mood,extra_moods&retired_at=is.null&day=gte.'+YEAR+'-01-01&day=lte.'+YEAR+'-12-31&order=day.asc',{headers:H})
  .then(function(r){if(!r.ok)throw r;return r.json()})
  .then(function(l){return loadIcons().then(function(){return l})})
