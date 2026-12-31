@@ -17,6 +17,7 @@
      The Mini Habits tile opens it for the human moment habit. -->
 <script src="social-log.js"></script>
 <script src="safari-log.js"></script>
+<!-- v6.126 (Dec 31, 2026), Scott: the 1 to 10 mood tap, "Also on the Habit Cue Cards page". A slim row above the board. It writes the same answer as It's a wrap (tnt_checkin.answers.mood10), so a tap in either place counts for both. -->
 <!-- v6.125 (Dec 30, 2026): the streak counter reads every record, not only the first 1,000. -->
 <!-- v6.124 (Dec 26, 2026): new Most Traveled People cue card (habit "Most Traveled People", Recreational Health / Culture, 5 min). Opens the same book as Humans of New York with one post a day from @mosttraveledpeople, never the same post twice (hony-card.js v1.8, deck mtp). -->
 <!-- v6.123 (Dec 13, 2026): Humans of New York story text fully visible (hony-card.js v1.7). -->
@@ -942,13 +943,13 @@ if(window.PYBackfill&&!window.PYBackfill.dateKey){window.PYBackfill.dateKey=func
     <span class="pn-group"><span class="pn-label">Habit Modules</span><span class="pn-links"><a href="habit-modules.html" class="pn-link">Cue Cards</a></span></span>
     <span class="pn-group"><span class="pn-label">Quantified Self</span><span class="pn-links"><a href="qs-dashboard.html" class="pn-link">QS Dashboard</a></span></span>
     <span class="pn-group"><span class="pn-label">Operating System</span><span class="pn-links"><a href="build.html" class="pn-link">Components</a><a href="automated-tracking.html" class="pn-link">Automated<br>Tracking</a><span class="pn-drop"><span class="pn-link pn-dropbtn" tabindex="0">Maps &#9662;</span><span class="pn-menu"><a href="maps.html" class="pn-link">Overview</a><a href="dfd.html" class="pn-link">Data Flow Diagram</a><a href="blueprint.html" class="pn-link">Knowledge Graph</a><a href="knowledge-graph.html" class="pn-link">Interactive Knowledge Graph</a><a href="architecture-map.html" class="pn-link">Architecture Map</a></span></span><a href="mission.html" class="pn-link">Mission<br>Control</a><a href="library.html" class="pn-link">Docs<br>Library</a></span></span>
-    <span class="pn-ver">v6.125</span>
+    <span class="pn-ver">v6.126</span>
     <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
   </div>
 
   <div class="wrap">
     <div class="pagehead">
-      <h1><span class="em">1%</span> Better Every Day <span class="ver">v6.125</span></h1>
+      <h1><span class="em">1%</span> Better Every Day <span class="ver">v6.126</span></h1>
       <div class="pjtog" id="pjtog" role="group" aria-label="Which board to show">
         <button type="button" data-view="cards" class="on">Cue Cards</button>
         <button type="button" data-view="projects" data-href="projects.html">Projects</button>
@@ -960,6 +961,8 @@ if(window.PYBackfill&&!window.PYBackfill.dateKey){window.PYBackfill.dateKey=func
     </div>
     <div id="photobooth"></div>
     <div class="pastbanner hidden" id="pastbanner"></div>
+    <style>#moodrow{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 16px;margin:0 0 14px}#moodrow b{font-size:15px}#moodrow .mb{display:grid;grid-template-columns:repeat(10,44px);gap:6px}#moodrow button{height:44px;border-radius:10px;border:1px solid #cfd6e0;background:#fff;color:var(--ink);font:600 16px/1 inherit;font-family:inherit;cursor:pointer}#moodrow button:hover{background:#f2f5f9}#moodrow button.on{background:#1f2a44;border-color:#1f2a44;color:#fff}#moodrow button:focus-visible{outline:3px solid #7fa9d6;outline-offset:2px}#moodrow span{font-size:13.5px;color:var(--muted)}@media(max-width:760px){#moodrow .mb{grid-template-columns:repeat(5,1fr);width:100%}}</style>
+    <div id="moodrow" role="group" aria-label="How good was today, 1 to 10" hidden></div>
     <div class="cvbar" id="cvbar"><label class="cvt"><input type="checkbox" id="cvon"> Show Compass colors</label><span class="cvs" id="cvs" hidden><label>Strength <input type="range" id="cvop" min="30" max="90" step="5" value="75"> <b id="cvov">75%</b></label></span><div class="cvlg" id="cvlg" hidden></div></div>
     <div class="boardwrap">
       <div class="rail-col">
@@ -4827,5 +4830,31 @@ var MCT = (function(){
 </script>
 
 <script src="cue-visits.js"></script>
+<script>
+/* v6.126: mood tap. Same record as It's a wrap, so read it fresh right before each save and keep every other answer on it. */
+(function(){
+  var box=document.getElementById('moodrow'),val=null,busy=false,msg='1 is rough, 10 is a great day';
+  if(!box||!sb)return;
+  function paint(){var h='<b>How good was today?</b><div class="mb">';for(var i=1;i<=10;i++)h+='<button type="button" data-m="'+i+'" class="'+(val===i?'on':'')+'" aria-pressed="'+(val===i)+'" aria-label="'+i+' out of 10">'+i+'</button>';box.innerHTML=h+'</div><span role="status">'+msg+'</span>'}
+  async function read(){var r=await sb.from('tnt_checkin').select('answers,draft').eq('for_date',PY.today()).limit(1);if(r.error)throw r.error;return(r.data&&r.data[0])||null}
+  async function save(v){
+    if(busy)return;busy=true;var old=val,d=PY.today();val=old===v?null:v;msg='Saving...';paint();
+    try{
+      var row=await read(),a=Object.assign({},(row&&row.answers)||{}),u,r;
+      if(val===null){delete a.mood10;delete a.mood}else{a.mood10=val;a.mood=Math.ceil(val/2)}
+      u={answers:a,updated_at:new Date().toISOString()};
+      if(row&&row.draft&&row.draft.d===d&&row.draft.N){var dr=JSON.parse(JSON.stringify(row.draft));dr.N.a8=dr.N.a8||{};if(val===null){delete dr.N.a8.mood10;delete dr.N.a8.mood}else{dr.N.a8.mood10=val;dr.N.a8.mood=a.mood}dr.at=Date.now();u.draft=dr}
+      r=row?await sb.from('tnt_checkin').update(u).eq('for_date',d):await sb.from('tnt_checkin').insert(Object.assign({for_date:d},u));
+      if(r.error)throw r.error;
+      msg=val===null?'Cleared.':'Saved. It shows in It\u2019s a wrap too.';
+    }catch(e){val=old;msg='That did not save. Tap again.'}
+    busy=false;paint();var b=box.querySelector('[data-m="'+v+'"]');if(b)b.focus({preventScroll:true});
+  }
+  box.addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(b)save(+b.dataset.m)});
+  async function start(){try{var s=await sb.auth.getSession();if(!s.data.session){box.hidden=true;return}var row=await read();val=row&&row.answers&&row.answers.mood10||null;box.hidden=false;paint()}catch(e){}}
+  start();
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!busy)start()});
+})();
+</script>
 </body>
 </html>
