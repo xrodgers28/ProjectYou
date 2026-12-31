@@ -41,7 +41,16 @@
   .stage{max-width:560px;margin:0 auto;padding:20px 16px 70px}
   /* the twelve card names. In deck mode this is a progress ledger, not a
      navigator: you cannot jump to a card the deck has not dealt you yet. */
-  .picker{display:flex;gap:14px;overflow-x:auto;padding:0 0 12px;scrollbar-width:none}
+  .pickwrap{display:flex;align-items:center;gap:4px;margin:0 0 6px}
+  .picker{position:relative;flex:1;min-width:0;display:flex;gap:14px;overflow-x:auto;padding:0;scrollbar-width:none}
+  .pickwrap .pk{position:relative;min-height:44px;padding:0;border-bottom:0}
+  .pickwrap .pk.on::after{content:"";position:absolute;left:0;right:0;bottom:9px;height:2px;background:var(--ink)}
+  .pkgo{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:none;padding:0;cursor:pointer;color:var(--accent);font-family:inherit}
+  .pkgo span{width:32px;height:32px;border-radius:50%;background:#fff;border:1px solid var(--key);display:flex;align-items:center;justify-content:center}
+  .pkgo:hover span{background:var(--accent);border-color:var(--accent);color:#fff}
+  .pkgo:disabled{cursor:default;color:#c3cad4}
+  .pkgo:disabled span{background:none;border-color:var(--line);color:#c3cad4}
+  .pkgo:focus-visible{outline:3px solid var(--accent);outline-offset:-2px;border-radius:12px}
   .picker::-webkit-scrollbar{height:0}
   .pk{flex:none;font-size:11.5px;font-weight:800;color:#7b8593;background:none;border:none;border-bottom:2px solid transparent;padding:2px 0 4px;font-family:inherit;white-space:nowrap;line-height:1.2;cursor:pointer}
   .pk:hover{color:var(--accent)}
@@ -123,12 +132,16 @@
     <span class="pn-group"><span class="pn-label">Habit Modules</span><span class="pn-links"><a href="habit-modules.html" class="pn-link on">Cue Cards</a></span></span>
     <span class="pn-group"><span class="pn-label">Quantified Self</span><span class="pn-links"><a href="qs-dashboard.html" class="pn-link">QS Dashboard</a></span></span>
     <span class="pn-group"><span class="pn-label">Operating System</span><span class="pn-links"><a href="build.html" class="pn-link">Components</a><a href="automated-tracking.html" class="pn-link">Automated<br>Tracking</a><span class="pn-drop"><span class="pn-link pn-dropbtn" tabindex="0">Maps &#9662;</span><span class="pn-menu"><a href="maps.html" class="pn-link">Overview</a><a href="dfd.html" class="pn-link">Data Flow Diagram</a><a href="blueprint.html" class="pn-link">Knowledge Graph</a><a href="knowledge-graph.html" class="pn-link">Interactive Knowledge Graph</a><a href="architecture-map.html" class="pn-link">Architecture Map</a></span></span><a href="mission.html" class="pn-link">Mission<br>Control</a><a href="library.html" class="pn-link">Docs<br>Library</a></span></span>
-    <span class="pn-ver">v3.3</span>
+    <span class="pn-ver">v3.4</span>
     <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
   </div>
 
   <div class="stage" id="stage">
-    <div class="picker" id="picker"></div>
+    <div class="pickwrap" id="pickwrap">
+      <button class="pkgo" id="pkPrev" type="button" aria-label="Show earlier cards"><span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2 4 7l5 5"/></svg></span></button>
+      <div class="picker" id="picker"></div>
+      <button class="pkgo" id="pkNext" type="button" aria-label="Show more cards"><span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2l5 5-5 5"/></svg></span></button>
+    </div>
     <div class="now"><span class="cuetimer" id="cueTimerBadge" title="Timing this card"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="rgba(63,111,143,.45)" stroke-width="1.4"/><line class="cuehand" x1="12" y1="12" x2="12" y2="5" stroke="#3f6f8f" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="1.4" fill="#3f6f8f"/></svg></span><div class="nm" id="nowNm"></div><div class="kd" id="nowKd"></div></div>
     <div class="lockline" id="lockline"></div>
     <div class="dots" id="dots"></div>
@@ -142,7 +155,7 @@
       </div>
     </div>
 
-    <div class="hint" id="hint">Arrow keys, or swipe. Tap the tile to see it full screen.</div>
+    <div class="hint" id="hint">Slide the names with the arrows and tap one to open that card. Arrow keys or a swipe turn the tiles. Tap the tile to see it full screen.</div>
     <a class="bkboard" href="habit-modules.html">&larr; Back to the Cue Cards board</a>
     <div class="stamp" id="stamp"></div>
   </div>
@@ -253,7 +266,7 @@ function rebuildTiles(){
   TILES.forEach(function(x,i){ x.n=i; });
 }
 rebuildTiles();
-/* v3.3 (Oct 21, 2026): the pictures are clipped to the corner shape drawn into the artwork (about 4.4% of the width), so no white shows in the corners, large or small. v3.2 (Oct 21, 2026): the full-screen tile has no shadow and the left/right arrows (or a swipe) move through the card's tiles. v3.1 (Oct 21, 2026): every card name is tappable, dealt or not (undealt ones are a read-through that records nothing). v3.0 (Oct 21, 2026): the card names above the card open that card (dealt cards only; a read-through records nothing). v2.9: cards saved from the Card Maker live in public.mindset_cards (words plus
+/* v3.4 (Dec 31, 2026): left and right arrows beside the card names slide the row, so every card can be reached with a mouse. The row opens with the current card in the middle and holds its place while you flip tiles. Swiping the names no longer flips the tile underneath. v3.3 (Oct 21, 2026): the pictures are clipped to the corner shape drawn into the artwork (about 4.4% of the width), so no white shows in the corners, large or small. v3.2 (Oct 21, 2026): the full-screen tile has no shadow and the left/right arrows (or a swipe) move through the card's tiles. v3.1 (Oct 21, 2026): every card name is tappable, dealt or not (undealt ones are a read-through that records nothing). v3.0 (Oct 21, 2026): the card names above the card open that card (dealt cards only; a read-through records nothing). v2.9: cards saved from the Card Maker live in public.mindset_cards (words plus
    picture paths) and are drawn by mindset-tile.js. They join the end of the deck,
    in the order of their position number, behind the picture-file cards above. */
 async function loadSavedCards(){
@@ -398,13 +411,36 @@ function zoomStep(d){
   idx=j; render();
 }
 
+/* v3.4: the row of card names. The arrows slide it by most of its width; tapping a name opens
+   that card. When the open card changes, its name is brought to the middle; otherwise the row
+   stays exactly where he left it. */
+var PICKED=null;
+function pickEdges(){
+  var p=document.getElementById('picker'), max=p.scrollWidth-p.clientWidth;
+  document.getElementById('pkPrev').disabled=p.scrollLeft<=1;
+  document.getElementById('pkNext').disabled=p.scrollLeft>=max-1;
+}
+function pickPlace(ci,keep){
+  var p=document.getElementById('picker'), b=p.querySelector('.pk[data-c="'+ci+'"]');
+  if(b&&PICKED!==ci&&p.clientWidth){ p.scrollLeft=b.offsetLeft-(p.clientWidth-b.offsetWidth)/2; PICKED=ci; }
+  else p.scrollLeft=keep;
+  pickEdges();
+}
+function pickSlide(d){
+  var p=document.getElementById('picker');
+  var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  p.scrollBy({left:d*p.clientWidth*0.8,behavior:calm?'auto':'smooth'});
+}
+
 function render(){
   if(!VIEW.length)VIEW=FREE?TILES.slice():[END_TILE];
   var c=VIEW[idx]||VIEW[0];
   var n=VIEW.length;
   var seen=TILES.length-LOCKED;
 
+  var pkKeep=document.getElementById('picker').scrollLeft;
   document.getElementById('picker').innerHTML=ledger();
+  pickPlace(c.end?-1:c.ci,pkKeep);
   document.querySelectorAll('.pk[data-c]').forEach(function(b){
     b.onclick=function(){
       var ci=parseInt(b.dataset.c,10);
@@ -570,7 +606,7 @@ function freeMode(msg){
 
 async function boot(){
   var f=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric'}).format(new Date());
-  document.getElementById('stamp').textContent='Mindset Training v3.3 · artwork from the Gold Standard Master Cue Cards Library · as of '+f+' · all times EST';
+  document.getElementById('stamp').textContent='Mindset Training v3.4 · artwork from the Gold Standard Master Cue Cards Library · as of '+f+' · all times EST';
   if(!sb){ freeMode('Could not reach the database — browsing all '+TILES.length+' tiles, nothing recorded. Reload to try again.'); return; }
   var s=await sb.auth.getSession();
   if(s.data.session){
@@ -584,6 +620,10 @@ async function boot(){
   }
 }
 
+document.getElementById('pkPrev').onclick=function(){pickSlide(-1);};
+document.getElementById('pkNext').onclick=function(){pickSlide(1);};
+document.getElementById('picker').addEventListener('scroll',pickEdges,{passive:true});
+window.addEventListener('resize',pickEdges);
 document.getElementById('btnBack').onclick=function(){if(!this.disabled)step(-1);};
 document.getElementById('btnNext').onclick=function(){step(1);};
 document.getElementById('zoom').onclick=function(){this.classList.remove('on');document.getElementById('zoomimg').removeAttribute('src');document.getElementById('zoomhtml').innerHTML='';};
@@ -611,7 +651,7 @@ document.addEventListener('keydown',function(e){
 (function(){
   var x0=null,y0=null;
   var st=document.getElementById('stage');
-  st.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY;},{passive:true});
+  st.addEventListener('touchstart',function(e){if(e.target.closest&&e.target.closest('#pickwrap')){x0=null;return;}x0=e.touches[0].clientX;y0=e.touches[0].clientY;},{passive:true});
   st.addEventListener('touchend',function(e){
     if(x0===null)return;
     var dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0;
