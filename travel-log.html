@@ -50,6 +50,8 @@
 
   .tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
   table{border-collapse:collapse;width:100%;min-width:760px}
+  #ttrip{min-width:1040px} #ttrip td,#ttrip th{padding-left:8px;padding-right:8px} #ttrip input.money{width:74px;padding:6px}
+  .tw{container-type:inline-size} #ttrip tr.det td{padding:0} #ttrip .detbox{position:sticky;left:0;width:100cqw}
   th{font-family:Roboto,Arial,sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--inset);white-space:nowrap;cursor:pointer;user-select:none}
   th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
   td{padding:9px 12px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:middle}
@@ -99,6 +101,13 @@
   .jlist li{font-variant-numeric:tabular-nums}
   .jcity{color:var(--muted);font-weight:400;font-size:13.5px;margin-left:5px}
   .jnum{font-weight:600;font-size:13px;color:var(--muted)}
+  .chead{display:flex;gap:9px;align-items:baseline;padding:10px 13px 4px 0;font-size:15px}
+  .chead.ctot{padding-top:0;font-size:16px}
+  .clist{list-style:none;margin-bottom:6px;background:var(--card);border:1px solid var(--line);border-radius:9px}
+  .clist li{display:flex;gap:10px;align-items:baseline;padding:7px 12px;border-bottom:1px solid var(--line);font-size:15px}
+  .clist li:last-child{border-bottom:none}
+  .cday{flex:none;width:52px;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+  .cwhat{min-width:0}
   .detlinks{display:flex;gap:8px;flex-wrap:wrap}
   .dlink{font-size:14px;font-weight:700;color:var(--accent);text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 13px}
   .dlink:hover{border-color:var(--accent)}
@@ -127,10 +136,10 @@
 <div id="app" class="hidden">
 <div class="pynav"></div>
 
-<div class="secbar-wrap"><div class="secbar"><h1>Project YOU OS &middot; Travel Log</h1><span class="ver pn-ver">v1.2</span><span class="date" id="dstamp"></span></div></div>
+<div class="secbar-wrap"><div class="secbar"><h1>Project YOU OS &middot; Travel Log</h1><span class="ver pn-ver">v1.3</span><span class="date" id="dstamp"></span></div></div>
 
 <div class="wrap">
-  <p class="sub">Every trip you have taken, what it cost, and whether it was personal or business. The trip list comes from TripIt, back to June 2006. The money comes from Gondola, which only goes back to September 2025, so most older trips have blank boxes waiting for you. Type a number straight into any box and it saves itself.</p>
+  <p class="sub">Every trip you have taken, what it cost, and whether it was personal or business. The trip list comes from TripIt, back to June 2006. Most of the money comes from Gondola, which only goes back to September 2025, so most older trips have blank boxes waiting for you. Antigua, Dec 2026 is the first trip with food and other costs too, added from your email and card charges. Type a number straight into any box and it saves itself.</p>
 
   <div class="cards" id="cards"></div>
 
@@ -146,7 +155,7 @@
     <h2>What you spent, and on what</h2>
     <div class="tw"><table id="tyear"><thead><tr>
       <th>Year</th><th class="num">Trips</th><th class="num">Personal</th><th class="num">Business</th>
-      <th class="num">Flights</th><th class="num">Hotels</th><th class="num">Cars</th><th class="num">Total</th>
+      <th class="num">Flights</th><th class="num">Hotels</th><th class="num">Cars</th><th class="num">Food</th><th class="num">Other</th><th class="num">Total</th>
       <th class="num">Points</th><th class="num">Trips with no money yet</th>
     </tr></thead><tbody></tbody><tfoot></tfoot></table></div>
     <div class="note">A year only counts what is in the boxes. Anything still blank is not zero, it is unknown, and the last column tells you how many blanks are hiding behind that year's total.</div>
@@ -164,7 +173,7 @@
     <div class="tw"><table id="ttrip"><thead><tr>
       <th data-s="start_day">Dates</th><th data-s="trip_name">Trip</th><th data-s="destination">Where</th>
       <th data-s="purpose">Personal or business</th>
-      <th class="num">Flights</th><th class="num">Hotels</th><th class="num">Cars</th><th class="num">Trip total</th>
+      <th class="num">Flights</th><th class="num">Hotels</th><th class="num">Cars</th><th class="num">Food</th><th class="num">Other</th><th class="num">Trip total</th>
     </tr></thead><tbody></tbody></table></div>
     <div class="note">Tap the personal or business word to flip it. An amber box is one nobody has filled in yet.</div>
   </div>
@@ -203,7 +212,7 @@ function money0(n){ return '$'+Number(n||0).toLocaleString('en-US',{maximumFract
 function pts(n){ n=Number(n||0); return n? n.toLocaleString('en-US')+' pts' : ''; }
 function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1600); }
 
-let TRIPS=[], YEARS=[], TOT=null, CONF=[], BOOKS=[], SEGS=[], OPEN=null, sortKey='start_day', sortDir=-1;
+let TRIPS=[], YEARS=[], TOT=null, CONF=[], BOOKS=[], SEGS=[], CHG=[], OPEN=null, sortKey='start_day', sortDir=-1;
 
 async function boot(){ const {data:{session}}=await sb.auth.getSession(); if(session) onLogin(session); }
 async function signIn(){
@@ -224,17 +233,18 @@ function safe(fn){ try{ fn(); }catch(e){ console.error(e); } }
 async function load(){
   const now=new Date();
   document.getElementById('dstamp').textContent = MON[now.getMonth()]+' '+now.getDate()+', '+now.getFullYear();
-  const [t,y,tt,c,bk,sg] = await Promise.all([
+  const [t,y,tt,c,bk,sg,cg] = await Promise.all([
     sb.from('travel_trips').select('*').order('start_day',{ascending:false}),
     sb.from('v_travel_year').select('*'),
     sb.from('v_travel_totals').select('*').single(),
     sb.from('travel_conflicts').select('*').order('id'),
     sb.from('travel_bookings').select('*').order('start_day'),
-    sb.from('v_trip_journeys').select('*').order('seg_order')
+    sb.from('v_trip_journeys').select('*').order('seg_order'),
+    sb.from('travel_charge_tags').select('trip_id,day,merchant,amount,detail,evidence,category,certainty,who').not('trip_id','is',null).order('day').order('k')
   ]);
-  TRIPS=t.data||[]; YEARS=y.data||[]; TOT=tt.data||null; CONF=c.data||[]; BOOKS=bk.data||[]; SEGS=sg.data||[];
+  TRIPS=t.data||[]; YEARS=y.data||[]; TOT=tt.data||null; CONF=c.data||[]; BOOKS=bk.data||[]; SEGS=sg.data||[]; CHG=(cg.data||[]).filter(function(x){ return x.who!=='no'; });
   safe(drawCards); safe(drawYears); safe(drawTrips); safe(drawNeeds); safe(drawConf);
-  document.getElementById('foot').textContent='Project YOU OS  -  Travel Log v1.2  -  '+TRIPS.length+' trips  -  trip list from TripIt, prices from Gondola, updated live from your own database.';
+  document.getElementById('foot').textContent='Project YOU OS  -  Travel Log v1.3  -  '+TRIPS.length+' trips  -  trip list from TripIt, prices from Gondola, your email and your card charges, updated live from your own database.';
 }
 
 function drawCards(){
@@ -256,13 +266,15 @@ function drawYears(){
     '<td class="num">'+(Number(r.flight_cash)?money(r.flight_cash):'&mdash;')+'</td>'+
     '<td class="num">'+(Number(r.hotel_cash)?money(r.hotel_cash):'&mdash;')+'</td>'+
     '<td class="num">'+(Number(r.car_cash)?money(r.car_cash):'&mdash;')+'</td>'+
+    '<td class="num">'+(Number(r.food_cash)?money(r.food_cash):'&mdash;')+'</td>'+
+    '<td class="num">'+(Number(r.other_cash)?money(r.other_cash):'&mdash;')+'</td>'+
     '<td class="num"><b>'+(Number(r.total_cash)?money(r.total_cash):'&mdash;')+'</b></td>'+
     '<td class="num">'+(Number(r.points)?Number(r.points).toLocaleString():'&mdash;')+'</td>'+
     '<td class="num">'+(r.trips_no_money?'<span class="pill chk">'+r.trips_no_money+'</span>':'<span class="pill ok">none</span>')+'</td></tr>').join('');
-  if(TOT) tf.innerHTML='<tr><td>All years</td><td class="num">'+TOT.trips+'</td><td class="num">'+money0(TOT.personal_cash)+'</td><td class="num">'+money0(TOT.business_cash)+'</td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num">'+money0(TOT.total_cash)+'</td><td class="num">'+Number(TOT.points).toLocaleString()+'</td><td class="num">'+TOT.trips_no_money+'</td></tr>';
+  if(TOT) tf.innerHTML='<tr><td>All years</td><td class="num">'+TOT.trips+'</td><td class="num">'+money0(TOT.personal_cash)+'</td><td class="num">'+money0(TOT.business_cash)+'</td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num">'+money0(TOT.total_cash)+'</td><td class="num">'+Number(TOT.points).toLocaleString()+'</td><td class="num">'+TOT.trips_no_money+'</td></tr>';
 }
 
-function tripTotal(t){ return Number(t.flight_cost||0)+Number(t.hotel_cost||0)+Number(t.car_cost||0); }
+function tripTotal(t){ return Number(t.flight_cost||0)+Number(t.hotel_cost||0)+Number(t.car_cost||0)+Number(t.food_cost||0)+Number(t.other_cost||0); }
 
 function filtered(){
   const q=(document.getElementById('q').value||'').toLowerCase();
@@ -295,6 +307,8 @@ function drawTrips(){
       '<td class="num">'+mbox(t,'flight_cost')+'</td>'+
       '<td class="num">'+mbox(t,'hotel_cost')+'</td>'+
       '<td class="num">'+mbox(t,'car_cost')+'</td>'+
+      '<td class="num">'+mbox(t,'food_cost')+'</td>'+
+      '<td class="num">'+mbox(t,'other_cost')+'</td>'+
       '<td class="num"><b>'+(tripTotal(t)?money(tripTotal(t)):'&mdash;')+'</b>'+(Number(t.points_used)?'<br><span style="font-size:12px;color:var(--muted)">'+pts(t.points_used)+'</span>':'')+'</td>'+
     '</tr>'+(OPEN===t.id?detailRow(t):'');
   }).join('');
@@ -302,7 +316,7 @@ function drawTrips(){
 
 function detailRow(t){
   const bs=BOOKS.filter(function(b){ return b.trip_id===t.id; });
-  let h='<tr class="det"><td colspan="8"><div class="detbox">';
+  let h='<tr class="det"><td colspan="10"><div class="detbox">';
   const jg = t.tripit_trip_id ? SEGS.filter(function(s){ return s.trip_id===t.tripit_trip_id; }) : [];
   if(jg.length){
     h+='<div class="dethead">How you got there &middot; '+jg.length+' '+(jg.length===1?'leg':'legs')+'</div>';
@@ -319,6 +333,8 @@ function detailRow(t){
     }).join('')+'</ul>';
   }
   h+='<div class="dethead">What made up this trip</div>';
+  const cs=CHG.filter(function(x){ return x.trip_id===t.id; });
+  if(cs.length) h+=chargeList(t,cs);
   if(bs.length){
     h+='<ul class="detlist">'+bs.map(function(b){
       const price = b.cash_price? money(b.cash_price) : (b.points_price? pts(b.points_price) : 'no price on it');
@@ -326,7 +342,7 @@ function detailRow(t){
         +'<span class="dmeta">'+esc(drange(b.start_day,b.end_day))+(b.supplier?' &middot; '+esc(b.supplier):'')+(b.confirmation?' &middot; '+esc(b.confirmation):'')+'</span>'
         +'<span class="dprice">'+price+(b.is_duplicate?' <span class="pill chk">already counted</span>':'')+'</span></li>';
     }).join('')+'</ul>';
-  } else {
+  } else if(!cs.length) {
     h+='<p class="detnone">Nothing itemised for this trip. Gondola only holds bookings from September 2025 onward.</p>';
   }
   if(t.notes) h+='<p class="detnote">'+esc(t.notes)+'</p>';
@@ -335,6 +351,26 @@ function detailRow(t){
   h+='<a class="dlink" target="_blank" rel="noopener" href="https://www.gondola.ai/my-trips">Find the booking in Gondola</a>';
   h+='<a class="dlink" href="where-ive-been.html">Where I have been</a>';
   h+='</div></div></td></tr>';
+  return h;
+}
+
+const CATS=[['flight','Flights','flight_cost'],['hotel','Hotels','hotel_cost'],['car','Cars','car_cost'],['food','Food','food_cost'],['other','Other','other_cost']];
+function cents(n){ return '$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function chargeList(t,cs){
+  let sum=0, h='';
+  CATS.forEach(function(c){
+    const rows=cs.filter(function(x){ return x.category===c[0]; });
+    if(!rows.length) return;
+    const tot=rows.reduce(function(a,x){ return a+Math.round(Number(x.amount)*100); },0)/100; sum+=Math.round(tot*100);
+    h+='<div class="chead"><b>'+c[1]+'</b><span class="dprice">'+cents(tot)+'</span></div><ul class="clist">'+rows.map(function(x){
+      return '<li><span class="cday">'+esc(dshort(x.day))+'</span><span class="cwhat"><b>'+esc(x.merchant)+'</b> <span class="dmeta">'+esc(x.detail||'')+(x.certainty&&x.certainty!=='sure'?'. '+esc(x.evidence||''):'')+'</span>'
+        +(x.certainty==='likely'?' <span class="pill chk">likely</span>':x.certainty==='unknown'?' <span class="pill chk">what was this?</span>':'')+'</span>'
+        +'<span class="dprice">'+cents(x.amount)+'</span></li>';
+    }).join('')+'</ul>';
+  });
+  sum=sum/100;
+  h='<div class="chead ctot"><b>'+cs.length+' charges found</b><span class="dprice">'+cents(sum)+'</span></div>'+h;
+  if(Math.abs(sum-tripTotal(t))>=0.01) h+='<p class="detnote">The boxes above add up to '+cents(tripTotal(t))+', which is not the same as these charges, so a box was changed by hand.</p>';
   return h;
 }
 
