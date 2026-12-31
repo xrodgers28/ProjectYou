@@ -6,7 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Year In Review · ProjectYou</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
-<!-- year-in-review.html v7.30 (Dec 30, 2026), Scott: "reduce vertical height of this area and move below calendar", so the 365 Faces filters are smaller and sit under the calendar (365-faces.html v1.13). Nothing else changed.
+<!-- year-in-review.html v7.31 (Dec 30, 2026), Scott: "Yes, publish it now", a Weight page under Physical Health, after Sleep. Numbers load only when signed in. Nothing else changed.
+     was: year-in-review.html v7.30 (Dec 30, 2026), Scott: "reduce vertical height of this area and move below calendar", so the 365 Faces filters are smaller and sit under the calendar (365-faces.html v1.13). Nothing else changed.
      was: year-in-review.html v7.29 (Dec 30, 2026), Scott: the Thirsty button on 365 Faces now reads Refueling (365-faces.html v1.12). Nothing else changed.
      was: year-in-review.html v7.28 (Dec 30, 2026), Scott: photos on 365 Faces can have more than one mood, and moods he adds (365-faces.html v1.11). Nothing else changed.
      was: year-in-review.html v7.27 (Dec 30, 2026), Scott: "Yes, add a 2026 / 2027 switch" on 365 Faces (365-faces.html v1.10). It opens on 2027 by itself once, on or after Jan 1.
@@ -154,7 +155,7 @@
     <span class="pn-group"><span class="pn-label">Habit Modules</span><span class="pn-links"><a href="habit-modules.html" class="pn-link">Cue Cards</a></span></span>
     <span class="pn-group"><span class="pn-label">Quantified Self</span><span class="pn-links"><a href="qs-dashboard.html" class="pn-link">QS Dashboard</a></span></span>
     <span class="pn-group"><span class="pn-label">Operating System</span><span class="pn-links"><a href="build.html" class="pn-link">Components</a><a href="automated-tracking.html" class="pn-link">Automated<br>Tracking</a><span class="pn-drop"><span class="pn-link pn-dropbtn" tabindex="0">Maps &#9662;</span><span class="pn-menu"><a href="maps.html" class="pn-link">Overview</a><a href="dfd.html" class="pn-link">Data Flow Diagram</a><a href="blueprint.html" class="pn-link">Knowledge Graph</a><a href="knowledge-graph.html" class="pn-link">Interactive Knowledge Graph</a><a href="architecture-map.html" class="pn-link">Architecture Map</a></span></span><a href="mission.html" class="pn-link">Mission<br>Control</a><a href="library.html" class="pn-link">Docs<br>Library</a></span></span>
-    <span class="pn-ver">v7.30</span>
+    <span class="pn-ver">v7.31</span>
     <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
   </div>
 <style>
@@ -991,6 +992,11 @@ whenSeen($('safaris'),function(){if(!sb)return;Promise.all([
     </div>
     <div class="vpane" data-pane="cueline" hidden><p class="find" id="cl-find"></p><div class="xchart" id="cl-view"><div class="empty">Loading...</div></div></div>
   </section>
+  <section class="mod" id="weight" data-title="Weight">
+    <div class="modh"><div><div class="mn">MODULE</div><h2>Weight</h2><div class="rng" id="wgt-rng">Loads when you scroll here</div></div></div>
+    <div class="stats" id="wgt-stats"></div>
+    <div id="wgt-view"><div class="empty">Loading your weight...</div></div>
+  </section>
   <section class="mod" id="sleep" data-title="Sleep">
     <div class="modh"><div><div class="mn">MODULE</div><h2>Sleep</h2><div class="rng" id="z-rng">Loads when you scroll here</div></div></div>
     <div class="vtabs" role="tablist" data-mod="sleep"><button type="button" role="tab" data-pane="main" aria-selected="true">2026 Sleep Patterns</button><button type="button" role="tab" data-pane="patterns" aria-selected="false">2022-Today Sleep History</button></div>
@@ -1062,6 +1068,28 @@ whenSeen($('cues'),function(){if(!sb)return;Promise.all([
   sb.from('v_cue_card_use').select('day,card').gte('day',YEAR+'-01-01').order('day'),
   sb.from('v_cue_streak').select('*'),
   sb.from('cue_streak_freezes').select('day')]).then(function(r){if(r[0].error)throw r[0].error;cues(r[0].data||[],(r[1].data||[])[0],r[2].data||[])}).catch(function(){$('c-view').innerHTML='<div class="empty">Could not load your cue cards. Try again in a moment.</div>'})});
+
+/* ---- Weight: every weigh-in of the year, from the FITINDEX scale through Apple Health. No reading is ever guessed. ---- */
+function weight(rows){
+ var t=today(),by={};rows.forEach(function(r){(by[r.day]=by[r.day]||{})[r.metric]=+r.value});
+ var ks=Object.keys(by).filter(function(k){return by[k].weight_body_mass!=null&&k<=t}).sort();
+ if(!ks.length){$('wgt-view').innerHTML='<div class="empty">No weigh-ins for '+YEAR+' yet.</div>';return}
+ var vs=ks.map(function(k){return by[k].weight_body_mass}),last=ks[ks.length-1],lv=vs[vs.length-1],Y2=+last.slice(0,4),ex=by[last],f=function(v){return v.toFixed(1)},pd=function(k){return pretty(k)+(last.slice(0,4)!=YEAR?', '+k.slice(0,4):'')};
+ $('wgt-rng').innerHTML=(Y2>YEAR?YEAR+' to '+Y2:YEAR)+' · from my FITINDEX scale, through Apple Health<div class="cov">'+ks.length+(ks.length===1?' weigh-in':' weigh-ins')+' recorded. Days without one are left blank, not guessed.</div>';
+ var st='<div><b>'+f(lv)+' lb</b><span>latest weigh-in, '+esc(pd(last))+'</span></div>';
+ if(ks.length>1){var d=lv-vs[0];st+='<div><b>'+(d>0?'+':'')+f(d)+' lb</b><span>since '+esc(pd(ks[0]))+'</span></div>'}
+ if(ex.body_fat_percentage!=null)st+='<div><b>'+f(ex.body_fat_percentage)+'%</b><span>body fat, '+esc(pd(last))+'</span></div>';
+ if(ex.lean_body_mass!=null)st+='<div><b>'+f(ex.lean_body_mass)+' lb</b><span>lean mass, '+esc(pd(last))+'</span></div>';
+ $('wgt-stats').innerHTML=st;
+ var W=1000,H=280,L=46,R=W-10,T=14,B=H-30,lo=Math.floor((Math.min.apply(null,vs)-4)/2)*2,hi=Math.ceil((Math.max.apply(null,vs)+4)/2)*2,y0=new Date(YEAR,0,1),N=Math.round((new Date(Y2+1,0,1)-y0)/864e5);
+ function y(v){return B-(v-lo)/(hi-lo)*(B-T)}function x(k){return L+(Math.round((d2(k)-y0)/864e5)+.5)/N*(R-L)}
+ var g='',step=hi-lo>16?4:2;for(var v=lo;v<=hi;v+=step)g+='<line x1="'+L+'" y1="'+y(v).toFixed(1)+'" x2="'+R+'" y2="'+y(v).toFixed(1)+'" stroke="#eef1f5"/><text class="hl" x="4" y="'+(y(v)+4).toFixed(1)+'">'+v+' lb</text>';
+ for(var m=0;m<12*(Y2-YEAR+1);m++){var xm=L+Math.round((new Date(YEAR,m,1)-y0)/864e5)/N*(R-L);g+='<line x1="'+xm.toFixed(1)+'" y1="'+T+'" x2="'+xm.toFixed(1)+'" y2="'+B+'" stroke="#e3e7ee"/><text class="ml" x="'+(xm+3).toFixed(1)+'" y="'+(B+16)+'">'+MO[m%12]+'</text>'}
+ if(ks.length>1)g+='<polyline fill="none" stroke="#c05f7a" stroke-width="2" points="'+ks.map(function(k,i){return x(k).toFixed(1)+','+y(vs[i]).toFixed(1)}).join(' ')+'"/>';
+ ks.forEach(function(k,i){g+='<circle cx="'+x(k).toFixed(1)+'" cy="'+y(vs[i]).toFixed(1)+'" r="5" fill="#c05f7a" stroke="#fff" stroke-width="2"><title>'+esc(pd(k))+': '+f(vs[i])+' lb</title></circle>'});
+ g+='<text x="'+(x(last)-10).toFixed(1)+'" y="'+(y(lv)+(vs.length>1&&vs[vs.length-2]>lv?20:-12)).toFixed(1)+'" text-anchor="end" style="font:700 13px Roboto,Arial,sans-serif;fill:#1f2a44">'+f(lv)+' lb, '+esc(pd(last))+'</text>';
+ $('wgt-view').innerHTML='<div class="nights"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Weigh-ins across the year">'+g+'</svg></div><div class="skey"><span><i style="background:#c05f7a"></i>One weigh-in</span></div>'}
+whenSeen($('weight'),function(){if(!sb)return;sb.from('health_metrics').select('day,metric,value').in('metric',['weight_body_mass','body_fat_percentage','lean_body_mass']).gte('day',YEAR+'-01-01').order('day').limit(2000).then(function(r){if(r.error)throw r.error;weight(r.data||[])}).catch(function(){$('wgt-view').innerHTML='<div class="empty">Could not load your weight. Try again in a moment.</div>'})});
 
 /* ---- Sleep: every night as a bar from falling asleep to waking. Green = 7h 59m or more asleep
    (Scott's own Sleep Synopsis rule, Nov 29, 2026). Apple Watch first, other sources only where the watch has nothing. ---- */
@@ -1809,7 +1837,7 @@ window.addEventListener('message',function(e){if(!e.data||typeof e.data.acEmbedH
 /* Year In Review v7.0: a simpler left rail. One entry per topic; the views of an entry become a tab bar on the page; years are year buttons. */
 (function(){
 var CATS=[
-{id:'phys',n:'Physical Health',c:'#c05f7a',ico:'walk',m:['cardio','sleep','sober','stab','prev']},
+{id:'phys',n:'Physical Health',c:'#c05f7a',ico:'walk',m:['cardio','sleep','weight','sober','stab','prev']},
 {id:'env',n:'Environmental Health',c:'#4fa08a',ico:'safari',m:['trips','away','travel','woke','booth','moved']},
 {id:'soc',n:'Social Well-Being',c:'#5b8fce',ico:'cups',m:['social']},
 {id:'rec',n:'Recreational Health',c:'#e0975a',ico:'cards',m:['rec','watched']},
@@ -1820,6 +1848,7 @@ var CATS=[
 var E={
 cardio:{n:'Cardio',v:[{m:'cardio'}]},
 sleep:{n:'Sleep',v:[{m:'sleep',all:1}]},
+weight:{n:'Weight',v:[{m:'weight'}]},
 sober:{n:'Sober Curious',v:[{m:'ysober',l:'Year grid'},{m:'sober',p:'funnel',l:'The funnel'},{m:'sober',p:'hundred',l:'Out of every 100 days'}]},
 stab:{n:'Stability',v:[{m:'ystab'}]},
 prev:{n:'Preventative Health',v:[{m:'yprev'}]},
