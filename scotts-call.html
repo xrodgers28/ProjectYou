@@ -241,7 +241,7 @@
 </div>
 
 <div id="app" class="hidden">
-  <h1>Staging Area / Scott's Call <span class="ver">v2.6</span> <a href="input-routing.html" style="font-size:12px;font-weight:700;color:#3f6f8f;margin-left:10px;text-decoration:none;border:1px solid #cfd6df;border-radius:999px;padding:2px 10px;vertical-align:middle">🗺️ Routing table ›</a> <a href="claudes-list.html" style="font-size:12px;font-weight:700;color:#8a5a9c;margin-left:6px;text-decoration:none;border:1px solid #d9c9e4;border-radius:999px;padding:2px 10px;vertical-align:middle">Claude's List: what I owe you ›</a></h1>
+  <h1>Staging Area / Scott's Call <span class="ver">v2.7</span> <a href="input-routing.html" style="font-size:12px;font-weight:700;color:#3f6f8f;margin-left:10px;text-decoration:none;border:1px solid #cfd6df;border-radius:999px;padding:2px 10px;vertical-align:middle">🗺️ Routing table ›</a> <a href="claudes-list.html" style="font-size:12px;font-weight:700;color:#8a5a9c;margin-left:6px;text-decoration:none;border:1px solid #d9c9e4;border-radius:999px;padding:2px 10px;vertical-align:middle">Claude's List: what I owe you ›</a></h1>
   <p class="sub">Everything waiting on you, in one place, empty most days. New notes with my suggested home and a one-tap Approve; work I have finished, for your Got It; rules to say yes or no to. Approve is go.</p>
   <div class="toolbar">
     <span class="chip static" id="c-wait"><b>0</b> waiting</span>
@@ -829,14 +829,21 @@ async function loadPhotos(){
   const last=rows.reduce((m,r)=>r.refreshed_at>m?r.refreshed_at:m,'');
   document.getElementById('photos-sub').textContent=rows.length?(' · '+rows.length+' photos · library last read '+fmtWhen(last)+' EST'):'';
   if(!rows.length){g.innerHTML='<div class="empty">No recent photos yet. Your Mac reads the library about once an hour.</div>';return;}
-  g.innerHTML=rows.map(r=>{const u=sb.storage.from('meals').getPublicUrl(r.photo_path).data.publicUrl;return '<button onclick="pickPhoto(\''+esc(u)+'\',\''+esc(r.taken_at)+'\')" title="'+fmtWhen(r.taken_at)+'"><img loading="lazy" src="'+esc(u)+'" alt=""><span>'+fmtWhen(r.taken_at)+'</span></button>';}).join('');
+  g.innerHTML=rows.map(r=>{const u=sb.storage.from('meals').getPublicUrl(r.photo_path).data.publicUrl;return '<button onclick="pickPhoto(\''+esc(r.photo_path)+'\',\''+esc(r.taken_at)+'\')" title="'+fmtWhen(r.taken_at)+'"><img loading="lazy" src="'+esc(u)+'" alt=""><span>'+fmtWhen(r.taken_at)+'</span></button>';}).join('');
 }
 async function refreshPhotos(){
   await sb.from('board_meta').upsert({key:'photos_refresh_requested',val:{at:new Date().toISOString(),from:'scotts-call'},updated_at:new Date().toISOString()},{onConflict:'key'});
   await loadPhotos();
   toast('List re-read. Your Mac has been asked to read the Photos library again; it does that at the top of the hour, or sooner if a Claude chat is open on the Mac.');
 }
-async function pickPhoto(url,takenAt){
+/* Dec 30, 2026: photos are private now, so a note keeps a private link that works for a year */
+async function photoLink(folder,path){
+  const {data,error}=await sb.storage.from(folder).createSignedUrl(path,31536000);
+  if(error){toast('Could not open that photo: '+error.message);return null;}
+  return data.signedUrl;
+}
+async function pickPhoto(path,takenAt){
+  const url=await photoLink('meals',path);if(!url)return;
   const cap=prompt('A few words about the photo? (optional)','')||'';
   const {error}=await sb.from('todos').insert({staged:true,section:INBOX,task:cap.trim()?('Photo: '+cap.trim()):'Photo: read this and tell me what it is for',staging_note:'A photo from your Recent Photos, taken '+fmtWhen(takenAt)+' EST. I read it at the next slot and write the note here.',stage_conf:'lo',stage_kind:'task',stage_project:'Personal',stage_guess:'Core To-Dos',stage_board:'todays',photo_url:url,bucket:'today',status:'todo',est_minutes:5,position:0});
   if(error){toast('Could not add the photo note: '+error.message);return;}
@@ -848,9 +855,9 @@ async function addPhoto(inp){
   toast('Uploading the photo…');
   const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
   const path=todayET()+'/'+Date.now()+'.'+ext;
-  const up=await sb.storage.from('captures').upload(path,f,{contentType:f.type||'image/jpeg',upsert:false});
+  const up=await sb.storage.from('todo_photos').upload(path,f,{contentType:f.type||'image/jpeg',upsert:false});
   if(up.error){toast('Could not upload: '+up.error.message);return;}
-  const url=sb.storage.from('captures').getPublicUrl(path).data.publicUrl;
+  const url=await photoLink('todo_photos',path);if(!url)return;
   const {error}=await sb.from('todos').insert({staged:true,section:INBOX,task:cap.trim()?('Photo: '+cap.trim()):'Photo: read this and tell me what it is for',staging_note:'A photo you added. I read it at the next slot and write the note here.',stage_conf:'lo',stage_kind:'task',stage_project:'Personal',stage_guess:'Core To-Dos',stage_board:'todays',photo_url:url,bucket:'today',status:'todo',est_minutes:5,position:0});
   if(error){toast('Photo saved but the note failed: '+error.message);return;}
   toast('Photo added to your waiting notes.');load(true);

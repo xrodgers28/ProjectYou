@@ -204,7 +204,7 @@ var CATS=[
    X.safari.filter(s=>s[0]<=TODAY).forEach(([k,place])=>add(c,k,"local",{t:place}));}},
  {id:"woke",live:1,legend:{bd:"tiles",yr:"plain"},name:"What I Woke Up To",section:"Environmental Health",type:"Log",g:"sq",field:"white",start:"0105",source:"Habit tracker and photos together (habit_photo_days)",unit:"mornings (habit tick or photo)",
   layers:[{id:"home",name:"Home",g:"sq",c:"#8d8d8d",kind:"photo"},{id:"away",name:"Away",g:"sq",c:"#c98b4b",kind:"photo"}],
-  thumb:p=>!p?"#dfe5ea":`#ccc url(https://arnjntspmrhigodlssbn.supabase.co/storage/v1/render/image/public/photobooth/${encodeURI(p)}?width=96&height=96&resize=cover) center/cover`,
+  thumb:p=>!p?"#dfe5ea":`#ccc url(https://arnjntspmrhigodlssbn.supabase.co/storage/v1/object/public/photo_thumbs/${encodeURI(p)}) center/cover`,
   build(c){const away=new Set();CATS.find(x=>x.id==="safari").spans.filter(s=>s.l!=="local").forEach(s=>span(s.from,s.to).slice(1).forEach(k=>away.add(k)));
    const seen=new Set();X.woke.forEach(([k,p])=>{if(seen.has(k)||k>TODAY)return;seen.add(k);add(c,k,away.has(k)?"away":"home",{c:c.thumb(p)});});}},
  {id:"rec",live:1,legend:{bd:"plain",yr:"plain"},name:"Recreation",section:"Recreational Health",type:"Log",g:"@puzzle",field:"white",start:"0101",source:"Movies list",unit:"movies, shows and games",
