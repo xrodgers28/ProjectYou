@@ -410,6 +410,7 @@ window.__pnNavCss=function(){
   if(R.here())setTimeout(function(){document.querySelectorAll('.pynav .pn-links>.pn-link.on,.pynav .pn-links>.pn-drop>.pn-link.on').forEach(function(a){var d=a.closest('.pn-drop');if(!d||!d.querySelector('.pn-menu.rm'))a.classList.remove('on');});},0);
   var h=R.here(),f=location.pathname.split('/').pop(); if(!h)return;
   var dash=f==='travel.html',home=f==='mission-193-home.html',E=R.esc;
+  if(!R.views)R.views=[['magazine','Magazine'],['globe','Globe'],['road','Road']];   /* if an older nav-config.js is ever put back, the menu still draws */
   /* the open section, or on the home page the open view */
   var here=function(){if(!home)return R.here();var v=location.hash.slice(1),l=R.views;return l.some(function(x){return x[0]===v;})?v:l[0][0];};
   var rooms=function(){return R.view().map(function(r){return r.id!=='home'?r:{id:r.id,name:r.name,items:R.views.map(function(v){return {id:v[0],name:v[1],href:'mission-193-home.html#'+v[0]};})};});};

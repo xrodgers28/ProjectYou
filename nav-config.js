@@ -316,7 +316,7 @@ window.CAL_NAV = {
    only (anon is REVOKED on those tables), so a count fetched with the public
    key would always come back empty. */
 /* MISSION 193 ROOMS (Dec 30 2026, Scott). ONE list of the rooms and the sections in each, used by the dashboard (travel.html),
-   the Mission 193 drop-down in the top bar, the two-row strip on every Mission 193 page, and the home page.
+   the Mission 193 drop-down in the top bar, and the two-row menu on every Mission 193 page, the home page included.
    items: [id, name, room, 1 = the map stays beside it, 1 = coming (not built yet), the page it opens].
    A section with no page opens inside travel.html. To turn a "coming" section on, change its 1 to 0.
    Scott can rename, reorder and move these with Edit on the dashboard. His version is saved in his own account; the dashboard leaves a
@@ -353,6 +353,8 @@ window.M193_ROOMS = {
     ['settings','Settings','more',1],
     ['older','Older pages','more']
   ],
+  /* Home has three views of one page. The menu shows them as Home's own second row (Dec 30 2026, Scott picked "One bar, everywhere"). */
+  views: [['magazine','Magazine'],['globe','Globe'],['road','Road']],
   /* the older pages, and the section that replaced each */
   older: {'where-ive-been.html':'been','country-board.html':'countries','story-routes.html':'routes','future-travel.html':'someday','mission-193-cards.html':'older'},
   esc: function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});},
@@ -482,8 +484,8 @@ window.PAGE_VERSIONS = {
   "open-mode.html": "v1.5",
   "qs-dashboard.html": "v3.8",
   "all-lists.html": "v1.3",
-  "travel.html": "v3.5",
-  "mission-193-home.html": "v1.2",
+  "travel.html": "v3.6",
+  "mission-193-home.html": "v1.3",
   "mission-193-planner.html": "v1.1",
   "mission-193-cards.html": "v1.8",
   "price-of-193.html": "v1.2",
