@@ -470,6 +470,14 @@ textarea.box:focus-visible{outline:2px solid var(--ember);outline-offset:1px;bor
 }
 /* ---------- the fixed nightly check-in, eight dot rows ---------- */
 .wc8list{display:grid;gap:10px}
+/* v2.33 (Dec 31 2026): the 1 to 10 mood tap */
+.m10{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:4px}
+.m10 button{min-height:46px;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 17px/1 inherit;font-family:inherit;cursor:pointer}
+.m10 button:hover{border-color:var(--ember)}
+.m10 button.on{background:var(--ember);border-color:var(--ember);color:#14110f}
+.m10 button:focus-visible{outline:2px solid var(--peri);outline-offset:2px}
+.m10ends{display:flex;justify-content:space-between;gap:12px;margin-top:8px}
+@media(min-width:560px){.m10{grid-template-columns:repeat(10,1fr)}}
 .wc8card{background:var(--bg-2);border:1px solid var(--line);border-radius:13px;padding:13px 15px}
 .wc8lab{
   font-family:Roboto,Arial,sans-serif;font-size:10px;letter-spacing:.16em;
@@ -677,7 +685,7 @@ textarea.box:focus-visible{outline:2px solid var(--ember);outline-offset:1px;bor
     <!-- The ONLY place this page's version is written. The publish guard
          reads class="ver" and navpatch reads #ver, so both see this one
          literal. Do not add a second one anywhere. -->
-    <span id="ver" class="ver">v2.32</span>
+    <span id="ver" class="ver">v2.33</span>
   </div>
 </div>
 
@@ -1063,8 +1071,30 @@ async function dropThing(body){
   try{ await sb.from('tnt_things').delete().eq('for_date',DAY()).eq('body',body); }catch(e){}
 }
 
+/* v2.33 (Dec 31 2026), Scott: a 1 to 10 mood tap for 2027. It sits at the very top of
+   the first screen, so a night counts even if he stops there, and again on the last
+   screen in place of the old five-dot General mood row. The old 1 to 5 value is still
+   saved from it (1-2 is 1, 3-4 is 2 and so on), so earlier nights and the mood view carry on. */
+function m10HTML(){
+  var v=N.a8.mood10, h='<div class="wc8card" id="m10box" style="width:100%;margin-bottom:12px"><p class="wc8lab">How good was today, 1 to 10?</p><div class="m10" role="group" aria-label="How good was today, 1 to 10">';
+  for(var i=1;i<=10;i++) h+='<button type="button" data-m10="'+i+'" class="'+(v===i?'on':'')+'" aria-pressed="'+(v===i)+'" aria-label="'+i+' out of 10">'+i+'</button>';
+  h+='</div><div class="m10ends tiny"><span>1, rough</span><span>10, a great day</span></div>';
+  return h+'<p class="tiny" role="status" style="margin:6px 0 0">'+(cloud?(v?'Saved as you tap. You can stop here tonight if you like.':'One tap, and tonight counts.'):'Sign in to save this one.')+'</p></div>';
+}
+function wireM10(){
+  stage.querySelectorAll('[data-m10]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var v=+b.getAttribute('data-m10');
+      if(N.a8.mood10===v){ delete N.a8.mood10; delete N.a8.mood; }
+      else { N.a8.mood10=v; N.a8.mood=Math.ceil(v/2); }
+      var y=window.scrollY; render(); window.scrollTo(0,y);
+      var n=stage.querySelector('[data-m10="'+v+'"]'); if(n) n.focus({preventScroll:true});
+    });
+  });
+}
 function answerPayload(){
   var out={};
+  if(N.a8.mood10!==undefined) out.mood10=N.a8.mood10;
   WRAPCATS.forEach(function(c){ if(N.a8[c.k]!==undefined) out[c.k]=N.a8[c.k]; });
   if(N.tired!==undefined) out.tired=N.tired;
   /* v2.15: the new answers ride in the same jsonb, no new columns. */
@@ -1872,6 +1902,7 @@ function render(){
     stage.className='stage top big';
     var G=tonight();
     h+='<p class="kick">First</p>';
+    h+=m10HTML();
     /* v2.15: his own reason, one line, above the case for doing it at all. */
     h+='<input class="whyline" id="whyline" data-why placeholder="Why you do this, in one line. Tap to write it." value="'+esc(S.why||'')+'">';
     /* v2.15: Quick skips the long middle. Guided is the full run. */
@@ -2125,9 +2156,11 @@ function render(){
     h+='<p class="kick">Last card</p>';
     h+='<div class="h2ico">'+GAUGE+'<h2>How today measured.</h2></div>';
     h+='<p class="sub">Tap the dot that matches how it felt. Skip any you are not sure about.</p>';
+    h+=m10HTML();
     h+='<div class="wc8card" id="drvbox" style="margin-bottom:10px">'+drvHTML()+'</div>';
     h+='<div class="wc8list">';
     WRAPCATS.forEach(function(c,i){
+      if(c.k==='mood') return; /* v2.33: the 1 to 10 tap above replaces this row */
       h+='<div class="wc8card"><p class="wc8lab">'+esc(c.n)+'</p><div class="wc8row">';
       for(var v=0;v<5;v++){
         var sel=(N.a8[c.k]===v+1), sz=WC8SIZES[v];
@@ -2198,7 +2231,7 @@ function render(){
     if(__revealedMins) h+='<div class="item"><span class="c">Timer total</span><span class="t">'+__revealedMins+' min</span></div>';
     if(N.words.length) h+='<div class="item"><span class="c">Tonight you were</span><span class="t">'+N.words.join(' &middot; ')+'</span></div>';
     if(energyText()) h+='<div class="item"><span class="c">What put something back</span><span class="t">'+esc(energyText())+'</span></div>';
-    if(eightDone()) h+='<div class="item"><span class="c">How today measured</span><span class="t">'+WRAPCATS.filter(function(c){return N.a8[c.k]!==undefined;}).map(function(c){return c.n+' '+N.a8[c.k];}).join(' &middot; ')+'</span></div>';
+    if(eightDone()) h+='<div class="item"><span class="c">How today measured</span><span class="t">'+WRAPCATS.filter(function(c){return N.a8[c.k]!==undefined;}).map(function(c){return (c.k==='mood'&&N.a8.mood10)?'Mood '+N.a8.mood10+' of 10':c.n+' '+N.a8[c.k];}).join(' &middot; ')+'</span></div>';
     if(N.tired!==undefined) h+='<div class="item"><span class="c">Tired level</span><span class="t">'+esc(N.tired+(TIRED[N.tired-1]?' '+TIRED[N.tired-1].w:''))+'</span></div>';
     if(N.a8.creativity!==undefined && N.stars.length) h+='<div class="item"><span class="c">Most creative today</span><span class="t">'+esc(N.stars.join(' &amp; '))+'</span></div>';
     h+='<div class="tally">';
@@ -2256,6 +2289,7 @@ function render(){
   paintBackLink();
   paintHistoryLink();
   bind();
+  wireM10();
   if(view==='eight'){ wireEight(); paintScratch(); loadSleep(); drvWire(); drvLoad(); }
   if(view==='done'){
     var cv=document.getElementById('hd'); if(cv) setTimeout(function(){drawHead(cv,S.hist.length);},30);
@@ -3123,6 +3157,7 @@ function rebuildFromRecord(row,things){
       if(bi>-1){ n.presel=[bi]; any=true; }
     }
     WRAPCATS.forEach(function(c){ if(a[c.k]!==undefined){ n.a8[c.k]=a[c.k]; any=true; } });
+    if(a.mood10!==undefined){ n.a8.mood10=a.mood10; any=true; }
     if(a.tired!==undefined){ n.tired=a.tired; any=true; }
     if(a.hard){ n.hardText=String(a.hard); any=true; }
     if(a.hard_helped){ n.hardHelp=String(a.hard_helped); any=true; }
