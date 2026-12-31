@@ -1,4 +1,5 @@
-/* hony-card.js v1.9 (Dec 31, 2026), Scott: "humans of ny I should be able to star stories i like". A star at the top of the
+/* hony-card.js v1.10 (Dec 31, 2026): room for the scroll bar is kept from the start, so it no longer cuts the last letters of a line.
+   hony-card.js v1.9 (Dec 31, 2026), Scott: "humans of ny I should be able to star stories i like". A star at the top of the
    story page keeps the story on screen in public.favorites (source_module hony or mtp), the list the Cue Card Library
    shows. Still link only: the row holds the post's link and date, no photo or text. HONY.open({deck, code, posted}) opens
    one kept story by itself, with no daily tick and no Next button; onStar(on) tells the host page the star changed.
@@ -42,7 +43,7 @@
   +'.hy-star:hover{color:#d9a400}.hy-star.on{color:#d9a400}.hy-star:focus-visible{outline:2px solid #3f6f8f;border-radius:8px}'
   +'.hy-tst{position:absolute;left:10px;right:10px;bottom:48px;z-index:4;background:#1f2a44;color:#fff;font-size:11.5px;line-height:1.35;padding:8px 11px;border-radius:9px;opacity:0;visibility:hidden;transition:opacity .2s}'
   +'.hy-tst.show{opacity:1;visibility:visible}.hy-tst a{color:#ffd97a;font-weight:800;white-space:nowrap}'
-  +'.hy-win{position:relative;flex:1;overflow-y:auto;overflow-x:hidden;margin:6px 0 0;background:#fff;-webkit-overflow-scrolling:touch}'
+  +'.hy-win{position:relative;flex:1;overflow-y:scroll;scrollbar-width:thin;overflow-x:hidden;margin:6px 0 0;background:#fff;-webkit-overflow-scrolling:touch}'
   +'.hy-sw{position:relative;overflow:hidden;width:250px}'
   +'.hy-sw iframe{position:absolute;left:0;top:0;width:326px;border:0;background:#fff;transform-origin:top left;pointer-events:none}'
   +'.hy-fade{position:absolute;left:0;right:0;bottom:0;height:0;pointer-events:none}'
