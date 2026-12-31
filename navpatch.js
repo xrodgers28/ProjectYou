@@ -371,20 +371,35 @@ window.__pnNavCss=function(){
 }catch(e){ if(window.console) console.log('navpatch calendar strip',e); }})();
 
 /* MISSION 193 ROOMS (Dec 30 2026, Scott). The strip under the top bar on every Mission 193 page: the rooms on the first row, the
-   sections of the open room on the second. The list lives in M193_ROOMS in nav-config.js. The dashboard draws its own rows and the
-   home page has the rooms in its masthead, so neither gets this strip. It also sizes the grouped drop-down. */
+   sections of the open room on the second. The list lives in M193_ROOMS in nav-config.js. It also sizes the grouped drop-down.
+   ONE MENU (Dec 30 2026, Scott picked "One bar, everywhere"): every page, the home page included, shows the same bar as the dashboard:
+   same rooms, count on Workstreams, Edit, Find a country, sizes and colors, and on the phone an All button that opens the full list.
+   The dashboard (travel.html) still draws its own two rows, because Edit and dragging work inside them, so its sizes are repeated there.
+   CHANGE ONE, CHANGE BOTH, then run the menu check (project files, navigation/one-menu-v1.0/samemenu.js). */
 (function(){try{
   var R=window.M193_ROOMS; if(!R)return;
   var st=document.createElement('style'); st.id='m193-rooms-css';
   st.textContent='.pn-menu.rm{max-width:min(1010px,96vw)!important;padding:9px 11px;overflow:auto}.pn-menu.rm.open{display:block;width:730px;column-count:4;column-gap:12px;column-fill:balance}'
     +'.rmc{display:flex;flex-direction:column;min-width:0;break-inside:avoid;padding-bottom:9px}.rmc b{font-size:11px;color:#3f6f8f;padding:2px 9px;border-bottom:1px solid #e3e7ee;margin-bottom:2px}'
-    +'.pynav .pn-menu.rm .pn-link{padding:4px 9px;font-weight:600;background:none!important;color:#3a4352!important}.pynav .pn-menu.rm .pn-link:hover{background:#f3f5f9!important}.pynav .pn-menu.rm .pn-link.on{background:#e6edf5!important;color:#2f5a74!important}.pn-menu.rm i,.m193s i{font-style:normal;font-weight:400;font-size:10px;color:#6b7482;margin-left:5px}'
+    +'.pynav .pn-menu.rm .pn-link{padding:4px 9px;font-weight:600;background:none!important;color:#3a4352!important}.pynav .pn-menu.rm .pn-link:hover{background:#f3f5f9!important}.pynav .pn-menu.rm .pn-link.on{background:#e6edf5!important;color:#2f5a74!important}.pn-menu.rm i{font-style:normal;font-weight:400;font-size:10px;color:#6b7482;margin-left:5px}'
     +'.rmc.one{padding-bottom:3px}.pynav .pn-menu.rm .one .pn-link{font-size:11px;font-weight:700;color:#3f6f8f!important}'
-    +'.m193s{font-family:Arial,Helvetica,sans-serif;background:#fff;border-bottom:1px solid #e3e7ee}.m193s div{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 10px}.m193s div::-webkit-scrollbar{height:0}'
-    +'.m193s a{flex:none;white-space:nowrap;text-decoration:none;color:#5b6472;font-size:13px;font-weight:700;padding:7px 10px 6px;border-bottom:2px solid transparent}.m193s a:hover{color:#1f2a44}.m193s a.on{color:#2f5a74;border-bottom-color:#3f6f8f}'
-    +'.m193s div+div{border-top:1px solid #edf0f4;background:#fafbfd}.m193s div+div a{font-size:12px;font-weight:400;padding:6px 9px 5px}.m193s div+div a.on{font-weight:700}'
-    +'.m193s b{flex:none;font-size:14px;color:#1f2a44;padding:7px 12px 6px 4px;white-space:nowrap}'
-    +'@media(max-width:760px){.pn-menu.rm.open{width:94vw;column-count:2}.pynav .pn-menu.rm .pn-link{white-space:normal;padding:8px 9px;font-size:13px}.m193s a{padding:11px 10px 10px}.m193s div+div a{font-size:13px;padding:10px}.m193s b{display:none}}';
+    +'.m193s,.m193p{font:400 13px/1.45 Arial,Helvetica,sans-serif;color:#1f2a44;background:#fff;text-align:left;letter-spacing:0}.m193s *,.m193p *{box-sizing:border-box}.m193s a,.m193p a{text-decoration:none;white-space:nowrap}'
+    +'.m193s{position:relative;z-index:25}.m193s .r1{display:flex;align-items:stretch;gap:12px;padding:0 12px;border-bottom:1px solid #e3e7ee}.m193s .r1>b{align-self:center;font-size:14px;line-height:1.2;white-space:nowrap}'
+    +'.m193s .rs{display:flex;min-width:0;min-height:36px}.m193s .rs a{display:flex;align-items:center;flex:none;padding:0 9px;font-size:12.5px;font-weight:700;color:#566072;border:solid transparent;border-width:2px 0}.m193s .rs a:hover{color:#1f2a44}.m193s .rs a.on{color:#3f6f8f;border-bottom-color:#3f6f8f}'
+    +'.m193s .r2{display:flex;gap:2px;align-items:center;min-height:29px;padding:0 10px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #e3e7ee}.m193s .r2::-webkit-scrollbar,.m193s .rs::-webkit-scrollbar{height:0}'
+    +'.m193s .r2 a{display:flex;align-items:center;flex:none;min-height:28px;padding:0 9px;font-size:12px;color:#566072;border-bottom:2px solid transparent}.m193s .r2 a:hover{color:#1f2a44}.m193s .r2 a.on{color:#1f2a44;font-weight:700;border-bottom-color:#3f6f8f}'
+    +'.m193s i,.m193p i{font-style:normal;font-weight:400;font-size:10px;line-height:1.45;color:#566072;border:1px solid #e3e7ee;border-radius:4px;padding:0 3px;margin-left:4px}'
+    +'.m193s u,.m193p u{text-decoration:none;display:inline-block;background:#fdf3dd;color:#8a5a00;border-radius:8px;font-size:10.5px;font-weight:700;line-height:16px;padding:0 6px;margin-left:5px}.m193s u:empty,.m193p u:empty{display:none}'
+    +'.m193s .ed,.m193p .ed{align-self:center;font-size:11.5px;font-weight:700;color:#3f6f8f;border:1px solid #e3e7ee;border-radius:6px;padding:2px 8px}.m193s .ed:hover{border-color:#3f6f8f}'
+    +'.m193f{display:block;position:relative}.m193s .m193f{margin-left:auto;align-self:center;width:170px}.m193f input{display:block;width:100%;height:24px;margin:0;border:1px solid #e3e7ee;border-radius:6px;background:#f6f8fb;color:#1f2a44;padding:0 8px;font:12px Arial,Helvetica,sans-serif}.m193f input::placeholder{color:#566072;opacity:1}'
+    +'.m193f div{position:absolute;top:27px;left:0;right:0;z-index:40;background:#fff;border:1px solid #e3e7ee;border-radius:7px;box-shadow:0 8px 24px rgba(31,42,68,.16);overflow:hidden}.m193f div[hidden]{display:none}.m193f div a,.m193f div em{display:block;padding:4px 8px;font-size:12px;font-style:normal;color:#1f2a44;white-space:normal}.m193f div a:hover,.m193f div a.cur{background:#e9f0f5}'
+    +'.m193s .al,.m193p{display:none}.m193s a:focus-visible,.m193s button:focus-visible,.m193p a:focus-visible,.m193f input:focus-visible{outline:2px solid #3f6f8f;outline-offset:-2px}'
+    +'@media(max-width:1180px){.m193s .rs a{padding:0 7px}.m193s .r1>b{display:none}.m193s .m193f{width:130px}}'
+    +'@media(max-width:760px){.m193s .r1{gap:0;padding:0 0 0 4px}.m193s .rs{flex:1;min-height:42px;overflow-x:auto;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}.m193s .rs a{padding:0 9px;font-size:13px}.m193s .r1 .ed,.m193s .r1 .m193f{display:none}'
+    +'.m193s .al{display:block;flex:none;width:58px;margin:0;border:0;border-left:1px solid #e3e7ee;border-radius:0;background:none;padding:0;text-align:center;font:700 13px Arial,Helvetica,sans-serif;color:#3f6f8f;cursor:pointer}.m193s .r2{min-height:39px;padding:0 4px}.m193s .r2 a{min-height:38px;font-size:13px;padding:0 10px}'
+    +'.m193p.open{display:block;position:fixed;left:0;right:0;bottom:0;z-index:9300;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 40px}.m193p .tl{display:flex;gap:8px;padding:10px 0}.m193p .m193f{flex:1}.m193p .m193f input{height:38px;font-size:16px;border-radius:8px}.m193p .m193f div{top:41px}.m193p .m193f div a,.m193p .m193f div em{padding:10px;font-size:14px}.m193p .ed{display:flex;align-items:center;align-self:stretch;padding:0 14px;font-size:13px;border-radius:8px}'
+    +'.m193p section{display:grid;grid-template-columns:104px 1fr;gap:0 6px;border-top:1px solid #e3e7ee;padding:4px 0}.m193p section>a{font-weight:700;font-size:13.5px;color:#1f2a44;padding:11px 0}.m193p section>div{display:flex;flex-wrap:wrap;gap:0 18px}.m193p section>div a{font-size:14px;color:#566072;padding:11px 0}.m193p section a.on{color:#3f6f8f;font-weight:700}}'
+    +'@media(max-width:760px){.pn-menu.rm.open{width:94vw;column-count:2}.pynav .pn-menu.rm .pn-link{white-space:normal;padding:8px 9px;font-size:13px}}';
   document.head.appendChild(st);
   /* a room that is a single page of the same name shows as one line */
   document.querySelectorAll('.pn-menu.rm .rmc').forEach(function(c){var l=c.querySelectorAll('a'),b=c.querySelector('b');if(l.length===1&&b&&b.textContent===l[0].firstChild.textContent){b.remove();c.className='rmc one';}});
@@ -393,14 +408,58 @@ window.__pnNavCss=function(){
     m.querySelectorAll('a').forEach(function(a){a.classList.toggle('on',a.dataset.m===h);});};
   /* Dec 30 2026: a Mission 193 page that other menus also list (Where I've Been, How I Travel) lights only Mission 193 */
   if(R.here())setTimeout(function(){document.querySelectorAll('.pynav .pn-links>.pn-link.on,.pynav .pn-links>.pn-drop>.pn-link.on').forEach(function(a){var d=a.closest('.pn-drop');if(!d||!d.querySelector('.pn-menu.rm'))a.classList.remove('on');});},0);
-  var h=R.here(),f=location.pathname.split('/').pop(); if(!h||f==='travel.html'||f==='mission-193-home.html'||document.querySelector('.lsub,.m193s'))return;
-  var V=R.view(),cur=V.filter(function(r){return r.items.some(function(i){return i.id===h;});})[0]; if(!cur)return;
+  var h=R.here(),f=location.pathname.split('/').pop(); if(!h)return;
+  var dash=f==='travel.html',home=f==='mission-193-home.html',E=R.esc;
+  /* the open section, or on the home page the open view */
+  var here=function(){if(!home)return R.here();var v=location.hash.slice(1),l=R.views;return l.some(function(x){return x[0]===v;})?v:l[0][0];};
+  var rooms=function(){return R.view().map(function(r){return r.id!=='home'?r:{id:r.id,name:r.name,items:R.views.map(function(v){return {id:v[0],name:v[1],href:'mission-193-home.html#'+v[0]};})};});};
+  var first=function(r){return (r.items.filter(function(i){return !i.soon;})[0]||r.items[0]).href;};
+  var ln=function(i,on){return '<a href="'+i.href+'"'+(on?' class="on" aria-current="page"':'')+'>'+E(i.name)+(i.soon?'<i>coming</i>':'')+'</a>';};
+  /* how many workstreams wait on Scott: the last known number at once, then the live one with his own sign-in */
+  var n0='';try{n0=localStorage.getItem('m193-wait')||'';}catch(e){}
+  var cnt=function(r){return r.id==='streams'?'<u data-wait title="Waiting on you">'+E(n0)+'</u>':'';};
+  var wait=function(n){n0=n?String(n):'';try{localStorage.setItem('m193-wait',n0);}catch(e){}document.querySelectorAll('[data-wait]').forEach(function(u){u.textContent=n0;});};
+  /* Find a country: opens that country on the dashboard */
+  var UN='Afghanistan|Albania|Algeria|Andorra|Angola|Antigua and Barbuda|Argentina|Armenia|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bhutan|Bolivia|Bosnia and Herzegovina|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|Cabo Verde|Cambodia|Cameroon|Canada|Central African Republic|Chad|Chile|China|Colombia|Comoros|Congo (Republic)|Costa Rica|Cote d\'Ivoire|Croatia|Cuba|Cyprus|Czechia|DR Congo|Denmark|Djibouti|Dominica|Dominican Republic|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Eswatini|Ethiopia|Fiji|Finland|France|Gabon|Gambia|Georgia|Germany|Ghana|Greece|Grenada|Guatemala|Guinea|Guinea-Bissau|Guyana|Haiti|Honduras|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Jamaica|Japan|Jordan|Kazakhstan|Kenya|Kiribati|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Liechtenstein|Lithuania|Luxembourg|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Marshall Islands|Mauritania|Mauritius|Mexico|Micronesia|Moldova|Monaco|Mongolia|Montenegro|Morocco|Mozambique|Myanmar|Namibia|Nauru|Nepal|Netherlands|New Zealand|Nicaragua|Niger|Nigeria|North Korea|North Macedonia|Norway|Oman|Pakistan|Palau|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Romania|Russia|Rwanda|Saint Kitts and Nevis|Saint Lucia|Saint Vincent and the Grenadines|Samoa|San Marino|Sao Tome and Principe|Saudi Arabia|Senegal|Serbia|Seychelles|Sierra Leone|Singapore|Slovakia|Slovenia|Solomon Islands|Somalia|South Africa|South Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Sweden|Switzerland|Syria|Tajikistan|Tanzania|Thailand|Timor-Leste|Togo|Tonga|Trinidad and Tobago|Tunisia|Turkey|Turkmenistan|Tuvalu|Uganda|Ukraine|United Arab Emirates|United Kingdom|United States|Uruguay|Uzbekistan|Vanuatu|Venezuela|Vietnam|Yemen|Zambia|Zimbabwe'.split('|');
+  var nice=function(n){return {"Cote d'Ivoire":'C\u00f4te d\u2019Ivoire','Congo (Republic)':'Republic of the Congo','Sao Tome and Principe':'S\u00e3o Tom\u00e9 and Pr\u00edncipe'}[n]||n;};
+  var norm=function(s){return s.normalize('NFD').replace(/[\u0300-\u036f\u2019']/g,'').toLowerCase();};
+  var FIND='<span class="m193f"><input type="search" placeholder="Find a country" aria-label="Find a country" autocomplete="off"><div hidden></div></span>';
+  var find=function(root,done){var w=root.querySelector('.m193f'),i=w.querySelector('input'),o=w.querySelector('div'),c=0;
+    var go=function(a){if(a){i.value='';o.hidden=true;location.href=a.href;if(done)done();}};
+    i.oninput=function(){var q=norm(i.value.trim());c=0;if(!q){o.hidden=true;return;}
+      var l=UN.filter(function(x){return norm(x).indexOf(q)>=0||norm(nice(x)).indexOf(q)>=0;}).sort(function(a,b){return (norm(nice(b)).indexOf(q)===0)-(norm(nice(a)).indexOf(q)===0);}).slice(0,6);
+      o.innerHTML=l.length?l.map(function(x,k){return '<a href="travel.html#tab=map&amp;c='+encodeURIComponent(x)+'"'+(k?'':' class="cur"')+'>'+E(nice(x))+'</a>';}).join(''):'<em>No UN country by that name.</em>';o.hidden=false;};
+    i.onkeydown=function(e){var l=o.querySelectorAll('a');if(o.hidden)return;if(e.key==='Escape'){o.hidden=true;e.stopPropagation();}else if(l.length&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();c=(c+(e.key==='ArrowDown'?1:l.length-1))%l.length;l.forEach(function(a,k){a.classList.toggle('cur',k===c);});}else if(e.key==='Enter'){e.preventDefault();go(l[c]);}};
+    o.onclick=function(e){var a=e.target.closest('a');if(a&&!e.metaKey&&!e.ctrlKey){e.preventDefault();go(a);}};
+    if(!done)document.addEventListener('click',function(e){if(!w.contains(e.target))o.hidden=true;});};
+  var roomNow=function(V){var x=here();return V.filter(function(r){return r.items.some(function(i){return i.id===x;});})[0];};
+  var editHref=function(){var r=roomNow(rooms());return 'travel.html#tab=map&edit='+(r?r.id:'map');};
+  /* the full list, opened by All on the phone. The dashboard's own All button opens the same one. */
+  var P=null,PB=null,shut=function(){if(!P||!P.classList.contains('open'))return;P.classList.remove('open');document.documentElement.style.overflow='';if(PB){PB.textContent='All';PB.setAttribute('aria-expanded','false');}};
+  window.M193_MENU={all:function(b){if(P&&P.classList.contains('open')){shut();return;}
+    if(!P){P=document.createElement('nav');P.className='m193p';P.setAttribute('aria-label','All of Mission 193');document.body.appendChild(P);
+      P.addEventListener('click',function(e){var a=e.target.closest('a');if(!a||a.closest('.m193f'))return;if(a.className==='ed'&&dash){e.preventDefault();shut();document.getElementById('edit').click();return;}shut();});
+      document.addEventListener('keydown',function(e){if(e.key==='Escape'&&P.classList.contains('open')){shut();PB.focus();}});
+      addEventListener('resize',function(){if(innerWidth>760)shut();});}
+    var x=here();try{n0=localStorage.getItem('m193-wait')||n0;}catch(e){}PB=b;
+    P.innerHTML='<div class="tl">'+FIND+'<a class="ed" href="'+E(editHref())+'">Edit</a></div>'+rooms().map(function(r){var on=r.items.some(function(i){return i.id===x;});
+      return '<section><a href="'+first(r)+'"'+(on?' class="on"':'')+'>'+E(r.name)+cnt(r)+'</a><div>'+(r.items.length>1||r.items[0].name!==r.name?r.items.map(function(i){return ln(i,i.id===x);}).join(''):'')+'</div></section>';}).join('');
+    find(P,shut);P.style.top=Math.max(0,Math.round(b.parentElement.getBoundingClientRect().bottom))+'px';P.classList.add('open');P.scrollTop=0;document.documentElement.style.overflow='hidden';b.textContent='Close';b.setAttribute('aria-expanded','true');}};
+  if(dash||document.querySelector('.lsub:not([hidden]),.m193s'))return;
   var bar=document.createElement('nav'); bar.className='m193s'; bar.setAttribute('aria-label','Mission 193');
-  bar.innerHTML='<div><b>Mission 193</b>'+V.map(function(r){return '<a href="'+r.items[0].href+'"'+(r===cur?' class="on" aria-current="true"':'')+'>'+R.esc(r.name)+'</a>';}).join('')+'</div>'
-    +(cur.items.length>1?'<div>'+cur.items.map(function(i){return '<a href="'+i.href+'"'+(i.id===h?' class="on" aria-current="page"':'')+'>'+R.esc(i.name)+(i.soon?'<i>coming</i>':'')+'</a>';}).join('')+'</div>':'');
+  bar.innerHTML='<div class="r1"><b>Mission 193</b><div class="rs"></div><a class="ed" href="'+E(editHref())+'">Edit</a>'+FIND+'<button type="button" class="al" aria-expanded="false">All</button></div><div class="r2"></div>';
+  var r1=bar.querySelector('.rs'),r2=bar.querySelector('.r2');
+  var draw=function(){var x=here(),V=rooms(),cur=roomNow(V);if(!cur)return false;
+    r1.innerHTML=V.map(function(r){return '<a href="'+first(r)+'"'+(r===cur?' class="on" aria-current="true"':'')+'>'+E(r.name)+cnt(r)+'</a>';}).join('');
+    r2.style.display=cur.items.length<2?'none':'';r2.innerHTML=cur.items.map(function(i){return ln(i,i.id===x);}).join('');
+    [r1,r2].forEach(function(d){var a=d.querySelector('.on');if(a&&a.offsetLeft-d.offsetLeft+a.offsetWidth>d.clientWidth-24)d.scrollLeft=a.offsetLeft-d.offsetLeft-60;});return true;};
   var nav=document.querySelector('.pynav');
   if(nav&&nav.parentNode)nav.parentNode.insertBefore(bar,nav.nextSibling);else document.body.insertBefore(bar,document.body.firstChild);
-  bar.querySelectorAll('div').forEach(function(d){var a=d.querySelector('.on');if(a&&a.offsetLeft+a.offsetWidth>d.clientWidth)d.scrollLeft=a.offsetLeft-30;});
+  if(!draw()){bar.remove();return;}
+  if(nav){nav.style.boxSizing='border-box';nav.style.minHeight='65px';}   /* two pages have a slightly shorter top bar, so the menu sat 2px higher there */
+  find(bar);bar.querySelector('.al').onclick=function(){window.M193_MENU.all(this);};
+  if(home){['popstate','hashchange','m193-view'].forEach(function(t){addEventListener(t,draw);});dispatchEvent(new Event('m193-menu'));}
+  var q=window.PY_REST;if(q)fetch(q.url+'/rest/v1/country_board_settings?key=eq.m193_streams&select=value',{headers:{apikey:q.anon,Authorization:'Bearer '+q.anon}}).then(function(r){return r.ok?r.json():[];}).then(function(a){var l=a&&a[0]&&a[0].value&&a[0].value.list;if(l)wait(l.filter(function(s){return s.l==='you';}).length);}).catch(function(){});
 }catch(e){if(window.console)console.log('mission 193 rooms strip',e);}})();
 
 /* ONE NAV PER SUBSECTION - TRAVEL (Sep 1 2026, Scott).
