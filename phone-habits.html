@@ -860,7 +860,8 @@ async function refresh(){
       sb.from('deck_state').select('deck,status').eq('status', 'read'),
       sb.from('birthdays').select('person,bmonth,bday'),
       sb.from('transport_log').select('mode').eq('day', day),
-      sb.from('energy_notes').select('id', {count:'exact', head:true}).eq('day', day)
+      sb.from('energy_notes').select('id', {count:'exact', head:true}).eq('day', day),
+      sb.from('qs_log').select('id', {count:'exact', head:true}).eq('date', day).eq('tracker', 'Coffee').eq('source', 'swarm').eq('status', 'done').is('retired_at', null)
     ]);
   } catch (e) { return; }
   if (pending > 0) return;                       /* a tap is still saving: do not overwrite it */
@@ -875,7 +876,8 @@ async function refresh(){
     if (!d && sp.weekly && wk[sp.tr]) d = true;
     if (d) done[id] = 1;
   });
-  counts.coffee = res[2].count || 0; if (counts.coffee) done.coffee = 1;
+  counts.coffee = res[2].count || 0; counts.swarmCoffee = (res[9] && res[9].count) || 0;
+  if (counts.coffee || counts.swarmCoffee) done.coffee = 1;   /* v2.10: a Swarm coffee check-in dims Coffee, and adds no cup */
   counts.water = res[3].count || 0;
   counts.tm = {}; (res[7].data || []).forEach(function(r){ counts.tm[r.mode] = (counts.tm[r.mode] || 0) + 1; });
   counts.energy = (res[8] && res[8].count) || 0;
@@ -955,7 +957,7 @@ async function commit(id, mode){
         if (last.data && last.data[0]) { var del = await sb.from(sp.table).delete().eq('id', last.data[0].id); if (del.error) throw del.error; }
       }
       var n = S.counts[id] || 0;
-      if (id === 'coffee') { if (n > 0) await tickRow(id, true, {mins:1, count:n, label:'cups'}); else await tickRow(id, false); }
+      if (id === 'coffee') { if (n > 0) await tickRow(id, true, {mins:1, count:n, label:'cups'}); else if (!S.counts.swarmCoffee) await tickRow(id, false); }
       else { if (n >= 1) await tickRow(id, true, {mins:1, count:n, label:'glasses'}); else await tickRow(id, false); }
     } else {
       var want = !!S.done[id];
@@ -989,7 +991,7 @@ async function commit(id, mode){
       if (!(S.counts[id] > 0)) return;
       window.__lp = 1; setTimeout(function(){ window.__lp = 0; }, 450);
       S.counts[id] = S.counts[id] - 1;
-      if (id === 'coffee' && !S.counts.coffee) delete S.done.coffee;
+      if (id === 'coffee' && !S.counts.coffee && !S.counts.swarmCoffee) delete S.done.coffee;
       render(); commit(id, 'undo');
       if (navigator.vibrate) navigator.vibrate(18);
     }, 600);
@@ -1278,7 +1280,7 @@ document.getElementById('gateForm').addEventListener('submit', async function(e)
   var nav = document.createElement('div'); nav.className = 'dnav'; nav.id = 'dnav';
   nav.innerHTML = '<div class="dnp"><button type="button" id="dnP" aria-label="Previous day">\u2039</button><span id="dnL">Today</span><button type="button" id="dnN" aria-label="Next day">\u203a</button></div><button type="button" class="dnb" id="dnT" hidden>Back to today</button>';
   hint.parentNode.insertBefore(nav, hint.nextSibling);
-  var ver = document.createElement('p'); ver.className = 'dnv'; ver.textContent = 'v2.9'; nav.parentNode.insertBefore(ver, nav.nextSibling);
+  var ver = document.createElement('p'); ver.className = 'dnv'; ver.textContent = 'v2.10'; nav.parentNode.insertBefore(ver, nav.nextSibling);
   function paint(){
     var t = PY.today(), v = VD(), min = addDays(t, -365);
     document.getElementById('dnL').textContent = v === t ? 'Today' : niceDay(v);
@@ -1384,5 +1386,5 @@ async function boot(){
 boot();
 
 </script>
-<!--ver v2.9--><script src="nav-config.js"></script><script src="navpatch.js"></script></body>
+<!--ver v2.10--><script src="nav-config.js"></script><script src="navpatch.js"></script></body>
 </html>
