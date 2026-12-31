@@ -5,7 +5,8 @@
 <script src="my-sign-in.js?v=1.0" data-ask></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Photo Booth · Project YOU</title>
-<!-- photo-booth.html v1.4 (Dec 7, 2026), Scott: year-so-far ticks for What I woke up to and Train platform now come from the habit tracker and photos together (view habit_photo_days). Tick-only days show a check. v1.3 (Dec 7, 2026), Scott: inside Year In Review the line "Every morning, the same five frames..." is hidden. On its own page it still shows. Nothing else changed.
+<!-- photo-booth.html v1.5 (Dec 31, 2026), Scott: fresh year for 2027. ?y=2026 or ?y=2027 picks the year. Inside another page with no ?y it stays on 2026, so the finished year no longer empties on Jan 1.
+     was: photo-booth.html v1.4 (Dec 7, 2026), Scott: year-so-far ticks for What I woke up to and Train platform now come from the habit tracker and photos together (view habit_photo_days). Tick-only days show a check. v1.3 (Dec 7, 2026), Scott: inside Year In Review the line "Every morning, the same five frames..." is hidden. On its own page it still shows. Nothing else changed.
      was: photo-booth.html v1.2 (Dec 7, 2026), Scott: the page now also shows inside Year In Review under Environmental Health. Adding ?embed=1 hides the top bar so it fits inside. Opened on its own it looks the same. Nothing else changed.
      was: v1.1 -->
 <style>
@@ -115,7 +116,7 @@
       <h1>Photo <span class="em">Booth</span></h1>
       <p class="sub">Every morning, the same five frames. The year as it fills in, a month at a time. Tap any photo to see it properly.</p>
     </div>
-    <span class="vb" id="vb">v1.4</span>
+    <span class="vb" id="vb">v1.5</span>
   </div>
 
   <div class="totals" id="totals"></div>
@@ -135,7 +136,7 @@
     <div id="month"></div>
   </div>
 
-  <footer id="foot">PROJECT YOU · PHOTO BOOTH · v1.4</footer>
+  <footer id="foot">PROJECT YOU · PHOTO BOOTH · v1.5</footer>
 </div>
 
 <div class="lb" id="lb" hidden>
@@ -163,19 +164,20 @@
   function longDay(s){var d=new Date(s+"T12:00:00Z");var w=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
     return w[d.getUTCDay()]+" "+MSHORT[d.getUTCMonth()]+" "+d.getUTCDate()+", "+d.getUTCFullYear();}
 
-  var TODAY=todayNY(), YEAR=+TODAY.slice(0,4);
+  var TODAY=todayNY(), YEAR=(function(){var q=/[?&]y=(\d{4})(?:&|$)/.exec(location.search),n=+TODAY.slice(0,4);return Math.max(2026,Math.min(Math.max(2027,n),q?+q[1]:/[?&]embed=1/.test(location.search)?2026:n))})();
+  if(+TODAY.slice(0,4)>YEAR)TODAY=YEAR+"-12-31"; else if(+TODAY.slice(0,4)<YEAR)TODAY=YEAR+"-01-01";
   var shots={}, ticks={}, month=+TODAY.slice(5,7)-1;
 
   function key(s,d){return s+"|"+d;}
 
   function load(){
-    return fetch(URL_BASE+"/rest/v1/photo_shots?select=path,series,day,place&status=eq.done&day=gte."+YEAR+"-01-01&order=day.asc&limit=5000",
+    return fetch(URL_BASE+"/rest/v1/photo_shots?select=path,series,day,place&status=eq.done&day=gte."+YEAR+"-01-01&day=lte."+YEAR+"-12-31&order=day.asc&limit=5000",
       {headers:{apikey:KEY,Authorization:"Bearer "+KEY}})
       .then(function(r){return r.ok?r.json():[];})
       .then(function(rows){ (rows||[]).forEach(function(r){ if(r.series&&r.day) shots[key(r.series,r.day)]=r; }); })
       .then(function(){
         /* one record for woke-up and platform: the habit tracker tick and the photo together */
-        return fetch(URL_BASE+"/rest/v1/habit_photo_days?select=series,day,has_tick,has_photo&day=gte."+YEAR+"-01-01&limit=5000",
+        return fetch(URL_BASE+"/rest/v1/habit_photo_days?select=series,day,has_tick,has_photo&day=gte."+YEAR+"-01-01&day=lte."+YEAR+"-12-31&order=day.asc&limit=5000",
           {headers:{apikey:KEY,Authorization:"Bearer "+KEY}})
           .then(function(r){return r.ok?r.json():[];})
           .then(function(rows){ (rows||[]).forEach(function(r){ ticks[key(r.series,r.day)]=r; }); });
@@ -272,7 +274,7 @@
   document.getElementById("prev").addEventListener("click",function(){if(month>0){month--;drawMonth();}});
   document.getElementById("next").addEventListener("click",function(){if(month<11){month++;drawMonth();}});
 
-  document.getElementById("foot").textContent="PROJECT YOU · PHOTO BOOTH · v1.4 · habit tracker + photos together · "+
+  document.getElementById("foot").textContent="PROJECT YOU · PHOTO BOOTH · v1.5 · habit tracker + photos together · "+
     new Date().toLocaleString("en-US",{timeZone:"America/New_York",month:"short",day:"numeric",year:"numeric"});
 
   load().then(function(){ drawTotals(); drawYear(); drawMonth(); })

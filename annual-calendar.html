@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Annual Calendar</title>
+<!-- v3.68 (Dec 31, 2026), Scott: fresh year for 2027. ?yr=2027 or ?yr=2026 picks the live year. Opened on its own the page shows the current year; inside another page with no ?yr it stays on 2026. A finished year is shown whole, to Dec 31. -->
 <!-- Embed mode (Dec 2, 2026), from the Year In Review chat at Scott's request: embed mode for Year In Review. ?embed=1 hides the top bar, the category arrows, the title menu and Settings; ?cat=<id> opens on that category; the page tells its parent its height. Nothing else changed. -->
 <script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("acemb")</script>
 <style>html.acemb .pynav,html.acemb .arrows,html.acemb #openSets,html.acemb #menu,html.acemb .rail{display:none!important}html.acemb #title{pointer-events:none}html.acemb .app{min-height:0}html.acemb .wrap{padding:4px 2px 24px;max-width:none}html.acemb body{background:transparent}</style>
@@ -230,7 +231,7 @@ html.acemb .aclist tbody tr{cursor:default}
     <span class="arrows"><button class="ib" id="prev" aria-label="Previous category">‹</button><button class="ib" id="next" aria-label="Next category">›</button></span>
     <span class="tag" id="kind"></span>
     <span class="sp8"></span>
-    <span class="tag ver">v3.67</span>
+    <span class="tag ver">v3.68</span>
     <span class="fld" id="fld" title="Grey field or white boxes"><button data-f="grey" aria-label="Grey field"><i style="background:#d9d9d9"></i></button><button data-f="white" aria-label="White boxes"><i style="background:#fff;box-shadow:inset 0 0 0 1px #ccc"></i></button></span>
     <button class="ib" id="openSets">Settings</button>
   </div>
@@ -251,13 +252,13 @@ html.acemb .aclist tbody tr{cursor:default}
 <div class="card" id="card"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.PY_VERSION="v3.67";</script>
-<script src="annual-calendar-icons.js?v=v3.67"></script>
+<script>window.PY_VERSION="v3.68";</script>
+<script src="annual-calendar-icons.js?v=v3.68"></script>
 <script id="ac-main" type="text/plain">
-const S=a=>new Set(a.split(' '));
+const S=a=>new Set(a.split(' ').filter(Boolean)); /* v3.68 an empty year counts 0, it used to count 1 */
 
 const CH={"in person":'<svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 1.6c-3.3 0-6 1.7-6 3.9V19h12v-2.5c0-2.2-2.7-3.9-6-3.9zM17 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 1.6c-.8 0-1.5.1-2.2.3 1.4 1 2.2 2.3 2.2 3.6V19h6v-2.5c0-2.2-2.7-3.9-6-3.9z"/></svg>',phone:'<svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.2.4 2.4.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1l-2.3 2.2z"/></svg>',text:'<svg viewBox="0 0 24 24"><path d="M3.5 3h17A1.5 1.5 0 0 1 22 4.5v10a1.5 1.5 0 0 1-1.5 1.5H10l-5.5 4.2V16H3.5A1.5 1.5 0 0 1 2 14.5v-10A1.5 1.5 0 0 1 3.5 3z"/></svg>'};
-const MN=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"],MF=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],DIM=[31,28,31,30,31,30,31,31,30,31,30,31];
+const MN=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"],MF=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],DIM=[31,YEAR%4?28:29,31,30,31,30,31,31,30,31,30,31];
 const key=(m,d)=>String(m+1).padStart(2,"0")+String(d).padStart(2,"0");
 window.ACY=window.ACY||String(YEAR);window.TODAY0=TODAY;const EMB=document.documentElement.classList.contains("acemb");
 const nice=k=>MF[+k.slice(0,2)-1]+" "+(+k.slice(2))+(ACY==="All"?"":", "+ACY);
@@ -311,7 +312,7 @@ function body(c){
     for(let d=1;d<=31;d++){const k=key(m,d);
       if(d>DIM[m]){h+=`<div class="c x" style="grid-column:${d}"></div>`;continue;}
       if(k>TODAY&&!(c.marks[k]&&marks(c,k).length)){h+=`<div class="c fut" style="grid-column:${d}"></div>`;continue;}
-      const wk=(st.weekend||c.wk)&&[0,6].includes(new Date(2026,m,d).getDay());
+      const wk=(st.weekend||c.wk)&&[0,6].includes(new Date(ACY==="All"?YEAR:+ACY,m,d).getDay());
       const nt=(!c.live||(st.nt&&k<c.start))&&!hasAny(c,k);const msk=marks(c,k);const numd=msk.some(m=>LY(c,m.l).kind==="number")&&!st.bottle;const bx=(msk.map(m=>LY(c,m.l)).find(l=>l.box)||{}).box;
       h+=`<div class="c ${nt?"nt":wk?"wk":""} ${numd?"numd":""} ${bx?"boxed":""}" style="grid-column:${d}${bx?";--bx:"+bx:""}${c.heat?c.heat(c,k):""}" data-k="${k}">${cellHTML(c,k,z,d)}${acExtra(c,k)}</div>`;}
     const segs=c.spans.filter(s=>on(c,s.l)).map(s=>{const a=s.from>mm+"01"?s.from:mm+"01",b=s.to<mm+DIM[m]?s.to:mm+String(DIM[m]).padStart(2,"0");return a<=b&&a.slice(0,2)===mm?{s,a:+a.slice(2),b:+b.slice(2),cl:s.from<a,cr:s.to>b}:null;}).filter(Boolean);
@@ -394,15 +395,15 @@ function shade(){if(!C().live){document.getElementById("shadeBody").innerHTML=`<
   const rows=c.layers.filter(l=>on(c,l.id)&&l.kind!=="note").map(l=>{let n=0;Object.keys(c.marks).forEach(k=>c.marks[k].forEach(m=>{if(m.l===l.id&&k<=TODAY&&!m.cont)n++;}));c.spans.forEach(s=>{if(s.l===l.id)n+=span(s.from,s.to).length;});return `<tr><td class="n">${n}</td><td class="g">${l.g&&l.kind!=="photo"?gl(l.g,l.c):`<i style="display:block;width:16px;height:10px;background:${l.c}"></i>`}</td><td>${l.name}</td></tr>`;}).join("");
   const f=c.big==="dry"?[`Longest dry run: <b>${r0.b} days</b>, ending ${nice(r0.e)}.`,`Most drinking nights fell in <b>${MF[top]}</b> (${byM[top]}).`]:[`Longest run: <b>${r1.b} days</b> in a row${r1.e?", ending "+nice(r1.e):""}.`,`Longest gap: <b>${r0.b} days</b>.`,`Fullest month: <b>${MF[top]}</b>, with ${byM[top]} days.`];
   if(c.count==="marks"){f.unshift(`<b>${new Set(nm).size}</b> different people or events, on <b>${hit.length}</b> days of the year.`);f.push(`<b>${BD.length}</b> birthdays on the calendar.`);}
-  let saved="";try{saved=localStorage.getItem("ac2-"+c.id)||"";}catch(e){}
+  let saved="";try{saved=localStorage.getItem("ac2-"+(YEAR>2026?YEAR+"-":"")+c.id)||"";}catch(e){}
   const s=st.shade;
-  document.getElementById("shadeBody").innerHTML=`<div class="sec" style="margin-top:0">${c.name} · 2026</div>`+
+  document.getElementById("shadeBody").innerHTML=`<div class="sec" style="margin-top:0">${c.name} · ${ACY==="All"?"All years":ACY}</div>`+
    (s.big?`<div class="big">${big}</div><div class="bigl">${c.unit}</div><div class="vs">vs last year: comes with the 2023 to 2025 import</div>`:"")+
    (s.table&&rows?`<div class="sec">Breakdown</div><table>${rows}</table>`:"")+
    (s.find?`<div class="sec">Findings</div>${f.map(x=>`<p class="find">${x}</p>`).join("")}`:"")+
    (s.refl?`<div class="sec">My reflection</div><textarea id="refl" placeholder="What do you make of this year?">${saved.replace(/</g,"&lt;")}</textarea>`:"")+
    (s.src?`<div class="sec">Source</div><p class="find">${c.source}. Tracked since ${nice(c.start)}.</p>`:"");
-  const r=document.getElementById("refl");if(r)r.oninput=e=>{try{localStorage.setItem("ac2-"+c.id,e.target.value);}catch(x){}};}
+  const r=document.getElementById("refl");if(r)r.oninput=e=>{try{localStorage.setItem("ac2-"+(YEAR>2026?YEAR+"-":"")+c.id,e.target.value);}catch(x){}};}
 const DEFS=[["Life Logging","Recording what actually happened in your life, day by day. Never plans, only what took place."],["Annual Calendar","The one page we are building. A whole year on one grid."],["Core template","Everything every category shares: the year grid, the switcher, the day card, the window shade, Settings. Change it once and every category changes."],["Life Logging Category","One tracked area shown as a full view, such as Cardio, Meditation or Safaris. One category shows at a time. 'Category' for short."],["Layer","One thing inside a category that you can switch on or off. Each cue card is a layer of Cue Cards. Walk, Bike Ride and Run are layers of Cardio. Birthdays is a layer of Social."],["Habit / Log","A tag on every category. A Habit is something you are building (Meditation). A Log is something that happened (a safari, a doctor visit, a movie)."],["Compass section","Which of the seven Clarity Compass sections a category belongs to. Used to group the switcher."],["Year grid","12 month rows, days 1 to 31 across. The same grid as your PDF. Box height is locked: every row in every category is the same height."],["Day box","One day on the year grid."],["Mark","What is drawn in a day box. The kinds are below."],["Icon mark","A picture in the day box. One icon per layer (a walker, a lotus)."],["Number mark","A figure in the day box (drinks that night, pounds carried)."],["Label mark","A few words in the day box over a faint icon (a movie title)."],["Block mark","A name in a coloured block, coloured by its group (Social). Two on one day sit side by side."],["Badge","A small sign in the corner of a day box. A birthday shows as a cake; tap the day to see whose."],["View","An extra screen inside a category beyond the year grid. Social has Overdue, People, Birthdays and Social Circles."],["Split box","When two marks land on one day they share the box side by side. A third shows as a small +1."],["Photo mark","A picture filling the day box (What I Woke Up To). Photos come from your morning photos."],["Bar","A coloured block across several days with a name on it (a trip). It carries over when a month ends."],["Band","A soft tint behind a stretch of days (allergy season). Marks sit on top of it."],["Thread","A thin line joining a stretch of days (an ongoing project, a pinched nerve)."],["Note","A few words pinned to one day ('Start allergy season')."],["Master look","The 2025 PDF page for a category. Its icons, lines and details are what gets replicated."],["Legend","The key under the grid. It shows the count for each layer. It is a key, not a switch: layers are switched in Settings. Social is the exception, where tapping a group shows only that group."],["Window shade","The panel that slides in from the right: big number, breakdown, findings, your reflection, the source."],["Day card","The small card you get when you tap a day: everything that happened, plus Fix this day."],["Month zoom","Tap a month name and that row grows so every mark and word on each day can be read."],["Not tracked yet","Hatched shading on days before a category began being tracked, so an empty day is never mistaken for a missed day."],["Source","The one place a category's records come from. Each category has exactly one."],["Category link","A web link that opens the Annual Calendar already on one category. The Social link is one of these."],["Settings","Where you adjust the core template and switch categories, layers and shade sections on or off."],["Master Habit Tracker","The existing page where daily habit ticks are recorded. It feeds some categories. It is not the Annual Calendar."],["Social","The same thing as your Connections page. One category, one set of records."],["Sample marks","Made-up marks in this prototype only, used to test a layout before real records are connected."]];
 const dc=(inner,st2)=>`<span class="dc" style="${st2||""}">${inner||""}</span>`;
 const ILL={
@@ -477,7 +478,9 @@ document.getElementById("openSets").onclick=()=>{document.getElementById("sets")
 document.querySelectorAll(".close").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.x).classList.remove("open"));
 
 /* ---------- v1.9 years, editor, tips, list (generic: driven by c.years, c.edit, c.tip, c.dot, c.heat, c.list) ---------- */
-function acYear(y,quiet){const c=C();window.ACY=y;DIM[1]=(y==="All"||+y%4===0)?29:28;window.TODAY=y===String(YEAR)?TODAY0:"1231";
+function acYear(y,quiet){const c=C();
+  if(+y>=2026&&y!==String(YEAR)&&!c.ownYears){const u=new URL(location.href);u.searchParams.set("yr",y);u.searchParams.set("cat",c.id);u.searchParams.delete("y");location.href=u.href;return;} /* v3.68 another live year opens as its own page */
+window.ACY=y;DIM[1]=(y==="All"||+y%4===0)?29:28;window.TODAY=y===String(YEAR)?TODAY0:"1231";
   if(c.start0==null)c.start0=c.start;c.start=(c.yearStart||{})[y]||c.start0;
   if(c.useYear)c.useYear(c,y);c.marks={};c.spans=[];if(c.live)c.build(c);card.style.display="none";card.classList.remove("ed");if(!quiet)draw();}
 function acRefresh(c){if(c.useYear)c.useYear(c,ACY);c.marks={};c.spans=[];c.build(c);draw();}
@@ -517,14 +520,17 @@ draw();
 const SUPABASE_URL="https://arnjntspmrhigodlssbn.supabase.co";
 const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const YEAR=2026;
+/* v3.68 the live year on show. var, not const: the totals of finished years are worked out with it set to that year for a moment. */
+var ACNOW=+acToday().slice(0,4),YEAR=(function(){const q=/[?&]yr=(\d{4})(?:&|$)/.exec(location.search),emb=document.documentElement.classList.contains("acemb");
+  return Math.max(2026,Math.min(Math.max(2027,ACNOW),q?+q[1]:emb?2026:ACNOW));})();
 function acToday(){try{if(window.PY&&PY.today)return PY.today();}catch(e){}
   const t=new Date(Date.now()-2*3600e3);return t.toLocaleDateString("en-CA",{timeZone:"America/New_York"});}
 const mmdd=d=>d.slice(5,7)+d.slice(8,10);
-async function acData(){await acLoad(sb,YEAR);
-  const t=acToday();window.TODAY=t.slice(0,4)==String(YEAR)?mmdd(t):"1231";
+async function acData(){window.ACP={};const past=[];for(let y=2026;y<YEAR;y++)past.push(acLoad(sb,y,ACP[y]={}).catch(()=>{delete ACP[y];}));
+  await acLoad(sb,YEAR);await Promise.all(past);
+  const t=acToday();window.TODAY=t.slice(0,4)==String(YEAR)?mmdd(t):+t.slice(0,4)<YEAR?"0101":"1231";
 }
-function acRun(src){return new Promise((ok,no)=>{const e=document.createElement("script");if(src){e.src=src+"?v=v3.67";e.onload=ok;e.onerror=()=>no(new Error("could not load "+src));}else{e.textContent=document.getElementById("ac-main").textContent;}document.body.appendChild(e);if(!src)ok();});}
+function acRun(src){return new Promise((ok,no)=>{const e=document.createElement("script");if(src){e.src=src+"?v=v3.68";e.onload=ok;e.onerror=()=>no(new Error("could not load "+src));}else{e.textContent=document.getElementById("ac-main").textContent;}document.body.appendChild(e);if(!src)ok();});}
 async function acBoot(session){document.getElementById("login").style.display="none";document.getElementById("loading").style.display="";
   try{await acRun("annual-calendar-settings.js");await acData();await acRun();try{const q=new URLSearchParams(location.search).get("cat");if(q&&typeof go==="function"&&CATS.some(c=>c.id===q))go(q);const qy=new URLSearchParams(location.search).get("y");if(qy&&typeof acYear==="function"&&(C().years||[]).includes(qy))acYear(qy); /* v2.1: ?y=2025 opens that year */}catch(e){}document.getElementById("loading").style.display="none";document.getElementById("app").style.display="";}
   catch(e){document.getElementById("loading").textContent="Could not load your records: "+(e.message||e)+". Reload to try again.";}}
@@ -605,7 +611,7 @@ var LOGOS={};
 var YEAR_=+((location.search.match(/plan=(\d{4})/)||[])[1]||2027);
 if(document.documentElement.classList.contains('acemb'))return;
 var top_=document.querySelector('.wrap>.top'),wrap=document.querySelector('.wrap'),app=document.getElementById('app');if(!top_||!wrap)return;
-var sw=document.createElement('span');sw.className='pyr';sw.innerHTML='<button type="button" data-p="0" aria-pressed="true">2026 so far</button><button type="button" data-p="1" aria-pressed="false">'+YEAR_+' plan</button>';
+var sw=document.createElement('span');sw.className='pyr';sw.innerHTML='<button type="button" data-p="0" aria-pressed="true">'+YEAR+' so far</button><button type="button" data-p="1" aria-pressed="false">'+YEAR_+' plan</button>';
 top_.insertBefore(sw,top_.firstChild);
 var P=document.createElement('div');P.id='plan';wrap.appendChild(P);
 var tip=document.createElement('div');tip.id='pytip';document.body.appendChild(tip);
