@@ -193,7 +193,7 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-si
 
 
 <div class="frame"><div class="fbody">
- <div id="gate" class="gate" hidden>You are not signed in on this page, so live status and your saved choices cannot load. Open Today's Tasks, sign in, then come back.</div><div class="dh"><div><h2>Automation Dashboard <span class="ver">v1.8</span></h2><p><span id="chkat">Checking your database…</span> · <span id="sum"></span></p></div><button class="mini" id="chkall" title="Re-read every source now">Check everything now</button></div>
+ <div id="gate" class="gate" hidden>You are not signed in on this page, so live status and your saved choices cannot load. Open Today's Tasks, sign in, then come back.</div><div class="dh"><div><h2>Automation Dashboard <span class="ver">v1.9</span></h2><p><span id="chkat">Checking your database…</span> · <span id="sum"></span></p></div><button class="mini" id="chkall" title="Re-read every source now">Check everything now</button></div>
  <div class="views"><button class="on" data-v="tower">Switchboard</button><button data-v="page">By page</button><button data-v="jobs">Jobs</button></div>
  
 
@@ -244,7 +244,7 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-si
 
 </div></div>
 
-<footer><span>Project YOU · Automation Dashboard · status read live from your database</span><span>v1.8 · Dec 31, 2026</span></footer>
+<footer><span>Project YOU · Automation Dashboard · status read live from your database</span><span>v1.9 · Dec 31, 2026</span></footer>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -257,6 +257,11 @@ var PERSIST=['on','cur','chk','cm','add','trk','watch','jon','up','rup','whide']
 var SBC=null,TOK=null;try{SBC=window.supabase.createClient(SUPA,AK)}catch(e){}
 function session(){if(!SBC)return Promise.resolve(null);return SBC.auth.getSession().then(function(r){TOK=r.data.session?r.data.session.access_token:null;return TOK})}
 function wake(){return fetch(SUPA+'/functions/v1/wake-claude',{method:'POST',headers:{apikey:AK,Authorization:'Bearer '+(TOK||AK),'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.json()}).catch(function(){return{ok:false}})}
+/* v1.9: where the data lands (needs api and session, so it lives in this script) */
+setTimeout(function(){(function(){function E(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function draw(h){var at=document.querySelector('.dh');if(!at)return;var b=document.getElementById('flowbox');if(!b){b=document.createElement('section');b.id='flowbox';at.parentNode.insertBefore(b,at.nextSibling)}b.innerHTML='<h3>Is the data landing where it should?</h3><p>Checks the last 14 days for feeds into the Habits Tracker, and yesterday for Year in Review and Weekly Review.</p>'+h}
+function go(){session().then(function(t){if(!t){draw('<p>Sign in to see this check.</p>');return}api('rpc/automation_flow',{method:'POST',body:'{}'}).then(function(rows){draw(rows.sort(function(a,b){return (a.st==='ok')-(b.st==='ok')||a.sort-b.sort}).map(function(r){return '<div class="fr"><span class="dot d-'+(r.st==='ok'?'ok':'bad')+'" title="'+(r.st==='ok'?'Landing':'Not landing')+'"></span><b>'+E(r.pipe)+'</b><span>'+E(r.lands)+'</span><span>'+(r.st==='ok'?'':'Not landing: ')+E(r.note)+'</span></div>'}).join(''))}).catch(function(){draw('<p>This check could not load just now.</p>')})})}
+go()})();},0);
 function api(path,opt){opt=opt||{};opt.headers=Object.assign({apikey:AK,Authorization:'Bearer '+(TOK||AK),'Content-Type':'application/json'},opt.headers||{});return fetch(SUPA+'/rest/v1/'+path,opt).then(function(r){if(!r.ok)throw new Error(r.status);return r.status===204?null:r.text().then(function(t){return t?JSON.parse(t):null})})}
 function toast(t){var el=document.getElementById('toast');if(!el)return;el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('on')},4500)}
 function save(){if(!LOADED)return;clearTimeout(SAVET);SAVET=setTimeout(function(){var rows=[];PERSIST.forEach(function(k){if(st[k]==null)return;var v=JSON.stringify(st[k]);if(v!==LASTSAVED[k]){rows.push({k:k,v:st[k],updated_at:new Date().toISOString()});LASTSAVED[k]=v}});if(!rows.length)return;api('automation_prefs?on_conflict=k',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)}).catch(function(){toast('Could not save. Check your connection.');rows.forEach(function(r){delete LASTSAVED[r.k]})})},400)}
@@ -473,10 +478,5 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 })();
 </script><div class="toast" id="toast"></div>
 <style>#flowbox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 14px}#flowbox h3{margin:0 0 2px;font-size:15px}#flowbox p{margin:0 0 8px;font-size:12.5px;color:var(--muted)}#flowbox .fr{display:grid;grid-template-columns:14px minmax(150px,1fr) minmax(160px,1.2fr) minmax(160px,1.4fr);gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line-soft);font-size:13px}@media(max-width:700px){#flowbox .fr{grid-template-columns:14px 1fr}#flowbox .fr span:nth-child(n+3){grid-column:2}}</style>
-<script>/* v1.8 Dec 31, 2026: where the data lands. Green = it reached the page it should, red = it arrived but did not get there. */
-(function(){function E(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function draw(h){var at=document.querySelector('.dh');if(!at)return;var b=document.getElementById('flowbox');if(!b){b=document.createElement('section');b.id='flowbox';at.parentNode.insertBefore(b,at.nextSibling)}b.innerHTML='<h3>Is the data landing where it should?</h3><p>Checks the last 14 days for feeds into the Habits Tracker, and yesterday for Year in Review and Weekly Review.</p>'+h}
-function go(){session().then(function(t){if(!t){draw('<p>Sign in to see this check.</p>');return}api('rpc/automation_flow',{method:'POST',body:'{}'}).then(function(rows){draw(rows.sort(function(a,b){return (a.st==='ok')-(b.st==='ok')||a.sort-b.sort}).map(function(r){return '<div class="fr"><span class="dot d-'+(r.st==='ok'?'ok':'bad')+'" title="'+(r.st==='ok'?'Landing':'Not landing')+'"></span><b>'+E(r.pipe)+'</b><span>'+E(r.lands)+'</span><span>'+(r.st==='ok'?'':'Not landing: ')+E(r.note)+'</span></div>'}).join(''))}).catch(function(){draw('<p>This check could not load just now.</p>')})})}
-go()})();</script>
 <script src="nav-config.js"></script><script src="navpatch.js"></script>
 </body></html>
