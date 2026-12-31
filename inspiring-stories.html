@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inspiring Stories · ProjectYou</title>
-<!-- inspiring-stories.html v1.0, Dec 27, 2026. Look and function only. The stories live in the database (travel_style, row "stories"), owner only.
-     One person: n name, c short fact, g goal numbers, s story, b borrow, y for you, q quote, l links, pick 1 = shown first, u 1 = original page not opened, x 1 = set aside. -->
+<title>They Went Anyway · Inspiring Stories</title>
+<!-- inspiring-stories.html v2.0, Dec 31, 2026. Look and function only; every story lives in the database.
+     Signed in: travel_style rows "stories", "hony", "stories-kept" and the table m193_story_inbox (all owner only).
+     Not signed in: only what m193_public_stories() returns. The form calls m193_send_story() and shows nothing until approved.
+     One story: n name, h what made it hard (puts it in They Went Anyway), c fact, g goal numbers, s story, b borrow, y for you (private), q quote, l sources, ca cause,
+     pick 1 = one you picked, u 1 = not checked, so never public, x 1 = set aside, pub 1 = Humans of New York story shown to visitors. -->
+<script>window.M193_VIS=(function(){try{return !localStorage.getItem('sb-arnjntspmrhigodlssbn-auth-token')}catch(e){return true}})();if(M193_VIS)document.documentElement.className='vis'</script>
 <style>
-:root{--ink:#1f2a44;--ink2:#3f4a60;--muted:#5b6472;--line:#e3e7ee;--bg:#eef1f6;--card:#fff;--accent:#3f6f8f;--soft:#e9f0f5;--amber:#8a5e08}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font:16px/1.5 Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);overflow-x:clip}
   .pynav{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid #e3e7ee;display:flex;align-items:center;flex-wrap:nowrap;overflow-x:auto;padding:6px 12px;gap:1px}
   .pynav::-webkit-scrollbar{height:0}
   .pn-logo{display:flex;align-items:center;margin-right:5px;flex:none}
@@ -38,27 +39,28 @@ body{font:16px/1.5 Arial,Helvetica,sans-serif;background:var(--bg);color:var(--i
   .pn-menu{position:fixed;background:#fff;border:1px solid #e3e7ee;border-radius:9px;box-shadow:0 10px 28px rgba(31,42,68,.16);padding:5px;display:none;flex-direction:column;min-width:200px;z-index:60}
   .pn-menu.open{display:flex}
   .pn-menu .pn-link{white-space:nowrap;text-align:left;justify-content:flex-start;padding:6px 9px}
-.hidden{display:none!important}button,input{font:inherit;color:inherit}
-:is(button,a,input,summary):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.wrap{width:90%;margin:0 auto;padding:34px 0 80px}
-h1{font-size:clamp(28px,3.4vw,40px);line-height:1.15}.wrap .lead{font-size:18px;color:var(--ink2);max-width:62ch;margin:6px 0 0;padding:0;text-indent:0}
-.ver{font-size:12px;font-weight:700;color:var(--accent);background:var(--soft);border-radius:99px;padding:2px 9px;vertical-align:middle;margin-left:8px}
-.tools{margin:22px 0 14px;display:flex;flex-wrap:wrap;gap:8px}
-.tools button{min-height:44px;padding:8px 15px;border-radius:10px;border:1px solid #c3ccd8;background:var(--card);font-weight:700;font-size:15px;cursor:pointer}
-.tools button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
-.tools input{min-height:44px;flex:1 1 220px;max-width:340px;border:1px solid #c3ccd8;border-radius:10px;background:var(--card);padding:8px 13px}
-.count{color:var(--muted);font-size:15px;margin-bottom:14px}
-.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:16px}
-.st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:11px}
-.st h2{font-size:21px;line-height:1.2}.st .c{color:var(--muted);font-size:14.5px;margin-top:2px}
-.st .pk{display:inline-block;font-size:13px;font-weight:700;color:var(--amber)}
-.st blockquote{font-size:17px;line-height:1.45;font-weight:700;color:var(--accent)}
-.st p b{color:var(--ink)}.st p{color:var(--ink2)}
-.st footer{margin-top:auto;border-top:1px solid var(--line);padding-top:10px;font-size:14px;color:var(--muted)}.st footer a{color:var(--accent)}
-details{margin-top:30px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
-.note{color:var(--muted);font-size:14.5px;margin-top:26px;max-width:80ch}.note a,.lead a{color:var(--accent)}
-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}form input{min-height:44px;border:1px solid #c3ccd8;border-radius:10px;padding:8px 13px}
-form button{min-height:44px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;padding:8px 18px;cursor:pointer}#err{color:#ab3127;font-weight:700}
+:root{--ink:#1f2a44;--ink2:#3f4a60;--line:#d9dfe8;--soft:#edf0f4;--bg:#eef1f6;--card:#fff;--accent:#3f6f8f;--sel:#e9f0f5;--amber:#8a5e08;--ambg:#fdf6e6;--good:#1f7a4a;--gbg:#e6f5ec}
+*{box-sizing:border-box;margin:0;padding:0}[hidden],html.vis .pynav{display:none!important}
+body{font:13px/1.45 Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);overflow-x:clip}
+a{color:var(--accent)}button,select,input,textarea{font:13px Arial,Helvetica,sans-serif;color:var(--ink)}:is(button,select,input,textarea,a,summary):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.wrap{width:90%;margin:0 auto;padding:18px 0 60px}.top{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:0 0 10px}h1{font-size:24px;line-height:1.2}.ver{font-size:11px;font-weight:700;color:var(--accent)}.ld{color:var(--ink2);font-size:14px;flex:1 1 320px}.top .lt{font-size:12px;background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;padding:4px 0}
+.bx{border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+.bx button,.bx select,.bx input,.si button,.si input{height:26px;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:0 9px;font-size:12px}.bx button,.si button{font-weight:600;cursor:pointer}.bx button:hover{background:var(--soft)}
+.bx button.go,.si button{background:var(--accent);border-color:var(--accent);color:#fff}.bx button.on{background:var(--gbg);color:var(--good);border-color:var(--good)}
+.hd{display:flex;align-items:center;gap:6px 14px;padding:6px 12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.tabs{display:flex;gap:2px;align-self:flex-end}.bx .tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--ink2);background:none;font-size:13px}.bx .tabs button[aria-selected=true]{color:var(--accent);border-color:var(--accent)}
+.tl{display:flex;gap:6px;margin-left:auto;padding-bottom:6px;align-items:center}.tl input{width:140px}
+.lk{padding:6px 12px;border-bottom:1px solid var(--soft);color:var(--ink2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lk span{flex:1 1 260px}.lk.i{font-style:italic}
+.wt{padding:7px 12px;background:var(--ambg);border-bottom:1px solid var(--line);display:flex;gap:4px 8px;align-items:center;flex-wrap:wrap}.wt p{flex:1 1 320px;overflow-wrap:anywhere}
+.sp{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.ls{list-style:none;border-right:1px solid var(--line);max-height:max(560px,calc(100vh - 230px));overflow:auto}
+.ls li{border-bottom:1px solid var(--soft);display:grid;grid-template-columns:minmax(0,1fr) 74px;align-items:center}.ls li>.dt{grid-column:1/-1}.ls li.o{background:var(--sel)}
+.bx .rw{display:grid;grid-template-columns:172px minmax(0,1fr) minmax(0,.8fr);gap:10px;width:100%;height:28px;align-items:center;border:0;border-radius:0;background:none;text-align:left;font-weight:400;font-size:12.5px;padding:0 0 0 12px}.hy .rw{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.hy .rw .f{display:none}.rw>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rw i{font:700 10.5px Arial;color:var(--amber);margin-left:5px}.rw i.p{color:var(--good)}.rw .f{color:var(--ink2)}
+.src{font-size:12px;height:28px;display:flex;align-items:center;justify-content:flex-end;padding-right:12px;white-space:nowrap}
+.dt{padding:12px 16px;font-size:14px;overflow-wrap:anywhere}.dt h2{font-size:17px;line-height:1.25}.dt p{margin:0 0 8px}.dt .c{color:var(--ink2);font-size:12.5px}.dt .c b{color:var(--amber)}.dt .q{font-style:italic;border-left:2px solid var(--accent);padding-left:9px}.dt .sr{border-top:1px solid var(--line);padding-top:7px}.dt .ac{display:flex;gap:6px;flex-wrap:wrap}.dt.pv{background:none}
+.kp{border-top:1px solid var(--line);padding:0 12px}.kp summary{cursor:pointer;padding:6px 0;font-weight:600;font-size:12.5px}.kp ul{margin:0 0 8px;padding-left:18px}.kp .s{color:var(--ink2);font-size:12px}.kp li{margin:0 0 3px}.em{padding:12px;color:var(--ink2);display:block!important}
+.fm{padding:10px 12px;border-bottom:1px solid var(--line);background:#f7f9fb;display:grid;grid-template-columns:1fr 1.3fr 1.3fr;gap:7px 10px}.fm label{font-size:12px;color:var(--ink2)}.fm :is(input[type=text],input[type=url],textarea){display:block;width:100%;margin-top:2px}.fm textarea{border:1px solid var(--line);border-radius:6px;padding:6px 9px;min-height:74px;resize:vertical}.fm .w{grid-column:1/-1}.fm .ck{display:flex;gap:7px;align-items:flex-start;color:var(--ink)}.bx .fm .ck input{width:16px;height:16px;flex:none}.fm .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tr{position:absolute;left:-9999px}
+.st{min-height:20px;margin:6px 0 0;font-weight:700;color:var(--good)}.note{color:var(--ink2);font-size:12px;margin-top:8px;max-width:110ch}.si{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+@media(max-width:900px){.wrap{width:94%;padding-top:12px}.sp{grid-template-columns:minmax(0,1fr)}.ls{border:0;max-height:none}#side{display:none}.ls li{grid-template-columns:minmax(0,1fr) 40px}.bx .rw{height:38px;grid-template-columns:142px minmax(0,1fr);gap:8px;padding-left:10px}.rw .f,.src span{display:none}.src{height:38px;font-size:16px}.dt{padding:4px 10px 10px}
+.bx button,.bx select,.bx input,.si button,.si input{height:34px}.bx select,.bx input,.fm textarea,.si input{font-size:16px}.hd{padding:4px 8px 0}.tabs{width:100%;overflow-x:auto}.bx .tabs button{white-space:nowrap;padding:0 4px;font-size:11.5px}.tl{margin:0;width:100%}.tl :is(select,input){flex:1;min-width:0;width:0}.fm{grid-template-columns:minmax(0,1fr)}.hy .rw{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important}}
 </style>
 </head>
 <body>
@@ -68,39 +70,98 @@ form button{min-height:44px;border:0;border-radius:10px;background:var(--accent)
     <span class="pn-group"><span class="pn-label">Habit Modules</span><span class="pn-links"><a href="habit-modules.html" class="pn-link">Cue Cards</a></span></span>
     <span class="pn-group"><span class="pn-label">Quantified Self</span><span class="pn-links"><a href="qs-dashboard.html" class="pn-link">QS Dashboard</a></span></span>
     <span class="pn-group"><span class="pn-label">Operating System</span><span class="pn-links"><a href="build.html" class="pn-link">Components</a><a href="automated-tracking.html" class="pn-link">Automated<br>Tracking</a><span class="pn-drop"><span class="pn-link pn-dropbtn" tabindex="0">Maps &#9662;</span><span class="pn-menu"><a href="maps.html" class="pn-link">Overview</a><a href="dfd.html" class="pn-link">Data Flow Diagram</a><a href="blueprint.html" class="pn-link">Knowledge Graph</a><a href="knowledge-graph.html" class="pn-link">Interactive Knowledge Graph</a><a href="architecture-map.html" class="pn-link">Architecture Map</a></span></span><a href="mission.html" class="pn-link">Mission<br>Control</a><a href="library.html" class="pn-link">Docs<br>Library</a></span></span>
-    <span class="pn-ver">v1.0</span>
+    <span class="pn-ver">v2.0</span>
     <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
   </div>
 <main class="wrap">
-<h1><span id="h">Inspiring Stories</span><span class="ver" id="ver">v1.0</span></h1>
-<p class="lead" id="lead">Loading&hellip;</p>
-<form id="login" class="hidden"><input id="email" type="email" placeholder="Email" aria-label="Email" autocomplete="username"><input id="pass" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password"><button>Sign in</button><span id="err" role="status"></span></form>
-<div id="app" class="hidden">
-<div class="tools" id="tools" role="group" aria-label="Show stories about"></div>
-<p class="count" id="count" role="status"></p>
-<div class="list" id="list"></div>
-<details id="aside"><summary></summary><div class="list" id="off"></div></details>
-<p class="note">The words under &ldquo;Worth borrowing&rdquo; and &ldquo;For you&rdquo; are Claude&rsquo;s. Only the lines in quotation marks were said by the person. Country counts are from the date of each source.</p>
+<div class="top"><h1 id="h">They Went Anyway</h1><span class="ver">v2.0</span><p class="ld" id="lead">Loading&hellip;</p><button class="lt" id="vw" hidden></button><button class="lt" id="in" hidden>Sign in</button></div>
+<form id="login" class="si" hidden><input id="email" type="email" placeholder="Email" aria-label="Email" autocomplete="username"><input id="pass" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password"><button>Sign in</button><span id="err" role="status"></span></form>
+<div class="bx" id="bx" hidden>
+<div class="hd"><div class="tabs" id="tt" role="tablist" aria-label="Stories"></div><div class="tl"><select id="g" aria-label="Topic"></select><input id="f" type="search" placeholder="Find" aria-label="Find a story"><button id="add" aria-expanded="false"></button></div></div>
+<form class="fm" id="fm" autocomplete="off" hidden><label>Name<input id="f1" type="text" maxlength="60" required></label><label>What made it hard, in a few words<input id="f2" type="text" maxlength="90" required></label><label id="l3">Link to a page about it (optional)<input id="f3" type="url" maxlength="300" placeholder="https://"></label><label class="w">The story, in a few sentences<textarea id="f4" maxlength="900" required></textarea></label><label class="tr" aria-hidden="true">Leave empty<input id="f5" type="text" tabindex="-1"></label><label class="ck w" id="ok"><input id="f6" type="checkbox"><span>This is my own story, I am 18 or older, and it can appear on this page with the name I typed.</span></label><div class="r w"><button class="go" id="sv"></button><span id="fs" role="status"></span></div></form>
+<div id="wt"></div>
+<p class="lk" id="lk"></p>
+<div class="sp" id="sp"><ul class="ls" id="ls"></ul><div id="side" aria-live="polite"></div></div>
+<details class="kp" id="kp"><summary id="kn"></summary><ul id="kl"></ul></details>
+<details class="kp" id="as"><summary id="an"></summary><ul id="al"></ul></details>
 </div>
+<p class="st" id="st" role="status"></p>
+<p class="note" id="nt"></p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>if(!M193_VIS)document.write('<script src="py-day.js"><\/script>')</script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sb=window.supabase?supabase.createClient("https://arnjntspmrhigodlssbn.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM"):null;let D,g=-1,f='';
-const card=p=>`<article class="st"><header>${p.pick?'<span class="pk">One you picked</span>':''}<h2>${esc(p.n)}</h2><p class="c">${esc(p.c)}</p></header>${p.q?`<blockquote>&ldquo;${esc(p.q)}&rdquo;</blockquote>`:''}<p>${esc(p.s)}</p><p><b>Worth borrowing:</b> ${esc(p.b)}</p><p><b>For you:</b> ${esc(p.y)}</p><footer>${p.g.map(i=>esc(D.goals[i])).join(', ')}<br>${(p.l||[]).filter(l=>/^https:/.test(l[1])).map(l=>`<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join(', ')}${p.u?'. I have not been able to open this original page to check it.':''}</footer></article>`;
-function draw(){const q=f.trim().toLowerCase(),on=D.p.filter(p=>!p.x),x=on.filter(p=>(g<0||p.g.includes(g))&&(!q||[p.n,p.c,p.s,p.b,p.y,p.q].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.pick||0)-(a.pick||0));
-$('list').innerHTML=x.map(card).join('');$('count').textContent=x.length?(x.length===on.length?'All '+on.length+' stories':x.length+' of '+on.length+' stories'):'No story matches. Clear the search or choose All.';
-document.querySelectorAll('#tools button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.g===g))}
-async function load(){if(!sb)return $('lead').textContent='The page could not reach the database. Check your connection and reload.';
-const {data:{session}}=await sb.auth.getSession();if(!session)return ask();const {data,error}=await sb.from('travel_style').select('v').eq('k','stories');if(error)return $('lead').textContent='The stories did not load. Please reload the page.';if(!data.length)return ask();
-D=data[0].v;$('login').classList.add('hidden');$('h').textContent=D.title;$('lead').textContent=D.lead;
-$('tools').innerHTML=['All'].concat(D.goals).map((t,i)=>`<button data-g="${i-1}">${esc(t)}</button>`).join('')+'<input id="find" type="search" placeholder="Search the stories" aria-label="Search the stories">';
-$('tools').onclick=e=>{const b=e.target.closest('button');if(b){g=+b.dataset.g;draw()}};$('find').oninput=e=>{f=e.target.value;draw()};
-const off=D.p.filter(p=>p.x);$('aside').classList.toggle('hidden',!off.length);$('aside').firstChild.textContent='Set aside for now ('+off.length+')';$('off').innerHTML=off.map(card).join('');$('app').classList.remove('hidden');draw()}
-function ask(){$('lead').textContent='Please sign in to read your stories.';$('login').classList.remove('hidden')}
-$('login').onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});if(error)$('err').textContent=error.message;else load()};
+const sb=window.supabase?supabase.createClient("https://arnjntspmrhigodlssbn.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM"):null,small=matchMedia('(max-width:900px)');
+let vis=M193_VIS,mine=null,pub=null,tab='twa',sel=null,g='',f='',form=false;
+const src=p=>(Array.isArray(p.l)?p.l:[]).filter(l=>/^https:\/\//.test(l[1]));
+const link=(l,t)=>`<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(t||l[0])}</a>`;
+const goals=()=>(vis?pub:mine).goals||[];
+const twa=()=>vis?pub.twa:mine.p.filter(p=>p.h&&!p.x),hony=()=>vis?pub.hony:mine.hony,all=()=>mine.p.filter(p=>!p.x);
+const pool=()=>tab==='hony'?hony():tab==='all'?all().slice().sort((a,b)=>(b.pick||0)-(a.pick||0)):twa();
+const topics=p=>(p.g||[]).map(i=>goals()[i]).filter(Boolean).join(', ');
+function list(){const q=f.trim().toLowerCase();return pool().filter(p=>(g===''||(p.g||[]).includes(+g))&&(!q||[p.n,p.h,p.c,p.s,p.b,p.q,vis?'':p.y].join(' ').toLowerCase().includes(q)))}
+function source(p){const L=src(p);return L.length?`<p class="sr"><b>Source${L.length>1?'s':''}:</b> ${L.map(l=>link(l,l[0]+' ↗')).join(', ')}</p>`:`<p class="sr"><b>Source:</b> ${p.from==='form'||vis?'told by the traveler':'none saved yet'}</p>`}
+function det(p){const h=tab==='hony',k=!vis&&mine.kept.includes(p.n),end=s=>s&&!/[.!?”]$/.test(s)?s+'.':s||'';
+return `<div class="dt"><h2>${esc(p.n)}</h2><p class="c">${esc([p.h,p.c].filter(Boolean).map(end).join(' '))}${p.u&&!vis?' <b>Not checked against the original page yet, so visitors do not see it.</b>':''}</p><p>${esc(p.s)}</p>${p.q?`<p class="q">“${esc(p.q)}”</p>`:''}${p.b?`<p><b>Worth borrowing:</b> ${esc(p.b)}</p>`:''}${p.y&&!vis?`<p><b>${h?'To think about':'For you'}:</b> ${esc(p.y)}</p>`:''}${Array.isArray(p.ca)&&/^https:\/\//.test(p.ca[1])?`<p><b>Cause:</b> ${link(p.ca)}</p>`:''}${source(p)}${vis?'':`<div class="ac"><button data-a="keep" class="${k?'on':''}" aria-pressed="${k}">${k?'✓ Kept':'Keep'}</button>${h?`<button data-a="pub" class="${p.pub?'on':''}" aria-pressed="${!!p.pub}">${p.pub?'✓ Visitors see it':'Show to visitors'}</button>`:'<button data-a="off">Set aside</button>'}</div>`}</div>`}
+function draw(){const L=list(),wide=!small.matches,h=tab==='hony';if(wide&&!L.some(p=>p.n===sel))sel=L.length?L[0].n:null;
+$('h').textContent=vis?'They Went Anyway':'Inspiring Stories';
+$('lead').textContent=vis?'Travelers who set out with illness, grief, little money or the wrong passport. Every story links to where it came from.':mine.lead;
+const T=[['twa','They Went Anyway',twa().length]];if(!vis||hony().length)T.push(['hony','Humans of New York',hony().length]);if(!vis)T.push(['all','All travelers',all().length]);
+$('tt').innerHTML=T.map(t=>`<button role="tab" data-t="${t[0]}" aria-selected="${t[0]===tab}">${t[1]} ${t[2]}</button>`).join('');
+$('g').hidden=vis&&h;$('add').textContent=vis?'Share yours':'+ Add';$('add').hidden=!vis&&h;$('add').setAttribute('aria-expanded',form);$('fm').hidden=!form;$('ok').hidden=!vis;$('sv').textContent=vis?'Send my story':'Save';
+$('vw').hidden=!mine;$('vw').textContent=vis?'Back to my view':'See it as a visitor';$('in').hidden=!!mine||!$('login').hidden;
+const lk=$('lk'),np=h&&!vis?hony().filter(p=>p.pub).length:0,n=hony().length;lk.className='lk'+(h?'':' i');lk.hidden=tab==='all';
+lk.innerHTML=h?`<span>Stories collected by Humans of New York, retold briefly in our own words. This page is not connected with Humans of New York. ${vis?'':`Visitors see ${np} of ${n}. “To think about” stays private.`}</span>${vis?'':`<button id="pa">${np===n?'Hide all from visitors':'Show all to visitors'}</button>`}`:'<span>I am very lucky to be able to do this. These are the travelers who remind me what it takes, and what is possible.</span>';
+$('wt').innerHTML=vis||tab!=='twa'?'':mine.inbox.map(r=>`<div class="wt" data-i="${esc(r.id)}"><p><b>Waiting for you: ${esc(r.name)}.</b> ${esc(r.hard)}. “${esc(r.story)}” ${r.link&&/^https?:\/\//.test(r.link)?`<a href="${esc(r.link)}" target="_blank" rel="noopener nofollow">Their link ↗</a>`:'No link.'}</p><button data-a="yes">Approve</button><button data-a="no">Not now</button></div>`).join('');
+$('ls').className='ls'+(h?' hy':'');
+$('ls').innerHTML=L.length?L.map(p=>{const o=p.n===sel,s=src(p);return `<li class="${o?'o':''}"><button class="rw" data-n="${esc(p.n)}" aria-expanded="${o}"><b>${esc(p.n)}${!vis&&h&&p.pub?'<i class="p">Public</i>':!vis&&p.u?'<i>Unchecked</i>':!vis&&tab==='all'&&p.pick?'<i>Your pick</i>':''}</b><span>${esc(p.h||topics(p))}</span><span class="f">${esc(p.c||'')}</span></button>${s.length?`<a class="src" href="${esc(s[0][1])}" target="_blank" rel="noopener" aria-label="Source for ${esc(p.n)}: ${esc(s[0][0])}"><span>Source&nbsp;</span>↗</a>`:'<span></span>'}${o&&!wide?det(p):''}</li>`}).join(''):'<li class="em">No story matches. Clear the search or choose “Any topic”.</li>';
+const p=wide&&L.find(p=>p.n===sel);$('side').innerHTML=p?det(p):'';
+$('kp').hidden=vis;$('as').hidden=vis||tab==='hony'||!mine.p.some(p=>p.x);if(!vis){const any=n=>mine.p.concat(mine.hony).find(p=>p.n===n)||{};
+$('kn').textContent=`Lessons I kept (${mine.kept.length}), private`;$('kl').innerHTML=mine.kept.map(n=>`<li>${esc(any(n).b||any(n).y||any(n).h||'')} <span class="s">${esc(n)}</span></li>`).join('')||'<li>Nothing yet. Press Keep on a story and its lesson lands here.</li>';
+const X=mine.p.filter(p=>p.x);$('an').textContent=`Set aside for now (${X.length})`;$('al').innerHTML=X.map(p=>`<li><b>${esc(p.n)}</b> ${esc(p.s)} ${src(p).map(l=>link(l,l[0]+' ↗')).join(', ')} <button data-a="on" data-n="${esc(p.n)}">Bring back</button></li>`).join('')}
+$('nt').textContent=vis?'“Worth borrowing” is this page’s own suggestion. Lines in quotation marks were said by the person. Country counts are from the date of each source.':'“Worth borrowing”, “For you” and “To think about” are Claude’s words. Only lines in quotation marks were said by the person. Country counts are from the date of each source.'}
+const say=t=>{$('st').textContent=t};
+/* Read the newest copy, change it, and save only if nobody else saved in between. */
+async function save(k,fn){for(let i=0;i<3;i++){const {data,error}=await sb.from('travel_style').select('v,updated_at').eq('k',k);if(error)throw error;
+const at=new Date().toISOString();if(!data.length){const v=fn({});const r=await sb.from('travel_style').insert({k,v,updated_at:at}).select('k');if(r.error)throw r.error;return v}
+const v=fn(data[0].v),r=await sb.from('travel_style').update({v,updated_at:at}).eq('k',k).eq('updated_at',data[0].updated_at).select('k');if(r.error)throw r.error;if(r.data.length)return v}throw new Error('The list kept changing. Please try again.')}
+const setP=(k,n,fn)=>save(k,v=>{const p=v.p.find(p=>p.n===n);if(!p)throw new Error('That story has moved. Reload the page.');fn(p);return v});
+const free=(v,n)=>{let m=n,i=2;while(v.p.some(p=>p.n===m))m=n+' ('+i+++')';return m};
+const take=v=>{mine.p=v.p};let busy=false;
+async function act(fn,msg){if(busy)return;busy=true;try{await fn();say(msg);draw()}catch(e){console.error(e);say('That did not save. '+(e.message||'Please try again.'))}busy=false}
+const day=t=>new Date((t?PY.day(new Date(t)):PY.today())+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+$('bx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=sel;
+if(d.t){tab=d.t;sel=null;g='';$('g').value='';form=false;say('');draw();return}
+if(b.id==='add'){form=!form;$('fs').textContent='';draw();if(form)$('f1').focus({preventScroll:true});return}
+if(b.id==='pa'){const on=mine.hony.every(p=>p.pub);return act(async()=>{mine.hony=(await save('hony',v=>{v.p.forEach(p=>{if(on)delete p.pub;else p.pub=1});return v})).p},on?'Visitors no longer see any of these.':'Visitors now see all of these.')}
+if(d.a==='yes'||d.a==='no'){const id=b.closest('[data-i]').dataset.i,r=mine.inbox.find(r=>String(r.id)===id),ok=d.a==='yes';return act(async()=>{
+if(ok)take(await save('stories',v=>{if(!v.p.some(p=>p.i===r.id))v.p.push({n:free(v,r.name),h:r.hard,c:'Sent in by the traveler, '+day(r.sent_at),g:[],s:r.story,l:r.link?[['The traveler’s own link',r.link]]:[],from:'form',i:r.id});return v}));
+const u=await sb.from('m193_story_inbox').update({status:ok?'approved':'not_now',decided_at:new Date().toISOString()}).eq('id',r.id).select('id');if(u.error)throw u.error;if(!u.data.length)throw new Error('Reload the page and try again.');mine.inbox=mine.inbox.filter(x=>x!==r)},ok?'Approved. Visitors can see it now.':'Not now. It stays saved, and nobody else sees it.')}
+if(d.a==='on')return act(async()=>take(await setP('stories',d.n,p=>{delete p.x})),'Brought back.');
+if(d.a==='off')return act(async()=>take(await setP('stories',s,p=>{p.x=1})),'Set aside. Find it at the bottom of the list, under “Set aside for now”.');
+if(d.a==='pub'){const on=mine.hony.find(p=>p.n===s).pub;return act(async()=>{mine.hony=(await setP('hony',s,p=>{if(on)delete p.pub;else p.pub=1})).p},on?'Hidden from visitors.':'Visitors can see this one now.')}
+if(d.a==='keep'){const on=mine.kept.includes(s);return act(async()=>{mine.kept=(await save('stories-kept',v=>({k:on?(v.k||[]).filter(n=>n!==s):(v.k||[]).filter(n=>n!==s).concat(s)}))).k},on?'Taken off your kept lessons.':'Kept. The lesson is in “Lessons I kept”.')}
+if(d.n){sel=sel===d.n&&small.matches?null:d.n;draw();const r=[...document.querySelectorAll('#ls .rw')].find(x=>x.dataset.n===d.n);if(r)r.focus({preventScroll:true})}});
+$('fm').onsubmit=async e=>{e.preventDefault();if(busy)return;const v=i=>$(i).value.trim(),out=t=>{$('fs').textContent=t};
+if(v('f4').length<20)return out('Please write a little more, at least one full sentence.');
+if(vis){if(!$('f6').checked)return out('Please tick the box first.');busy=true;out('Sending…');const {data,error}=await sb.rpc('m193_send_story',{p_name:v('f1'),p_hard:v('f2'),p_story:v('f4'),p_link:v('f3')||null,p_agreed:true,p_site:$('f5').value});busy=false;
+if(error)return out('That did not send. Please try again.');if(data!=='ok')return out({length:'One of the boxes is too short or too long.',link:'The link needs to start with https://',busy:'Too many stories came in today. Please try again tomorrow.',agree:'Please tick the box first.'}[data]||'That did not send.');
+$('fm').reset();form=false;draw();return say('Thank you. Your story is waiting to be read, and appears here once it is approved.')}
+await act(async()=>{take(await save('stories',w=>{w.p.unshift({n:free(w,v('f1')),h:v('f2'),c:'Added by you, '+day(),g:[],s:v('f4'),l:v('f3')?[['The page you added',v('f3')]]:[],from:'you',u:1});return w}));$('fm').reset();form=false;tab='twa';sel=null},'Saved. Visitors do not see it until it has been checked.')};
+$('g').onchange=e=>{g=e.target.value;draw()};$('f').oninput=e=>{f=e.target.value;draw()};small.addEventListener('change',()=>{sel=null;draw()});
+function open(){$('g').innerHTML='<option value="">Any topic</option>'+goals().map((t,i)=>`<option value="${i}">${esc(t)}</option>`).join('');g='';sel=null;form=false;$('bx').hidden=false;draw()}
+async function visitor(){const {data,error}=await sb.rpc('m193_public_stories');if(error)throw error;pub=data;vis=true;tab='twa';open()}
+$('vw').onclick=()=>{say('');if(vis){vis=false;tab='twa';open()}else visitor().catch(()=>say('The visitor view did not load. Please try again.'))};
+$('in').onclick=()=>{$('login').hidden=false;$('in').hidden=true;$('email').focus()};
+$('login').onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});if(error)$('err').textContent=error.message;else location.reload()};
+async function load(){if(!sb)throw new Error('no library');
+if(!M193_VIS){const {data:{session}}=await sb.auth.getSession();if(session){const [a,b]=await Promise.all([sb.from('travel_style').select('k,v').in('k',['stories','hony','stories-kept']),sb.from('m193_story_inbox').select('id,name,hard,story,link,sent_at').eq('status','waiting').order('sent_at')]);if(a.error)throw a.error;if(b.error)throw b.error;
+const r={};a.data.forEach(x=>r[x.k]=x.v);if(r.stories){mine={p:r.stories.p,goals:r.stories.goals,lead:r.stories.lead,hony:(r.hony||{p:[]}).p,kept:(r['stories-kept']||{}).k||[],inbox:b.data};vis=false;return open()}}
+document.documentElement.className='vis'}
+return visitor()}
 load().catch(e=>{console.error(e);$('lead').textContent='The stories did not load. Please reload the page.'});
 }</script>
-<script src="nav-config.js"></script><script src="navpatch.js"></script>
+<script>if(!M193_VIS)document.write('<script src="nav-config.js"><\/script><script src="navpatch.js"><\/script>')</script>
 </body>
 </html>
