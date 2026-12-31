@@ -328,7 +328,7 @@ window.M193_ROOMS = {
     ['home','Home','home',0,0,'mission-193-home.html'],
     ['map','Map','map',1],
     ['how','How I Travel','charter',0,0,'travel-style.html'],
-    ['creative','Creative project','charter'],
+    ['creative','M193 Creative Project','charter'],
     ['pitch','M193 Elevator Pitch','charter'],
     ['trips','Trips on deck','plan',1],
     ['fits','What fits in 2027','plan',0,0,'what-fits-2027.html'],
