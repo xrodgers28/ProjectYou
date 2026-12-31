@@ -34,6 +34,9 @@ h1{font-size:22px;margin:4px 0 2px;font-weight:900;letter-spacing:-.01em}
 .gt .sp{font-weight:700;font-size:15px}
 .gt .ln{font-size:12px;color:var(--muted)}
 .gt .sg{font-size:11.5px;color:var(--accent);font-weight:700;margin-left:auto}
+.mc{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:9px}.mc b{color:var(--ink)}
+.us{font:inherit;font-size:12px;font-weight:700;color:var(--accent);background:none;border:1px solid var(--accent);border-radius:999px;padding:5px 13px;cursor:pointer}
+.us:hover{background:var(--accent);color:var(--card)}
 .pl{display:flex;gap:6px;flex-wrap:wrap}
 .p{font:inherit;font-size:12.5px;font-weight:500;color:var(--muted);background:var(--sunk);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;transition:background .12s,color .12s,border-color .12s}
 .p:hover{border-color:var(--accent);color:var(--ink)}
@@ -57,8 +60,8 @@ h1{font-size:22px;margin:4px 0 2px;font-weight:900;letter-spacing:-.01em}
 </head>
 <body>
 <div class="wrap">
-  <h1>Fill the Gaps<span class="ver">v1.1</span></h1>
-  <p class="intro">Every stretch of your waking day with nothing against it, 60 minutes or longer. Tap what was actually happening. The more you tag, the better this guesses the next one for you, and the smaller your Unlogged band gets.</p>
+  <h1>Fill the Gaps<span class="ver">v1.2</span></h1>
+  <p class="intro">Every stretch of your waking day with nothing against it, 60 minutes or longer. Tap what was actually happening. The more you tag, the better this guesses the next one for you, and the smaller your Unlogged band gets. When your Mac was in use during a gap, Timing suggests the minutes. Nothing is filled in until you tap.</p>
 
   <div class="stat" id="stats"></div>
   <div class="bar"><i id="prog"></i></div>
@@ -70,12 +73,14 @@ h1{font-size:22px;margin:4px 0 2px;font-weight:900;letter-spacing:-.01em}
 <div class="toast" id="toast"></div>
 <div class="warn" id="warn"></div>
 
+<script src="gap-nudge.js?v=1.2"></script>
 <script>
+/* v1.2, Dec 31, 2026, Scott: suggestions from Timing, minutes per bucket only, saved only on his tap. Shares its math with the strip on Todays Tasks. */
 const SUPABASE_URL="https://arnjntspmrhigodlssbn.supabase.co";
 const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const TAGS=["Getting ready","Eating","Commute","Family","Social","Downtime","Chores","Exercise","Project YOU","TreadWell","Day Job","Learning","Recreation","Travel"];
+const TAGS=["Getting ready","Eating","Commute","Family","Social","Downtime","Chores","Exercise","Project YOU","TreadWell","Mission 193","Day Job","Learning","Recreation","Travel"];
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 let GAPS=[],FILTER='untagged',RANGE=30;
@@ -112,7 +117,7 @@ function showWarn(){const w=document.getElementById('warn');
 async function save(g,tries){
   tries=tries||0;pending++;showWarn();
   try{
-    await sb.from('gap_tags').upsert({day:g.day,start_min:g.start_min,mins:g.mins,tag:g.tag,note:g.note||null,updated_at:new Date().toISOString()},{onConflict:'day,start_min'});
+    await sb.from('gap_tags').upsert({day:g.day,start_min:g.start_min,mins:g.mins,tag:g.tag,tags:g.tag?(g.tags||[g.tag]):null,tag_mins:g.tag?(g.tag_mins||{[g.tag]:g.mins}):null,note:g.note||null,updated_at:new Date().toISOString()},{onConflict:'day,start_min'});
     pending--;showWarn();
   }catch(e){
     pending--;showWarn();
@@ -121,8 +126,30 @@ async function save(g,tries){
   }
 }
 function setTag(g,t){
-  g.tag=(g.tag===t)?null:t;           // screen updates at once
+  const on=g.tags&&g.tags.indexOf(t)>-1&&g.tags.length>1;
+  if(on){                             // several tags: take just this one off
+    g.tags=g.tags.filter(x=>x!==t);delete g.tag_mins[t];g.tag=g.tags[0];
+  }else{
+    g.tag=(g.tag===t)?null:t;         // screen updates at once
+    g.tags=g.tag?[t]:null;g.tag_mins=g.tag?{[t]:g.mins}:null;
+  }
   render();save(g);
+}
+
+function useMac(g){
+  const m=PYGapMac.forGap(g);if(!m)return;
+  g.tags=m.tags.slice();g.tag=g.tags[0];g.tag_mins=Object.assign({},m.mins);
+  render();save(g);toast('Saved. Tap a tag to take it off');
+}
+function macRow(g){
+  if(g.tag){
+    const t=g.tag_mins||{},k=Object.keys(t);
+    if(!k.length||(k.length===1&&t[k[0]]===g.mins))return '';
+    return '<div class="mc"><span>Saved: '+k.map(x=>'<b>'+x+' '+dur(+t[x]||0)+'</b>').join(', ')+'</span></div>';
+  }
+  const m=PYGapMac.forGap(g);if(!m)return '';
+  return '<div class="mc"><span>On your Mac: '+m.tags.map(x=>'<b>'+x+' '+dur(m.mins[x])+'</b>').join(', ')+(m.other>=5?', '+dur(m.other)+' other':'')+'</span>'+
+    '<button class="us" type="button" data-d="'+g.day+'" data-s="'+g.start_min+'">Use these</button></div>';
 }
 
 function stats(){
@@ -153,7 +180,7 @@ function render(){
          '<div class="gt"><span class="sp">'+hm(g.start_min)+' to '+hm(g.start_min+g.mins)+'</span>'+
          '<span class="ln">'+dur(g.mins)+'</span>'+
          (sg?'<span class="sg">Looks like '+sg+'</span>':'')+'</div>'+
-         '<div class="pl">'+TAGS.map(t=>'<button class="p'+(g.tag===t?' on':(sg===t?' sug':''))+'" data-d="'+g.day+'" data-s="'+g.start_min+'" data-t="'+t+'">'+t+'</button>').join('')+'</div>'+
+         macRow(g)+'<div class="pl">'+TAGS.map(t=>'<button class="p'+((g.tag===t||(g.tags&&g.tags.indexOf(t)>-1))?' on':(sg===t?' sug':''))+'" data-d="'+g.day+'" data-s="'+g.start_min+'" data-t="'+t+'">'+t+'</button>').join('')+'</div>'+
          (g.tag?'<input class="nt" data-nd="'+g.day+'" data-ns="'+g.start_min+'" placeholder="Any detail worth keeping? (optional)" value="'+(g.note||'').replace(/"/g,'&quot;')+'">':'')+
          '</div>';
     });
@@ -166,7 +193,7 @@ function patterns(){
   const tg=GAPS.filter(g=>g.tag);
   const P=document.getElementById('patterns');
   if(tg.length<3){P.innerHTML='<h2>Patterns</h2><div class="sub">Tag a few gaps and this fills in. Once it sees a pattern it starts guessing the rest for you.</div>';return}
-  const by={};tg.forEach(g=>{by[g.tag]=(by[g.tag]||0)+g.mins});
+  const by={};tg.forEach(g=>{const m=g.tag_mins||{[g.tag]:g.mins};for(const k in m)by[k]=(by[k]||0)+(+m[k]||0)});
   const ord=Object.keys(by).sort((a,b)=>by[b]-by[a]),mx=by[ord[0]];
   let h='<h2>What was actually in those hours</h2><div class="sub">From the '+tg.length+' gaps you have tagged. This is what trains the guesses above.</div>';
   ord.forEach(k=>{h+='<div class="row"><span class="nm">'+k+'</span><span class="bb"><i style="width:'+Math.round(by[k]/mx*100)+'%"></i></span><span class="vv">'+(by[k]/60).toFixed(1)+' h</span></div>'});
@@ -174,6 +201,8 @@ function patterns(){
 }
 
 document.addEventListener('click',e=>{
+  const u=e.target.closest('.us');
+  if(u){const x=GAPS.find(x=>x.day===u.dataset.d&&x.start_min==u.dataset.s);if(x)useMac(x);return}
   const b=e.target.closest('.p');if(!b)return;
   const g=GAPS.find(x=>x.day===b.dataset.d&&x.start_min==b.dataset.s);
   if(g)setTag(g,b.dataset.t);
@@ -202,6 +231,10 @@ async function load(){
     const{data,error}=await sb.rpc('py_gaps',{p_from:iso(from),p_to:iso(to),p_min:60});
     if(error)throw error;
     GAPS=(data||[]).map(r=>({day:r.day,start_min:r.start_min,mins:r.mins,tag:r.tag,note:r.note}));
+    render();
+    const got=await sb.from('gap_tags').select('day,start_min,tags,tag_mins').gte('day',iso(from)).lte('day',iso(to));
+    (got.data||[]).forEach(r=>{const g=GAPS.find(x=>x.day===r.day&&x.start_min===r.start_min);if(g&&g.tag&&r.tags){g.tags=r.tags;g.tag_mins=r.tag_mins}});
+    await PYGapMac.load(sb,iso(from),iso(to));
     render();
   }catch(e){
     document.getElementById('list').innerHTML='<div class="empty">Could not load your gaps just now. Try the page again in a minute.</div>';
