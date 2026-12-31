@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Annual Calendar</title>
+<!-- v3.70 (Dec 31, 2026), Scott: Meditation days that Waking Up did not confirm show a faded icon. -->
 <!-- v3.69 (Dec 31, 2026), Scott: links both ways with What Fits in 2027, for the page and for each idea. -->
 <!-- v3.68 (Dec 31, 2026), Scott: fresh year for 2027. ?yr=2027 or ?yr=2026 picks the live year. Opened on its own the page shows the current year; inside another page with no ?yr it stays on 2026. A finished year is shown whole, to Dec 31. -->
 <!-- Embed mode (Dec 2, 2026), from the Year In Review chat at Scott's request: embed mode for Year In Review. ?embed=1 hides the top bar, the category arrows, the title menu and Settings; ?cat=<id> opens on that category; the page tells its parent its height. Nothing else changed. -->
@@ -232,7 +233,7 @@ html.acemb .aclist tbody tr{cursor:default}
     <span class="arrows"><button class="ib" id="prev" aria-label="Previous category">‹</button><button class="ib" id="next" aria-label="Next category">›</button></span>
     <span class="tag" id="kind"></span>
     <span class="sp8"></span>
-    <span class="tag ver">v3.69</span>
+    <span class="tag ver">v3.70</span>
     <span class="fld" id="fld" title="Grey field or white boxes"><button data-f="grey" aria-label="Grey field"><i style="background:#d9d9d9"></i></button><button data-f="white" aria-label="White boxes"><i style="background:#fff;box-shadow:inset 0 0 0 1px #ccc"></i></button></span>
     <button class="ib" id="openSets">Settings</button>
   </div>
@@ -253,7 +254,7 @@ html.acemb .aclist tbody tr{cursor:default}
 <div class="card" id="card"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.PY_VERSION="v3.69";</script>
+<script>window.PY_VERSION="v3.70";</script>
 <script src="annual-calendar-icons.js?v=v3.68"></script>
 <script id="ac-main" type="text/plain">
 const S=a=>new Set(a.split(' ').filter(Boolean)); /* v3.68 an empty year counts 0, it used to count 1 */
@@ -286,7 +287,7 @@ function one(c,m){const l=LY(c,m.l);
   if(l.kind==="label")return gl(l.g,l.c)+`<span class="lb">${m.t||""}</span>`;
   if(l.kind==="photo")return `<span class="ph" style="background:${m.c}"></span>`;
   if(l.kind==="note")return `<span class="lb" style="color:#777">${m.t}</span>`;
-  const ih=gl(l.g,l.c)+(m.t?`<span class="nt2">${m.t}</span>`:"");return l.sc?`<span style="display:flex;align-items:center;justify-content:center;width:${l.sc*100}%;height:${l.sc*100}%">${ih}</span>`:ih;}
+  const ih=(m.u?gl(l.g,l.c).replace('class="gi"','class="gi" style="opacity:.35"'):gl(l.g,l.c))+(m.t?`<span class="nt2">${m.t}</span>`:"");return l.sc?`<span style="display:flex;align-items:center;justify-content:center;width:${l.sc*100}%;height:${l.sc*100}%">${ih}</span>`:ih;}
 function cellHTML(c,k,zoom,d){const ms=marks(c,k);
   if(zoom){return `<span class="dn">${d}</span><div class="in">`+ms.map(m=>{const l=LY(c,m.l);return `<span class="zl">${l.g?gl(l.g,m.c||l.c):""}<span>${m.t||(m.n!=null?m.n+" drinks":l.name)}</span></span>`;}).join("")+`</div>`;}
   if(c.bd&&st.bd===3)return "";
@@ -460,7 +461,7 @@ document.getElementById("grid").onclick=e=>{const er=e.target.closest("[data-e]"
   const c=e.target.closest("[data-k]");if(!c){card.style.display="none";return;}const cat=C(),k=c.dataset.k;card.classList.remove("ed");
   if(cat.edit&&!EMB&&ACY!=="All"&&!(ACY===String(YEAR)&&k>TODAY)){acEdit(cat,k,ACY,c);e.stopPropagation();return;}
   if(cat.tip&&ACY==="All"){card.innerHTML=`<h3>${nice(k)}</h3><div class="li">${cat.tip(cat,k)||"No drinks on this date in any year."}</div>`;acPlace(c);e.stopPropagation();return;}
-  const items=spansOn(cat,k).map(s=>{const l=LY(cat,s.l);return `<div class="li"><i style="width:16px;height:${l.kind==="thread"?4:10}px;background:${l.c};flex:none"></i><span>${s.label||l.name}</span></div>`;}).concat(marks(cat,k).map(m=>{const l=LY(cat,m.l);return `<div class="li">${l.g?gl(l.g,m.c||l.c):""}<span>${m.t||(m.n!=null?m.n+" drinks":l.name)}</span></div>`;}));
+  const items=spansOn(cat,k).map(s=>{const l=LY(cat,s.l);return `<div class="li"><i style="width:16px;height:${l.kind==="thread"?4:10}px;background:${l.c};flex:none"></i><span>${s.label||l.name}</span></div>`;}).concat(marks(cat,k).map(m=>{const l=LY(cat,m.l);return `<div class="li">${l.g?gl(l.g,m.c||l.c):""}<span>${m.t||m.w||(m.n!=null?m.n+" drinks":l.name)}</span></div>`;}));
   card.innerHTML=`<h3>${nice(k)}</h3>`+(items.join("")||`<div class="li" style="color:#999">${k<cat.start?"Not tracked yet":"Nothing logged"}</div>`)+(cat.noteEdit&&k<=TODAY?`<textarea class="nbx" rows="3" placeholder="What did you do? (optional)">${esc(cat.noteEdit.get(cat,k))}</textarea><button class="fix nsv" style="cursor:pointer;background:#1f2a44;color:#fff">Save note</button><div class="edm"></div>`:`<button class="fix" disabled>Fix this day: coming in the next step</button>`);
   card.style.display="block";
   const nsv=card.querySelector(".nsv");if(nsv)nsv.onclick=async ev=>{ev.stopPropagation();const m=card.querySelector(".edm");m.textContent="Saving...";try{await cat.noteEdit.put(cat,k,card.querySelector(".nbx").value.trim());acRefresh(cat);m.textContent="Saved.";}catch(err){m.textContent="Could not save: "+(err.message||err);}};const r=c.getBoundingClientRect();card.style.left=Math.max(8,Math.min(window.innerWidth-272,r.left-110))+"px";const t=r.bottom+8;card.style.top=(t+card.offsetHeight>window.innerHeight?Math.max(8,r.top-card.offsetHeight-8):t)+"px";e.stopPropagation();};
@@ -531,7 +532,7 @@ async function acData(){window.ACP={};const past=[];for(let y=2026;y<YEAR;y++)pa
   await acLoad(sb,YEAR);await Promise.all(past);
   const t=acToday();window.TODAY=t.slice(0,4)==String(YEAR)?mmdd(t):+t.slice(0,4)<YEAR?"0101":"1231";
 }
-function acRun(src){return new Promise((ok,no)=>{const e=document.createElement("script");if(src){e.src=src+"?v=v3.68";e.onload=ok;e.onerror=()=>no(new Error("could not load "+src));}else{e.textContent=document.getElementById("ac-main").textContent;}document.body.appendChild(e);if(!src)ok();});}
+function acRun(src){return new Promise((ok,no)=>{const e=document.createElement("script");if(src){e.src=src+"?v=v3.70";e.onload=ok;e.onerror=()=>no(new Error("could not load "+src));}else{e.textContent=document.getElementById("ac-main").textContent;}document.body.appendChild(e);if(!src)ok();});}
 async function acBoot(session){document.getElementById("login").style.display="none";document.getElementById("loading").style.display="";
   try{await acRun("annual-calendar-settings.js");await acData();await acRun();try{const q=new URLSearchParams(location.search).get("cat");if(q&&typeof go==="function"&&CATS.some(c=>c.id===q))go(q);const qy=new URLSearchParams(location.search).get("y");if(qy&&typeof acYear==="function"&&(C().years||[]).includes(qy))acYear(qy); /* v2.1: ?y=2025 opens that year */}catch(e){}document.getElementById("loading").style.display="none";document.getElementById("app").style.display="";}
   catch(e){document.getElementById("loading").textContent="Could not load your records: "+(e.message||e)+". Reload to try again.";}}
