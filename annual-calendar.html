@@ -230,7 +230,7 @@ html.acemb .aclist tbody tr{cursor:default}
     <span class="arrows"><button class="ib" id="prev" aria-label="Previous category">‹</button><button class="ib" id="next" aria-label="Next category">›</button></span>
     <span class="tag" id="kind"></span>
     <span class="sp8"></span>
-    <span class="tag ver">v3.58</span>
+    <span class="tag ver">v3.59</span>
     <span class="fld" id="fld" title="Grey field or white boxes"><button data-f="grey" aria-label="Grey field"><i style="background:#d9d9d9"></i></button><button data-f="white" aria-label="White boxes"><i style="background:#fff;box-shadow:inset 0 0 0 1px #ccc"></i></button></span>
     <button class="ib" id="openSets">Settings</button>
   </div>
@@ -251,8 +251,8 @@ html.acemb .aclist tbody tr{cursor:default}
 <div class="card" id="card"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.PY_VERSION="v3.58";</script>
-<script src="annual-calendar-icons.js?v=v3.58"></script>
+<script>window.PY_VERSION="v3.59";</script>
+<script src="annual-calendar-icons.js?v=v3.59"></script>
 <script id="ac-main" type="text/plain">
 const S=a=>new Set(a.split(' '));
 
@@ -524,7 +524,7 @@ const mmdd=d=>d.slice(5,7)+d.slice(8,10);
 async function acData(){await acLoad(sb,YEAR);
   const t=acToday();window.TODAY=t.slice(0,4)==String(YEAR)?mmdd(t):"1231";
 }
-function acRun(src){return new Promise((ok,no)=>{const e=document.createElement("script");if(src){e.src=src+"?v=v3.58";e.onload=ok;e.onerror=()=>no(new Error("could not load "+src));}else{e.textContent=document.getElementById("ac-main").textContent;}document.body.appendChild(e);if(!src)ok();});}
+function acRun(src){return new Promise((ok,no)=>{const e=document.createElement("script");if(src){e.src=src+"?v=v3.59";e.onload=ok;e.onerror=()=>no(new Error("could not load "+src));}else{e.textContent=document.getElementById("ac-main").textContent;}document.body.appendChild(e);if(!src)ok();});}
 async function acBoot(session){document.getElementById("login").style.display="none";document.getElementById("loading").style.display="";
   try{await acRun("annual-calendar-settings.js");await acData();await acRun();try{const q=new URLSearchParams(location.search).get("cat");if(q&&typeof go==="function"&&CATS.some(c=>c.id===q))go(q);const qy=new URLSearchParams(location.search).get("y");if(qy&&typeof acYear==="function"&&(C().years||[]).includes(qy))acYear(qy); /* v2.1: ?y=2025 opens that year */}catch(e){}document.getElementById("loading").style.display="none";document.getElementById("app").style.display="";}
   catch(e){document.getElementById("loading").textContent="Could not load your records: "+(e.message||e)+". Reload to try again.";}}
@@ -763,7 +763,7 @@ function subsOf(r){if(r.kind==='concert'){var a=(r.artist||'').split(',').filter
  if(r.kind==='m193')return [r.sug?'193 Suggestions':r.org?'Organizations':'Other ideas'];if(r.kind==='meetup')return [ORG[r.org]&&(r.org==='mtp'||r.org==='nm')?ORG[r.org][0]:'Other'];return []}
 var sub4='org';
 function shown(r){if(r.sug)return !!(LY[r.id]&&LY[r.id].hidden===false);return r.cal==null?r.kind!=='concert':r.cal}
-function evs(key){var p=key.split('|');return rows.filter(function(r){return !r.retired_at&&!r.undated&&r.kind===p[0]&&(!p[1]||subsOf(r).indexOf(p[1])>-1)})}
+function evs(key){var p=key.split('|');return rows.filter(function(r){return !r.retired_at&&!r.undated&&(r.kind===p[0]||(p[0]==='m193'&&!p[1]&&r.kind==='rare'))&&(!p[1]||subsOf(r).indexOf(p[1])>-1)})}
 function tick(key,label){var l=evs(key),n=l.filter(shown).length;return '<input type="checkbox" data-ck="'+esc(key)+'" aria-label="Show '+esc(label)+'"'+(l.length&&n===l.length?' checked':'')+(n&&n<l.length?' data-some="1"':'')+'>'}
 function nameEl(key,def,shownAs){return '<span class="nm" data-ed="'+esc(key)+'" data-def="'+esc(def)+'" title="Double-click to rename">'+esc(shownAs!=null?shownAs:lyName(key,def))+'</span>'}
 var PEN='<button type="button" class="pen" aria-label="Rename">✎</button>';
@@ -782,15 +782,16 @@ if(fold.concert===undefined)fold.concert=false;
 function rail(){var all=rows.filter(function(r){return !r.retired_at&&r.kind!=='stop'&&r.kind!=='break'});
  var h='<h4>'+nameEl('title','Layers')+PEN+'</h4><p class="hint">Arrow opens the dates. Tick to show them. Double-click or ✎ renames.</p>';
  lyOrder().forEach(function(k){
+  if(k==='rare')return;
   if(k==='school'){var o1=fold.school===false,l1=lyName('school','School Holidays');
    h+='<div class="cat" draggable="true" data-cat="school"><div class="catrow"><span class="grip">⋮⋮</span>'+caret('school',o1,l1)+'<span class="dot" style="background:#fdf6e6;border-color:#c6a63f"></span>'+nameEl('school','School Holidays')+PEN+'<span class="cnt">'+(brs('usc').length+brs('ghs').length)+'</span>'+brkTick(['usc','ghs'],l1)+'</div>'
     +(o1?'<div class="subs">'+brkSub('usc','USC')+brkSub('ghs','Greenwich High')+'</div>':'')+'</div>';return}
-  var inL=all.filter(function(r){return r.kind===k}),names=[];inL.forEach(function(r){subsOf(r).forEach(function(x){if(names.indexOf(x)<0)names.push(x)})});
+  var inL=all.filter(function(r){return r.kind===k}),names=[],rare=k==='m193'?all.filter(function(r){return r.kind==='rare'}):[];inL.forEach(function(r){subsOf(r).forEach(function(x){if(names.indexOf(x)<0)names.push(x)})});
   if(k==='concert')names=ARTISTS.concat(names.filter(function(x){return ARTISTS.indexOf(x)<0}));
   var open=fold[k]===false,label=lyName(k,K[k][0]);
-  h+='<div class="cat" draggable="true" data-cat="'+k+'"><div class="catrow" data-hov="'+k+'"><span class="grip">⋮⋮</span>'+caret(k,open,label)+'<span class="dot" style="background:'+wash(K[k][1])+';border-color:'+K[k][1]+'"></span>'+nameEl(k,K[k][0])+PEN+'<span class="cnt">'+inL.length+'</span>'+tick(k,label)+'</div>';
+  h+='<div class="cat" draggable="true" data-cat="'+k+'"><div class="catrow" data-hov="'+k+'"><span class="grip">⋮⋮</span>'+caret(k,open,label)+'<span class="dot" style="background:'+wash(K[k][1])+';border-color:'+K[k][1]+'"></span>'+nameEl(k,K[k][0])+PEN+'<span class="cnt">'+(inL.length+rare.length)+'</span>'+tick(k,label)+'</div>';
   if(open)h+='<div class="subs">'+(names.length?names.map(function(n){var key=k+'|'+n,o2=fold[key]===false,l=inL.filter(function(r){return subsOf(r).indexOf(n)>-1});
-     return '<div class="subrow" data-hov="'+esc(key)+'">'+caret(key,o2,n)+tick(key,n)+nameEl(key,n)+PEN+'<span class="cnt">'+l.length+'</span></div>'+(o2?evRows(l):'')}).join(''):evRows(inL))+(k==='work'?brkSub('amz','Amazon holidays'):'')+'</div>';
+     return '<div class="subrow" data-hov="'+esc(key)+'">'+caret(key,o2,n)+tick(key,n)+nameEl(key,n)+PEN+'<span class="cnt">'+l.length+'</span></div>'+(o2?evRows(l):'')}).join(''):evRows(inL))+(k==='work'?brkSub('amz','Amazon holidays'):'')+(k==='m193'?'<div class="subrow" data-hov="rare">'+caret('rare',fold.rare===false,lyName('rare',K.rare[0]))+tick('rare',lyName('rare',K.rare[0]))+nameEl('rare',K.rare[0])+PEN+'<span class="cnt">'+rare.length+'</span></div>'+(fold.rare===false?evRows(rare):''):'')+'</div>';
   h+='</div>'});
  return h}
 /* rename in place: Enter or clicking away saves, Escape cancels, an empty name goes back to the original */
@@ -814,7 +815,7 @@ function actLight(){var l=act?evs('concert|'+act):[],ids={};l.forEach(function(r
 function actFrom(t){var a=t.closest&&t.closest('[data-act]');if(a)return a.dataset.act;var h=t.closest&&t.closest('[data-hov^="concert|"]');return h?h.dataset.hov.split('|')[1]:null}
 ['mouseover','focusin'].forEach(function(ev){P.addEventListener(ev,function(e){var a=actFrom(e.target);if(a!==act){act=a;actLight()}})});
 P.addEventListener('mouseleave',function(){act=null;actLight()});
-function hot(key){if(key&&(key.indexOf('concert|')===0||key.indexOf('brk:')===0||key==='school'))key=null;[].forEach.call(P.querySelectorAll('.bar'),function(b){var m=!key||(key.indexOf('ev:')===0?b.dataset.id===key.slice(3):key.indexOf('|')>-1?b.dataset.subs.split(';').indexOf(key)>-1:b.dataset.ly===key);b.classList.toggle('dim',!m&&!b.classList.contains('long'))})}
+function hot(key){if(key&&(key.indexOf('concert|')===0||key.indexOf('brk:')===0||key==='school'))key=null;[].forEach.call(P.querySelectorAll('.bar'),function(b){var m=!key||(key.indexOf('ev:')===0?b.dataset.id===key.slice(3):key.indexOf('|')>-1?b.dataset.subs.split(';').indexOf(key)>-1:b.dataset.ly===key||(key==='m193'&&b.dataset.ly==='rare'));b.classList.toggle('dim',!m&&!b.classList.contains('long'))})}
 P.addEventListener('mouseover',function(e){var h=e.target.closest('[data-hov]');if(h)hot(h.dataset.hov);else if(e.target.closest('.top2'))hot(null)});
 P.addEventListener('mouseleave',function(){hot(null)});
 P.addEventListener('change',function(e){var c=e.target.closest('input[data-ck]');if(c){setCal(evs(c.dataset.ck),c.checked);return}var one=e.target.closest('input[data-ev]');if(one)setCal([byId(one.dataset.ev)],one.checked)});
