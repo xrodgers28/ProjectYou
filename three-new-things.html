@@ -677,7 +677,7 @@ textarea.box:focus-visible{outline:2px solid var(--ember);outline-offset:1px;bor
     <!-- The ONLY place this page's version is written. The publish guard
          reads class="ver" and navpatch reads #ver, so both see this one
          literal. Do not add a second one anywhere. -->
-    <span id="ver" class="ver">v2.31</span>
+    <span id="ver" class="ver">v2.32</span>
   </div>
 </div>
 
@@ -2125,6 +2125,7 @@ function render(){
     h+='<p class="kick">Last card</p>';
     h+='<div class="h2ico">'+GAUGE+'<h2>How today measured.</h2></div>';
     h+='<p class="sub">Tap the dot that matches how it felt. Skip any you are not sure about.</p>';
+    h+='<div class="wc8card" id="drvbox" style="margin-bottom:10px">'+drvHTML()+'</div>';
     h+='<div class="wc8list">';
     WRAPCATS.forEach(function(c,i){
       h+='<div class="wc8card"><p class="wc8lab">'+esc(c.n)+'</p><div class="wc8row">';
@@ -2255,7 +2256,7 @@ function render(){
   paintBackLink();
   paintHistoryLink();
   bind();
-  if(view==='eight'){ wireEight(); paintScratch(); loadSleep(); }
+  if(view==='eight'){ wireEight(); paintScratch(); loadSleep(); drvWire(); drvLoad(); }
   if(view==='done'){
     var cv=document.getElementById('hd'); if(cv) setTimeout(function(){drawHead(cv,S.hist.length);},30);
     drawDay(); drawTomorrow();
@@ -2478,6 +2479,103 @@ function wireEight(){
       render();
     });
   });
+}
+
+/* v2.32 (Dec 31 2026): "Did you drive today?" One tap a night, on both the quick
+   and the guided run. It saves the moment he taps, not when the card is finished:
+   the answer goes to drive_nights and each drive to transport_log, which is what
+   the Habit Dashboard and Year In Review already read. */
+var DRV={day:null,loaded:false,ans:null,rows:[],open:false,busy:false,msg:'',f:null};
+function drvBlank(){ return {id:null,from:'',to:'',mins:'',guess:true,role:'driver',back:false}; }
+function drvReset(){ if(DRV.day!==DAY()) DRV={day:DAY(),loaded:false,ans:null,rows:[],open:false,busy:false,msg:'',f:drvBlank()}; }
+function drvA(t){ return esc(t).replace(/"/g,'&quot;'); }
+function drvHTML(){
+  drvReset();
+  var d=DRV, f=d.f, h='<p class="wc8lab">Did you drive today?</p>';
+  if(!cloud) return h+'<p class="tiny" style="margin:0">Sign in to save this one.</p>';
+  h+='<div class="chiprow"><button class="chip'+(d.ans===false?' on':'')+'" data-drv="no" aria-pressed="'+(d.ans===false)+'"'+(d.rows.length?' disabled style="opacity:.45"':'')+'>No</button>';
+  h+='<button class="chip'+(d.ans===true?' on':'')+'" data-drv="yes" aria-pressed="'+(d.ans===true)+'">Yes</button></div>';
+  if(d.rows.length){
+    h+='<div style="margin-top:10px">';
+    d.rows.forEach(function(x){
+      var ab=!x.minutes||/estimate|not measured|not exact/i.test(x.label||'');
+      h+='<button class="skiplink" style="display:block;text-align:left;padding:4px 0" data-drvrow="'+x.id+'">'+esc((x.from_place||'Start')+' to '+(x.to_place||'end'))+(x.minutes?', '+(ab?'about ':'')+x.minutes+' min':', no time given')+(x.role==='passenger'?', passenger':'')+' \u00b7 change</button>';
+    });
+    h+='</div>';
+  }
+  if(d.open){
+    h+='<div style="display:grid;gap:8px;margin-top:10px">';
+    h+='<input class="own" data-drvf="from" aria-label="From" placeholder="From, for example Home" autocomplete="off" value="'+drvA(f.from)+'">';
+    h+='<input class="own" data-drvf="to" aria-label="To" placeholder="To" autocomplete="off" value="'+drvA(f.to)+'">';
+    h+='<input class="own" data-drvf="mins" aria-label="Minutes one way" inputmode="numeric" placeholder="Minutes, one way" autocomplete="off" value="'+drvA(f.mins)+'">';
+    h+='<div class="chiprow"><button class="chip'+(f.guess?' on':'')+'" data-drv="guess">Best guess</button><button class="chip'+(!f.guess?' on':'')+'" data-drv="timed">I timed it</button></div>';
+    h+='<div class="chiprow"><button class="chip'+(f.role==='driver'?' on':'')+'" data-drv="driver">I drove</button><button class="chip'+(f.role==='passenger'?' on':'')+'" data-drv="passenger">Passenger</button>';
+    if(!f.id) h+='<button class="chip'+(f.back?' on':'')+'" data-drv="back">There and back</button>';
+    h+='</div><div class="chiprow"><button class="chip on" data-drv="save"'+(d.busy?' disabled':'')+'>'+(f.id?'Save the change':'Save this drive')+'</button></div></div>';
+  }else if(d.rows.length) h+='<button class="chip" style="margin-top:8px" data-drv="more">+ Another drive</button>';
+  h+='<p class="tiny" role="status" style="margin:8px 0 0'+(d.msg?'':';display:none')+'">'+esc(d.msg)+'</p>';
+  return h;
+}
+function drvPaint(){ var b=document.getElementById('drvbox'); if(b){ b.innerHTML=drvHTML(); drvWire(); } }
+function drvWire(){
+  var b=document.getElementById('drvbox'); if(!b) return;
+  b.querySelectorAll('[data-drvf]').forEach(function(i){ i.addEventListener('input',function(){ DRV.f[i.getAttribute('data-drvf')]=i.value; }); });
+  b.querySelectorAll('[data-drv]').forEach(function(x){ x.addEventListener('click',function(){ drvTap(x.getAttribute('data-drv')); }); });
+  b.querySelectorAll('[data-drvrow]').forEach(function(x){ x.addEventListener('click',function(){
+    var row=DRV.rows.filter(function(y){return String(y.id)===x.getAttribute('data-drvrow');})[0]; if(!row) return;
+    DRV.f={id:row.id,from:row.from_place||'',to:row.to_place||'',mins:row.minutes||'',guess:!row.minutes||/estimate|not measured|not exact/i.test(row.label||''),role:row.role==='passenger'?'passenger':'driver',back:false};
+    DRV.open=true; DRV.msg=''; drvPaint();
+  }); });
+}
+async function drvLoad(){
+  drvReset(); if(!cloud||DRV.loaded) return;
+  DRV.loaded=true; var day=DRV.day;
+  try{
+    var a=await sb.from('drive_nights').select('drove').eq('day',day).limit(1);
+    var t=await sb.from('transport_log').select('id,label,minutes,from_place,to_place,role').eq('day',day).eq('mode','drive').order('id');
+    if(DRV.day!==day) return;
+    if(a.error||t.error){ DRV.loaded=false; return; }
+    if(DRV.ans===null&&a.data&&a.data[0]) DRV.ans=a.data[0].drove;
+    DRV.rows=t.data||[]; if(DRV.rows.length&&DRV.ans===null) DRV.ans=true;
+    var act2=document.activeElement; if(!(act2&&act2.closest&&act2.closest('#drvbox'))) drvPaint();
+  }catch(e){ DRV.loaded=false; }
+}
+async function drvAnswer(v){
+  var day=DRV.day, r;
+  try{ r=await sb.from('drive_nights').upsert({day:day,drove:v,answered_at:new Date().toISOString()},{onConflict:'day'}); }catch(e){ r={error:e}; }
+  return !r.error;
+}
+async function drvTap(k){
+  drvReset(); var d=DRV, f=d.f; if(d.busy) return;
+  if(k==='guess'||k==='timed') f.guess=(k==='guess');
+  else if(k==='driver'||k==='passenger') f.role=k;
+  else if(k==='back') f.back=!f.back;
+  else if(k==='more'){ d.f=drvBlank(); d.open=true; d.msg=''; }
+  else if(k==='no'||k==='yes'){
+    var was=d.ans; d.ans=(k==='yes'); d.open=d.ans&&!d.rows.length; d.busy=true; d.msg='Saving\u2026'; drvPaint();
+    var ok=await drvAnswer(k==='yes'); d.busy=false;
+    if(!ok){ d.ans=was; d.open=false; }
+    d.msg=ok?(k==='yes'?(d.rows.length?'Saved.':'Saved. Now add where and how long.'):'Saved. No driving today.'):'That did not save. Check your connection and tap again.';
+  }
+  else if(k==='save'){
+    var fr=String(f.from).trim(), to=String(f.to).trim(), ms=String(f.mins).trim(), m=ms?parseInt(ms,10):null;
+    if(!fr||!to){ d.msg='Add where you started and where you ended.'; drvPaint(); return; }
+    if(ms&&(!/^\d+$/.test(ms)||m<1||m>1200)){ d.msg='Minutes should be a whole number, or leave it empty.'; drvPaint(); return; }
+    var tail=m?(f.guess?' (estimate, your best guess)':' (minutes you timed)'):' (time not measured)';
+    var mk=function(a,b){ return {day:d.day,mode:'drive',source:'its-a-wrap',label:'Drive: '+a+' to '+b+tail,minutes:m,from_place:a,to_place:b,role:f.role}; };
+    d.busy=true; d.msg='Saving\u2026'; drvPaint(); var r;
+    try{
+      if(f.id){ var u=mk(fr,to); r=await sb.from('transport_log').update({label:u.label,minutes:m,from_place:fr,to_place:to,role:f.role}).eq('id',f.id).select('id,label,minutes,from_place,to_place,role'); }
+      else r=await sb.from('transport_log').insert(f.back?[mk(fr,to),mk(to,fr)]:[mk(fr,to)]).select('id,label,minutes,from_place,to_place,role');
+    }catch(e){ r={error:e}; }
+    d.busy=false;
+    if(r.error||!r.data||!r.data.length){ d.msg='That did not save. Check your connection and tap Save again.'; }
+    else{
+      if(f.id) d.rows=d.rows.map(function(x){return x.id===f.id?r.data[0]:x;}); else d.rows=d.rows.concat(r.data);
+      d.ans=true; d.f=drvBlank(); d.open=false; d.msg='Saved to How I moved.'; drvAnswer(true);
+    }
+  }
+  drvPaint();
 }
 
 /* v2.17: a tag of his own. Kept in S, so it is on the row every night after
