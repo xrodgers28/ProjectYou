@@ -344,7 +344,7 @@ window.M193_ROOMS = {
     ['safari','Safari Log','past',0,0,'safari-log.html'],
     ['charges','Travel Charges','past',0,0,'travel-charges.html'],
     ['badges','Travel Badges','past',0,0,'badges.html'],
-    ['lists','Best-of lists','past',0,1],
+    ['lists','Best-of lists','past',0,0],
     ['price','The Price of 193','library',0,0,'price-of-193.html'],
     ['stories','Inspiring Stories','library',0,0,'inspiring-stories.html'],
     ['resources','Resources','library',0,0],
