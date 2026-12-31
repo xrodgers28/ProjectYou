@@ -145,6 +145,7 @@ window.NAV_CONFIG = {
       { "label": "Country Board", "href": "country-board.html" },
       /* Dec 25 2026, Scott: Story Routes (Mission 193), the 20 story trips on a tap-to-open map, sits next to the Country Board. */
       { "label": "Story Routes", "href": "story-routes.html" },
+      { "label": "What Fits in 2027", "href": "what-fits-2027.html" },
       /* Dec 27 2026, Scott: How I Travel (Mission 193), the ranked travel style questions and the plan they write. */
       { "label": "How I Travel", "href": "travel-style.html" },
       /* Dec 27 2026, Scott: The Price of 193 (Mission 193), the ongoing cost research. */
@@ -330,6 +331,7 @@ window.M193_ROOMS = {
     ['creative','Creative project','charter'],
     ['pitch','M193 Elevator Pitch','charter'],
     ['trips','Trips on deck','plan',1],
+    ['fits','What fits in 2027','plan',0,0,'what-fits-2027.html'],
     ['dates','Dates','plan'],
     ['routes','Story Routes','plan',1],
     ['countries','Countries','plan',1],
@@ -384,6 +386,7 @@ window.TRAVEL_NAV = {
     { "label": "Where I've Been", "href": "where-ive-been.html" },
     { "label": "Country Board", "href": "country-board.html" },
     { "label": "Story Routes", "href": "story-routes.html" },
+    { "label": "What Fits in 2027", "href": "what-fits-2027.html" },
     { "label": "How I Travel", "href": "travel-style.html" },
     { "label": "The Price of 193", "href": "price-of-193.html" },
     { "label": "Points and Cards", "href": "points-and-cards.html" },
@@ -490,6 +493,7 @@ window.PAGE_VERSIONS = {
   "mission-193-cards.html": "v1.8",
   "price-of-193.html": "v1.2",
   "points-and-cards.html": "v2.4",
+  "what-fits-2027.html": "v1.0",
   "travel-health.html": "v1.0",
   "travel-style.html": "v1.10",
   "inspiring-stories.html": "v2.0",

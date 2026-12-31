@@ -1,4 +1,5 @@
-/* m193-trips.js v1.1, Dec 31 2026. v1.1 adds five lessons from the MTP books, each credited where it shows: Trip 1, how you go, two later entry-rule checks, and five lines when a trip closes.
+/* m193-trips.js v1.2, Dec 31 2026. v1.2 adds the way into What Fits in 2027 and the 2027 calendar; nothing on the panel was taken off.
+   v1.1, Dec 31 2026. v1.1 adds five lessons from the MTP books, each credited where it shows: Trip 1, how you go, two later entry-rule checks, and five lines when a trip closes.
    v1.0, Dec 30 2026. Trips on deck for the Mission 193 dashboard (travel.html): one trip, from first idea to home again.
    A trip is any number of stops, so one place, several places in a country, or several countries are all the same thing.
    Everything personal (trips, stops, ideas, answers, photos) is read from Scott's own tables after he signs in:
@@ -79,12 +80,13 @@ function home(){const[a,b]=win(),dk=deck(),bk=dk.filter(t=>t.start_day&&endD(t)<
  ${bk.map(t=>`<button class="trow" data-ta="close:${t.id}"><span class="tsg s3">➤ ${gap(endD(t),now())<15?'Just back':'Back'}</span><b>${esc(t.name)}</b><small>Home on ${fd(endD(t))}. Two minutes to close it, while you remember.</small></button>`).join('')}
  ${go.map(t=>`<button class="trow now" data-ta="open:${t.id}"><span class="tsg s3">➤ On now</span><b>${esc(t.name)}</b><small>Home on ${fd(endD(t))}.</small></button>`).join('')}
  ${dk.flatMap(t=>due(t).map(r=>`<p class="twarn">${esc(t.name)}: ${esc(r.n.toLowerCase())} is due. ${lk('open:'+t.id,'Open the trip')}</p>`)).join('')}
+ ${a<'2028'?`<a class="trow" style="display:block;text-decoration:none;color:inherit" href="what-fits-2027.html"><span class="tsg s0">Ideas</span><b>What fits in 2027</b><small>Ten trips side by side, with what fits your days off. Nothing is decided.</small></a>`:''}
  <h3 id="tnext">${yn}</h3>${strip()}<p class="gsub">${y.length?`${n1(y.length,'trip')}, ${n1(o,'weekday')} off.${DF.daysOff&&a.startsWith('2027')?` You gave about ${DF.daysOff}.`:''}`:'No trip with dates yet.'}</p>${y.map(trow).join('')}${y.filter(t=>t.alert).map(t=>`<p class="twarn">${esc(t.alert)}</p>`).join('')}
  ${one()?'':`<h3>Trip 1</h3><p>Still open. The first 2027 trip you mark Planned takes the name.</p>${learn()}`}
  ${sg.length?`<h3>Would fit the open week</h3><p class="gsub">A rare date comes first, as you asked.</p>${sg.map(trow).join('')}`:''}
  <h3>${yn.startsWith('2')?'After '+a.slice(0,4):'Later, or no dates yet'}</h3>${l.map(trow).join('')||'<p class="gsub">Nothing yet.</p>'}
  ${dn.length?`<h3>Done</h3>${dn.map(trow).join('')}`:''}
- <div class="acts" style="margin-top:12px">${btn('new','New trip','p')}<button class="btn" data-tab="routes">Start from a story route</button><button class="btn" data-tab="dates">Start from a date</button></div>
+ <div class="acts" style="margin-top:12px">${btn('new','New trip','p')}<button class="btn" data-tab="routes">Start from a story route</button><button class="btn" data-tab="dates">Start from a date</button>${a<'2028'?'<a class="btn ta" href="annual-calendar.html?plan=1">2027 calendar</a>':''}</div>
  ${gone.length?`<details class="tgone"><summary>Taken off deck, ${gone.length}</summary>${gone.map(t=>`<div class="tline"><span>${esc(t.name)}</span>${lk('put:'+t.id,'Put back')}</div>`).join('')}</details>`:''}`}
 let ed='';
 function trip(t){const e=ed===t.id,cs=ctry(t),x=sched(t),long=t.start_day&&endD(t)<now()&&t.stage!=='done';

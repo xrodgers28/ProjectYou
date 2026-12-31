@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Annual Calendar</title>
+<!-- v3.69 (Dec 31, 2026), Scott: links both ways with What Fits in 2027, for the page and for each idea. -->
 <!-- v3.68 (Dec 31, 2026), Scott: fresh year for 2027. ?yr=2027 or ?yr=2026 picks the live year. Opened on its own the page shows the current year; inside another page with no ?yr it stays on 2026. A finished year is shown whole, to Dec 31. -->
 <!-- Embed mode (Dec 2, 2026), from the Year In Review chat at Scott's request: embed mode for Year In Review. ?embed=1 hides the top bar, the category arrows, the title menu and Settings; ?cat=<id> opens on that category; the page tells its parent its height. Nothing else changed. -->
 <script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("acemb")</script>
@@ -231,7 +232,7 @@ html.acemb .aclist tbody tr{cursor:default}
     <span class="arrows"><button class="ib" id="prev" aria-label="Previous category">‹</button><button class="ib" id="next" aria-label="Next category">›</button></span>
     <span class="tag" id="kind"></span>
     <span class="sp8"></span>
-    <span class="tag ver">v3.68</span>
+    <span class="tag ver">v3.69</span>
     <span class="fld" id="fld" title="Grey field or white boxes"><button data-f="grey" aria-label="Grey field"><i style="background:#d9d9d9"></i></button><button data-f="white" aria-label="White boxes"><i style="background:#fff;box-shadow:inset 0 0 0 1px #ccc"></i></button></span>
     <button class="ib" id="openSets">Settings</button>
   </div>
@@ -252,7 +253,7 @@ html.acemb .aclist tbody tr{cursor:default}
 <div class="card" id="card"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.PY_VERSION="v3.68";</script>
+<script>window.PY_VERSION="v3.69";</script>
 <script src="annual-calendar-icons.js?v=v3.68"></script>
 <script id="ac-main" type="text/plain">
 const S=a=>new Set(a.split(' ').filter(Boolean)); /* v3.68 an empty year counts 0, it used to count 1 */
@@ -644,7 +645,8 @@ function nice(d){return M[+d.slice(5,7)-1]+' '+(+d.slice(8,10))}
 function iso(m,d){return YEAR_+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
 function shift(d,n){var t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)}
 function gap(a,b){return Math.round((Date.parse(b)-Date.parse(a))/864e5)}
-function off(r){if(r.kind==='work'||r.kind==='meetup')return 0;var n=0;for(var d=r.start_day;d<=r.end_day;d=shift(d,1)){var w=new Date(d+'T00:00:00Z').getUTCDay();if(w>0&&w<6&&HOL.indexOf(d.slice(4))<0)n++}return n}
+/* v3.69 an idea that is also on What Fits in 2027 (deck: its id, then travel days before and after) leaves in the evening, so its first day is not a day off; both pages then show the same count */
+function off(r){if(r.kind==='work'||r.kind==='meetup')return 0;var n=0;if(r.deck){var p=r.deck.split(','),e=shift(r.end_day,+(p[2]||0));for(var q=shift(r.start_day,+(p[1]||0)+1);q<=e;q=shift(q,1)){var u=new Date(q+'T00:00:00Z').getUTCDay();if(u>0&&u<6&&HOL.indexOf(q.slice(4))<0)n++}return n}for(var d=r.start_day;d<=r.end_day;d=shift(d,1)){var w=new Date(d+'T00:00:00Z').getUTCDay();if(w>0&&w<6&&HOL.indexOf(d.slice(4))<0)n++}return n}
 function stops(a,z){return rows.filter(function(r){return r.kind==='stop'&&!r.retired_at&&r.start_day>=a&&r.start_day<=z})}
 function lg(r){return r.logo&&/^https:/.test(r.logo)?'<img src="'+esc(r.logo)+'" alt="">':''}
 function inSec(r,n){if(r.kind==='stop'||r.kind==='break')return false;if(n===5)return r.kind==='concert';if(n===4)return !!r.sug||r.layer===4||r.org==='mtp'||r.org==='nm';return r.layer===n}
@@ -730,7 +732,7 @@ function item(r){var k=K[r.kind]||K.work,hi=pick&&!r.undated&&r.start_day<=pick&
   +(r.kind==='college'?'<div>'+stops(r.start_day,r.end_day).map(function(x){return '<span class="cstop">'+lg(x)+esc(x.title)+' '+nice(x.start_day)+'</span>'}).join('')+'</div>':'')
   +(nt?'<div class="ck">'+esc(nt)+'</div>':'')+(r.must_from?'<div class="ck">Your travel days can shift. '+nice(r.must_from)+(r.must_to!==r.must_from?' to '+nice(r.must_to):'')+' stays inside them.</div>':'')+(ov?'<div class="ov">'+ov+'</div>':'')
   +'<div class="w">'+range+' · '+k[0]+(d?' · '+d+' vacation day'+(d>1?'s':''):'')+(r.url&&/^https:/.test(r.url)?' · <a href="'+esc(r.url)+'" target="_blank" rel="noopener">Source</a>':'')+'</div>'
-  +'<div class="bt">'+(need&&r.url&&/^https:/.test(r.url)?'<a class="b chk" href="'+esc(r.url)+'" target="_blank" rel="noopener">Check dates</a>':'')+(r.sug?'<a class="b" href="'+esc(r.url)+'">Open in Mission 193</a>':r.retired_at?'<button type="button" class="b" data-cut="'+r.id+'">Put back in plan</button>':(fixed(r)||r.undated?'':r.locked?'<button type="button" class="b" data-lock="'+r.id+'">Allow moving</button>':'<button type="button" class="b" data-mv="'+r.id+'">'+(moving===r?'Stop moving':'Change dates')+'</button><button type="button" class="b" data-lock="'+r.id+'">Keep these dates</button>')+'<button type="button" class="b" data-cut="'+r.id+'">Remove</button>')+'</div></div></div>'}
+  +'<div class="bt">'+(r.deck?'<a class="b" href="what-fits-2027.html#'+esc(r.deck.split(',')[0])+'">Story and map in What Fits</a>':'')+(need&&r.url&&/^https:/.test(r.url)?'<a class="b chk" href="'+esc(r.url)+'" target="_blank" rel="noopener">Check dates</a>':'')+(r.sug?'<a class="b" href="'+esc(r.url)+'">Open in Mission 193</a>':r.retired_at?'<button type="button" class="b" data-cut="'+r.id+'">Put back in plan</button>':(fixed(r)||r.undated?'':r.locked?'<button type="button" class="b" data-lock="'+r.id+'">Allow moving</button>':'<button type="button" class="b" data-mv="'+r.id+'">'+(moving===r?'Stop moving':'Change dates')+'</button><button type="button" class="b" data-lock="'+r.id+'">Keep these dates</button>')+'<button type="button" class="b" data-cut="'+r.id+'">Remove</button>')+'</div></div></div>'}
 function by(a){return list(5).filter(function(r){return a?(r.artist||'').split(',').indexOf(a)>-1:!(r.artist||'').split(',').some(function(x){return ARTISTS.indexOf(x)>-1})})}
 function concerts(){return '<div class="bands">'+ARTISTS.map(function(a){var l=by(a).filter(function(r){return !r.retired_at});if(!l.length)return '';var on=l.filter(shown).length;
  var full=l.every(shown);return '<div class="band'+(full?' on1':'')+'" data-act="'+esc(a)+'" style="--w:'+wash(K.concert[1])+'">'+'<div class="big">'+logoOf(a)+'</div><label class="bn"><input type="checkbox" data-ck="concert|'+esc(a)+'"'+(full?' checked':'')+'>'+esc(lyName('concert|'+a,a))+'</label><div class="bs">'+l.length+' show'+(l.length>1?'s':'')+' in '+YEAR_+(on?' · '+on+' on your calendar':'')+'</div><div class="opts" role="group" aria-label="Key icon for '+esc(a)+'">'+(LOGOS[a]||[]).map(function(o,i){return '<button type="button" data-lg="'+i+'" data-band="'+esc(a)+'" aria-pressed="'+(pickOf(a)===i)+'" aria-label="Icon choice '+(i+1)+'"><span class="op">'+mark(o)+'</span>'+(i+1)+'</button>'}).join('')+'</div></div>'}).join('')+'<p class="sm">Open Concert in the Layers panel and tick a band, or single shows, to put them on the calendar.</p></div>'}
@@ -739,7 +741,7 @@ function draw(msg){
  if(!rows){P.innerHTML='<p class="sm">'+(msg||'Loading your plan...')+'</p>';return}
  rows.forEach(function(r){if(r.t0==null)r.t0=r.title;var n=LY['nm:'+r.id];r.title=n&&n.name?n.name:r.t0});
  var sc=P.querySelector('.rail2'),sct=sc?sc.scrollTop:0;
- P.innerHTML='<h2>'+YEAR_+' Future Casting</h2><div class="top2"><div class="calw">'+calendar()+'</div><aside class="rail2" aria-label="Layers">'+rail()+'</aside></div>'+sections()
+ P.innerHTML='<h2>'+YEAR_+' Future Casting'+(String(YEAR_)==='2027'?' <a class="b" style="vertical-align:middle;margin-left:8px;font-weight:400" href="what-fits-2027.html">What fits in 2027</a>':'')+'</h2><div class="top2"><div class="calw">'+calendar()+'</div><aside class="rail2" aria-label="Layers">'+rail()+'</aside></div>'+sections()
   +'<p class="sm">'+(moving?'Tap the day "'+esc(moving.title)+'" should start.':(note||'Public event and booked dates are fixed. Drag your own trips, or tap Change dates. Remove takes something off the plan and you can put it back.'))+(undo?' <button type="button" class="b" data-undo="1">Undo last move</button>':'')+'</p>';
  var sc2=P.querySelector('.rail2');if(sc2)sc2.scrollTop=sct;lit=null;actLight();tip.style.display='none'}
 function dayAt(x,y){var els=document.elementsFromPoint(x,y),t=null;for(var i=0;i<els.length;i++)if(els[i].classList&&els[i].classList.contains('trk')){t=els[i];break}if(!t)return null;var rc=t.getBoundingClientRect(),m=+t.dataset.m,last=new Date(Date.UTC(YEAR_,m,0)).getUTCDate(),d=Math.floor((x-rc.left)/rc.width*31)+1;return iso(m,Math.max(1,Math.min(last,d)))}
@@ -869,8 +871,10 @@ function deck(){Promise.all([sb.from('m193_trips').select('id,name,stage,start_d
   var at=st.filter(function(a){return a.lat!=null&&(a.countries||[]).length})[0]||st.filter(function(a){return a.lat!=null})[0],inYear=!!t.start_day&&t.start_day.slice(0,4)===String(YEAR_),a0=inYear?t.start_day:YEAR_+'-12-31';
   rows.push({id:'t:'+t.id,sug:true,kind:'m193',layer:4,state:'published',title:t.name,start_day:a0,end_day:inYear?shift(a0,n):a0,undated:!inYear,when_text:t.when_text||(t.start_day?t.start_day.slice(0,4):'No date yet'),descr:t.why,note:[t.alert,t.cost].filter(Boolean).join(' '),country:cs.join(', '),lat:at&&at.lat,lng:at&&at.lng,url:'https://xrodgers28.github.io/ProjectYou/travel.html#tab=trips&on=deck%2Cbeen'})});
  draw()})}
-function load(){draw();sb.from('plan_settings').select('artists,orgs,holidays,logos').eq('year',YEAR_).maybeSingle().then(function(q){var c=q.data;if(!c)return;ARTISTS.length=0;Array.prototype.push.apply(ARTISTS,c.artists);for(var k in c.orgs)ORG[k]=c.orgs[k];for(var g in (c.logos||{}))LOGOS[g]=c.logos[g];HOL.length=0;c.holidays.forEach(function(h){HOL.push('-'+h)});if(rows)draw()});sb.from('plan_layers').select('key,name,hidden,sort').then(function(q){(q.data||[]).forEach(function(x){LY[x.key]=x});if(rows)draw()});sb.from('year_plans').select('id,start_day,end_day,title,kind,layer,state,note,url,workdays,retired_at,logo,locked,icon,descr,must_from,must_to,win_from,win_to,lat,lng,org,undated,artist,country,cal,when_text,shape').eq('year',YEAR_).order('start_day').range(0,999).then(function(q){
- if(q.error||!q.data||!q.data.length){draw('Sign in to see your plan.');return}rows=q.data;draw();deck()},function(){draw('Could not load your plan. Try again in a moment.')})}
+function load(){draw();sb.from('plan_settings').select('artists,orgs,holidays,logos').eq('year',YEAR_).maybeSingle().then(function(q){var c=q.data;if(!c)return;ARTISTS.length=0;Array.prototype.push.apply(ARTISTS,c.artists);for(var k in c.orgs)ORG[k]=c.orgs[k];for(var g in (c.logos||{}))LOGOS[g]=c.logos[g];HOL.length=0;c.holidays.forEach(function(h){HOL.push('-'+h)});if(rows)draw()});sb.from('plan_layers').select('key,name,hidden,sort').then(function(q){(q.data||[]).forEach(function(x){LY[x.key]=x});if(rows)draw()});sb.from('year_plans').select('id,start_day,end_day,title,kind,layer,state,note,url,workdays,retired_at,logo,locked,icon,descr,must_from,must_to,win_from,win_to,lat,lng,org,undated,artist,country,cal,when_text,shape,deck').eq('year',YEAR_).order('start_day').range(0,999).then(function(q){
+ if(q.error||!q.data||!q.data.length){draw('Sign in to see your plan.');return}rows=q.data;draw();deck();jump()},function(){draw('Could not load your plan. Try again in a moment.')})}
+/* v3.69 ?plan=1&item=... opens the plan on one item, from What Fits in 2027 */
+function jump(){var k=new URLSearchParams(location.search).get('item');if(!k)return;var r=rows.filter(function(x){return (x.deck||'').split(',')[0]===k||x.id===k})[0];if(!r)return;setTimeout(function(){choose(r,r.start_day);var b=P.querySelector('.bar.sel[data-id="'+r.id+'"]')||P.querySelector('[data-item="'+r.id+'"]');if(b)b.scrollIntoView({block:'center'})},900)}
 function show(p){document.body.classList.toggle('plan',p);[].forEach.call(sw.children,function(b){b.setAttribute('aria-pressed',(b.dataset.p==='1')===p)});if(p&&!rows)load()}
 sw.addEventListener('click',function(e){var b=e.target.closest('button');if(b)show(b.dataset.p==='1')});
 if(/[?&]plan=/.test(location.search)){var t=setInterval(function(){if(app.style.display!=='none'){clearInterval(t);show(true)}},300)}
