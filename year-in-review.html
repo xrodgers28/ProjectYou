@@ -6,7 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Year In Review · ProjectYou</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
-<!-- year-in-review.html v7.33 (Dec 31, 2026), Scott: "add onto the page what the average amount of time is I spend in each app, and then in aggregate". Focus 2026 opens with the average minutes for Elevate, Impulse, Imprint and all three. Nothing else changed.
+<!-- year-in-review.html v7.34 (Dec 31, 2026), Scott: Parking lot, when a park can't reach the account the message says so and keeps its Undo button. Nothing else changed.
+     was: year-in-review.html v7.33 (Dec 31, 2026), Scott: "add onto the page what the average amount of time is I spend in each app, and then in aggregate". Focus 2026 opens with the average minutes for Elevate, Impulse, Imprint and all three. Nothing else changed.
      was: year-in-review.html v7.32 (Dec 31, 2026), Scott: Parking lot. The small arrow beside any page in the left rail parks it in the lot at the bottom of the page; Unpark puts it back in its own section and spot. Saved in yir_settings key rail_parked. Nothing else changed.
      was: year-in-review.html v7.31 (Dec 30, 2026), Scott: "Yes, publish it now", a Weight page under Physical Health, after Sleep. Numbers load only when signed in. Nothing else changed.
      was: year-in-review.html v7.30 (Dec 30, 2026), Scott: "reduce vertical height of this area and move below calendar", so the 365 Faces filters are smaller and sit under the calendar (365-faces.html v1.13). Nothing else changed.
@@ -157,7 +158,7 @@
     <span class="pn-group"><span class="pn-label">Habit Modules</span><span class="pn-links"><a href="habit-modules.html" class="pn-link">Cue Cards</a></span></span>
     <span class="pn-group"><span class="pn-label">Quantified Self</span><span class="pn-links"><a href="qs-dashboard.html" class="pn-link">QS Dashboard</a></span></span>
     <span class="pn-group"><span class="pn-label">Operating System</span><span class="pn-links"><a href="build.html" class="pn-link">Components</a><a href="automated-tracking.html" class="pn-link">Automated<br>Tracking</a><span class="pn-drop"><span class="pn-link pn-dropbtn" tabindex="0">Maps &#9662;</span><span class="pn-menu"><a href="maps.html" class="pn-link">Overview</a><a href="dfd.html" class="pn-link">Data Flow Diagram</a><a href="blueprint.html" class="pn-link">Knowledge Graph</a><a href="knowledge-graph.html" class="pn-link">Interactive Knowledge Graph</a><a href="architecture-map.html" class="pn-link">Architecture Map</a></span></span><a href="mission.html" class="pn-link">Mission<br>Control</a><a href="library.html" class="pn-link">Docs<br>Library</a></span></span>
-    <span class="pn-ver">v7.33</span>
+    <span class="pn-ver">v7.34</span>
     <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
   </div>
 <style>
@@ -1943,7 +1944,7 @@ function saveOrder(){var a=CATS.map(function(c){return c.id});try{localStorage.s
   if(sbn)sbn.from('yir_settings').upsert({key:'rail_order',value:{order:a},updated_at:new Date().toISOString()}).then(function(){})}
 try{applyOrder(JSON.parse(localStorage.getItem('yir-rail-order')||'null'))}catch(x){}
 /* v7.32 Parking lot. A parked page never leaves its section list in CATS; the rail only skips it. So unparking always returns it to its own section and spot, even if the sections were reordered meanwhile. */
-var PK={ids:[],at:''},LOT,TO,toT=null,lotOpen=false;
+var PK={ids:[],at:''},LOT,TO,toT=null,lastT=null,lotOpen=false;
 function okPK(v){return v&&Array.isArray(v.ids)?{ids:v.ids.filter(function(x,i,a){return typeof x=='string'&&a.indexOf(x)==i}),at:String(v.at||'')}:null}
 try{PK=okPK(JSON.parse(localStorage.getItem('yir-rail-parked')||'null'))||PK}catch(x){}
 function isParked(id){return PK.ids.indexOf(id)>-1}
@@ -1951,18 +1952,19 @@ function homeOf(id){for(var i=0;i<CATS.length;i++)if(CATS[i].m.indexOf(id)>-1)re
 function pname(id){return id=='months'?'Month by month':ename(id)}
 function lotIds(){return PK.ids.filter(function(id){return id=='months'||(E[id]&&homeOf(id))})}
 function cachePK(){try{localStorage.setItem('yir-rail-parked',JSON.stringify(PK))}catch(x){}}
-function pushPK(){if(sbn)sbn.from('yir_settings').upsert({key:'rail_parked',value:PK,updated_at:PK.at}).then(function(r){if(r&&r.error)toast('Saved on this device only. It could not reach your account.')},function(){toast('Saved on this device only. It could not reach your account.')})}
+function pushPK(){if(sbn)sbn.from('yir_settings').upsert({key:'rail_parked',value:PK,updated_at:PK.at}).then(function(r){if(r&&r.error)localOnly()},localOnly)}
+function localOnly(){if(lastT)toast(lastT[0]+' Saved on this device only. Sign in to save it everywhere.',lastT[1])}
 function setPK(ids){PK={ids:ids,at:new Date().toISOString()};cachePK();pushPK();draw()}
 function toast(t,undo){if(!TO)return;clearTimeout(toT);TO.innerHTML='<span></span>';TO.firstChild.textContent=t;if(undo){var b=document.createElement('button');b.type='button';b.textContent='Undo';b.addEventListener('click',function(){TO.hidden=true;undo()});TO.appendChild(b)}TO.hidden=false;toT=setTimeout(function(){TO.hidden=true},7000)}
 function openEntry(id){if(id=='months'){show('months');return}var e=E[id],p=e.pane?[e.pane.m,e.pane.p]:e.tab?e.tab.split(','):null;if(!p){show(e.v[0].m);return}show(p[0],false,true);var t=document.querySelector('.vtabs[data-mod="'+p[0]+'"] [data-pane="'+p[1]+'"]');if(t)t.click();setTimeout(draw,30)}
 /* parking the page you are on moves you to its nearest neighbour in the section, or the cover */
 function parkIt(id){if(isParked(id))return;var here=(id=='months'?cur=='months':entryOf(cur)==id),h=homeOf(id),nx=null,nm=pname(id);
   if(here&&h){var i=h.m.indexOf(id),l=h.m.slice(i+1).concat(h.m.slice(0,i).reverse()).filter(function(x){return !isParked(x)});nx=l[0]}
-  setPK(PK.ids.concat(id));if(here){if(nx)openEntry(nx);else show('cover')}
-  toast(nm+' is parked at the bottom of the page.',function(){unparkIt([id],true);if(here)openEntry(id)})}
-function unparkIt(ids,quiet){var one=ids.length==1&&ids[0],h=one&&homeOf(one),nm=one&&pname(one);ids.forEach(function(id){var c=homeOf(id);if(c)acc[c.id]=true});
+  lastT=null;setPK(PK.ids.concat(id));if(here){if(nx)openEntry(nx);else show('cover')}
+  lastT=[nm+' is parked at the bottom of the page.',function(){unparkIt([id],true);if(here)openEntry(id)}];toast(lastT[0],lastT[1])}
+function unparkIt(ids,quiet){lastT=null;var one=ids.length==1&&ids[0],h=one&&homeOf(one),nm=one&&pname(one);ids.forEach(function(id){var c=homeOf(id);if(c)acc[c.id]=true});
   setPK(PK.ids.filter(function(x){return ids.indexOf(x)<0}));
-  if(!quiet)toast(one?nm+' is back'+(h?' in '+(NM['s:'+h.id]||h.n):' in the menu')+'.':'All pages are back in their sections.')}
+  if(!quiet){lastT=[one?nm+' is back'+(h?' in '+(NM['s:'+h.id]||h.n):' in the menu')+'.':'All pages are back in their sections.'];toast(lastT[0])}}
 function drawLot(){if(!LOT)return;var ids=lotIds(),h='<div class="yls"><button type="button" class="ylb" data-lot="1" aria-expanded="'+lotOpen+'">Parking lot'+(ids.length?' <small>'+ids.length+'</small>':'')+'<i aria-hidden="true">&#9662;</i></button>';
   if(lotOpen){h+=ids.length?ids.map(function(id){var c=homeOf(id),n=esc(pname(id));return '<div class="ylr" style="--c:'+(c?c.c:'#1f2a44')+'"><button type="button" class="yln" data-see="'+id+'" title="Open without unparking"><b>'+n+'</b><span>'+(c?'From '+esc(NM['s:'+c.id]||c.n):'From the top of the menu')+'</span></button><button type="button" class="ylu" data-un="'+id+'" aria-label="Unpark '+n+'">Unpark</button></div>'}).join('')+(ids.length>1?'<button type="button" class="yla" data-unall="1">Unpark all</button>':''):'<div class="yle">Nothing parked. Open the left menu and tap the small arrow beside a page to park it here.</div>'}
   LOT.innerHTML=h+'</div>'}
