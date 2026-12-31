@@ -6,7 +6,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>365 Faces · Project YOU</title>
 <script>if(parent===window)location.replace('year-in-review.html#yfaces')</script>
-<!-- 365-faces.html v1.9 (Dec 30, 2026), Scott: "remove black strip at bottom on all pages", so no photo has a name strip in any view.
+<!-- 365-faces.html v1.10 (Dec 30, 2026), Scott: "Yes, add a 2026 / 2027 switch". The year comes from the address (y=2027), 2026 without it.
+     "Take today's photo" shows only in the current year's view, so a new photo never lands out of sight.
+     was: v1.9 (Dec 30, 2026), Scott: "remove black strip at bottom on all pages", so no photo has a name strip in any view.
      Names show on the rollover and in the opened photo.
      was: v1.8 (Dec 30, 2026), Scott: "remove these tags on all photos view", so the calendar has no name strips; he also asked for mood filters, so a Mood row; an icon on every filter,
      changed with the shared icon-selector.js. Who, Mood, What and Where all work together. The filter words, the icons and each photo's mood
@@ -112,7 +114,7 @@ footer{margin-top:20px;font-size:12px;color:var(--ink2)}
     <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
   </div>
 <div class="wrap">
-  <div class="head"><h1>365 Faces 2026</h1><span class="vb">v1.9</span></div>
+  <div class="head"><h1 id="ttl">365 Faces</h1><span class="vb">v1.10</span></div>
   <div class="pick" id="pick" role="group" aria-label="Which photos to show" hidden>
     <div class="pr"><b>Who</b><div id="gwho" role="group" aria-label="Who"></div><button type="button" class="ed" id="ed" aria-pressed="false" hidden>Change icons</button></div>
     <div class="pr"><b>Mood</b><div id="gmood" role="group" aria-label="Mood"></div></div>
@@ -123,7 +125,7 @@ footer{margin-top:20px;font-size:12px;color:var(--ink2)}
   <div class="under"><p class="sum" id="sum" role="status">Loading your photos...</p><button id="take" hidden>Take today's photo</button></div>
   <p class="cred" id="cred" hidden></p>
   <div class="scroll"><div class="lg4" id="facts" hidden></div></div>
-  <footer>PROJECT YOU · 365 FACES · v1.9 · private: only your sign-in can see these photos</footer>
+  <footer>PROJECT YOU · 365 FACES · v1.10 · private: only your sign-in can see these photos</footer>
 </div>
 <div id="peek" aria-hidden="true" hidden><img id="pimg" alt=""><p id="pwhen"></p></div>
 <dialog id="dlg" aria-labelledby="when"><img id="big" alt=""><div class="bar"><b id="when"></b><button id="prev">Previous</button><button id="next">Next</button><button id="close">Close</button></div></dialog>
@@ -134,11 +136,14 @@ footer{margin-top:20px;font-size:12px;color:var(--ink2)}
 (function(){
 'use strict';
 var U='https://arnjntspmrhigodlssbn.supabase.co',K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM';
-var H={apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},YEAR=2026;
+var H={apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},YEAR=+(/[?&]y=(20\d\d)(?:&|$)/.exec(location.search)||[0,2026])[1];
 var M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],$=function(i){return document.getElementById(i)};
 /* the day ends at 2am Eastern */
 function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Date.now()-72e5))}
 var TODAY=today();
+/* is this the view for the year we are in? */
+function isNow(){return today().slice(0,4)===String(YEAR)}
+$('ttl').textContent='365 Faces '+YEAR;
 var rows=[],at=0,spot='',on={who:'all',mood:'',tag:''},icons={},edit=false;
 /* four filters that work together: who, mood, what (tag) and where (spot). A day counts as a guest day when it has a name on the private list */
 var FITS={who:function(r,v){return v==='all'||(v==='guests')===(r.who.length>0)},mood:function(r,v){return !v||r.mood===v},tag:function(r,v){return !v||r.tags.indexOf(v)>=0}};
@@ -197,7 +202,7 @@ function draw(){
         var im=document.createElement('img');im.loading='lazy';im.alt='';im.src=pic1(rows[by[day]],0,im);e.appendChild(im)}
       else{e=document.createElement('div');e.className='d'+(day>TODAY?' later':'');e.title=nice(day)+(day>TODAY?'':', no photo')}
       g.appendChild(e)}}
-  $('sum').textContent=rows.length?(matchMedia('(hover:hover)').matches?'Roll over a face for a larger view. Click it to open it.':'Tap a face to see it larger.'):'No photos added yet.';wall();
+  $('sum').textContent=rows.length?(matchMedia('(hover:hover)').matches?'Roll over a face for a larger view. Click it to open it.':'Tap a face to see it larger.'):TODAY<YEAR+'-01-01'?YEAR+' starts on Jan 1. Your photos will show up here from then on.':'No photos added yet.';wall();
   $('pick').hidden=!rows.length;pills();spots();credits();frame();
   $('facts').hidden=!rows.length;if(!rows.length)return;
   var c=rows.filter(function(r){return r.day<=TODAY}).length,mx=Math.max.apply(0,per)||1,f=per.indexOf(Math.max.apply(0,per));
@@ -264,7 +269,7 @@ function loadIcons(){return fetch(U+'/rest/v1/face_filter_icons?select=key,grp,q
 function load(){TODAY=today();return fetch(U+'/rest/v1/daily_faces?select=day,path,with_people,tags,place,at_office,face,mood&retired_at=is.null&day=gte.'+YEAR+'-01-01&day=lte.'+YEAR+'-12-31&order=day.asc',{headers:H})
  .then(function(r){if(!r.ok)throw r;return r.json()})
  .then(function(l){return loadIcons().then(function(){return l})})
- .then(function(l){$('take').hidden=false;if(!l.length){rows=[];draw();return}
+ .then(function(l){$('take').hidden=!isNow();if(!l.length){rows=[];draw();return}
    var p=[];l.forEach(function(r){p.push('thumb/'+r.path,'full/'+r.path)});
    return sign(p).then(function(s){var u={};s.forEach(function(x){if(x.signedURL)u[x.path]=U+'/storage/v1'+x.signedURL});
      rows=l.map(function(r){return{day:r.day,who:r.with_people||[],tags:r.tags||[],mood:r.mood||'',where:r.place||'',office:!!r.at_office,face:r.face&&r.face.length>=4?r.face.map(Number):null,thumb:u['thumb/'+r.path],full:u['full/'+r.path]}}).filter(function(r){return r.thumb&&r.full});draw();
@@ -287,7 +292,7 @@ function jpeg(src,w,h,max,sq){var c=document.createElement('canvas'),x=0,y=0,k;i
   return new Promise(function(ok,no){c.toBlob(function(b){b?ok(b):no(new Error('no picture'))},'image/jpeg',.88)})}
 function took(src,w,h){return Promise.all([jpeg(src,w,h,1600),jpeg(src,w,h,240,1)]).then(function(b){pic=b;stop();if($('shot').src)URL.revokeObjectURL($('shot').src);$('shot').src=URL.createObjectURL(b[0]);$('cnote').textContent='';mode('shot')})}
 function put(path,b){return fetch(U+'/storage/v1/object/daily_faces/'+path,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'image/jpeg'},body:b}).then(function(r){if(!r.ok)throw r})}
-$('take').onclick=function(){day=today();$('cwhen').textContent=nice(day);$('cam').showModal();live();place($('cam'))};
+$('take').onclick=function(){if(!isNow()){this.hidden=true;$('sum').textContent='A new year has started. Open '+today().slice(0,4)+' at the top to take today\'s photo.';return}day=today();$('cwhen').textContent=nice(day);$('cam').showModal();live();place($('cam'))};
 $('snap').onclick=function(){var v=$('vid');if(v.videoWidth)took(v,v.videoWidth,v.videoHeight).catch(nocam)};
 $('file').onchange=function(){if(this.files[0])createImageBitmap(this.files[0]).then(function(m){return took(m,m.width,m.height)}).catch(function(){$('cnote').textContent='That file could not be read. Try another photo.'})};
 $('again').onclick=live;$('cclose').onclick=function(){$('cam').close()};$('cam').addEventListener('close',stop);
