@@ -324,7 +324,8 @@ window.CAL_NAV = {
    key would always come back empty. */
 /* MISSION 193 ROOMS (Dec 30 2026, Scott). ONE list of the rooms and the sections in each, used by the dashboard (travel.html),
    the Mission 193 drop-down in the top bar, and the two-row menu on every Mission 193 page, the home page included.
-   items: [id, name, room, 1 = the map stays beside it, 1 = coming (not built yet), the page it opens].
+   items: [id, name, room, 1 = the map stays beside it, 1 = coming (not built yet), the page it opens, 'off' or 'icon'].
+   'off' = works but is not in the menu (its room lights up instead). 'icon' = the small picture button just before Edit. (Jan 1 2027, Scott)
    A section with no page opens inside travel.html. To turn a "coming" section on, change its 1 to 0.
    Scott can rename, reorder and move these with Edit on the dashboard. His version is saved in his own account; the dashboard leaves a
    copy in the browser (m193-nav) so the other pages can draw the same thing. */
@@ -333,21 +334,23 @@ window.M193_ROOMS = {
   items: [
     ['home','Home','home',0,0,'mission-193-home.html'],
     ['map','Map','map',1],
+    /* Jan 1 2027, Scott: Countries and Limited Access Countries moved here from Plan. Someday left the menu: it is a layer on the map, and that layer opens the list. */
+    ['countries','Countries','map',1],
+    ['access','Limited Access Countries','map',1],
+    ['someday','Someday','map',1,0,'','off'],
     ['how','How I Travel','charter',0,0,'travel-style.html'],
     /* Jan 1 2027, Scott: Travel Rituals is the update of this section, and what it held before is a tab on that page. The old address in travel.html opens it too. */
     ['creative','M193 Creative Project','charter',0,0,'travel-rituals.html'],
     ['pitch','M193 Elevator Pitch','charter'],
-    /* Jan 1 2027, Scott: the Mission 193 presentation area, the same slide builder as Project YOU and TreadWell. */
-    ['present','Presentations','charter',0,0,'m193-presentation.html'],
+    /* Jan 1 2027, Scott: the Mission 193 presentation area, the same slide builder as Project YOU and TreadWell. Later that day: an icon before Edit, not a 193 Charter section. */
+    ['present','Presentations','charter',0,0,'m193-presentation.html','icon'],
     /* Jan 1 2027, Scott: the chart of traveling groups, the reference behind the Traveling Tribes slides. */
     ['tribes','Traveling Tribes','charter',0,0,'traveling-tribes.html'],
     ['trips','Trips on deck','plan',1],
     ['fits','What fits in 2027','plan',0,0,'what-fits-2027.html'],
-    ['dates','Dates','plan'],
+    /* Jan 1 2027, Scott: was called Dates. */
+    ['dates','Rare Events','plan'],
     ['routes','Story Routes','plan',1],
-    ['countries','Countries','plan',1],
-    ['access','Limited Access Countries','plan',1],
-    ['someday','Someday','plan',1],
     ['points','Points and cards','plan',0,0,'points-and-cards.html'],
     /* Jan 1 2027, Scott: flight deals, nested in Plan. */
     ['fares','The Fare Desk','plan',0,0,'fare-desk.html'],
@@ -372,16 +375,18 @@ window.M193_ROOMS = {
   views: [['magazine','Magazine'],['globe','Globe'],['road','Road']],
   /* the older pages, and the section that replaced each */
   older: {'where-ive-been.html':'been','country-board.html':'countries','story-routes.html':'routes','future-travel.html':'someday','mission-193-cards.html':'older'},
+  ico: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18"/><rect x="4.5" y="4" width="15" height="10" rx="1"/><path d="M12 14v4"/><path d="M8.5 21l3.5-3 3.5 3"/></svg>',
   esc: function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});},
   order: function(all,o){var k=all.map(function(x){return x[0];}),l=(Array.isArray(o)?o:[]).filter(function(x,i,a){return k.indexOf(x)>=0&&a.indexOf(x)===i;});
     k.forEach(function(x,i){if(l.indexOf(x)<0)l.splice(i?l.indexOf(k[i-1])+1:0,0,x);});return l.map(function(x){return all[k.indexOf(x)];});},
   view: function(){var R=this,u={};try{u=JSON.parse(localStorage.getItem('m193-nav'))||{};}catch(e){}var N=u.names||{},M=u.room||{},T=u.secs||{};
-    var ids=R.rooms.map(function(r){return r[0];}),fixed=function(r){return r==='map'||r==='home';};
-    var at=function(t){var r=M[t[0]];return !fixed(t[0])&&ids.indexOf(r)>=0&&!fixed(r)?r:t[2];};
-    return R.order(R.rooms,u.rooms).map(function(r){return {id:r[0],name:N['room:'+r[0]]||r[1],items:R.order(R.items.filter(function(t){return at(t)===r[0];}),T[r[0]]).map(function(t){
+    var ids=R.rooms.map(function(r){return r[0];}),fixed=function(t){return t==='map'||t==='home';};
+    var at=function(t){var r=M[t[0]];return !fixed(t[0])&&ids.indexOf(r)>=0&&r!=='home'?r:t[2];};
+    return R.order(R.rooms,u.rooms).map(function(r){return {id:r[0],name:N['room:'+r[0]]||r[1],items:R.order(R.items.filter(function(t){return !t[6]&&at(t)===r[0];}),T[r[0]]).map(function(t){
       return {id:t[0],name:N['tab:'+t[0]]||t[1],soon:!!t[4],href:t[5]&&!t[4]?t[5]:'travel.html#tab='+t[0]};})};}).filter(function(r){return r.items.length;});},
   /* the section the open page belongs to, or '' when it is not a Mission 193 page */
-  here: function(){var f=location.pathname.split('/').pop()||'index.html',R=this;if(f==='travel.html')return new URLSearchParams(location.hash.slice(1)).get('tab')||'map';
+  here: function(){var R=this,k=R.at(),t=R.items.filter(function(t){return t[0]===k;})[0];return t&&t[6]==='off'?t[2]:k;},
+  at: function(){var f=location.pathname.split('/').pop()||'index.html',R=this;if(f==='travel.html')return new URLSearchParams(location.hash.slice(1)).get('tab')||'map';
     if(R.older[f])return R.older[f];var t=R.items.filter(function(t){return t[5]===f;})[0];return t?t[0]:'';}
 };
 
@@ -503,7 +508,7 @@ window.PAGE_VERSIONS = {
   "open-mode.html": "v1.5",
   "qs-dashboard.html": "v3.8",
   "all-lists.html": "v1.3",
-  "travel.html": "v3.7",
+  "travel.html": "v3.8",
   "mission-193-home.html": "v1.8",
   "m193-presentation.html": "v1.2",
   "travel-rituals.html": "v1.9",
