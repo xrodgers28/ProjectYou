@@ -523,7 +523,7 @@ window.PAGE_VERSIONS = {
   "what-fits-2027.html": "v1.2",
   "travel-health.html": "v1.0",
   "travel-style.html": "v1.10",
-  "inspiring-stories.html": "v3.1",
+  "inspiring-stories.html": "v3.2",
   "badges.html": "v1.0",
   "modes-of-transport.html": "v1.18",
   "drink-log.html": "v2.0",
