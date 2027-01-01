@@ -1,9 +1,9 @@
-/* travel-rituals-settings.js v1.6, Jan 1 2027: the round and verdict labels are off the page (Scott: "just cluttering the page"); they stay saved as hist and orig, and hist:'hist' on the first tab or labels:true on the last brings them back. The M193 Creative Project board (travel-rituals.html), on the Thumbnail Board template. Only words and settings live here.
+/* travel-rituals-settings.js v1.7, Jan 1 2027. v1.6: the round and verdict labels are off the page (Scott: "just cluttering the page"); they stay saved as hist and orig, and hist:'hist' on the first tab or labels:true on the last brings them back. The M193 Creative Project board (travel-rituals.html), on the Thumbnail Board template. Only words and settings live here.
    Private: the ideas, photos, names and earlier list are in table travel_style, row travel_rituals, and the taps in row travel_rituals_picks (signed in only). The home page shortlist reads "top" from the picks row. */
 {
 const links={'Round 1':'https://claude.ai/artifact/RSHoCuhVDBW9BQ8H1ziSAB','Round 2':'https://claude.ai/artifact/65MNw2rDfdGVbXd26fc6Va','Round 3':'https://claude.ai/artifact/LrsS2kywPqU98iyU3XgZ66','Round 4':'https://claude.ai/artifact/KqC8MPsj3h9GA8ARGcZ6uh'};
 window.BOARD={
- title:'M193 Creative Project',version:'v1.6',name:'Travel Rituals, the working name.',wait:'Opening your ideas…',size:180,
+ title:'M193 Creative Project',version:'v1.7',name:'Travel Rituals, the working name.',wait:'Opening your ideas…',size:180,
  store:{url:'https://arnjntspmrhigodlssbn.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmpudHNwbXJoaWdvZGxzc2JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMTQ0NTgsImV4cCI6MjEwMTg5MDQ1OH0.UN4JMuoKaAWQfhiCstuoOJQ1sVU2hU5pK0tLBY60dfM',table:'travel_style',data:'travel_rituals',picks:'travel_rituals_picks'},
  tabs:[
   {id:'ideas',kind:'pick',label:'My ideas',data:'ideas',one:'idea',many:'ideas',old:'my original wording',listHead:'My revised ideas',star:'star',links},

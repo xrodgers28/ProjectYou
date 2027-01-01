@@ -1,4 +1,4 @@
-/* thumbnail-board.js v1.2, Jan 1 2027: the text style covers every tab, sources are dimmed, and a record shows its when and verdict only if asked. v1.1: Source Sans is the standard text under the pictures (Scott picked it from six on the real page). v1.0, same day. Scott: "let's make that a master template, because I'm going to use this template for something else as well."
+/* thumbnail-board.js v1.3, Jan 1 2027: paler sources (see the css). v1.2: the text style covers every tab, sources are dimmed, and a record shows its when and verdict only if asked. v1.1: Source Sans is the standard text under the pictures (Scott picked it from six on the real page). v1.0, same day. Scott: "let's make that a master template, because I'm going to use this template for something else as well."
    THE MASTER for every Thumbnail Board page: all the function is here, all the look is in thumbnail-board.css. Nothing about any one place, person or project belongs in either file.
    A page = a copy of thumbnail-board.html that loads its own settings file (copy thumbnail-board-settings.js). Change this file and every board changes.
 
