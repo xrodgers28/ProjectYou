@@ -487,7 +487,7 @@ window.PAGE_VERSIONS = {
   "open-mode.html": "v1.5",
   "qs-dashboard.html": "v3.8",
   "all-lists.html": "v1.3",
-  "travel.html": "v3.6",
+  "travel.html": "v3.7",
   "mission-193-home.html": "v1.4",
   "mission-193-planner.html": "v1.1",
   "mission-193-cards.html": "v1.8",
