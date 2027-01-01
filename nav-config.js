@@ -155,7 +155,7 @@ window.NAV_CONFIG = {
       /* Jan 1 2027, Scott: The Fare Desk (Mission 193, in Plan), flight deals from New York to the countries left. The small box on the three home views opens it. */
       { "label": "The Fare Desk", "href": "fare-desk.html" },
       /* Jan 1 2027, Scott: M193 Creative Project (Mission 193, in the 193 Charter), working name Travel Rituals, souvenir ideas for every country. His data is Scott-only in the database. */
-      { "label": "M193 Creative Project", "href": "travel-rituals.html" },
+      { "label": "Travel Rituals (project)", "href": "travel-rituals.html" },
       /* Jan 1 2027, Scott: Traveling Tribes (Mission 193, in the 193 Charter), the chart of groups that travel together, by theme. His data is Scott-only in the database. */
       { "label": "Traveling Tribes", "href": "traveling-tribes.html" },
       /* Dec 27 2026, Scott: Inspiring Stories (Mission 193), every inspiring traveler in one easy to reach place. */
@@ -340,7 +340,8 @@ window.M193_ROOMS = {
     ['someday','Someday','map',1,0,'','off'],
     ['how','How I Travel','charter',0,0,'travel-style.html'],
     /* Jan 1 2027, Scott: Travel Rituals is the update of this section, and what it held before is a tab on that page. The old address in travel.html opens it too. */
-    ['creative','M193 Creative Project','charter',0,0,'travel-rituals.html'],
+    /* Jan 1 2027, Scott: renamed from M193 Creative Project. */
+    ['creative','Travel Rituals (project)','charter',0,0,'travel-rituals.html'],
     ['pitch','M193 Elevator Pitch','charter'],
     /* Jan 1 2027, Scott: the Mission 193 presentation area, the same slide builder as Project YOU and TreadWell. Later that day: an icon before Edit, not a 193 Charter section. */
     ['present','Presentations','charter',0,0,'m193-presentation.html','icon'],
@@ -410,7 +411,7 @@ window.TRAVEL_NAV = {
     { "label": "The Price of 193", "href": "price-of-193.html" },
     { "label": "Points and Cards", "href": "points-and-cards.html" },
     { "label": "The Fare Desk", "href": "fare-desk.html" },
-    { "label": "M193 Creative Project", "href": "travel-rituals.html" },
+    { "label": "Travel Rituals (project)", "href": "travel-rituals.html" },
     { "label": "Traveling Tribes", "href": "traveling-tribes.html" },
     { "label": "Inspiring Stories", "href": "inspiring-stories.html" },
     { "label": "My Positive Footprint", "href": "positive-footprint.html" },
@@ -510,7 +511,7 @@ window.PAGE_VERSIONS = {
   "qs-dashboard.html": "v3.8",
   "all-lists.html": "v1.3",
   "travel.html": "v3.8",
-  "mission-193-home.html": "v1.8",
+  "mission-193-home.html": "v1.9",
   "m193-presentation.html": "v1.2",
   "travel-rituals.html": "v1.9",
   "thumbnail-board.html": "v1.5",
