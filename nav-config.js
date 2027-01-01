@@ -332,9 +332,8 @@ window.M193_ROOMS = {
     ['home','Home','home',0,0,'mission-193-home.html'],
     ['map','Map','map',1],
     ['how','How I Travel','charter',0,0,'travel-style.html'],
-    ['creative','M193 Creative Project','charter'],
-    /* Jan 1 2027, Scott: souvenir ideas, the projects behind them, and names. */
-    ['rituals','Travel Rituals','charter',0,0,'travel-rituals.html'],
+    /* Jan 1 2027, Scott: 'Make Travel Rituals the one list'. This was M193 Creative Project inside travel.html; its old address now opens this page. */
+    ['creative','Travel Rituals','charter',0,0,'travel-rituals.html'],
     ['pitch','M193 Elevator Pitch','charter'],
     /* Jan 1 2027, Scott: the Mission 193 presentation area, the same slide builder as Project YOU and TreadWell. */
     ['present','Presentations','charter',0,0,'m193-presentation.html'],
@@ -500,9 +499,9 @@ window.PAGE_VERSIONS = {
   "qs-dashboard.html": "v3.8",
   "all-lists.html": "v1.3",
   "travel.html": "v3.7",
-  "mission-193-home.html": "v1.6",
+  "mission-193-home.html": "v1.7",
   "m193-presentation.html": "v1.2",
-  "travel-rituals.html": "v1.0",
+  "travel-rituals.html": "v1.1",
   "mission-193-planner.html": "v1.1",
   "mission-193-cards.html": "v1.8",
   "price-of-193.html": "v1.2",
