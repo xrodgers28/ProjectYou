@@ -346,6 +346,8 @@ window.M193_ROOMS = {
     ['present','Presentations','charter',0,0,'m193-presentation.html','icon'],
     /* Jan 1 2027, Scott: the chart of traveling groups, the reference behind the Traveling Tribes slides. */
     ['tribes','Traveling Tribes','charter',0,0,'traveling-tribes.html'],
+    /* Jan 1 2027, Scott: Inspiring Stories moved here from the Library. */
+    ['stories','Inspiring Stories','charter',0,0,'inspiring-stories.html'],
     ['trips','Trips on deck','plan',1],
     ['fits','What fits in 2027','plan',0,0,'what-fits-2027.html'],
     /* Jan 1 2027, Scott: was called Dates. */
@@ -364,7 +366,6 @@ window.M193_ROOMS = {
     ['badges','Travel Badges','past',0,0,'badges.html'],
     ['lists','Best-of lists','past',0,0],
     ['price','The Price of 193','library',0,0,'price-of-193.html'],
-    ['stories','Inspiring Stories','library',0,0,'inspiring-stories.html'],
     ['resources','Resources','library',0,0],
     ['foot','My Positive Footprint','give',0,0,'positive-footprint.html'],
     ['streams','Workstreams','streams'],
@@ -521,7 +522,7 @@ window.PAGE_VERSIONS = {
   "what-fits-2027.html": "v1.2",
   "travel-health.html": "v1.0",
   "travel-style.html": "v1.10",
-  "inspiring-stories.html": "v2.0",
+  "inspiring-stories.html": "v3.1",
   "badges.html": "v1.0",
   "modes-of-transport.html": "v1.18",
   "drink-log.html": "v2.0",
