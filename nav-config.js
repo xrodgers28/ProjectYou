@@ -524,7 +524,7 @@ window.PAGE_VERSIONS = {
   "travel-health.html": "v1.0",
   "travel-style.html": "v1.10",
   "inspiring-stories.html": "v3.3",
-  "badges.html": "v1.0",
+  "badges.html": "v1.1",
   "modes-of-transport.html": "v1.18",
   "drink-log.html": "v2.0",
   "editors.html": "v1.1",

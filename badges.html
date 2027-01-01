@@ -142,7 +142,7 @@
     <span class="pn-group"><span class="pn-label">Habit Modules</span><span class="pn-links"><a href="habit-modules.html" class="pn-link">Cue Cards</a></span></span>
     <span class="pn-group"><span class="pn-label">Quantified Self</span><span class="pn-links"><a href="qs-dashboard.html" class="pn-link">QS Dashboard</a></span></span>
     <span class="pn-group"><span class="pn-label">Operating System</span><span class="pn-links"><a href="build.html" class="pn-link">Components</a><a href="automated-tracking.html" class="pn-link">Automated<br>Tracking</a><span class="pn-drop"><span class="pn-link pn-dropbtn" tabindex="0">Maps &#9662;</span><span class="pn-menu"><a href="maps.html" class="pn-link">Overview</a><a href="dfd.html" class="pn-link">Data Flow Diagram</a><a href="blueprint.html" class="pn-link">Knowledge Graph</a><a href="knowledge-graph.html" class="pn-link">Interactive Knowledge Graph</a><a href="architecture-map.html" class="pn-link">Architecture Map</a></span></span><a href="mission.html" class="pn-link">Mission<br>Control</a><a href="library.html" class="pn-link">Docs<br>Library</a></span></span>
-    <span class="pn-ver">v1.0</span>
+    <span class="pn-ver">v1.1</span>
     <div class="pn-user"><div class="pn-ava"><img src="scott-avatar.jpg" alt="Scott"></div><div class="pn-uinfo"><div class="pn-uname">Scott</div><div class="pn-usub">Signed in</div></div><span class="pn-dot"></span></div>
   </div>
 
@@ -175,7 +175,8 @@
 
 <script>
 /* ============================================================
-   TRAVEL BADGES v1.0
+   TRAVEL BADGES v1.1
+   v1.1, Jan 1, 2027: a country you answered No to on the Country Board is no longer counted, as on the other pages
    Data: built from the Sep 27, 2026 badge chat (8 buckets, 20 new badges added Nov 14, 2026).
    Format: [name, description, source, automation]  source: swarm | nm | been | new
    automation: a = automatic from records, f = needs one small field, m = one-time yes/no log
@@ -402,7 +403,7 @@ function render(){
   document.getElementById("p-give").innerHTML='<div class="board"><div class="banner">Give-back set: locked until TreadWell launches. '+nG+' badges, capped separately from the Travel set so neither crowds the other.</div>'+bucketsHTML(BUCKETS_GIVE,true,s)+'</div>';
 
   var d=new Date();
-  document.getElementById("stamp").textContent="Travel Badges v1.0 · checked "+d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"America/New_York"})+" · "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"})+" ET";
+  document.getElementById("stamp").textContent="Travel Badges v1.1 · checked "+d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"America/New_York"})+" · "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"})+" ET";
 }
 
 function showTab(p){
@@ -416,10 +417,11 @@ Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){t.add
 render();
 showTab((location.hash||"").replace("#",""));
 
-/* live read: visited_countries is readable with the public key */
-fetch(SB_URL+"/rest/v1/visited_countries?select=country,region,first_visited,visits&limit=1000",{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}})
- .then(function(r){ if(!r.ok) throw new Error("status "+r.status); return r.json(); })
- .then(function(rows){ DATA=rows; render(); showTab((location.hash||"").replace("#","")); })
+/* live read, signed in only. A country answered "no" on the Country Board is skipped, as on the home page and dashboard.
+   If either list fails, no count is shown, so a wrong number never appears. */
+function readList(q){return fetch(SB_URL+"/rest/v1/"+q,{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}}).then(function(r){ if(!r.ok) throw new Error("status "+r.status); return r.json(); });}
+Promise.all([readList("visited_countries?select=country,region,first_visited,visits&limit=1000"),readList("country_board_checks?select=country&answer=eq.no")])
+ .then(function(a){ var no=a[1].map(function(r){return r.country;}); DATA=a[0].filter(function(r){return no.indexOf(r.country)<0;}); render(); showTab((location.hash||"").replace("#","")); })
  .catch(function(){ render(); showTab((location.hash||"").replace("#","")); });
 </script>
 <script src="nav-config.js"></script><script src="navpatch.js"></script>
