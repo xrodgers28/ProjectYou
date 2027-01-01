@@ -152,6 +152,8 @@ window.NAV_CONFIG = {
       { "label": "The Price of 193", "href": "price-of-193.html" },
       /* Dec 29 2026, Scott: Points and Cards (Mission 193, in the Plan room of the new layout), cards, miles, status and end dates. His data is Scott-only in the database. */
       { "label": "Points and Cards", "href": "points-and-cards.html" },
+      /* Jan 1 2027, Scott: The Fare Desk (Mission 193, in Plan), flight deals from New York to the countries left. The small box on the three home views opens it. */
+      { "label": "The Fare Desk", "href": "fare-desk.html" },
       /* Dec 27 2026, Scott: Inspiring Stories (Mission 193), every inspiring traveler in one easy to reach place. */
       { "label": "Inspiring Stories", "href": "inspiring-stories.html" },
       /* Dec 28 2026, Scott: My Positive Footprint (Mission 193), one dot per country where he left something good. TreadWell shows the same list. */
@@ -340,6 +342,8 @@ window.M193_ROOMS = {
     ['access','Limited Access Countries','plan',1],
     ['someday','Someday','plan',1],
     ['points','Points and cards','plan',0,0,'points-and-cards.html'],
+    /* Jan 1 2027, Scott: flight deals, nested in Plan. */
+    ['fares','The Fare Desk','plan',0,0,'fare-desk.html'],
     ['health','Health','plan',0,0,'travel-health.html'],
     ['planner','Planning notes','plan',0,0,'mission-193-planner.html'],
     ['cheat','M193 Cheat Codes','plan',0,1],
@@ -392,6 +396,7 @@ window.TRAVEL_NAV = {
     { "label": "How I Travel", "href": "travel-style.html" },
     { "label": "The Price of 193", "href": "price-of-193.html" },
     { "label": "Points and Cards", "href": "points-and-cards.html" },
+    { "label": "The Fare Desk", "href": "fare-desk.html" },
     { "label": "Inspiring Stories", "href": "inspiring-stories.html" },
     { "label": "My Positive Footprint", "href": "positive-footprint.html" },
     { "label": "Future Travel", "href": "future-travel.html" },
@@ -490,7 +495,7 @@ window.PAGE_VERSIONS = {
   "qs-dashboard.html": "v3.8",
   "all-lists.html": "v1.3",
   "travel.html": "v3.7",
-  "mission-193-home.html": "v1.4",
+  "mission-193-home.html": "v1.6",
   "m193-presentation.html": "v1.2",
   "mission-193-planner.html": "v1.1",
   "mission-193-cards.html": "v1.8",
