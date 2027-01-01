@@ -510,7 +510,7 @@ window.PAGE_VERSIONS = {
   "open-mode.html": "v1.5",
   "qs-dashboard.html": "v3.8",
   "all-lists.html": "v1.3",
-  "travel.html": "v3.9",
+  "travel.html": "v4.0",
   "mission-193-home.html": "v1.9",
   "m193-presentation.html": "v1.2",
   "travel-rituals.html": "v2.0",
