@@ -156,6 +156,8 @@ window.NAV_CONFIG = {
       { "label": "The Fare Desk", "href": "fare-desk.html" },
       /* Jan 1 2027, Scott: M193 Creative Project (Mission 193, in the 193 Charter), working name Travel Rituals, souvenir ideas for every country. His data is Scott-only in the database. */
       { "label": "M193 Creative Project", "href": "travel-rituals.html" },
+      /* Jan 1 2027, Scott: Traveling Tribes (Mission 193, in the 193 Charter), the chart of groups that travel together, by theme. His data is Scott-only in the database. */
+      { "label": "Traveling Tribes", "href": "traveling-tribes.html" },
       /* Dec 27 2026, Scott: Inspiring Stories (Mission 193), every inspiring traveler in one easy to reach place. */
       { "label": "Inspiring Stories", "href": "inspiring-stories.html" },
       /* Dec 28 2026, Scott: My Positive Footprint (Mission 193), one dot per country where he left something good. TreadWell shows the same list. */
@@ -337,6 +339,8 @@ window.M193_ROOMS = {
     ['pitch','M193 Elevator Pitch','charter'],
     /* Jan 1 2027, Scott: the Mission 193 presentation area, the same slide builder as Project YOU and TreadWell. */
     ['present','Presentations','charter',0,0,'m193-presentation.html'],
+    /* Jan 1 2027, Scott: the chart of traveling groups, the reference behind the Traveling Tribes slides. */
+    ['tribes','Traveling Tribes','charter',0,0,'traveling-tribes.html'],
     ['trips','Trips on deck','plan',1],
     ['fits','What fits in 2027','plan',0,0,'what-fits-2027.html'],
     ['dates','Dates','plan'],
@@ -401,6 +405,7 @@ window.TRAVEL_NAV = {
     { "label": "Points and Cards", "href": "points-and-cards.html" },
     { "label": "The Fare Desk", "href": "fare-desk.html" },
     { "label": "M193 Creative Project", "href": "travel-rituals.html" },
+    { "label": "Traveling Tribes", "href": "traveling-tribes.html" },
     { "label": "Inspiring Stories", "href": "inspiring-stories.html" },
     { "label": "My Positive Footprint", "href": "positive-footprint.html" },
     { "label": "Future Travel", "href": "future-travel.html" },
@@ -502,6 +507,7 @@ window.PAGE_VERSIONS = {
   "mission-193-home.html": "v1.8",
   "m193-presentation.html": "v1.2",
   "travel-rituals.html": "v1.3",
+  "traveling-tribes.html": "v2.0",
   "mission-193-planner.html": "v1.1",
   "mission-193-cards.html": "v1.8",
   "price-of-193.html": "v1.2",
