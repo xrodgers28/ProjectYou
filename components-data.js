@@ -1,4 +1,5 @@
-/* components-data.js v1.45, Dec 27, 2026
+/* components-data.js v1.46, Jan 1, 2027
+   v1.46 (Jan 1, 2027): Thumbnail Board added to Shared, made from the M193 Creative Project page.
    v1.45 (Dec 27, 2026): How I Travel (Travel Style Questionnaire) is tagged Mission 193.
    v1.44 (Dec 27, 2026): Travel Style Questionnaire v1.10, anything typed or noted leaves the open list.
    v1.43 (Dec 27, 2026): Travel Style Questionnaire v1.9, a wider tile for longer write-ups.
@@ -117,6 +118,12 @@ window.COMPONENTS=[
   used:[['Antigua, Dec 2026 (preview map)','live','https://xrodgers28.github.io/ProjectYou/map-builder.html#m=antigua'],['Greenwich (preview map)','live','https://xrodgers28.github.io/ProjectYou/map-builder.html#m=greenwich'],['Back room (owner)','live','https://xrodgers28.github.io/ProjectYou/map-room.html'],['Antigua Trip Planner, Map tab','own copy v2.1; moves onto Map Builder after the trip (after Dec 27, 2026)','https://claude.ai/artifact/D9nrtDdg5SZ5Uzk3WB7a7c'],['Old Map Template artifact','retired Dec 20, 2026, kept for reference','https://claude.ai/artifact/P1iLjZAeQjDXcGN1Z5nMLz']],
   files:'Site files: map-builder.html (tiny shell: reads back-room settings, loads the live engine; ?engine=next previews), map-engine-v1.0.js (the one master), mb-thumbs.js, mb-style-indigo.json, mb-style-charted.json, map-room.html (back room). Database: mb_maps (each map, data only, with a version number the engine upgrades on open), mb_settings (styles, starters, kinds, release). Free services: OpenFreeMap, EOX 2016 satellite, OpenTopoMap, Mapzen terrain tiles, OpenStreetMap search and Overpass.',
   newplace:'Nothing to copy. Open Map Builder, pick a place, pick styles. To change every map: publish map-engine-v1.1.js, set it as next, preview in the back room, then Send live.'},
+ {id:'thumbnail-board',type:'template',group:'Shared',name:'Thumbnail Board',kick:'Small pictures, a title and one sentence',
+  what:'A page of small pictures you take in at a glance: look, read the title, read one sentence. Each tab is one of four kinds. Browse shows pictures with sources. Choose adds a star, a comment, a shortlist, delete and put back, and a way to add your own. Names is a list of words to keep or remove. Look back is a plain record. Use as many tabs of each kind as you like. Thumbnails are 180 wide, and the text style is one setting. A public board keeps taps in the visitor’s browser. A private one needs your sign-in and keeps everything in your account.',
+  status:'live',ver:'v1.0',date:'Jan 1, 2027',svg:S('#eaf0f5',B,[0,1].map(function(r){return [0,1,2,3].map(function(i){var x=48+i*120,y=44+r*140;return '<rect x="'+x+'" y="'+y+'" width="104" height="68" rx="6" fill="'+['#2f6286','#e9b44c','#2f8f7a','#a04a6a'][(i+r)%4]+'" opacity=".8"/><rect x="'+x+'" y="'+(y+78)+'" width="70" height="9" rx="4" fill="'+B+'"/><rect x="'+x+'" y="'+(y+93)+'" width="100" height="6" rx="3" fill="'+B+'" opacity=".45"/><rect x="'+x+'" y="'+(y+104)+'" width="84" height="6" rx="3" fill="'+B+'" opacity=".45"/>';}).join('');}).join('')),link:'https://xrodgers28.github.io/ProjectYou/thumbnail-board.html',
+  used:[['Sample board, made-up content','live','https://xrodgers28.github.io/ProjectYou/thumbnail-board.html'],['Mission 193: M193 Creative Project (when signed in)','live','https://xrodgers28.github.io/ProjectYou/travel-rituals.html']],
+  files:'Site files: thumbnail-board.js (the master: how it works), thumbnail-board.css (the master: how it looks), thumbnail-board.html (the sample page), thumbnail-board-settings.js (the sample settings), fonts folder. First board: travel-rituals.html and travel-rituals-settings.js, with its content in the private table travel_style.',
+  newplace:'Copy thumbnail-board.html and thumbnail-board-settings.js under new names, point the page at its settings, then change the words, the key and the pictures. To change every board at once, change the two master files only.'},
  {id:'travel-style',type:'template',group:'Mission 193',name:'How I Travel (Travel Style Questionnaire)',kick:'How do you like to travel? Tick, rank, get a plan',
   what:'A guest, friend or family member taps what fits and puts it in order, and a short plan of how they like to travel writes itself beside the questions. Ranking works by dragging or with arrows. Not ready? Tap “I don’t know yet” or “Not a priority now” and the question is parked. Every answer can be marked Sure, Leaning or Could change, and changed later. Guests need no sign-in: answers stay in their own browser until they copy a link and send it. The guest version holds none of the owner’s answers. When the owner is signed in, the same page opens their own private version, saved to their account.',
   status:'live',ver:'v1.10',date:'Dec 27, 2026',svg:S('#f8f0e2','#8a5a12',[0,1,2].map(function(i){return '<circle cx="110" cy="'+(95+i*80)+'" r="24" fill="#8a5a12" opacity="'+(1-i*.25)+'"/><rect x="160" y="'+(80+i*80)+'" width="'+(300-i*70)+'" height="30" rx="15" fill="#8a5a12" opacity="'+(1-i*.25)+'"/>'}).join('')),link:'https://xrodgers28.github.io/ProjectYou/travel-style.html#guest',
@@ -185,7 +192,7 @@ window.COMPONENTS=[
   used:[['Antigua research and email page','live',PLN]],
   files:'Antigua Dec 2026 artifact, research.html',newplace:''}
 ];
-window.COMPONENTS_META={version:'v1.45',updated:'Dec 27, 2026'};
+window.COMPONENTS_META={version:'v1.46',updated:'Jan 1, 2027'};
 /* How the Trip Planner fits together (living map, v1.0, Dec 13, 2026). Update this list whenever a page, shared file or
    settings file changes; components.html draws the map from it. shared: files every page loads; each page lists the
    per-trip settings it reads and the shared saved data it writes. */

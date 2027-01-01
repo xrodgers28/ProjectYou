@@ -1,0 +1,124 @@
+/* thumbnail-board.js v1.0, Jan 1 2027. Scott: "let's make that a master template, because I'm going to use this template for something else as well."
+   THE MASTER for every Thumbnail Board page: all the function is here, all the look is in thumbnail-board.css. Nothing about any one place, person or project belongs in either file.
+   A page = a copy of thumbnail-board.html that loads its own settings file (copy thumbnail-board-settings.js). Change this file and every board changes.
+
+   SETTINGS: window.BOARD = {
+     title, version            heading and version badge
+     name, lead                one line under the heading; name is bold
+     wait                      shown while it loads
+     size                      thumbnail width in pixels (180 when left out)
+     text                      style of the words under the pictures: now, sf, roboto, plex, archivo, barlow or source ('now' when left out)
+     tryText                   true shows a row of buttons to try each text style on the real page; the choice is kept with the other taps
+     key                       where taps are kept in this browser, for a board without a sign-in. One key per board.
+     store:{url,key,table,data,picks}   private board: content and taps live in a table (k, v, updated_at) and need a sign-in
+     data:{...}                the content, for a board without a sign-in
+     tabs:[{id,kind,label,data,...}]    shown in this order; data names a part of the content }
+
+   KINDS OF TAB, and what the content for each looks like:
+     browse  pictures to look through.   {items:[card], notesTitle, notes:[text]}   or {sections:[{t, items:[card]}]}
+     pick    pictures to choose from: star, comment, shortlist, delete, add.   {sections:[{t, items:[card]}]}   extra settings: one, many, add, old, star, hist, links
+     names   words to keep or remove.    {items:[{t, d, pick, keep}]}   extra settings: keepTitle, newTitle, listTitle
+     record  a plain list to look back on.   [[group, name, text, when, verdict, quote]]   extra settings: note, jump (id of a pick tab), star, links
+   card = {t:title, who, say, img:address or svg:drawing, alt, href, src:[[label, address]], pick:small label, old:earlier wording}. An address that starts with # jumps to that card in another tab.
+   A part of the content may also be ready-made HTML (older boards). Only use that for content you wrote yourself. */
+{
+const S=window.BOARD,$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),url=u=>/^(https?:|data:image\/|#|[\w./-]+$)/i.test(u||'')?esc(u):'#',slug=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const cap=t=>t[0].toUpperCase()+t.slice(1),mk=(c,n,o={})=>Object.assign(document.createElement(c),{className:n},o),list=a=>a.map(v=>'- '+v).join('\n')||'- none yet',flip=(a,n)=>a.includes(n)?a.filter(x=>x!==n):[...a,n];
+const say=h=>{$('#page').innerHTML='<p class="wait" role="status">'+h+'</p>'};
+document.title=S.title+' · Project YOU';$('#bt').textContent=S.title;$('#bv').textContent=S.version;$('#login h1').textContent=S.title;$('#page').style.setProperty('--tile',(S.size||180)+'px');say(esc(S.wait||'Opening…'));
+let busy=false,up=false,ST=null,tm=0,dirty=false,stamp=null,redraw=()=>{};
+/* where things are kept: a private table behind a sign-in, or this browser */
+const P=S.store,sb=P&&supabase.createClient(P.url,P.key),LS='thumbnail-board:'+(S.key||S.title);
+const put=async(v,at)=>{if(P)return(await sb.from(P.table).upsert({k:P.picks,v,updated_at:at})).error;try{localStorage.setItem(LS,JSON.stringify(v))}catch(e){return e}};
+async function go(){if(busy||up)return;busy=true;$('#login').classList.add('hidden');$('#app').classList.remove('hidden');
+ try{let D=S.data;if(P){const{data,error}=await sb.from(P.table).select('k,v,updated_at').in('k',[P.data,P.picks]);if(error)throw error;const c=data.find(r=>r.k===P.data),p=data.find(r=>r.k===P.picks);
+   if(!c)return say('This account cannot read this page. Please sign in with yours.');D=c.v;ST=p?p.v:null;stamp=p?p.updated_at:null}
+  else try{ST=JSON.parse(localStorage.getItem(LS))}catch(e){ST=null}
+  show(D);up=true}
+ catch(e){console.error(e);say('This page did not load. Check your connection and reload it.')}finally{busy=false}}
+function out(){up=false;ST=null;$('#page').innerHTML='';$('#app').classList.add('hidden');$('#login').classList.remove('hidden')}
+$('#lf').onsubmit=async e=>{e.preventDefault();const{error}=await sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#pass').value});if(error)$('#loginErr').textContent=error.message;else go()};
+/* saving: every tap is kept. A failed save says so and is tried again on the next tap or when the page comes back. */
+const note=(t,bad)=>{const s=$('#saved');if(s){s.textContent=t;s.className=bad?'bad':''}};
+async function save(){clearTimeout(tm);tm=0;if(!up||!dirty)return;dirty=false;const at=new Date().toISOString(),error=await put(JSON.parse(JSON.stringify(ST)),at);
+ if(error){console.error(error);dirty=true;note('Not saved yet. Check your connection, then tap anything to try again.',1)}else{stamp=at;if(!dirty)note(P?'Saved to your account':'Saved in this browser')}}
+const keep=()=>{dirty=true;note('Saving…');clearTimeout(tm);tm=setTimeout(save,500)};
+addEventListener('pagehide',()=>{if(tm)save()});
+/* taps made on another device show when you come back to this tab */
+document.addEventListener('visibilitychange',async()=>{if(document.hidden){if(tm)save();return}if(!up)return;if(dirty)return save();if(!P)return;const{data}=await sb.from(P.table).select('v,updated_at').eq('k',P.picks);const r=data&&data[0];if(r&&!dirty&&+new Date(r.updated_at)!==+new Date(stamp)){ST=r.v;stamp=r.updated_at;redraw()}});
+
+const TX=[['now','Now: Arial','Arial'],['sf','1 San Francisco','-apple-system,BlinkMacSystemFont,Inter,Arial'],['roboto','2 Roboto Condensed'],['plex','3 IBM Plex Condensed','IBM Plex Sans Condensed'],['archivo','4 Archivo Narrow'],['barlow','5 Barlow Semi Condensed'],['source','6 Source Sans','Source Sans 3']];
+/* ---------- drawing the content ---------- */
+const src=a=>(a||[]).map(([t,u])=>/^#/.test(u)?`<a href="${esc(u)}" data-go>${esc(t)}</a>`:`<a href="${url(u)}" target="_blank" rel="noopener">${esc(t)}</a>`);
+const pic=c=>{const i=c.img?`<img loading="lazy" alt="${esc(c.alt||c.t)}" src="${url(c.img)}">`:c.svg||'';return!i?'':c.href?`<a class="ph" href="${url(c.href)}" target="_blank" rel="noopener">${i}</a>`:`<div class="ph">${i}</div>`};
+const card=(c,pick)=>`<article class="c" id="${(pick?'my-':'')+slug(c.t)}">${pic(c)}<h3>${esc(c.t)}${c.pick?` <i>${esc(c.pick)}</i>`:''}</h3>${c.who?`<p class="who">${esc(c.who)}</p>`:''}<p class="say">${esc(c.say)}</p>${c.old?`<p class="old"><b>Before:</b> ${esc(c.old)}</p>`:''}${c.src&&c.src.length?`<p class="src">${pick?'Inspired by '+src(c.src).join(' and '):src(c.src).join(' · ')}</p>`:''}${pick?`<div class="kb"><button type="button" class="k" data-n="${esc(c.t)}" aria-pressed="false"></button><button type="button" class="dl">Delete</button></div>`:''}</article>`;
+const secs=(d,pick)=>(d.sections||[{items:d.items}]).map(s=>`<section${s.t?'':' class="nt"'}>${s.t?`<h2>${esc(s.t)} <small>${s.items.length}</small></h2>`:''}<div class="g${s.t?' g2':''}">${s.items.map(c=>card(c,pick)).join('')}</div></section>`).join('');
+const DRAW={
+ browse:d=>secs(d)+(d.notes?`<section><h2>${esc(d.notesTitle||'Good to know')}</h2><ul>${d.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></section>`:''),
+ pick:(d,t)=>`<button type="button" class="tg" id="tg"></button>${secs(d,1)}<section id="dsec" hidden><h2>Deleted ${esc(t.many)} <small id="dc" aria-live="polite"></small></h2><div class="g g2" id="dg"></div></section><section id="mine"><h2>My list</h2><textarea id="out" readonly aria-label="My shortlist"></textarea><button type="button" class="cp" id="cp">Copy my list</button></section>`,
+ names:(d,t)=>{const n=(x,i)=>`<div class="nm" data-v="${esc(x.t)}" data-d="${x.keep?'keep':'new'}"><b>${i+1}. ${esc(x.t)}</b><span class="t">${esc(x.d)}</span><div class="nb">${[['keep','Keep'],['remove','Remove'],['back','Put back']].map(([s,w])=>`<button type="button" data-s="${s}" aria-label="${w} ${esc(x.t)}">${w}</button>`).join('')}</div></div>`;
+  return`<section><h2>${esc(t.keepTitle||'Shortlisted names')} <small id="c-keep" aria-live="polite"></small></h2><div class="os ns" id="z-keep"></div><p class="em" id="e-keep">Nothing here yet. Tap Keep on a name below.</p></section><section><h2>${esc(t.newTitle||'To decide')} <small id="c-new"></small></h2><div class="os ns" id="z-new">${d.items.map(n).join('')}</div><p class="em" id="e-new">You have been through all of these.</p></section><section id="rs"><h2>Removed <small id="c-remove"></small></h2><div class="os ns" id="z-remove"></div></section><section><h2>${esc(t.listTitle||'My names')}</h2><textarea id="no" readonly aria-label="My name shortlist"></textarea><button type="button" class="cp" id="np">Copy my names</button></section>`},
+ record:()=>''};
+/* inside a tab, ids become data-r, so one board can hold several tabs of the same kind */
+const own=p=>$$('[id]',p).forEach(e=>{if(!e.matches('article')){e.dataset.r=e.id;e.removeAttribute('id')}});
+
+function show(D){
+const B=$('#page'),seen={};
+/* the first tab of a kind keeps its taps at the top level; another one of the same kind keeps its own under more[its id] */
+const TS=S.tabs.map((t,i)=>{const t2={one:'idea',many:'ideas',...t,i,d:D[t.data]},k=t.kind;if(seen[k])t2.key=t.id;seen[k]=1;return t2});
+B.innerHTML='<p class="lead"></p><div class="tabs" role="tablist">'+TS.map(t=>`<button type="button" role="tab" id="t${t.i}" aria-controls="p${t.i}">${esc(t.label)} (<span></span>)</button>`).join('')+'</div>'+(S.tryText?`<div class="tx" role="group" aria-label="Text under the pictures">Try the text under the pictures: ${TX.map(([k,n,f])=>`<button type="button" data-tx="${k}" style="font-family:${/,/.test(f||'')?f:`'${f||n.slice(2)}'`}">${n}</button>`).join('')}</div>`:'')+'<p id="saved" role="status"></p><div class="bar" hidden><div><span aria-live="polite"></span><a href="#">See and copy my list</a></div></div>'+TS.map(t=>`<div id="p${t.i}" class="tp-${t.kind}" role="tabpanel" aria-labelledby="t${t.i}"></div>`).join('');
+const L=$('.lead',B);if(S.name)L.innerHTML=`<b>${esc(S.name)}</b> `;L.append(S.lead||D.lead||'');
+const T=$$('[role=tab]',B),bar=$('.bar',B);let cur=0;
+const slot=t=>{if(!t.key)return ST;ST.more=ST.more||{};return ST.more[t.key]=ST.more[t.key]||{}};
+TS.forEach(t=>{t.p=$('#p'+t.i);t.p.innerHTML=typeof t.d==='string'?t.d:DRAW[t.kind](t.d,t);own(t.p);t.n=v=>$('span',T[t.i]).textContent=v;t.r=n=>$(`[data-r="${n}"]`,t.p)});
+const tab=i=>{cur=i;T.forEach((b,j)=>{b.setAttribute('aria-selected',i===j);b.tabIndex=i===j?0:-1;TS[j].p.hidden=i!==j});const t=TS[i];bar.hidden=t.kind!=='pick';if(S.tryText)$('.tx',B).hidden=!/pick|browse/.test(t.kind);if(t.onshow)t.onshow()};
+T.forEach((b,i)=>{b.onclick=()=>{tab(i);history.replaceState(null,'','#'+TS[i].id);if(scrollY>b.offsetTop)scrollTo(0,0)};b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=T[(i+d+T.length)%T.length];n.click();n.focus()}}});
+$$('[data-go]',B).forEach(a=>a.onclick=e=>{e.preventDefault();const c=document.getElementById(a.getAttribute('href').slice(1)),p=c&&c.closest('[role=tabpanel]');if(!p)return;tab(TS.findIndex(t=>t.p===p));c.scrollIntoView()});
+$('a',bar).onclick=e=>{e.preventDefault();TS[cur].r('mine').scrollIntoView()};
+const cpy=(o,b)=>{o.focus();o.select();const t=b.textContent,d=()=>{b.textContent='Copied';setTimeout(()=>b.textContent=t,1600)};if(navigator.clipboard)navigator.clipboard.writeText(o.value).then(d,()=>document.execCommand('copy')&&d());else if(document.execCommand('copy'))d()};
+const when=(t,w)=>{const m=Object.keys(t.links||{}).find(k=>w.startsWith(k));return m?`<a href="${url(t.links[m])}" target="_blank" rel="noopener">${esc(w)}</a>`:esc(w)};
+const KIND={
+browse(t){t.n($$('article',t.p).length);t.fix=t.draw=()=>{}},
+
+record(t){const O=t.d||[],star=D[t.star]||[];t.n(O.length);
+ t.p.innerHTML=(t.note?`<p class="on">${esc(t.note)}</p>`:'')+[...new Set(O.map(x=>x[0]))].map(g=>{const l=O.filter(x=>x[0]===g);return`<section><h2>${esc(g)} <small>${l.length}</small></h2>${l.map(x=>`<div class="or"><div>${t.jump?`<button type="button" data-oj="${esc(x[1])}">${esc(x[1])}</button>`:`<b>${esc(x[1])}</b>`}${star.includes(x[1])?'<span class="os1" title="Your front-runner">★</span>':''}<p>${esc(x[2])}</p></div><div><small>${when(t,x[3]||'')}${x[4]?(x[3]?'. ':'')+esc(x[4]):''}</small>${x[5]?`<q>${esc(x[5])}</q>`:''}</div></div>`).join('')}</section>`}).join('');
+ $$('[data-oj]',t.p).forEach(b=>b.onclick=()=>{const j=TS.find(x=>x.id===t.jump),h=j&&j.H.find(h=>h.n===b.dataset.oj);if(!h)return;T[j.i].click();h.a.scrollIntoView({block:'center'});h.x.offsetParent&&h.x.focus({preventScroll:true})});t.fix=t.draw=()=>{}},
+
+pick(t){const r=t.r,one=t.one,many=t.many,hist=D[t.hist]||{},A=()=>slot(t),early=$('.g',t.p);
+ /* tools, and a group at the top for cards added by hand */
+ const tools=mk('div','tools'),tg=r('tg');tg.replaceWith(tools);if(t.old){tools.append(tg);tg.textContent='Show '+t.old;tg.setAttribute('aria-pressed','false');tg.onclick=()=>{const v=t.p.classList.toggle('show');tg.textContent=(v?'Hide ':'Show ')+t.old;tg.setAttribute('aria-pressed',v)}}
+ const an=mk('button','tg',{type:'button',textContent:(/^[aeiou]/i.test(one)?'Add an ':'Add a ')+one});an.dataset.r='an';an.setAttribute('aria-expanded','false');if(t.add!==false)tools.append(an);
+ tools.insertAdjacentHTML('afterend',`<form data-r="af" hidden><input data-r="afn" maxlength="80" placeholder="Name of the ${esc(one)}" aria-label="Name of the ${esc(one)}" required><input data-r="afd" maxlength="240" placeholder="What it is, in one sentence" aria-label="What it is"><button class="tg">Add</button></form><section hidden><h2>${esc(cap(many))} you added <small></small></h2><div class="g g2" data-r="ag"></div></section>`);
+ const grow=x=>{if(!x.offsetParent)return;x.style.height='auto';x.style.height=Math.max(30,x.scrollHeight+2)+'px'};t.onshow=()=>$$('.cm',t.p).forEach(x=>x.value&&grow(x));
+ const draw=()=>{const s=A(),del=s.del;H.forEach(h=>{const gone=del.includes(h.n),on=s.short.includes(h.n),sr=s.star.includes(h.n);if(!gone)h.g.append(h.a);h.x.setAttribute('aria-pressed',on);h.st.textContent=sr?'★':'☆';h.st.setAttribute('aria-pressed',sr);h.st.title=sr?'Take off your front-runners':'Mark as a front-runner';h.st.setAttribute('aria-label','Front-runner: '+h.n);if(document.activeElement!==h.cm)h.cm.value=s.c[h.n]||'';h.x.setAttribute('aria-label',h.n+': shortlist');h.d.textContent=gone?'Put back':'Delete';h.d.setAttribute('aria-label',(gone?'Put back ':'Delete ')+h.n)});
+  del.forEach(n=>r('dg').append(H.find(h=>h.n===n).a));H.forEach(h=>{const s=h.g.parentNode,c=$('small',s);s.hidden=!h.g.children.length;if(c)c.textContent=h.g.children.length});
+  r('dsec').hidden=!del.length;r('dc').textContent=del.length;t.n(H.length-del.length);const k=H.map(h=>h.n).filter(n=>s.short.includes(n)&&!del.includes(n)),count=()=>{$('span',bar).textContent=k.length+' '+(k.length===1?one:many)+' on my shortlist'};t.count=count;if(cur===t.i)count();
+  const fr=s.star.filter(n=>!del.includes(n)),cs=Object.entries(s.c).filter(([,x])=>x.trim()),base=k.length?k:H.filter(h=>(h.g===early||h.g.dataset.r==='ag')&&!del.includes(h.n)).map(h=>h.n);
+  s.top=[...new Set([...fr,...base])].map(n=>({t:n,b:$('.say',H.find(h=>h.n===n).a).textContent}));
+  r('out').value=`${t.listHead||'My '+many}, shortlist (${k.length}):\n${list(k)}${fr.length?`\n\nFront-runners (${fr.length}):\n${list(fr)}`:''}${cs.length?`\n\nComments:\n${cs.map(([n,x])=>`- ${n}: ${x.trim()}`).join('\n')}`:''}${del.length?`\n\nDeleted (${del.length}):\n${list(del)}`:''}`};
+ const act=h=>{h.st.onclick=()=>{A().star=flip(A().star,h.n);draw();h.st.focus({preventScroll:true});keep()};h.cm.oninput=()=>{const v=h.cm.value,s=A();s.c=Object.fromEntries([...Object.entries(s.c).filter(([n])=>n!==h.n),...(v.trim()?[[h.n,v]]:[])]);grow(h.cm);draw();h.cm.focus({preventScroll:true});keep()};h.x.onclick=()=>{A().short=flip(A().short,h.n);draw();keep()};h.d.onclick=()=>{const y=scrollY;A().del=flip(A().del,h.n);draw();scrollTo({top:y,behavior:'instant'});keep()}};
+ /* every card gets the star, what was said before, and a comment box */
+ const wire=(a,n)=>{const x=$('.k',a),st=mk('button','st',{type:'button'}),cm=mk('textarea','cm',{rows:1,placeholder:'Add a comment'}),e=hist[n],h={n,x,a,g:a.parentNode,d:$('.dl',a),st,cm};cm.setAttribute('aria-label','Comment on '+n);$('h3',a).append(st);
+  if(e)$('.kb',a).insertAdjacentHTML('beforebegin',`<p class="hs">${when(t,e[0])}${e[1]?': '+esc(e[1]):''}.${e[2]?` <q>${esc(e[2])}</q>`:''}</p>`);$('.kb',a).before(cm);act(h);return h};
+ const H=t.H=$$('.k',t.p).map(x=>wire(x.closest('article'),x.dataset.n));
+ const mine=()=>{for(const m of A().add)if(!H.some(h=>h.n===m.n)){const a=mk('article','c');a.innerHTML=`<h3>${esc(m.n)}</h3><p class="say">${esc(m.d)}</p><div class="kb"><button type="button" class="k"></button><button type="button" class="dl"></button></div>`;r('ag').prepend(a);H.unshift(wire(a,m.n))}};
+ /* {short:[names], del:[names], star:[front-runners], c:{name:comment}, add:[{n,d}], top:[{t,b}] what another page may show as the shortlist} */
+ t.fix=()=>{const s=A();s.add=s.add||[];mine();const ok=a=>(a||[]).filter(n=>H.some(h=>h.n===n));s.star=ok(s.star||D[t.star]);s.c=s.c||{};s.short=ok(s.short);s.del=ok(s.del)};t.draw=draw;
+ const af=r('af'),afn=r('afn'),openF=v=>{af.hidden=!v;an.setAttribute('aria-expanded',v);if(v)afn.focus()};an.onclick=()=>openF(af.hidden);
+ af.onsubmit=e=>{e.preventDefault();const n=afn.value.trim();if(!n)return;if(H.some(h=>h.n.toLowerCase()===n.toLowerCase())){afn.setCustomValidity('There is already one with that name.');afn.reportValidity();return}A().add.push({n,d:r('afd').value.trim()});mine();draw();af.reset();openF(false);keep()};afn.oninput=()=>afn.setCustomValidity('');
+ r('cp').onclick=e=>cpy(r('out'),e.currentTarget);const s0=t.onshow;t.onshow=()=>{s0();if(t.count)t.count()}},
+
+names(t){const r=t.r,A=()=>slot(t),NB=$$('.nm',t.p),num=v=>parseInt(NB.find(w=>w.dataset.v===v).textContent);
+ /* names:[{v,s,p}]: s is keep, new or remove, p is where it was before */
+ t.fix=()=>{const s=A();s.names=(s.names||[]).filter(m=>NB.some(x=>x.dataset.v===m.v));NB.forEach(x=>{if(!s.names.some(m=>m.v===x.dataset.v))s.names.push({v:x.dataset.v,s:x.dataset.d})})};
+ const draw=t.draw=()=>{const of=s=>A().names.filter(m=>m.s===s).map(m=>m.v);['keep','new','remove'].forEach(s=>{const k=of(s);if(s==='new')k.sort((a,b)=>num(a)-num(b));k.forEach(v=>r('z-'+s).append(NB.find(x=>x.dataset.v===v)));r('c-'+s).textContent=s==='new'?k.length+' left to decide':k.length;const e=r('e-'+s);if(e)e.hidden=k.length>0});
+  const k=of('keep'),x=of('remove');r('rs').hidden=!x.length;t.n(k.length+of('new').length);r('no').value=`My shortlisted names (${k.length}):\n${list(k)}${x.length?`\n\nRemoved (${x.length}):\n${list(x)}`:''}`};
+ NB.forEach(x=>$$('button',x).forEach(b=>b.onclick=()=>{const N=A().names,i=N.findIndex(m=>m.v===x.dataset.v),m=N[i],s=b.dataset.s;if(s==='back')m.s=m.p||'new';else{m.p=m.s;m.s=s;if(s==='keep'){N.splice(i,1);N.push(m)}}draw();keep()}));r('np').onclick=e=>cpy(r('no'),e.currentTarget)}};
+TS.forEach(t=>KIND[t.kind](t));
+const words=()=>{const k=S.tryText&&ST.text||S.text||'now';B.dataset.text=k;$$('[data-tx]',B).forEach(b=>b.setAttribute('aria-pressed',b.dataset.tx===k))};$$('[data-tx]',B).forEach(b=>b.onclick=()=>{ST.text=b.dataset.tx;words();keep()});
+redraw=()=>{if(!ST||typeof ST!=='object')ST={};words();TS.forEach(t=>{t.fix();t.draw()})};
+const pn=$('.pynav'),stick=()=>B.style.setProperty('--stick',(pn&&/sticky|fixed/.test(getComputedStyle(pn).position)?pn.offsetHeight:0)+'px');stick();addEventListener('load',()=>setTimeout(stick,300));addEventListener('resize',stick);
+redraw();tab(Math.max(0,TS.findIndex(t=>'#'+t.id===location.hash)))}
+if(P){sb.auth.onAuthStateChange((e,s)=>{if(!s)out()});sb.auth.getSession().then(({data:{session}})=>session?go():out())}else go();
+}
