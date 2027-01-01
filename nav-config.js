@@ -154,8 +154,8 @@ window.NAV_CONFIG = {
       { "label": "Points and Cards", "href": "points-and-cards.html" },
       /* Jan 1 2027, Scott: The Fare Desk (Mission 193, in Plan), flight deals from New York to the countries left. The small box on the three home views opens it. */
       { "label": "The Fare Desk", "href": "fare-desk.html" },
-      /* Jan 1 2027, Scott: Travel Rituals (Mission 193, in the 193 Charter), souvenir ideas for every country. His data is Scott-only in the database. */
-      { "label": "Travel Rituals", "href": "travel-rituals.html" },
+      /* Jan 1 2027, Scott: M193 Creative Project (Mission 193, in the 193 Charter), working name Travel Rituals, souvenir ideas for every country. His data is Scott-only in the database. */
+      { "label": "M193 Creative Project", "href": "travel-rituals.html" },
       /* Dec 27 2026, Scott: Inspiring Stories (Mission 193), every inspiring traveler in one easy to reach place. */
       { "label": "Inspiring Stories", "href": "inspiring-stories.html" },
       /* Dec 28 2026, Scott: My Positive Footprint (Mission 193), one dot per country where he left something good. TreadWell shows the same list. */
@@ -332,8 +332,8 @@ window.M193_ROOMS = {
     ['home','Home','home',0,0,'mission-193-home.html'],
     ['map','Map','map',1],
     ['how','How I Travel','charter',0,0,'travel-style.html'],
-    /* Jan 1 2027, Scott: 'Make Travel Rituals the one list'. This was M193 Creative Project inside travel.html; its old address now opens this page. */
-    ['creative','Travel Rituals','charter',0,0,'travel-rituals.html'],
+    /* Jan 1 2027, Scott: Travel Rituals is the update of this section, and what it held before is a tab on that page. The old address in travel.html opens it too. */
+    ['creative','M193 Creative Project','charter',0,0,'travel-rituals.html'],
     ['pitch','M193 Elevator Pitch','charter'],
     /* Jan 1 2027, Scott: the Mission 193 presentation area, the same slide builder as Project YOU and TreadWell. */
     ['present','Presentations','charter',0,0,'m193-presentation.html'],
@@ -400,7 +400,7 @@ window.TRAVEL_NAV = {
     { "label": "The Price of 193", "href": "price-of-193.html" },
     { "label": "Points and Cards", "href": "points-and-cards.html" },
     { "label": "The Fare Desk", "href": "fare-desk.html" },
-    { "label": "Travel Rituals", "href": "travel-rituals.html" },
+    { "label": "M193 Creative Project", "href": "travel-rituals.html" },
     { "label": "Inspiring Stories", "href": "inspiring-stories.html" },
     { "label": "My Positive Footprint", "href": "positive-footprint.html" },
     { "label": "Future Travel", "href": "future-travel.html" },
@@ -499,7 +499,7 @@ window.PAGE_VERSIONS = {
   "qs-dashboard.html": "v3.8",
   "all-lists.html": "v1.3",
   "travel.html": "v3.7",
-  "mission-193-home.html": "v1.7",
+  "mission-193-home.html": "v1.8",
   "m193-presentation.html": "v1.2",
   "travel-rituals.html": "v1.3",
   "mission-193-planner.html": "v1.1",
