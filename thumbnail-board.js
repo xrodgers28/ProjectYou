@@ -1,4 +1,4 @@
-/* thumbnail-board.js v1.0, Jan 1 2027. Scott: "let's make that a master template, because I'm going to use this template for something else as well."
+/* thumbnail-board.js v1.1, Jan 1 2027: Source Sans is the standard text under the pictures (Scott picked it from six on the real page). v1.0, same day. Scott: "let's make that a master template, because I'm going to use this template for something else as well."
    THE MASTER for every Thumbnail Board page: all the function is here, all the look is in thumbnail-board.css. Nothing about any one place, person or project belongs in either file.
    A page = a copy of thumbnail-board.html that loads its own settings file (copy thumbnail-board-settings.js). Change this file and every board changes.
 
@@ -7,7 +7,7 @@
      name, lead                one line under the heading; name is bold
      wait                      shown while it loads
      size                      thumbnail width in pixels (180 when left out)
-     text                      style of the words under the pictures: now, sf, roboto, plex, archivo, barlow or source ('now' when left out)
+     text                      style of the words under the pictures: now, sf, roboto, plex, archivo, barlow or source (source when left out; now is Arial)
      tryText                   true shows a row of buttons to try each text style on the real page; the choice is kept with the other taps
      key                       where taps are kept in this browser, for a board without a sign-in. One key per board.
      store:{url,key,table,data,picks}   private board: content and taps live in a table (k, v, updated_at) and need a sign-in
@@ -116,7 +116,7 @@ names(t){const r=t.r,A=()=>slot(t),NB=$$('.nm',t.p),num=v=>parseInt(NB.find(w=>w
   const k=of('keep'),x=of('remove');r('rs').hidden=!x.length;t.n(k.length+of('new').length);r('no').value=`My shortlisted names (${k.length}):\n${list(k)}${x.length?`\n\nRemoved (${x.length}):\n${list(x)}`:''}`};
  NB.forEach(x=>$$('button',x).forEach(b=>b.onclick=()=>{const N=A().names,i=N.findIndex(m=>m.v===x.dataset.v),m=N[i],s=b.dataset.s;if(s==='back')m.s=m.p||'new';else{m.p=m.s;m.s=s;if(s==='keep'){N.splice(i,1);N.push(m)}}draw();keep()}));r('np').onclick=e=>cpy(r('no'),e.currentTarget)}};
 TS.forEach(t=>KIND[t.kind](t));
-const words=()=>{const k=S.tryText&&ST.text||S.text||'now';B.dataset.text=k;$$('[data-tx]',B).forEach(b=>b.setAttribute('aria-pressed',b.dataset.tx===k))};$$('[data-tx]',B).forEach(b=>b.onclick=()=>{ST.text=b.dataset.tx;words();keep()});
+const words=()=>{const k=S.tryText&&ST.text||S.text||'source';B.dataset.text=k;$$('[data-tx]',B).forEach(b=>b.setAttribute('aria-pressed',b.dataset.tx===k))};$$('[data-tx]',B).forEach(b=>b.onclick=()=>{ST.text=b.dataset.tx;words();keep()});
 redraw=()=>{if(!ST||typeof ST!=='object')ST={};words();TS.forEach(t=>{t.fix();t.draw()})};
 const pn=$('.pynav'),stick=()=>B.style.setProperty('--stick',(pn&&/sticky|fixed/.test(getComputedStyle(pn).position)?pn.offsetHeight:0)+'px');stick();addEventListener('load',()=>setTimeout(stick,300));addEventListener('resize',stick);
 redraw();tab(Math.max(0,TS.findIndex(t=>'#'+t.id===location.hash)))}
