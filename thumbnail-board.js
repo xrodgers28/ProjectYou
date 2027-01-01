@@ -1,4 +1,4 @@
-/* thumbnail-board.js v1.1, Jan 1 2027: Source Sans is the standard text under the pictures (Scott picked it from six on the real page). v1.0, same day. Scott: "let's make that a master template, because I'm going to use this template for something else as well."
+/* thumbnail-board.js v1.2, Jan 1 2027: the text style covers every tab, sources are dimmed, and a record shows its when and verdict only if asked. v1.1: Source Sans is the standard text under the pictures (Scott picked it from six on the real page). v1.0, same day. Scott: "let's make that a master template, because I'm going to use this template for something else as well."
    THE MASTER for every Thumbnail Board page: all the function is here, all the look is in thumbnail-board.css. Nothing about any one place, person or project belongs in either file.
    A page = a copy of thumbnail-board.html that loads its own settings file (copy thumbnail-board-settings.js). Change this file and every board changes.
 
@@ -16,9 +16,9 @@
 
    KINDS OF TAB, and what the content for each looks like:
      browse  pictures to look through.   {items:[card], notesTitle, notes:[text]}   or {sections:[{t, items:[card]}]}
-     pick    pictures to choose from: star, comment, shortlist, delete, add.   {sections:[{t, items:[card]}]}   extra settings: one, many, add, old, star, hist, links
+     pick    pictures to choose from: star, comment, shortlist, delete, add.   {sections:[{t, items:[card]}]}   extra settings: one, many, add, old, star, hist (earlier verdict shown on each card; leave out for a cleaner card), links
      names   words to keep or remove.    {items:[{t, d, pick, keep}]}   extra settings: keepTitle, newTitle, listTitle
-     record  a plain list to look back on.   [[group, name, text, when, verdict, quote]]   extra settings: note, jump (id of a pick tab), star, links
+     record  a plain list to look back on.   [[group, name, text, when, verdict, quote]]   extra settings: note, jump (id of a pick tab), star, labels (true shows when and verdict), links
    card = {t:title, who, say, img:address or svg:drawing, alt, href, src:[[label, address]], pick:small label, old:earlier wording}. An address that starts with # jumps to that card in another tab.
    A part of the content may also be ready-made HTML (older boards). Only use that for content you wrote yourself. */
 {
@@ -82,7 +82,7 @@ const KIND={
 browse(t){t.n($$('article',t.p).length);t.fix=t.draw=()=>{}},
 
 record(t){const O=t.d||[],star=D[t.star]||[];t.n(O.length);
- t.p.innerHTML=(t.note?`<p class="on">${esc(t.note)}</p>`:'')+[...new Set(O.map(x=>x[0]))].map(g=>{const l=O.filter(x=>x[0]===g);return`<section><h2>${esc(g)} <small>${l.length}</small></h2>${l.map(x=>`<div class="or"><div>${t.jump?`<button type="button" data-oj="${esc(x[1])}">${esc(x[1])}</button>`:`<b>${esc(x[1])}</b>`}${star.includes(x[1])?'<span class="os1" title="Your front-runner">★</span>':''}<p>${esc(x[2])}</p></div><div><small>${when(t,x[3]||'')}${x[4]?(x[3]?'. ':'')+esc(x[4]):''}</small>${x[5]?`<q>${esc(x[5])}</q>`:''}</div></div>`).join('')}</section>`}).join('');
+ t.p.innerHTML=(t.note?`<p class="on">${esc(t.note)}</p>`:'')+[...new Set(O.map(x=>x[0]))].map(g=>{const l=O.filter(x=>x[0]===g);return`<section><h2>${esc(g)} <small>${l.length}</small></h2>${l.map(x=>`<div class="or"><div>${t.jump?`<button type="button" data-oj="${esc(x[1])}">${esc(x[1])}</button>`:`<b>${esc(x[1])}</b>`}${star.includes(x[1])?'<span class="os1" title="Your front-runner">★</span>':''}<p>${esc(x[2])}</p></div><div>${t.labels?`<small>${when(t,x[3]||'')}${x[4]?(x[3]?'. ':'')+esc(x[4]):''}</small>`:''}${x[5]?`<q>${esc(x[5])}</q>`:''}</div></div>`).join('')}</section>`}).join('');
  $$('[data-oj]',t.p).forEach(b=>b.onclick=()=>{const j=TS.find(x=>x.id===t.jump),h=j&&j.H.find(h=>h.n===b.dataset.oj);if(!h)return;T[j.i].click();h.a.scrollIntoView({block:'center'});h.x.offsetParent&&h.x.focus({preventScroll:true})});t.fix=t.draw=()=>{}},
 
 pick(t){const r=t.r,one=t.one,many=t.many,hist=D[t.hist]||{},A=()=>slot(t),early=$('.g',t.p);
