@@ -501,7 +501,7 @@ window.PAGE_VERSIONS = {
   "travel.html": "v3.7",
   "mission-193-home.html": "v1.8",
   "m193-presentation.html": "v1.2",
-  "travel-rituals.html": "v1.2",
+  "travel-rituals.html": "v1.3",
   "mission-193-planner.html": "v1.1",
   "mission-193-cards.html": "v1.8",
   "price-of-193.html": "v1.2",
