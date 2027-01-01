@@ -330,6 +330,8 @@ window.M193_ROOMS = {
     ['how','How I Travel','charter',0,0,'travel-style.html'],
     ['creative','M193 Creative Project','charter'],
     ['pitch','M193 Elevator Pitch','charter'],
+    /* Jan 1 2027, Scott: the Mission 193 presentation area, the same slide builder as Project YOU and TreadWell. */
+    ['present','Presentations','charter',0,0,'m193-presentation.html'],
     ['trips','Trips on deck','plan',1],
     ['fits','What fits in 2027','plan',0,0,'what-fits-2027.html'],
     ['dates','Dates','plan'],
@@ -489,6 +491,7 @@ window.PAGE_VERSIONS = {
   "all-lists.html": "v1.3",
   "travel.html": "v3.7",
   "mission-193-home.html": "v1.4",
+  "m193-presentation.html": "v1.0",
   "mission-193-planner.html": "v1.1",
   "mission-193-cards.html": "v1.8",
   "price-of-193.html": "v1.2",
