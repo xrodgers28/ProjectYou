@@ -193,7 +193,7 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-si
 
 
 <div class="frame"><div class="fbody">
- <div id="gate" class="gate" hidden>You are not signed in on this page, so live status and your saved choices cannot load. Open Today's Tasks, sign in, then come back.</div><div class="dh"><div><h2>Automation Dashboard <span class="ver">v1.22</span></h2><p><span id="chkat">Checking your database…</span> · <span id="sum"></span></p></div><button class="mini" id="chkall" title="Re-read every source now">Check everything now</button></div>
+ <div id="gate" class="gate" hidden>You are not signed in on this page, so live status and your saved choices cannot load. Open Today's Tasks, sign in, then come back.</div><div class="dh"><div><h2>Automation Dashboard <span class="ver">v1.23</span></h2><p><span id="chkat">Checking your database…</span> · <span id="sum"></span></p></div><button class="mini" id="chkall" title="Re-read every source now">Check everything now</button></div>
  <div class="views"><button class="on" data-v="tower">Switchboard</button><button data-v="page">By page</button><button data-v="jobs">Jobs</button></div>
  
 
@@ -551,8 +551,11 @@ function details(id){return items().filter(function(x){return x.id===id})[0]||ot
 function hidePop(){popEl().hidden=true;pin=false;popId=null}
 function later(){clearTimeout(hideT);hideT=setTimeout(function(){if(!pin)hidePop()},250)}
 function showPop(el,id){var x=details(id);if(!x)return;clearTimeout(hideT);popId=id;var p=popEl(),k=x.k&&S[x.k];
+
+ var SYNC={receipts:1,monarch:1,metronorth:1,uber:1,lyft:1,citibike:1,ferry:1,flights:1,visits:1},HAND={amtrak:1,flighty:1};
+ var src=x.k&&SYNC[x.k]?'<p class="m"><b>Note:</b> this date is the last time the sync ran, not the last ride, flight or visit.</p>':x.k&&HAND[x.k]?'<p class="m"><b>Note:</b> this date was entered by hand and does not update by itself.</p>':'';
  var extra='';if(k){var u=usedBy(x.k);extra='<p class="m">Last data: '+E(k.seen)+(u.length?'. Feeds '+u.length+' page'+(u.length===1?'':'s')+': '+E(u.slice(0,4).join(', '))+(u.length>4?' and more':''):'')+'.</p>'}
- p.className=x.s;p.innerHTML='<div class="h"><span class="d"></span><b>'+E(x.n)+'</b><span class="m">'+({ok:'Working',warn:'Late',bad:'Not working',wait:'Not due yet',off:'Off'})[x.s]+'</span><button data-close="1" aria-label="Close">×</button></div>'+(what(x)?'<p><b>'+E(what(x))+'</b></p>':'')+'<p>'+E(x.why)+'</p>'+extra+(x.how?'<p><b>To fix:</b> '+E(x.how)+'</p>':'')+'<div class="a">'+(x.link?'<a class="pri" href="'+E(x.link)+'">Take me there</a>':'')+(x.ask?'<button data-copy="'+E(x.ask)+'">Copy the words for Claude</button>':'')+(x.k&&(S[x.k].prov[cur(x.k)]||{}).how!=='man'?'<button data-pull="'+E(x.k)+'">Ask Claude to pull fresh</button>':'')+(x.k?'<button data-off="'+E(x.k)+'">'+(isOn(x.k)?'Switch off':'Switch on')+'</button>':'')+'</div><span class="m" id="mix-msg" role="status"></span>';
+ p.className=x.s;p.innerHTML='<div class="h"><span class="d"></span><b>'+E(x.n)+'</b><span class="m">'+({ok:'Working',warn:'Late',bad:'Not working',wait:'Not due yet',off:'Off'})[x.s]+'</span><button data-close="1" aria-label="Close">×</button></div>'+(what(x)?'<p><b>'+E(what(x))+'</b></p>':'')+'<p>'+E(x.why)+'</p>'+extra+src+(x.how?'<p><b>To fix:</b> '+E(x.how)+'</p>':'')+'<div class="a">'+(x.link?'<a class="pri" href="'+E(x.link)+'">Take me there</a>':'')+(x.ask?'<button data-copy="'+E(x.ask)+'">Copy the words for Claude</button>':'')+(x.k&&(S[x.k].prov[cur(x.k)]||{}).how!=='man'?'<button data-pull="'+E(x.k)+'">Ask Claude to pull fresh</button>':'')+(x.k?'<button data-off="'+E(x.k)+'">'+(isOn(x.k)?'Switch off':'Switch on')+'</button>':'')+'</div><span class="m" id="mix-msg" role="status"></span>';
  p.hidden=false;var r=el.getBoundingClientRect(),w=p.offsetWidth,ht=p.offsetHeight,L=Math.max(8,Math.min(r.left,innerWidth-w-8)),T=r.bottom+6;if(T+ht>innerHeight-8)T=r.top-ht-6;if(T<8){T=Math.max(8,Math.min(r.top,innerHeight-ht-8));L=r.right+w+14<innerWidth?r.right+8:Math.max(8,r.left-w-8)}p.style.left=L+'px';p.style.top=T+'px'}
 function target(e){var t=e.target.closest&&e.target.closest('#mix [data-sel]');if(t)return [t,t.getAttribute('data-sel')];
  var row=e.target.closest&&e.target.closest('.view .trow, .view .jrow');if(row){var c=row.querySelector('[data-cb]');if(c){var k=c.getAttribute('data-cb');return [row.querySelector('b')||row,k.indexOf('job:')===0?'j:'+k.slice(4):'s:'+k]}}return null}
@@ -562,9 +565,16 @@ document.addEventListener('mouseover',over);document.addEventListener('mouseout'
 document.addEventListener('keydown',function(e){if(e.key==='Escape')hidePop()});
 window.addEventListener('scroll',function(){if(popId&&!pin)hidePop()},{passive:true});
 document.addEventListener('click',function(e){if(e.target.closest&&(e.target.closest('#mixpop')||e.target.closest('#mix [data-sel]')))return;hidePop()});
+function recheck(){var btn=document.getElementById('chkall'),n=document.getElementById('chknote');
+ if(!n){n=document.createElement('p');n.id='chknote';n.setAttribute('role','status');n.style.cssText='margin:0 0 10px;font-size:12.5px;color:#5b6472';var at=document.querySelector('.dh');at.parentNode.insertBefore(n,at.nextSibling)}
+ var t0=Date.now();btn.disabled=true;btn.textContent='Checking…';n.textContent='Reading your database again…';
+ var jobs=api('automation_jobs?select=*&order=sort').then(function(rows){if(rows&&rows.length){JOBS.length=0;rows.forEach(function(r){JOBS.push({id:r.id,name:r.name,what:r.what,when:r.when_text,last:r.last_run,st:r.st,feeds:r.feeds||[],extra:r.extra,w:r.w})})}});
+ Promise.all([jobs,api('automation_source_status?select=k').then(function(r){return r.length}),api('rpc/automation_flow',{method:'POST',body:'{}'}).then(function(r){flow=r;flowErr=false;return r.length})]).then(function(v){return loadStatus().then(function(){load();
+  var secs=((Date.now()-t0)/1000).toFixed(1),when=new Date().toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit',second:'2-digit'});
+  n.textContent='Re-read at '+when+' ET in '+secs+' seconds: '+v[1]+' sources, '+JOBS.length+' jobs, '+v[2]+' landing checks. This reads what is already saved. It does not go out to your apps or run any job.'})}).catch(function(){n.textContent='Could not re-read just now. What you see is the earlier reading.'}).then(function(){btn.disabled=false;btn.textContent='Check everything now'})}
 function say(t){var m=document.getElementById('mix-msg');if(m)m.textContent=t;else toast(t)}
 function copy(t){try{navigator.clipboard.writeText(t).then(function(){say('Copied. Paste it into a Claude chat.')},function(){window.prompt('Copy these words for Claude:',t)})}catch(e){window.prompt('Copy these words for Claude:',t)}}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;if(b.id==='chkall'){load();return}if(!b.closest('#mix,#mixpop'))return;e.stopImmediatePropagation();var d=b.dataset;
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;if(b.id==='chkall'){e.stopImmediatePropagation();recheck();return}if(!b.closest('#mix,#mixpop'))return;e.stopImmediatePropagation();var d=b.dataset;
  if(d.layer){layer=d.layer;try{localStorage.setItem('ad-layer',layer)}catch(x){}safe()}
  else if(d.who){hidePop();who=d.who;sel=null;safe()}
  else if(d.close){hidePop()}
