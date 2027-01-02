@@ -350,7 +350,7 @@ function mount(host){
 
 /* v2.8, Jan 2, 2027, Scott: History opens every build, In progress and Finished for now. The view lives in made-history.js and its settings file. */
 function history_(then){if(window.MadeHistory){window.MadeHistory.open();return}
- var files=['made-history-settings.js?v=1.0','made-history.js?v=1.0'],i=0;
+ var files=['made-history-settings.js?v=1.0','made-history.js?v=1.1'],i=0;
  (function next(){if(i>=files.length){window.MadeHistory.open();return}var t=document.createElement('script');t.src=files[i++];t.onload=next;t.onerror=function(){t.remove();alert('History did not load. Check your connection and try again.')};document.head.appendChild(t)})()}
 if(location.hash==='#made-history')setTimeout(history_,1200);
 function start(){[].forEach.call(document.querySelectorAll('#madeWeekHost,[data-made-this-week]'),mount)}

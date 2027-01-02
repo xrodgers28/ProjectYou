@@ -1,4 +1,4 @@
-/* What I made: history view, v1.0 (Jan 2, 2027). One list (made_items) and one set of pictures (made_shots), shared with the weekly banner.
+/* What I made: history view, v1.1 (Jan 2, 2027). One list (made_items) and one set of pictures (made_shots), shared with the weekly banner.
    A row shows here when built_on is set. done_on empty = In progress. level 3/2/1 = Core, Useful, Just for fun. Nothing is ever deleted. */
 (function(){
 var S=window.MADE_HISTORY,host=null,root=null,items=[],shots={},tab='All',wait=0,err='',loading=false,back=null;
@@ -31,7 +31,7 @@ function save(x,patch,msg){var sb=db(),old={};for(var k in patch){old[k]=x[k];x[
 function card(x,fin){var c=E('div','card r'+x.level),a=E('a');c.style.setProperty('--p',color(x.label));
  if(x.path){a.href=x.path;a.target='_blank';a.rel='noopener'}a.setAttribute('aria-label','Open '+x.title);
  if(shots[x.path]){var i=E('img');i.src=shots[x.path];i.alt='';a.append(i)}else a.append(E('div','ph','No picture yet'));
- a.append(E('span','when',fin?(x.built_on===x.done_on?day(x.built_on):day(x.built_on)+' to '+day(x.done_on))+' · '+days(x.built_on,x.done_on):'Began '+day(x.built_on)+' · '+days(x.built_on,today())+' so far'));
+ a.append(E('span','when',x.dates_rough?'Built about '+day(x.built_on):fin?(x.built_on===x.done_on?day(x.built_on):day(x.built_on)+' to '+day(x.done_on))+' · '+days(x.built_on,x.done_on):'Began '+day(x.built_on)+' · '+days(x.built_on,today())+' so far'));
  var h=E('b',null,x.title);h.title=x.title;c.append(a,h);if(!fin&&x.blurb)c.append(E('p',null,x.blurb));
  var m=E('button','mini',fin?'Reopen':'Finish for now');m.type='button';m.onclick=function(){save(x,{done_on:fin?null:today()},x.title+(fin?': back in progress':': finished for now'));draw()};c.append(m);
  var pin=E('button','pin'),pop=E('div','pop');pin.type='button';pin.setAttribute('aria-label','Set level for '+x.title+', now '+lev(x.level).name);pin.setAttribute('aria-expanded','false');pop.hidden=true;
@@ -50,7 +50,7 @@ function draw(){if(!root)return;var main=root.querySelector('main');main.textCon
   main.append(E('h2',null,k[1]));if(!l.length){main.append(E('div','empty',err&&!items.length?'Nothing to show.':'Nothing here yet.'));return}var g=E('div',k[2]);l.forEach(function(i){g.append(card(i,k[0]))});main.append(g)})}
 function load(){var sb=db();if(!sb){err='Sign in to Project YOU to see this.';loading=false;draw();return}
  loading=true;err='';draw();
- sb.from('made_items').select('id,title,label,path,built_on,done_on,level,blurb').not('built_on','is',null).eq('dismissed',false).then(function(r){
+ sb.from('made_items').select('id,title,label,path,built_on,done_on,level,blurb,dates_rough').not('built_on','is',null).eq('dismissed',false).then(function(r){
   if(r.error){err='I could not load the list. Check you are signed in.';loading=false;draw();return}
   items=r.data||[];loading=false;draw();
   var paths=items.map(function(i){return i.path}).filter(Boolean);if(paths.length)sb.from('made_shots').select('path,img').in('path',paths).then(function(s){(s.data||[]).forEach(function(p){if(p.img)shots[p.path]=p.img});draw()})
