@@ -513,7 +513,7 @@ window.PAGE_VERSIONS = {
   "travel.html": "v4.0",
   "mission-193-home.html": "v1.10",
   "m193-presentation.html": "v1.2",
-  "travel-rituals.html": "v2.4",
+  "travel-rituals.html": "v2.5",
   "thumbnail-board.html": "v1.9",
   "traveling-tribes.html": "v2.2",
   "mission-193-planner.html": "v1.1",
