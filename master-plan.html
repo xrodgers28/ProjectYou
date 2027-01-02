@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<script>if(window.top!==window&&/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Master plan v1.0</title>
+<style>
+/* v1.0, Jan 2, 2027 (Scott): the Master plan moved inside Project YOU, behind his sign-in. Second row: Visual diary,
+   This week, Full plan, Executive Board, in the same place on all four. No Master plan content is in this file. */
+html,body{height:100%;margin:0;background:#fff}
+body{display:flex;flex-direction:column;overflow:hidden;font:14px/1.45 Arial,Helvetica,sans-serif;color:#1f2a37}
+body>*{flex:none}
+#mprow{display:flex;align-items:stretch;gap:4px;box-sizing:border-box;height:44px;margin:0 16px;border-bottom:1px solid #e3e7ee;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+#mprow::-webkit-scrollbar{display:none}
+#mprow a{flex:none;display:inline-flex;align-items:center;padding:0 14px;box-sizing:border-box;font:700 13px/1 Arial,Helvetica,sans-serif;color:#5b6472;text-decoration:none;border-bottom:3px solid transparent;border-top:3px solid transparent}
+#mprow a:hover{color:#2b4a63;background:#f7f9fc}
+#mprow a.on{color:#2b4a63;border-bottom-color:#3f6f8f}
+#mprow a:focus-visible{outline:2px solid #2b4a63;outline-offset:-3px}
+#mprow .ver{margin-left:auto;align-self:center;font-size:11px;color:#8b95a3;padding:0 4px}
+#mpframe{flex:1 1 auto;width:100%;min-height:0;border:0;display:block;background:#fff}
+@media(max-width:600px){#mprow{margin:0 8px}#mprow .ver{display:none}}
+</style></head><body>
+<nav id="pytabs" data-on="plan"></nav><script src="tabs-nav.js?v=1.0"></script>
+<nav id="mprow" aria-label="Master plan">
+<a href="#diary" data-f="diary.html" data-h="">Visual diary</a><a href="#week" data-f="index.html" data-h="#week">This week</a><a href="#plan" data-f="index.html" data-h="#plan">Full plan</a><a href="#board" data-f="boards.html" data-h="#tab-u">Executive Board</a><span class="ver">v1.0</span></nav>
+<iframe id="mpframe" title="Master plan"></iframe>
+<script>
+(function(){
+  window.__mpCache={};
+  var fr=document.getElementById('mpframe'), row=document.getElementById('mprow'), at=null;
+  var WEEK={'':1,'#week':1,'#ten':1,'#proj':1,'#list':1,'#did':1};
+  /* address after the #: diary, week, plan, board, a section such as proj or trips, or file.html/section */
+  function want(){
+    var h=decodeURIComponent(location.hash.slice(1)), m;
+    if(h==='diary') return {f:'diary.html',h:''};
+    if(h==='board') return {f:'boards.html',h:'#tab-u'};
+    if((m=/^([a-z0-9-]+\.html)(?:\/([\w-]+))?$/.exec(h))) return {f:m[1],h:m[2]?'#'+m[2]:''};
+    return {f:'index.html',h:/^[\w-]+$/.test(h)?'#'+h:'#week'};
+  }
+  function name(p){
+    if(p.f==='diary.html') return 'diary';
+    if(p.f==='boards.html'&&(!p.h||p.h==='#tab-u')) return 'board';
+    if(p.f==='index.html') return p.h?p.h.slice(1):'week';
+    return p.f+(p.h?'/'+p.h.slice(1):'');
+  }
+  function light(p){
+    var k=p.f==='index.html'?(WEEK[p.h]?'This week':'Full plan'):/^diary/.test(p.f)?'Visual diary':/^(boards|questions|crews|details|final-tw|round2)/.test(p.f)?'Executive Board':'Full plan';
+    [].forEach.call(row.querySelectorAll('a'),function(a){ var y=a.textContent===k; a.classList.toggle('on',y); if(y) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  }
+  function show(p){
+    light(p);
+    if(at&&at.f===p.f&&p.h){ try{ fr.contentWindow.location.hash=p.h; return; }catch(e){} }
+    var u='master-plan-view.html?f='+p.f+p.h;
+    try{ fr.contentWindow.location.replace(u); }catch(e){ fr.src=u; }
+  }
+  function mark(p){
+    at=p; light(p); var n='#'+name(p);
+    try{ if(location.hash!==n) history.replaceState(null,'',location.pathname+location.search+n); }catch(e){}
+    if(parent!==window) parent.postMessage({pyPlanAt:name(p)},location.origin);
+  }
+  row.addEventListener('click',function(e){
+    var a=e.target.closest('a'); if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button) return;
+    e.preventDefault(); show({f:a.dataset.f,h:a.dataset.h});
+  });
+  window.addEventListener('message',function(e){ if(e.origin===location.origin&&e.source===fr.contentWindow&&e.data&&e.data.mpAt) mark(e.data.mpAt); });
+  window.addEventListener('hashchange',function(){ show(want()); });
+  show(want());
+})();
+</script>
+<script src="nav-config.js"></script><script src="navpatch.js"></script>
+</body></html>
