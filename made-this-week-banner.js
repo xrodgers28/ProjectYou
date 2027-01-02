@@ -196,7 +196,7 @@ function mount(host){
    return sb.from('todos').select('claude_status,claude_updated').eq('id',w.scan_todo).maybeSingle().then(function(t){
     var d=t&&t.data;scan={id:w.scan_todo,at:w.scan_asked_at,status:d?(d.claude_status||'review'):'review',done:d&&d.claude_updated}})},function(){})}
  function render(){
-  root.innerHTML='<style>'+CSS+'</style><div class="wrap">'+stripHTML()+(open?shadeHTML():'')+((picks().length||open)?'<button class="edit'+(open?' up':'')+'" type="button" data-a="open">'+(open?'Close':'Change picks &#9662;')+'</button>':'')+'</div>';
+  root.innerHTML='<style>'+CSS+'</style><div class="wrap">'+stripHTML()+(open?shadeHTML():'')+((picks().length||open)?'<button class="edit'+(open?' up':'')+'" type="button" data-a="open">'+(open?'Close':'Change picks &#9662;')+'</button>':'')+'<button class="edit hist'+(open?' up':'')+'" type="button" data-a="hist" style="right:'+(open?'72px':(picks().length?'128px':'0'))+'">History</button></div>';
   if(open){var ed=$('#ed');if(ed){ed.focus();ed.setSelectionRange(ed.value.length,ed.value.length)}else{var o=$('#own');if(o&&draft)o.setSelectionRange(draft.length,draft.length)}}}
 
  root.addEventListener('input',function(e){if(e.target&&e.target.id==='own')draft=e.target.value});
@@ -234,6 +234,7 @@ function mount(host){
   if(e.target.closest&&e.target.closest('a.tile'))return;
   var el=e.target.closest?e.target.closest('[data-a]'):null;if(!el)return;
   var a=el.getAttribute('data-a');
+  if(a==='hist'){e.preventDefault();history_();return}
   if(a!=='open'||!el.classList.contains('tile'))e.preventDefault();
   if(editing>=0&&a!=='edsave'&&a!=='ed'&&a!=='open'&&a!=='x')saveEdit();
   if(a==='open'){if(editing>=0)saveEdit();open=!open;err='';render();if(open){loadShots(items).then(render,function(){});loadScan().then(function(){if(open)render()});mergeNew()}}
@@ -347,6 +348,11 @@ function mount(host){
  var lastPicked=week;
  setInterval(function(){var w=pickedWeek();if(w===lastPicked)return;lastPicked=w;goWeek(w,false)},800)}
 
+/* v2.8, Jan 2, 2027, Scott: History opens every build, In progress and Finished for now. The view lives in made-history.js and its settings file. */
+function history_(then){if(window.MadeHistory){window.MadeHistory.open();return}
+ var files=['made-history-settings.js?v=1.0','made-history.js?v=1.0'],i=0;
+ (function next(){if(i>=files.length){window.MadeHistory.open();return}var t=document.createElement('script');t.src=files[i++];t.onload=next;t.onerror=function(){t.remove();alert('History did not load. Check your connection and try again.')};document.head.appendChild(t)})()}
+if(location.hash==='#made-history')setTimeout(history_,1200);
 function start(){[].forEach.call(document.querySelectorAll('#madeWeekHost,[data-made-this-week]'),mount)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
