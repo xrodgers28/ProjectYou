@@ -838,7 +838,7 @@
   <div class="head">
     <div>
       <div class="kick">External inspiration only</div>
-      <h1>Sparkboard <span class="ver">v2.52</span></h1>
+      <h1>Sparkboard <span class="ver">v2.53</span></h1>
       <div class="subrow"><div class="sub" id="sub">Loading this morning</div><div class="tools">
       <div class="tmenu" id="tmenu">
         <button class="tool" type="button" id="tmenubtn" aria-haspopup="true" aria-expanded="false" aria-label="More: bigger pictures, saved, more to pick from, parked">&middot;&middot;&middot;</button>
@@ -2059,6 +2059,8 @@ function toggle(it){
   setStar(it);
   p.catch(function(e){
     it.saved=!want; setStar(it);
+    /* v2.53: the big viewer covers the board, so say it there too */
+    if(VIEW>=0&&VORDER[VIEW]===it) document.getElementById("vcap").textContent="That star did not save. "+e.message;
     document.getElementById("err").innerHTML='<div class="err">Could not save that one: '+esc(e.message)+'</div>';
   });
 }
@@ -3196,16 +3198,22 @@ loadSportsTicker();
 })();
 </script>
 <script>
+/* v2.53 (Jan 1, 2027): each photographer photo has a star. It saves to the same list as every other Sparkboard star. */
 /* v2.47: Photographers tile and viewer. Never the same photo twice (kept forever), bigger photo and arrows. */
 (function(){
-  var ROWS=null, SEENP=null, LK='wall:pgSeen';
+  var ROWS=null, SEENP=null, LK='wall:pgSeen', IDS={}, KEPT={};
   function lsGet(){ try{ return JSON.parse(localStorage.getItem(LK)||'[]'); }catch(e){ return []; } }
   function markSeen(c){ if(!SEENP||SEENP[c]) return; SEENP[c]=1; try{ localStorage.setItem(LK,JSON.stringify(Object.keys(SEENP))); }catch(e){} try{ api('photog_seen',{method:'POST',body:JSON.stringify({photo_id:c}),prefer:'resolution=ignore-duplicates'}).catch(function(){}); }catch(e){} }
   function dn(){ var d=''; try{ d=today(); }catch(e){} var p=String(d).split('-'); if(p.length<3) return Math.floor(Date.now()/86400000); return Math.floor(Date.UTC(+p[0],+p[1]-1,+p[2])/86400000); }
+  function mk(x,c){
+    var id=IDS[c], it={igcode:c,h:x.h,n:x.n,item_id:id||('pg:'+c),link:'https://www.instagram.com/p/'+c+'/',nostar:!id,source:x.n+' · @'+x.h,title:''};
+    Object.defineProperty(it,'saved',{get:function(){ return !!KEPT[id]; },set:function(v){ if(v) KEPT[id]=1; else delete KEPT[id]; }});
+    return it;
+  }
   function order(){
     var m={},g=[]; ROWS.forEach(function(r){ if(!m[r.handle]){ m[r.handle]={h:r.handle,n:r.name,c:[]}; g.push(m[r.handle]); } if(!SEENP[r.code]) m[r.handle].c.push(r.code); });
     var max=0; g.forEach(function(x){ if(x.c.length>max) max=x.c.length; });
-    var list=[]; for(var r=0;r<max;r++) g.forEach(function(x){ if(r<x.c.length) list.push({igcode:x.c[r],h:x.h,n:x.n,item_id:'pg:'+x.c[r],link:'https://www.instagram.com/p/'+x.c[r]+'/',nostar:true,source:x.n+' · @'+x.h,title:''}); });
+    var list=[]; for(var r=0;r<max;r++) g.forEach(function(x){ if(r<x.c.length) list.push(mk(x,x.c[r])); });
     return list;
   }
   var _vp=vPaint, _vc=vClose, ST=null;
@@ -3218,7 +3226,7 @@ loadSportsTicker();
     document.getElementById('vsrc').textContent=it.source;
     document.getElementById('vcap').textContent='Tap the arrow on the right edge of the photo to see more photos in this post'; document.getElementById('vtrans').hidden=true;
     var vo=document.getElementById('vopen'); vo.href=it.link; vo.hidden=false; vo.textContent='Open on Instagram';
-    document.getElementById('vsave').hidden=true; document.getElementById('vkeep').style.display='none';
+    document.getElementById('vsave').hidden=true; var vk=document.getElementById('vkeep'); vk.style.display=it.nostar?'none':''; vk.setAttribute('aria-pressed',it.saved?'true':'false');
     var wrap=document.createElement('div'); wrap.className='vig'; var pw=document.createElement('div'); pw.className='vigw'; pw.style.visibility='hidden';
     var f=document.createElement('iframe'); f.src=it.link+'embed/'; f.setAttribute('scrolling','no'); f.title='Photos by '+it.n; f.style.height='760px'; pw.appendChild(f); wrap.appendChild(pw);
     var m=document.createElement('div'); m.className='vigm'; m.textContent='Loading the photo…'; wrap.appendChild(m); fig.insertBefore(wrap,fig.firstChild);
@@ -3235,7 +3243,9 @@ loadSportsTicker();
     function go(){ if(!ROWS.length) return; var l=order(); if(!l.length){ toast('You have seen every photographer photo. New ones appear when I add them.'); return; } vOpenList(l,0); }
     function load(){ var p1=ROWS?Promise.resolve(ROWS):api('photog_posts?select=handle,name,code,ord&order=handle.asc,ord.asc').then(function(r){ ROWS=r||[]; });
       var p2=SEENP?Promise.resolve():api('photog_seen?select=photo_id').catch(function(){ return []; }).then(function(r){ SEENP={}; lsGet().forEach(function(c){ SEENP[c]=1; }); (r||[]).forEach(function(x){ SEENP[x.photo_id]=1; }); });
-      return Promise.all([p1,p2]); }
+      var p3=Object.keys(IDS).length?Promise.resolve():Promise.all([api('wall_items?select=id,ext_id&source_key=eq.photographers'),api('wall_saved?select=item_id,wall_items!inner(source_key)&wall_items.source_key=eq.photographers')])
+        .then(function(a){ (a[1]||[]).forEach(function(s){ KEPT[s.item_id]=1; }); (a[0]||[]).forEach(function(w){ IDS[w.ext_id]=w.id; }); }).catch(function(){});
+      return Promise.all([p1,p2,p3]); }
     load().then(go).catch(function(){});
   });
 })();

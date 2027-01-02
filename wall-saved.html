@@ -111,6 +111,12 @@
   .mblk.alt .mlab{left:auto;right:0;padding:5px 14px 5px 22px}
   .mlab{opacity:0;transition:opacity .2s;pointer-events:none}.mblk:hover .mlab,.mblk:focus-within .mlab{opacity:1}
   @media (max-width:700px){.mblk{height:300px}.mlab{font-size:10px;letter-spacing:.18em}}
+  /* v1.10 (Jan 1, 2027): a starred photographer photo has no stored picture, so the tile shows the live Instagram post, cropped to the photo. */
+  .igp{position:relative;display:block;width:100%;height:100%;overflow:hidden;background:#1f2a44}
+  .wit .igp{height:110px}
+  .igp i{position:absolute;inset:0;display:grid;place-items:center;padding:8px;text-align:center;font-style:normal;font-size:12px;font-weight:700;color:#fff}
+  .igp iframe{position:absolute;left:0;top:0;width:326px;height:760px;border:0;background:#fff;transform-origin:top left;pointer-events:none;opacity:0;transition:opacity .25s}
+  .igp iframe.up{opacity:1}
   .ksearch{width:100%;max-width:420px;margin:0 0 14px;font-family:inherit;font-size:13px;
           padding:9px 12px;border-radius:10px;border:1px solid var(--key);background:var(--card);color:var(--ink)}
   .ksearch::placeholder{color:var(--faint)}
@@ -122,7 +128,7 @@
       <div class="kick">Kept from the Sparkboard</div>
       <h1>Saved</h1>
     <!-- The ONLY place this page's version is written. The publish guard reads class="ver" and navpatch reads #ver, so both see this one literal. Do not add a second one anywhere. -->
-    <span id="ver" class="ver">v1.9</span>
+    <span id="ver" class="ver">v1.10</span>
       <div class="sub" id="sub">Loading</div>
     </div>
     <a class="tool" href="wall.html">Back to the Sparkboard</a>
@@ -142,7 +148,7 @@
   <input type="search" class="ksearch" id="ksearch" placeholder="Search what you've kept" autocomplete="off">
   <div id="body"></div>
   <div id="err"></div>
-  <div class="stamp" id="stamp">v1.9</div>
+  <div class="stamp" id="stamp">v1.10</div>
 </div>
 
 <script>
@@ -172,6 +178,23 @@ function api(path,opts){
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 var TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.85-4.2 4.1 1 5.75L12 16.9l-5.2 2.7 1-5.75-4.2-4.1 5.8-.85z" stroke-linejoin="round"/></svg>';
 var XSVG='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
+function pic(it,extra){
+  var m=!it.img&&/^https:\/\/www\.instagram\.com\/p\/([\w-]+)/.exec(it.link||"");
+  if(!m) return '<img src="'+esc(it.img)+'" alt="'+esc(it.title)+'"'+extra+' decoding="async">';
+  return '<span class="igp"><i>'+esc(it.title)+'</i><iframe loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no" src="https://www.instagram.com/p/'+m[1]+'/embed/"></iframe></span>';
+}
+window.addEventListener("message",function(e){
+  if(e.origin!=="https://www.instagram.com") return;
+  var d=e.data; try{ if(typeof d==="string") d=JSON.parse(d); }catch(x){ return; }
+  if(!d||d.type!=="MEASURE"||!d.details||!d.details.height) return;
+  document.querySelectorAll(".igp iframe").forEach(function(f){
+    if(f.contentWindow!==e.source) return;
+    var b=f.parentNode, h=d.details.height, ph=Math.max(120,h-208), k=Math.max(b.clientWidth/326,b.clientHeight/ph);
+    f.style.height=h+"px"; f.style.transform="scale("+k+")";
+    f.style.left=((b.clientWidth-326*k)/2)+"px"; f.style.top=(-55*k-Math.max(0,ph*k-b.clientHeight)*.25)+"px";
+    f.classList.add("up");
+  });
+});
 var ROWS=[];
 var WK=null, WKEND=null, WROWS=[], FAVS={};
 var Q="";
@@ -179,7 +202,7 @@ var Q="";
 /* Everything you've kept, sorted into sections. Each source maps to one section;
    an item can override that with category_override (set via the Move to control
    on anything sitting in Other). Sections render biggest first, empty ones skipped. */
-var CAT_ORDER=['Infographics','Data visualization','Maps','Travel','Art & design','Ad concepts','Web finds','Talks','Other'];
+var CAT_ORDER=['Infographics','Data visualization','Maps','Travel','Art & design','Photography','Ad concepts','Web finds','Talks','Other'];
 var SOURCE_CAT={
   coolguides:'Infographics', infographics:'Infographics',
   visualization:'Data visualization', dataisbeautiful:'Data visualization', flowingdata:'Data visualization', visualcapitalist:'Data visualization',
@@ -191,6 +214,7 @@ var SOURCE_CAT={
   'kept-ignant':'Art & design', 'kept-the-dieline':'Art & design', 'kept-cool-hunting':'Art & design', 'kept-feature-shoot':'Art & design',
   'kept-hyperallergic':'Art & design', trendland:'Art & design',
   dailyurl:'Web finds', weirddoor:'Web finds', 'kept-laughing-squid':'Web finds',
+  photographers:'Photography',
   ted:'Talks'
 };
 function catFor(r){
@@ -226,7 +250,7 @@ function paintWeek(){
     var it=r.wall_items||{};
     var on=FAVS[r.item_id]!=null;
     h+='<div class="wit'+(on?" picked":"")+'">'+
-       '<a href="'+esc(it.link)+'" target="_blank" rel="noopener noreferrer" title="'+esc(it.title)+'"><img src="'+esc(it.img)+'" alt="'+esc(it.title)+'" decoding="async"></a>'+
+       '<a href="'+esc(it.link)+'" target="_blank" rel="noopener noreferrer" title="'+esc(it.title)+'">'+pic(it,'')+'</a>'+
        '<button class="pk" type="button" data-pick="'+r.item_id+'" aria-label="Pick for this week">'+TICK+'</button>'+
        '<button class="x" type="button" data-rm="'+r.item_id+'" aria-label="Remove from saved">'+XSVG+'</button></div>';
   });
@@ -283,7 +307,7 @@ function paint(){
       var r=chunk[n];
       if(!r){ h+='<div class="mt"></div>'; continue; }
       var it=r.wall_items||{};
-      h+='<div class="mt"><a href="'+esc(it.link)+'" target="_blank" rel="noopener noreferrer" title="'+esc(it.title)+'"><img src="'+esc(it.img)+'" alt="'+esc(it.title)+'" loading="lazy" decoding="async"></a>'+
+      h+='<div class="mt"><a href="'+esc(it.link)+'" target="_blank" rel="noopener noreferrer" title="'+esc(it.title)+'">'+pic(it,' loading="lazy"')+'</a>'+
          '<div class="cap">'+esc(it.title)+' · '+esc(it.source_key)+'</div>'+
          '<button class="x" type="button" data-rm="'+r.item_id+'" aria-label="Remove from saved">'+XSVG+'</button>';
       if(CUR==='Other'){
@@ -372,7 +396,7 @@ document.addEventListener("input",function(e){
 api("wall_saved?select=item_id,saved_at,category_override,wall_items(title,link,img,source_key)&order=saved_at.desc&limit=400")
   .then(function(rows){
     ROWS=rows||[];
-    document.getElementById("stamp").textContent="v1.8 · this week's picks, your top sources, everything you've kept sorted into sections, and search";
+    document.getElementById("stamp").textContent=document.getElementById("ver").textContent+" · this week's picks, your top sources, everything you've kept sorted into sections, and search";
     paint();
     WK=mondayOf(PY.today());
     WKEND=addDays(WK,7);
