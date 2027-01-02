@@ -520,7 +520,7 @@ window.PAGE_VERSIONS = {
   "mission-193-cards.html": "v1.8",
   "price-of-193.html": "v1.2",
   "points-and-cards.html": "v2.4",
-  "what-fits-2027.html": "v1.2",
+  "what-fits-2027.html": "v1.3",
   "travel-health.html": "v1.0",
   "travel-style.html": "v1.10",
   "inspiring-stories.html": "v3.3",
