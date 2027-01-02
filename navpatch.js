@@ -1100,9 +1100,13 @@ window.__pnNavCss=function(){
 
 /* Dec 24, 2026 (Scott): when Project YOU is opened from its desktop shortcut (an app window), links to claude.ai
    pages such as the trip planner open in that same window instead of popping a new one. In a normal browser tab
-   nothing changes. */
+   nothing changes.
+   Jan 2, 2027 (Scott picked "Open trip planners in a browser tab"): the trip planners (the master, which holds
+   California, and Antigua) open in the browser instead, because the app window puts a claude.ai strip over them.
+   Other claude.ai pages still open in the same window. */
 (function(){try{
+  var TRIPS=/claude\.ai\/artifact\/(6b3QwzbAZRcxYGW7sPgyAz|D9nrtDdg5SZ5Uzk3WB7a7c)/;
   var app=(window.matchMedia&&!window.matchMedia('(display-mode: browser)').matches)||window.navigator.standalone===true;
   if(!app) return;
-  document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href^="https://claude.ai/"]');if(a)a.target='_self';},true);
+  document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href^="https://claude.ai/"]');if(!a)return;if(TRIPS.test(a.href)){a.target='_blank';a.rel='noopener';}else a.target='_self';},true);
 }catch(e){}})();
