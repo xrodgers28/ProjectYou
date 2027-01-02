@@ -2,9 +2,11 @@
 <html lang="en"><head><meta charset="utf-8">
 <script>if(window.top!==window&&/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Master plan v1.0</title>
+<title>Master plan v1.1</title>
 <style>
-/* v1.0, Jan 2, 2027 (Scott): the Master plan moved inside Project YOU, behind his sign-in. Second row: Visual diary,
+/* v1.1, Jan 2, 2027 (Scott): 2027 goals and 2027 calendar added after Full plan. The calendar tab
+   opens the one Annual Calendar page itself (annual-calendar.html?plan=1), never a copy.
+   v1.0, Jan 2, 2027 (Scott): the Master plan moved inside Project YOU, behind his sign-in. Second row: Visual diary,
    This week, Full plan, Executive Board, in the same place on all four. No Master plan content is in this file. */
 html,body{height:100%;margin:0;background:#fff}
 body{display:flex;flex-direction:column;overflow:hidden;font:14px/1.45 Arial,Helvetica,sans-serif;color:#1f2a37}
@@ -21,35 +23,39 @@ body>*{flex:none}
 </style></head><body>
 <nav id="pytabs" data-on="plan"></nav><script src="tabs-nav.js?v=1.0"></script>
 <nav id="mprow" aria-label="Master plan">
-<a href="#diary" data-f="diary.html" data-h="">Visual diary</a><a href="#week" data-f="index.html" data-h="#week">This week</a><a href="#plan" data-f="index.html" data-h="#plan">Full plan</a><a href="#board" data-f="boards.html" data-h="#tab-u">Executive Board</a><span class="ver">v1.0</span></nav>
+<a href="#diary" data-f="diary.html" data-h="">Visual diary</a><a href="#week" data-f="index.html" data-h="#week">This week</a><a href="#plan" data-f="index.html" data-h="#plan">Full plan</a><a href="#goals" data-f="goals.html" data-h="">2027 goals</a><a href="#calendar" data-f="annual-calendar.html" data-h="">2027 calendar</a><a href="#board" data-f="boards.html" data-h="#tab-u">Executive Board</a><span class="ver">v1.1</span></nav>
 <iframe id="mpframe" title="Master plan"></iframe>
 <script>
 (function(){
   window.__mpCache={};
-  var fr=document.getElementById('mpframe'), row=document.getElementById('mprow'), at=null;
+  var fr=document.getElementById('mpframe'), row=document.getElementById('mprow'), at=null, CAL='annual-calendar.html';
   var WEEK={'':1,'#week':1,'#ten':1,'#proj':1,'#list':1,'#did':1};
-  /* address after the #: diary, week, plan, board, a section such as proj or trips, or file.html/section */
+  /* address after the #: diary, week, plan, goals, calendar, board, a section such as proj or trips, or file.html/section */
   function want(){
     var h=decodeURIComponent(location.hash.slice(1)), m;
     if(h==='diary') return {f:'diary.html',h:''};
+    if(h==='goals') return {f:'goals.html',h:''};
+    if(h==='calendar') return {f:CAL,h:''};
     if(h==='board') return {f:'boards.html',h:'#tab-u'};
     if((m=/^([a-z0-9-]+\.html)(?:\/([\w-]+))?$/.exec(h))) return {f:m[1],h:m[2]?'#'+m[2]:''};
     return {f:'index.html',h:/^[\w-]+$/.test(h)?'#'+h:'#week'};
   }
   function name(p){
     if(p.f==='diary.html') return 'diary';
+    if(p.f==='goals.html'&&!p.h) return 'goals';
+    if(p.f===CAL) return 'calendar';
     if(p.f==='boards.html'&&(!p.h||p.h==='#tab-u')) return 'board';
     if(p.f==='index.html') return p.h?p.h.slice(1):'week';
     return p.f+(p.h?'/'+p.h.slice(1):'');
   }
   function light(p){
-    var k=p.f==='index.html'?(WEEK[p.h]?'This week':'Full plan'):/^diary/.test(p.f)?'Visual diary':/^(boards|questions|crews|details|final-tw|round2)/.test(p.f)?'Executive Board':'Full plan';
+    var k=p.f==='index.html'?(WEEK[p.h]?'This week':'Full plan'):p.f==='goals.html'?'2027 goals':p.f===CAL?'2027 calendar':/^diary/.test(p.f)?'Visual diary':/^(boards|questions|crews|details|final-tw|round2)/.test(p.f)?'Executive Board':'Full plan';
     [].forEach.call(row.querySelectorAll('a'),function(a){ var y=a.textContent===k; a.classList.toggle('on',y); if(y) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   }
   function show(p){
     light(p);
     if(at&&at.f===p.f&&p.h){ try{ fr.contentWindow.location.hash=p.h; return; }catch(e){} }
-    var u='master-plan-view.html?f='+p.f+p.h;
+    at=null; var u=p.f===CAL?CAL+'?plan=1':'master-plan-view.html?f='+p.f+p.h;
     try{ fr.contentWindow.location.replace(u); }catch(e){ fr.src=u; }
   }
   function mark(p){
@@ -62,6 +68,16 @@ body>*{flex:none}
     e.preventDefault(); show({f:a.dataset.f,h:a.dataset.h});
   });
   window.addEventListener('message',function(e){ if(e.origin===location.origin&&e.source===fr.contentWindow&&e.data&&e.data.mpAt) mark(e.data.mpAt); });
+  /* The calendar is a page of its own, so it does not report where it is. Links from it to other pages open full size. */
+  fr.addEventListener('load',function(){
+    var d; try{ d=fr.contentDocument; if(!d||!/\/annual-calendar\.html$/.test(fr.contentWindow.location.pathname)) return; }catch(e){ return; }
+    mark({f:CAL,h:''});
+    d.addEventListener('click',function(e){
+      var a=e.target.closest&&e.target.closest('a[href]'); if(!a||a.target||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button) return;
+      if(!/^https?:$/.test(a.protocol)||a.pathname===fr.contentWindow.location.pathname) return;
+      e.preventDefault(); window.top.location.href=a.href;
+    });
+  });
   window.addEventListener('hashchange',function(){ show(want()); });
   show(want());
 })();
