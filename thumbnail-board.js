@@ -1,4 +1,4 @@
-/* thumbnail-board.js v1.5, Jan 1 2027: the star IS the shortlist (upper left), a small X deletes (upper right), and a speech bubble opens the comment box. Anything shortlisted with the old button counts as starred. v1.4: small pale buttons (see the css). v1.3: paler sources (see the css). v1.2: the text style covers every tab, sources are dimmed, and a record shows its when and verdict only if asked. v1.1: Source Sans is the standard text under the pictures (Scott picked it from six on the real page). v1.0, same day. Scott: "let's make that a master template, because I'm going to use this template for something else as well."
+/* thumbnail-board.js v1.6, Jan 1 2027: a picture can play a film. Tap it and the film opens in a pop-up (Scott). v1.5: the star IS the shortlist (upper left), a small X deletes (upper right), and a speech bubble opens the comment box. Anything shortlisted with the old button counts as starred. v1.4: small pale buttons (see the css). v1.3: paler sources (see the css). v1.2: the text style covers every tab, sources are dimmed, and a record shows its when and verdict only if asked. v1.1: Source Sans is the standard text under the pictures (Scott picked it from six on the real page). v1.0, same day. Scott: "let's make that a master template, because I'm going to use this template for something else as well."
    THE MASTER for every Thumbnail Board page: all the function is here, all the look is in thumbnail-board.css. Nothing about any one place, person or project belongs in either file.
    A page = a copy of thumbnail-board.html that loads its own settings file (copy thumbnail-board-settings.js). Change this file and every board changes.
 
@@ -10,7 +10,7 @@
      text                      style of the words under the pictures: now, sf, roboto, plex, archivo, barlow or source (source when left out; now is Arial)
      tryText                   true shows a row of buttons to try each text style on the real page; the choice is kept with the other taps
      key                       where taps are kept in this browser, for a board without a sign-in. One key per board.
-     store:{url,key,table,data,picks}   private board: content and taps live in a table (k, v, updated_at) and need a sign-in
+     store:{url,key,table,data,picks,films}   private board: content and taps live in a table (k, v, updated_at) and need a sign-in
      data:{...}                the content, for a board without a sign-in
      tabs:[{id,kind,label,data,...}]    shown in this order; data names a part of the content }
 
@@ -19,7 +19,8 @@
      pick    pictures to choose from: a star is the shortlist, a speech bubble is a comment, an X deletes, and you can add your own.   {sections:[{t, items:[card]}]}   extra settings: one, many, add, old, star, hist (earlier verdict shown on each card; leave out for a cleaner card), links
      names   words to keep or remove.    {items:[{t, d, pick, keep}]}   extra settings: keepTitle, newTitle, listTitle
      record  a plain list to look back on.   [[group, name, text, when, verdict, quote]]   extra settings: note, jump (id of a pick tab), star, labels (true shows when and verdict), links
-   card = {t:title, who, say, img:address or svg:drawing, alt, href, src:[[label, address]], pick:small label, old:earlier wording}. An address that starts with # jumps to that card in another tab.
+   FILMS, in any browse or pick tab: give the card film:address, or, for a private board, name a part of the content with films on the tab, {card title: file name}, and the private storage place with films in store. The address is only asked for when the picture is tapped.
+   card = {t:title, who, say, img:address or svg:drawing, film:address, alt, href, src:[[label, address]], pick:small label, old:earlier wording}. An address that starts with # jumps to that card in another tab.
    A part of the content may also be ready-made HTML (older boards). Only use that for content you wrote yourself. */
 {
 const S=window.BOARD,$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
@@ -52,7 +53,7 @@ const TX=[['now','Now: Arial','Arial'],['sf','1 San Francisco','-apple-system,Bl
 /* ---------- drawing the content ---------- */
 const src=a=>(a||[]).map(([t,u])=>/^#/.test(u)?`<a href="${esc(u)}" data-go>${esc(t)}</a>`:`<a href="${url(u)}" target="_blank" rel="noopener">${esc(t)}</a>`);
 const pic=c=>{const i=c.img?`<img loading="lazy" alt="${esc(c.alt||c.t)}" src="${url(c.img)}">`:c.svg||'';return!i?'':c.href?`<a class="ph" href="${url(c.href)}" target="_blank" rel="noopener">${i}</a>`:`<div class="ph">${i}</div>`};
-const card=(c,pick)=>`<article class="c" id="${(pick?'my-':'')+slug(c.t)}">${pic(c)}<h3>${esc(c.t)}${c.pick?` <i>${esc(c.pick)}</i>`:''}</h3>${c.who?`<p class="who">${esc(c.who)}</p>`:''}<p class="say">${esc(c.say)}</p>${c.old?`<p class="old"><b>Before:</b> ${esc(c.old)}</p>`:''}${c.src&&c.src.length?`<p class="src">${pick?'Inspired by '+src(c.src).join(' and '):src(c.src).join(' · ')}</p>`:''}${pick?`<div class="kb"><button type="button" class="k" data-n="${esc(c.t)}" aria-pressed="false"></button><button type="button" class="dl">Delete</button></div>`:''}</article>`;
+const card=(c,pick)=>`<article class="c" id="${(pick?'my-':'')+slug(c.t)}"${c.film?` data-film="${esc(c.film)}"`:''}>${pic(c)}<h3>${esc(c.t)}${c.pick?` <i>${esc(c.pick)}</i>`:''}</h3>${c.who?`<p class="who">${esc(c.who)}</p>`:''}<p class="say">${esc(c.say)}</p>${c.old?`<p class="old"><b>Before:</b> ${esc(c.old)}</p>`:''}${c.src&&c.src.length?`<p class="src">${pick?'Inspired by '+src(c.src).join(' and '):src(c.src).join(' · ')}</p>`:''}${pick?`<div class="kb"><button type="button" class="k" data-n="${esc(c.t)}" aria-pressed="false"></button><button type="button" class="dl">Delete</button></div>`:''}</article>`;
 const secs=(d,pick)=>(d.sections||[{items:d.items}]).map(s=>`<section${s.t?'':' class="nt"'}>${s.t?`<h2>${esc(s.t)} <small>${s.items.length}</small></h2>`:''}<div class="g${s.t?' g2':''}">${s.items.map(c=>card(c,pick)).join('')}</div></section>`).join('');
 const DRAW={
  browse:d=>secs(d)+(d.notes?`<section><h2>${esc(d.notesTitle||'Good to know')}</h2><ul>${d.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></section>`:''),
@@ -117,6 +118,17 @@ names(t){const r=t.r,A=()=>slot(t),NB=$$('.nm',t.p),num=v=>parseInt(NB.find(w=>w
   const k=of('keep'),x=of('remove');r('rs').hidden=!x.length;t.n(k.length+of('new').length);r('no').value=`My shortlisted names (${k.length}):\n${list(k)}${x.length?`\n\nRemoved (${x.length}):\n${list(x)}`:''}`};
  NB.forEach(x=>$$('button',x).forEach(b=>b.onclick=()=>{const N=A().names,i=N.findIndex(m=>m.v===x.dataset.v),m=N[i],s=b.dataset.s;if(s==='back')m.s=m.p||'new';else{m.p=m.s;m.s=s;if(s==='keep'){N.splice(i,1);N.push(m)}}draw();keep()}));r('np').onclick=e=>cpy(r('no'),e.currentTarget)}};
 TS.forEach(t=>KIND[t.kind](t));
+/* films: the picture becomes a button, and one shared pop-up plays them all. Close with the X, Esc, or a tap outside. */
+const fd=mk('dialog','film');fd.innerHTML='<div><p></p><button type="button" class="fx" aria-label="Close the film"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button></div><video controls playsinline preload="auto"></video><p class="fm" role="status"></p>';
+const fv=$('video',fd),fm=$('.fm',fd);let turn=0;
+const stop=()=>{turn++;fv.pause();fv.removeAttribute('src');fv.load()},bad=()=>{fv.hidden=true;fm.textContent='This film did not load. Close this, check your connection, and tap the picture again.'};
+const play=async(n,f)=>{const me=++turn;$('p',fd).textContent=n;fd.setAttribute('aria-label','Film: '+n);fv.hidden=false;fm.textContent='Loading the film…';fd.showModal();
+ try{let u=f;if(P&&P.films&&!/^https?:/i.test(f)){const{data,error}=await sb.storage.from(P.films).createSignedUrl(f,3600);if(error)throw error;u=data.signedUrl}if(me!==turn)return;fv.src=u;fv.play().catch(()=>{})}catch(e){if(me===turn){console.error(e);bad()}}};
+fv.onloadeddata=()=>{fm.textContent='';fv.loop=fv.duration<15};fv.onerror=()=>{if(fv.getAttribute('src'))bad()};
+fd.onclose=()=>{if(!fd.open)stop()};fd.onclick=e=>{if(e.target===fd||e.target.closest('.fx'))fd.close()};
+TS.forEach(t=>{const F=D[t.films]||{};$$('article',t.p).forEach(a=>{const h=$('h3',a),n=(t.H||[]).find(h=>h.a===a)?.n||(h?h.firstChild.textContent.trim():''),f=a.dataset.film||F[n],p=$('.ph',a);if(!f||!p)return;
+ const b=mk('button','ph fl',{type:'button',title:'Play the film'});b.append(...p.childNodes);b.insertAdjacentHTML('beforeend','<svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M9.8 7.8v8.4l6.6-4.2z"/></svg>');b.setAttribute('aria-label','Play the film: '+n);p.replaceWith(b);b.onclick=()=>play(n,f)})});
+if($('.fl',B))B.append(fd);
 const words=()=>{const k=S.tryText&&ST.text||S.text||'source';B.dataset.text=k;$$('[data-tx]',B).forEach(b=>b.setAttribute('aria-pressed',b.dataset.tx===k))};$$('[data-tx]',B).forEach(b=>b.onclick=()=>{ST.text=b.dataset.tx;words();keep()});
 redraw=()=>{if(!ST||typeof ST!=='object')ST={};words();TS.forEach(t=>{t.fix();t.draw()})};
 const pn=$('.pynav'),stick=()=>B.style.setProperty('--stick',(pn&&/sticky|fixed/.test(getComputedStyle(pn).position)?pn.offsetHeight:0)+'px');stick();addEventListener('load',()=>setTimeout(stick,300));addEventListener('resize',stick);
