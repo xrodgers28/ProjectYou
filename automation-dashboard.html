@@ -193,7 +193,7 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-si
 
 
 <div class="frame"><div class="fbody">
- <div id="gate" class="gate" hidden>You are not signed in on this page, so live status and your saved choices cannot load. Open Today's Tasks, sign in, then come back.</div><div class="dh"><div><h2>Automation Dashboard <span class="ver">v1.26</span></h2><p><span id="chkat">Checking your database…</span> · <span id="sum"></span></p></div><span style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end"><button class="mini" data-roads="1" title="Bring in trips from the All Roads app">Add All Roads file</button><button class="mini" id="chkall" title="Re-read every source now">Check everything now</button></span></div>
+ <div id="gate" class="gate" hidden>You are not signed in on this page, so live status and your saved choices cannot load. Open Today's Tasks, sign in, then come back.</div><div class="dh"><div><h2>Automation Dashboard <span class="ver">v1.27</span></h2><p><span id="chkat">Checking your database…</span> · <span id="sum"></span></p></div><span style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end"><button class="mini" data-roads="1" title="Bring in trips from the All Roads app">Add All Roads file</button><button class="mini" id="chkall" title="Re-read every source now">Check everything now</button></span></div>
  <div class="views"><button class="on" data-v="tower">Switchboard</button><button data-v="page">By page</button><button data-v="jobs">Jobs</button></div>
  
 
@@ -620,7 +620,7 @@ function askItem(x){var id=x.id.slice(2),t=x.id.charAt(0),o=[],src=[],want,know=
   src.push('- The exact test is the line for "'+id+'" inside automation_flow(). Use it to list the missing days.');
   know=f[2];want=f[3]||'List exactly what is missing. Find out why it did not arrive, bring in what you can prove, and fix the cause so it does not happen again.'}
  else{var j=JOBS.filter(function(z){return z.id===id})[0]||{name:x.n,feeds:[]},fd=j.feeds.filter(function(k){return S[k]}).map(function(k){return S[k].name});
-  o=['- Status: Its last run failed.',jobLine(j)];src=[fd.length?'- Feeds: '+fd.join(', ')+'.':'- It feeds no source light on the dashboard.'];
+  o=[jobState(j)==='bad'?'- Status: Its last run failed.':'- Status: My morning list marked this job as late or not run. The last run that did start was not marked as failed.',jobLine(j)];src=[fd.length?'- Feeds: '+fd.join(', ')+'.':'- It feeds no source light on the dashboard.'];
   know='The job\'s full instructions are in the scheduled task itself, and its last run has its own chat.'+(/needs your mac/i.test(j.what||'')?' This job needs my Mac on and connected, so check that first.':'');
   want='Open the last run and find out what stopped it. Check whether it did part of its work, so running it again does not add things twice. If it is safe, fix the cause and run it once. If the fix means changing the job\'s instructions, show me the change first.'}
  return {n:x.n,wrong:o.join('\n'),src:src.join('\n'),know:know,want:want}}
@@ -720,6 +720,37 @@ function recheck(){var btn=document.getElementById('chkall'),n=document.getEleme
 function say(t){var m=document.getElementById('mix-msg');if(m)m.textContent=t;else toast(t)}
 function copyOld(t){var a=document.createElement('textarea'),ok=false;a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:-9999px';document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(e){}a.remove();if(ok)say('Copied, with the full background. Paste it into a Claude chat.');else window.prompt('Copy these words for Claude:',t)}
 function copy(t){try{navigator.clipboard.writeText(t).then(function(){say('Copied, with the full background. Paste it into a Claude chat.')},function(){copyOld(t)})}catch(e){copyOld(t)}}
+/* v1.27 Jan 2, 2027: Scott's ask. Each red or orange item on the Master plan opens here at its own fix: #fix=s:name (source), j:name (job), f:name (landing check).
+   Only the name is read from the address. Every word sent to Claude is built here from live data. */
+(function(){
+var m=/^#fix=([sjf]):(.+)$/.exec(location.hash);if(!m)return;
+var kind=m[1],name='';try{name=decodeURIComponent(m[2]).slice(0,90)}catch(e){return}
+var GO={coffee:B+'phone-habits.html',food:B+'food-log.html',movies:B+'movies.html',tags:B+'travel-charges.html',booze:B+'annual-calendar.html?cat=sober'};
+var FORM={learning:['learning-log.js',function(){window.PYLearn.open({sb:SBC,auto:false,onSaved:saved})}],safari:['safari-log.js',function(){window.PYSafari.open({sb:SBC,onSaved:saved})}]};
+function saved(){toast('Saved. The light turns green after its next check.')}
+function js(f){return new Promise(function(ok,no){var x=document.createElement('script');x.src=f;x.onload=ok;x.onerror=no;document.head.append(x)})}
+function dlg(title,body){var d=document.getElementById('fixbox');if(!d){d=document.createElement('dialog');d.id='fixbox';document.body.appendChild(d);d.addEventListener('click',function(e){if(e.target===d||e.target.closest('[data-x]'))d.close()})}
+ d.setAttribute('aria-label','Fix: '+title);d.innerHTML='<div class="rh"><h3>'+E(title)+'</h3><button data-x="1" aria-label="Close">×</button></div><div class="rb">'+body+'</div>';if(!d.open)d.showModal();return d}
+function find(){var l=items(),pre=kind+':',k;
+ if(kind==='s'){k=Object.keys(S).filter(function(z){return S[z].name===name})[0]}
+ else if(kind==='j'){k=(JOBS.filter(function(z){return z.name===name})[0]||{}).id}
+ else{k=(flow.filter(function(z){return z.pipe===name})[0]||{}).pipe}
+ if(!k)return null;return l.filter(function(x){return x.id===pre+k})[0]||other(pre+k)}
+function words(x){var a=askItem(x),t='From my Master plan, please fix: '+a.n+'.\n\n'+a.wrong+'\n\nWhat I want: '+a.want+(a.know?'\n\nGood to know: '+a.know:'')+'\n\nKeep to this one item. Never make up an entry, never delete anything, and do not loosen its limit to turn the light green. Tell me in plain English what you found.';return t.length>1950?t.slice(0,1947)+'...':t}
+function show(x){var good=kind!=='j'&&(x.s==='ok'||x.s==='wait'),st=good?'Working again':kind==='j'&&x.s!=='bad'?'Late or not run':({warn:'Late',bad:'Not working',off:'Switched off'})[x.s]||'Needs a look';
+ var d=dlg(x.n,'<p class="st '+(good?'ok':x.s==='bad'?'bad':'warn')+'">'+st+'</p>'+(what(x)?'<p><b>'+E(what(x))+'</b></p>':'')+'<p>'+E(x.why)+'</p>'+(x.how&&!/^Copy the words/.test(x.how)?'<p><b>What fixes it:</b> '+E(x.how.replace(/^Tap Pull to ask Claude/,'Use Send to Claude to ask'))+'</p>':'')+(good?'<p>Your morning list was written earlier today. Nothing to do here now.</p>':'<p class="n">Send to Claude puts this on Claude\'s to-do list, with what is wrong and where to look. Claude picks it up within the hour, between 6am and 11pm.</p>')+'<div class="ra">'+(good?'':'<button class="go" data-send="1">Send to Claude</button>')+(x.link?'<a href="'+E(x.link)+'" target="_blank" rel="noopener">Take me there ↗</a>':'')+(good?'':'<button data-cp="1">Copy the words instead</button>')+'</div><p class="rm" role="status"></p>');
+ var g=d.querySelector('[data-send]'),c=d.querySelector('[data-cp]'),n=d.querySelector('.rm');
+ if(c)c.onclick=function(){copy(askOne(x));n.textContent='Copied, with the full background. Paste it into a Claude chat.'};
+ if(g)g.onclick=function(){g.disabled=true;n.textContent='Sending...';api('automation_comments',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({body:words(x)})}).then(function(){g.textContent='Sent';n.textContent='Sent. It is on Claude\'s list.';loadInst();return wake().then(function(w){n.textContent=w&&w.ok?'Sent. Claude is looking at its list now.':'Sent. Claude picks it up at the next hourly check.'})}).catch(function(){g.disabled=false;n.textContent='It did not send. Check your connection and try again.'})}}
+session().then(function(t){if(!t){dlg(name,'<p>Open Todays Tasks, sign in, then tap this item again.</p>');return}
+ return Promise.all([api('automation_jobs?select=*&order=sort').then(function(rows){if(rows&&rows.length){JOBS.length=0;rows.forEach(function(r){JOBS.push({id:r.id,name:r.name,what:r.what,when:r.when_text,last:r.last_run,st:r.st,feeds:r.feeds||[],extra:r.extra,w:r.w,tid:r.trigger_id||''})})}}),
+  kind==='f'?api('rpc/automation_flow',{method:'POST',body:'{}'}).then(function(r){flow=r;flowErr=false}):0]).then(loadStatus).then(function(){
+  var x=find();if(!x){dlg(name,'<p>This one has no fix page of its own yet. Tell Claude about it under Leave an instruction on this page.</p>');return}
+  var k=x.k||'';if(x.s!=='ok'){if(GO[k]){location.replace(GO[k]);return}if(k==='allroads'){var b=document.getElementById('allroads')||document.querySelector('[data-roads]');if(b){b.click();return}}
+   if(FORM[k])return js(FORM[k][0]).then(FORM[k][1]).catch(function(){show(x)})}
+  show(x)})}).catch(function(){dlg(name,'<p>This could not load just now. Close this and try again.</p>')});
+window.addEventListener('hashchange',function(){if(/^#fix=/.test(location.hash))location.reload()});
+})();
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;if(b.id==='chkall'){e.stopImmediatePropagation();recheck();return}if(!b.closest('#mix,#mixpop'))return;e.stopImmediatePropagation();var d=b.dataset;
  if(d.layer){layer=d.layer;try{localStorage.setItem('ad-layer',layer)}catch(x){}safe()}
  else if(d.who){hidePop();who=d.who;sel=null;safe()}
@@ -808,6 +839,7 @@ body.mixon #flowbox,body.mixon #timingbox,body.mixon #probs,body.mixon #ttags{di
 #roads .rh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}#roads h3{margin:0;font-size:17px}#roads h4{margin:18px 0 2px;font-size:14px}#roads .rb{padding:12px 18px 20px}#roads p{margin:6px 0;color:var(--muted);font-size:13px}#roads ol{margin:0 0 12px;padding-left:20px;line-height:1.5}
 #roads button{font:inherit;font-size:13px;min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:9px;background:transparent;color:inherit;cursor:pointer}#roads .rh button{border:0;font-size:22px;line-height:1;min-width:40px}#roads button:disabled{opacity:.5}
 #roads .pick{display:inline-block;position:relative;padding:10px 18px;border-radius:9px;background:#2f5d8a;color:#fff;font-weight:600;cursor:pointer}#roads .pick input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}#roads .pick:focus-within{outline:2px solid #2f5d8a;outline-offset:2px}
+#fixbox{width:min(520px,calc(100vw - 24px));max-height:88vh;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:inherit;padding:0;font-size:14px}#fixbox::backdrop{background:rgba(20,22,28,.45)}#fixbox .rh{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}#fixbox h3{margin:0;font-size:17px}#fixbox .rh button{border:0;background:none;font-size:22px;line-height:1;min-width:40px;min-height:40px;color:inherit;cursor:pointer}#fixbox .rb{padding:10px 18px 16px;line-height:1.5}#fixbox p{margin:6px 0}#fixbox .n,#fixbox .rm{color:var(--muted);font-size:13px}#fixbox .st{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;background:#fdeedb;color:#7a4a05}#fixbox .st.bad{background:#fbe3e3;color:#9a2230}#fixbox .st.ok{background:#e3f3e9;color:#1e6b45}#fixbox .ra{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#fixbox .ra button,#fixbox .ra a{font:inherit;font-size:13px;min-height:38px;padding:8px 14px;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;background:transparent;color:inherit;cursor:pointer;text-decoration:none}#fixbox .ra .go{background:#2f5d8a;border-color:#2f5d8a;color:#fff;font-weight:600}#fixbox button:disabled{opacity:.6}
 #roads .rt{padding:10px 0;border-top:1px solid var(--line)}#roads .rt b,#roads .rt span{display:block}#roads .rt b{font-weight:600}#roads .rt span{color:var(--muted);font-size:13px}#roads .ra{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 </style>
 <script src="nav-config.js"></script><script src="navpatch.js"></script>

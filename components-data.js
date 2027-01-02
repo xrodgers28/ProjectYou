@@ -1,6 +1,4 @@
-/* components-data.js v1.60, Jan 2, 2027
-   v1.60 (Jan 2, 2027): Thumbnail Board v2.2.
-   v1.59 (Jan 2, 2027): Thumbnail Board v2.1, the ideas come first and the Shortlist second.
+/* components-data.js v1.58, Jan 2, 2027
    v1.58 (Jan 2, 2027): Thumbnail Board v2.0, a Choose page has three places (Shortlist, the rest, Parked) and tiny buttons to move a card.
    v1.57 (Jan 2, 2027): Thumbnail Board v1.10, a still picture can replace the drawing and open large.
    v1.56 (Jan 1, 2027): Thumbnail Board v1.9, a Park button and a closed Parked section.
@@ -133,8 +131,8 @@ window.COMPONENTS=[
   files:'Site files: map-builder.html (tiny shell: reads back-room settings, loads the live engine; ?engine=next previews), map-engine-v1.0.js (the one master), mb-thumbs.js, mb-style-indigo.json, mb-style-charted.json, map-room.html (back room). Database: mb_maps (each map, data only, with a version number the engine upgrades on open), mb_settings (styles, starters, kinds, release). Free services: OpenFreeMap, EOX 2016 satellite, OpenTopoMap, Mapzen terrain tiles, OpenStreetMap search and Overpass.',
   newplace:'Nothing to copy. Open Map Builder, pick a place, pick styles. To change every map: publish map-engine-v1.1.js, set it as next, preview in the back room, then Send live.'},
  {id:'thumbnail-board',type:'template',group:'Shared',name:'Thumbnail Board',kick:'Small pictures, a title and one sentence',
-  what:'A page of small pictures you take in at a glance: look, read the title, read one sentence. Each tab is one of four kinds. Browse shows pictures with sources. Choose has three places, the ideas, a Shortlist and Parked, with tiny buttons to move a card, an X to delete (and put back), a speech bubble for a comment, and a way to add your own. Names is a list of words to keep or remove. Look back is a plain record. Use as many tabs of each kind as you like. Thumbnails are 180 wide, the text is Source Sans, and both are single settings. A public board keeps taps in the visitor’s browser. A private one needs your sign-in and keeps everything in your account.',
-  status:'live',ver:'v2.2',date:'Jan 2, 2027',svg:S('#eaf0f5',B,[0,1].map(function(r){return [0,1,2,3].map(function(i){var x=48+i*120,y=44+r*140;return '<rect x="'+x+'" y="'+y+'" width="104" height="68" rx="6" fill="'+['#2f6286','#e9b44c','#2f8f7a','#a04a6a'][(i+r)%4]+'" opacity=".8"/><rect x="'+x+'" y="'+(y+78)+'" width="70" height="9" rx="4" fill="'+B+'"/><rect x="'+x+'" y="'+(y+93)+'" width="100" height="6" rx="3" fill="'+B+'" opacity=".45"/><rect x="'+x+'" y="'+(y+104)+'" width="84" height="6" rx="3" fill="'+B+'" opacity=".45"/>';}).join('');}).join('')),link:'https://xrodgers28.github.io/ProjectYou/thumbnail-board.html',
+  what:'A page of small pictures you take in at a glance: look, read the title, read one sentence. Each tab is one of four kinds. Browse shows pictures with sources. Choose has three places, Shortlist, the rest and Parked, with tiny buttons to move a card, an X to delete (and put back), a speech bubble for a comment, and a way to add your own. Names is a list of words to keep or remove. Look back is a plain record. Use as many tabs of each kind as you like. Thumbnails are 180 wide, the text is Source Sans, and both are single settings. A public board keeps taps in the visitor’s browser. A private one needs your sign-in and keeps everything in your account.',
+  status:'live',ver:'v2.0',date:'Jan 2, 2027',svg:S('#eaf0f5',B,[0,1].map(function(r){return [0,1,2,3].map(function(i){var x=48+i*120,y=44+r*140;return '<rect x="'+x+'" y="'+y+'" width="104" height="68" rx="6" fill="'+['#2f6286','#e9b44c','#2f8f7a','#a04a6a'][(i+r)%4]+'" opacity=".8"/><rect x="'+x+'" y="'+(y+78)+'" width="70" height="9" rx="4" fill="'+B+'"/><rect x="'+x+'" y="'+(y+93)+'" width="100" height="6" rx="3" fill="'+B+'" opacity=".45"/><rect x="'+x+'" y="'+(y+104)+'" width="84" height="6" rx="3" fill="'+B+'" opacity=".45"/>';}).join('');}).join('')),link:'https://xrodgers28.github.io/ProjectYou/thumbnail-board.html',
   used:[['Sample board, made-up content','live','https://xrodgers28.github.io/ProjectYou/thumbnail-board.html'],['Mission 193: Travel Rituals (project), when signed in','live','https://xrodgers28.github.io/ProjectYou/travel-rituals.html']],
   files:'Site files: thumbnail-board.js (the master: how it works), thumbnail-board.css (the master: how it looks), thumbnail-board.html (the sample page), thumbnail-board-settings.js (the sample settings), fonts folder. First board: travel-rituals.html and travel-rituals-settings.js, with its content in the private table travel_style.',
   newplace:'Copy thumbnail-board.html and thumbnail-board-settings.js under new names, point the page at its settings, then change the words, the key and the pictures. To change every board at once, change the two master files only.'},
@@ -206,7 +204,7 @@ window.COMPONENTS=[
   used:[['Antigua research and email page','live',PLN]],
   files:'Antigua Dec 2026 artifact, research.html',newplace:''}
 ];
-window.COMPONENTS_META={version:'v1.60',updated:'Jan 2, 2027'};
+window.COMPONENTS_META={version:'v1.58',updated:'Jan 2, 2027'};
 /* How the Trip Planner fits together (living map, v1.0, Dec 13, 2026). Update this list whenever a page, shared file or
    settings file changes; components.html draws the map from it. shared: files every page loads; each page lists the
    per-trip settings it reads and the shared saved data it writes. */
