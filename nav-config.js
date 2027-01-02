@@ -43,7 +43,7 @@ window.NAV_CONFIG = {
       { "label": "TreadWell: Explore MV", "href": "https://claude.ai/artifact/4RdfJXMz86kNPXPQXEQfvs" },
       { "label": "TreadWell: Explore New York", "href": "https://claude.ai/artifact/JzmfgTTeW9LJNAQAcAzLJP" },
       { "label": "Trip Planning Wizard (Master)", "href": "https://claude.ai/artifact/6b3QwzbAZRcxYGW7sPgyAz" },
-      { "label": "California Trip Planner", "href": "https://claude.ai/artifact/6b3QwzbAZRcxYGW7sPgyAz#t-california-jgk-home" },
+      { "label": "California College Trip", "href": "https://claude.ai/artifact/6b3QwzbAZRcxYGW7sPgyAz#t-california-jgk-home" },
       { "label": "Antigua Trip Planner", "href": "https://claude.ai/artifact/D9nrtDdg5SZ5Uzk3WB7a7c" },
       { "label": "Map Builder", "href": "map-builder.html" }
     ] }
