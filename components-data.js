@@ -1,4 +1,5 @@
-/* components-data.js v1.62, Jan 2, 2027
+/* components-data.js v1.63, Jan 2, 2027
+   v1.63 (Jan 2, 2027): Text Blast added to Shared.
    v1.62 (Jan 2, 2027): Thumbnail Board v2.4, a film card shows a soft still while it loads.
    v1.61 (Jan 2, 2027): Thumbnail Board v2.3, no numbers beside the headlines.
    v1.60 (Jan 2, 2027): Thumbnail Board v2.2.
@@ -140,6 +141,12 @@ window.COMPONENTS=[
   used:[['Sample board, made-up content','live','https://xrodgers28.github.io/ProjectYou/thumbnail-board.html'],['Mission 193: Travel Rituals (project), when signed in','live','https://xrodgers28.github.io/ProjectYou/travel-rituals.html']],
   files:'Site files: thumbnail-board.js (the master: how it works), thumbnail-board.css (the master: how it looks), thumbnail-board.html (the sample page), thumbnail-board-settings.js (the sample settings), fonts folder. First board: travel-rituals.html and travel-rituals-settings.js, with its content in the private table travel_style.',
   newplace:'Copy thumbnail-board.html and thumbnail-board-settings.js under new names, point the page at its settings, then change the words, the key and the pictures. To change every board at once, change the two master files only.'},
+ {id:'text-blast',type:'template',group:'Shared',name:'Text Blast',kick:'One message, many people, each sent by name',
+  what:'Pick from a few ready messages, edit the words, and tick who gets it. Every person has their own text you can change before it goes. Nothing is sent from the page: when it looks right you tell Claude, who sends each text one at a time and adds it to the Social Log.',
+  status:'live',ver:'v1.0',date:'Jan 2, 2027',svg:S('#eaf0f5',B,[0,1,2].map(function(i){return '<rect x="50" y="'+(62+i*82)+'" width="26" height="26" rx="6" fill="'+(i<2?B:'#fff')+'" stroke="'+B+'" stroke-width="3"/><rect x="92" y="'+(68+i*82)+'" width="'+(110-i*18)+'" height="14" rx="7" fill="'+B+'" opacity=".45"/>'+(i<2?'<rect x="250" y="'+(44+i*82)+'" width="260" height="62" rx="18" fill="#1a6fcb"/><rect x="270" y="'+(62+i*82)+'" width="200" height="9" rx="4" fill="#fff"/><rect x="270" y="'+(80+i*82)+'" width="'+(130+i*30)+'" height="9" rx="4" fill="#fff" opacity=".7"/>':'');}).join('')),link:'https://claude.ai/artifact/ACzFyGc7VFBdsC2CwXSeZT',
+  used:[['Sample, made-up people','live, private','https://claude.ai/artifact/ACzFyGc7VFBdsC2CwXSeZT'],['Happy New Year texts, 2027','live, private','https://claude.ai/artifact/EmDjog3caEK6ixWzT7Jxsb']],
+  files:'index.html (shared: look and function) + settings.js (one per text blast). Master copy: Claude project files, text-blast-template folder.',
+  newplace:'Ask Claude for a new text blast and say the occasion. Only the settings file changes: the title, the messages and the people.'},
  {id:'travel-style',type:'template',group:'Mission 193',name:'How I Travel (Travel Style Questionnaire)',kick:'How do you like to travel? Tick, rank, get a plan',
   what:'A guest, friend or family member taps what fits and puts it in order, and a short plan of how they like to travel writes itself beside the questions. Ranking works by dragging or with arrows. Not ready? Tap “I don’t know yet” or “Not a priority now” and the question is parked. Every answer can be marked Sure, Leaning or Could change, and changed later. Guests need no sign-in: answers stay in their own browser until they copy a link and send it. The guest version holds none of the owner’s answers. When the owner is signed in, the same page opens their own private version, saved to their account.',
   status:'live',ver:'v1.10',date:'Dec 27, 2026',svg:S('#f8f0e2','#8a5a12',[0,1,2].map(function(i){return '<circle cx="110" cy="'+(95+i*80)+'" r="24" fill="#8a5a12" opacity="'+(1-i*.25)+'"/><rect x="160" y="'+(80+i*80)+'" width="'+(300-i*70)+'" height="30" rx="15" fill="#8a5a12" opacity="'+(1-i*.25)+'"/>'}).join('')),link:'https://xrodgers28.github.io/ProjectYou/travel-style.html#guest',
@@ -208,7 +215,7 @@ window.COMPONENTS=[
   used:[['Antigua research and email page','live',PLN]],
   files:'Antigua Dec 2026 artifact, research.html',newplace:''}
 ];
-window.COMPONENTS_META={version:'v1.62',updated:'Jan 2, 2027'};
+window.COMPONENTS_META={version:'v1.63',updated:'Jan 2, 2027'};
 /* How the Trip Planner fits together (living map, v1.0, Dec 13, 2026). Update this list whenever a page, shared file or
    settings file changes; components.html draws the map from it. shared: files every page loads; each page lists the
    per-trip settings it reads and the shared saved data it writes. */
